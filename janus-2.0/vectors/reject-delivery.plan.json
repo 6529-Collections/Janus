@@ -1,0 +1,37 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "voters",
+      "kind": "list",
+      "source": "Synthetic participants",
+      "rows": [
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "2222222222222222222222222222222222222222222222222222222222222222"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "voters",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ],
+  "perRecipient": "1",
+  "delivery": [
+    {
+      "subject": "2222222222222222222222222222222222222222222222222222222222222222",
+      "wallet": "0x0000000000000000000000000000000000000001"
+    }
+  ]
+}

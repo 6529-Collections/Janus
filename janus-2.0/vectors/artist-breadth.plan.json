@@ -1,0 +1,64 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "studio1",
+      "kind": "list",
+      "source": "Synthetic participants",
+      "rows": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002"
+      ]
+    },
+    {
+      "id": "studio2",
+      "kind": "list",
+      "source": "Synthetic participants",
+      "rows": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000003"
+      ]
+    },
+    {
+      "id": "other",
+      "kind": "list",
+      "source": "Synthetic participants",
+      "rows": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "studio",
+      "op": "union",
+      "sources": [
+        "studio1",
+        "studio2"
+      ]
+    },
+    {
+      "id": "artists",
+      "op": "breadth",
+      "sources": [
+        "studio",
+        "other"
+      ]
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "artists",
+      "phase": "early",
+      "cap": "50",
+      "quantities": "artists"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "janus": "2.0-wd7",
+  "id": "pool",
+  "chain": "1",
+  "unit": {
+    "kind": "erc20",
+    "contract": "0x9999999999999999999999999999999999999999",
+    "decimals": "6"
+  },
+  "budget": "9007199254740993",
+  "inputs": [
+    {
+      "id": "points",
+      "kind": "scores",
+      "source": "Example jury register",
+      "method": "One point per finalist",
+      "rows": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "prize",
+      "op": "split",
+      "from": "points",
+      "phase": "final",
+      "cap": "9007199254740993",
+      "weights": "points"
+    }
+  ]
+}

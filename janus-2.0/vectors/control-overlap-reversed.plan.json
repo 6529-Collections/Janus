@@ -1,0 +1,60 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "art",
+      "kind": "list",
+      "source": "Synthetic",
+      "rows": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002"
+      ]
+    },
+    {
+      "id": "new",
+      "kind": "list",
+      "source": "Synthetic",
+      "rows": [
+        "0x0000000000000000000000000000000000000001"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "top",
+      "op": "take",
+      "from": "new",
+      "count": "1"
+    },
+    {
+      "id": "remaining",
+      "op": "exclude",
+      "from": "art",
+      "remove": [
+        "top"
+      ]
+    },
+    {
+      "id": "both",
+      "op": "union",
+      "sources": [
+        "top",
+        "remaining"
+      ]
+    },
+    {
+      "id": "award",
+      "op": "grant",
+      "from": "both",
+      "phase": "early",
+      "cap": "2",
+      "amount": "1"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "kind": "bindings",
+      "id": "owners",
+      "source": "Synthetic identity record",
+      "network": "1",
+      "method": "Effective after each event",
+      "evidence": "d6ef9cd9f181829e7112660da846fcba9c88f27427588255ac003a85616b09ea",
+      "start": "0",
+      "end": "7776000",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "openingSubject": "unbound",
+          "changes": [
+            {
+              "at": "3888000",
+              "index": "0",
+              "subject": "1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "balances",
+      "kind": "history",
+      "source": "Synthetic register",
+      "method": "Atomic post-event balances",
+      "start": "0",
+      "end": "7776000",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "opening": "100",
+          "changes": []
+        }
+      ],
+      "bindings": "owners"
+    }
+  ],
+  "steps": [
+    {
+      "id": "period",
+      "op": "time",
+      "history": "balances",
+      "metric": "duration",
+      "threshold": "1"
+    },
+    {
+      "id": "loyal",
+      "op": "filter",
+      "from": "period",
+      "input": "period",
+      "min": "7776000"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "loyal",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ]
+}

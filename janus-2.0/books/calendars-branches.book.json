@@ -1,0 +1,325 @@
+{
+  "janus": "2.0-wd7",
+  "id": "history",
+  "source": "Synthetic decisions",
+  "evidence": [
+    {
+      "janus": "2.0-wd7",
+      "id": "sale-1",
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "inputs": [
+        {
+          "id": "list",
+          "kind": "list",
+          "source": "Synthetic participants",
+          "rows": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002",
+            "0x0000000000000000000000000000000000000003"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "top",
+          "op": "take",
+          "from": "list",
+          "count": "1"
+        },
+        {
+          "id": "places",
+          "op": "grant",
+          "from": "top",
+          "phase": "early",
+          "cap": "1",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "janus": "2.0-wd7",
+      "id": "first-followup",
+      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "inputs": [
+        {
+          "kind": "bindings",
+          "id": "owners",
+          "source": "Synthetic identity record",
+          "network": "1",
+          "method": "Effective after each event",
+          "evidence": "6760cac7cd76f3b0cf5bd8731760237129e2b9647fbe34fa881f4efdcf41e2ce",
+          "start": "0",
+          "end": "100",
+          "rows": [
+            {
+              "address": "0x0000000000000000000000000000000000000001",
+              "openingSubject": "1111111111111111111111111111111111111111111111111111111111111111",
+              "changes": [
+                {
+                  "at": "40",
+                  "index": "1",
+                  "subject": "2222222222222222222222222222222222222222222222222222222222222222"
+                }
+              ]
+            },
+            {
+              "address": "0x0000000000000000000000000000000000000002",
+              "openingSubject": "2222222222222222222222222222222222222222222222222222222222222222",
+              "changes": []
+            },
+            {
+              "address": "0x0000000000000000000000000000000000000003",
+              "openingSubject": "3333333333333333333333333333333333333333333333333333333333333333",
+              "changes": []
+            }
+          ]
+        },
+        {
+          "kind": "record",
+          "id": "lottery",
+          "source": "Previous published allocation",
+          "method": "Synthetic entrants. Any positive award is a win.",
+          "at": "40",
+          "result": {
+            "janus": "2.0-wd7",
+            "chain": "1",
+            "planHash": "e1cce5c451856f2bd2c8bf7d4c6cb5f07edc2e47e3b15f929f9e884e49f92119",
+            "allocations": [
+              {
+                "phase": "early",
+                "recipient": "0x0000000000000000000000000000000000000001",
+                "amount": "1"
+              }
+            ],
+            "grants": [
+              {
+                "id": "places",
+                "awarded": "1",
+                "unused": "0"
+              }
+            ]
+          },
+          "resultHash": "f70aace8ccf24bcbdb857b83184956a5fc99626a2ea54a926dcf1fd6b93f388c",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002",
+            "0x0000000000000000000000000000000000000003"
+          ],
+          "bindings": "owners",
+          "index": "0"
+        }
+      ],
+      "steps": [
+        {
+          "id": "places",
+          "op": "grant",
+          "from": "lottery",
+          "phase": "early",
+          "cap": "50",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "janus": "2.0-wd7",
+      "id": "second-followup",
+      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "inputs": [
+        {
+          "kind": "bindings",
+          "id": "owners",
+          "source": "Synthetic identity record",
+          "network": "1",
+          "method": "Effective after each event",
+          "evidence": "814a9eae759b11c2aa52760f576bcb194cd68c6c02b5f82307e9fca38490bd72",
+          "start": "0",
+          "end": "100",
+          "rows": [
+            {
+              "address": "0x0000000000000000000000000000000000000001",
+              "openingSubject": "2222222222222222222222222222222222222222222222222222222222222222",
+              "changes": [
+                {
+                  "at": "40",
+                  "index": "1",
+                  "subject": "2222222222222222222222222222222222222222222222222222222222222222"
+                }
+              ]
+            },
+            {
+              "address": "0x0000000000000000000000000000000000000002",
+              "openingSubject": "2222222222222222222222222222222222222222222222222222222222222222",
+              "changes": []
+            },
+            {
+              "address": "0x0000000000000000000000000000000000000003",
+              "openingSubject": "3333333333333333333333333333333333333333333333333333333333333333",
+              "changes": []
+            }
+          ]
+        },
+        {
+          "kind": "record",
+          "id": "lottery",
+          "source": "Previous published allocation",
+          "method": "Synthetic entrants. Any positive award is a win.",
+          "at": "40",
+          "result": {
+            "janus": "2.0-wd7",
+            "chain": "1",
+            "planHash": "e1cce5c451856f2bd2c8bf7d4c6cb5f07edc2e47e3b15f929f9e884e49f92119",
+            "allocations": [
+              {
+                "phase": "early",
+                "recipient": "0x0000000000000000000000000000000000000001",
+                "amount": "1"
+              }
+            ],
+            "grants": [
+              {
+                "id": "places",
+                "awarded": "1",
+                "unused": "0"
+              }
+            ]
+          },
+          "resultHash": "f70aace8ccf24bcbdb857b83184956a5fc99626a2ea54a926dcf1fd6b93f388c",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002",
+            "0x0000000000000000000000000000000000000003"
+          ],
+          "bindings": "owners",
+          "index": "0"
+        }
+      ],
+      "steps": [
+        {
+          "id": "places",
+          "op": "grant",
+          "from": "lottery",
+          "phase": "early",
+          "cap": "50",
+          "amount": "1"
+        }
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "janus": "2.0-wd7",
+      "id": "award",
+      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "inputs": [
+        {
+          "kind": "record",
+          "id": "lottery",
+          "source": "Synthetic branches",
+          "method": "Prior recipients",
+          "at": "55",
+          "entered": [
+            "1111111111111111111111111111111111111111111111111111111111111111",
+            "2222222222222222222222222222222222222222222222222222222222222222"
+          ],
+          "result": {
+            "janus": "2.0-wd7",
+            "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "planHash": "ff2f1898ad379af684f85483c2cd2c41117c606502d5e57ab48079915925cd5a",
+            "allocations": [
+              {
+                "phase": "early",
+                "recipient": "1111111111111111111111111111111111111111111111111111111111111111",
+                "amount": "1"
+              }
+            ],
+            "grants": [
+              {
+                "id": "places",
+                "awarded": "1",
+                "unused": "49"
+              }
+            ]
+          },
+          "resultHash": "68eb67c06d0a8f7f6591b3a34e46d8b867ec9917028fc82209ed93ccc20fdc67"
+        },
+        {
+          "kind": "record",
+          "id": "later",
+          "source": "Synthetic branches",
+          "method": "Prior recipients",
+          "at": "55",
+          "entered": [
+            "1111111111111111111111111111111111111111111111111111111111111111",
+            "2222222222222222222222222222222222222222222222222222222222222222"
+          ],
+          "result": {
+            "janus": "2.0-wd7",
+            "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "planHash": "a068224168ca4340487ec67914e879ead3de10c326cee5a6b5411b476713074b",
+            "allocations": [
+              {
+                "phase": "early",
+                "recipient": "2222222222222222222222222222222222222222222222222222222222222222",
+                "amount": "1"
+              }
+            ],
+            "grants": [
+              {
+                "id": "places",
+                "awarded": "1",
+                "unused": "49"
+              }
+            ]
+          },
+          "resultHash": "72d599d7055429c2b1c8478c544c1f9494099c9ac1cc98a89795a92616ff2295"
+        }
+      ],
+      "steps": [
+        {
+          "id": "joined",
+          "op": "union",
+          "sources": [
+            "lottery",
+            "later"
+          ]
+        },
+        {
+          "id": "places",
+          "op": "grant",
+          "from": "joined",
+          "phase": "early",
+          "cap": "50",
+          "amount": "1"
+        }
+      ],
+      "perRecipient": "1"
+    }
+  ],
+  "inventory": [
+    {
+      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "capacity": "10",
+      "committed": "2"
+    }
+  ]
+}

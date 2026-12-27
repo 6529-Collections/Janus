@@ -1,0 +1,78 @@
+{
+  "janus": "2.0-wd7",
+  "id": "native-mint",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "work",
+      "kind": "nft6529",
+      "source": "Illustrative pooled class",
+      "method": "Held copies at cutoff",
+      "workId": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "classIndex": "1",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "mapping": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "recipient": "3333333333333333333333333333333333333333333333333333333333333333"
+        }
+      ],
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "serial": "1",
+          "quantity": "1"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "serial": "2",
+          "quantity": "1"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "serial": "3",
+          "quantity": "1"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "owns",
+      "op": "measure",
+      "from": "work",
+      "metric": "distinct",
+      "tokenIds": [
+        "1",
+        "2"
+      ],
+      "requireAll": true
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "owns",
+      "phase": "early",
+      "amount": "1",
+      "cap": "50"
+    }
+  ]
+}

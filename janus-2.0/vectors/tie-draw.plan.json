@@ -1,0 +1,59 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "tied",
+      "kind": "scores",
+      "source": "Synthetic measurements",
+      "method": "One observation each",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "8"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "value": "8"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "value": "8"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "pick",
+      "op": "rank",
+      "from": "tied",
+      "by": [
+        {
+          "input": "tied",
+          "direction": "desc"
+        }
+      ],
+      "tieSeed": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "top",
+      "op": "take",
+      "from": "pick",
+      "count": "1"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "top",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ]
+}

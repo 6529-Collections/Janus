@@ -1,0 +1,61 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "kind": "bindings",
+      "id": "owners",
+      "source": "Synthetic identity record",
+      "network": "1",
+      "method": "Effective after each event",
+      "evidence": "1c9c45243fdba5d692ce156fa8ecadb5c577ec9cee27949542e493f8e5e892ad",
+      "start": "0",
+      "end": "100",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "openingSubject": "unbound",
+          "changes": []
+        }
+      ]
+    },
+    {
+      "id": "balances",
+      "kind": "history",
+      "source": "Synthetic register",
+      "method": "Atomic post-event balances",
+      "start": "0",
+      "end": "100",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "opening": "10",
+          "changes": []
+        }
+      ],
+      "bindings": "owners"
+    }
+  ],
+  "steps": [
+    {
+      "id": "period",
+      "op": "time",
+      "history": "balances",
+      "metric": "duration",
+      "threshold": "1"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "period",
+      "phase": "early",
+      "cap": "100000000",
+      "quantities": "period"
+    }
+  ]
+}

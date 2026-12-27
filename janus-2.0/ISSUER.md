@@ -1,0 +1,76 @@
+# A four-ticket festival
+
+The organizer offers two tickets each to the two members with the most visits. The [plan](vectors/festival.plan.json) identifies participants by alias. The [result](vectors/festival.result.json) accounts for all four tickets. The [book](books/festival.book.json) covers this one festival. All timestamps below use seconds on a synthetic clock. The participants are fictional.
+
+## Before promising a repeat-entry benefit
+
+Publish the sequence that counts as entry, the original evidence, event second and index, and the treatment of ties, withdrawals and late signups. Freeze that choice before selection. Keep the parent and its result with the approval. Later, verify the complete ancestry and inspect the entry report. Check roster evidence separately, especially for a register supplied by a third party. A signature or login change alone does not merge subjects. Explain and evidence any successor mapping and use the same current subjects for the candidate list.
+
+## What a recipient can check
+
+At second 42 the [membership export](external/members.json) lists aliases 2, 3 and 1 in enrollment order. The [attendance file](external/attendance.csv) records 10 visits for 2, 30 for 1 and 20 for 3. The university aggregated repeat scans before creating this file. Its check-in policy counted only the first entry per day, joined replacement badges under one account and excluded scans after the cutoff. In a real publication the issuer must substantiate this policy and its execution.
+
+| Alias suffix | Recorded visits | Rank | Tickets |
+|---|---:|---:|---:|
+| 1 | 30 | 1 | 2 |
+| 3 | 20 | 2 | 2 |
+| 2 | 10 | 3 | 0 |
+
+Before ranking, each applicant privately receives the event and frozen revision, their alias, effective representative, cutoff, membership and attendance totals. The registrar fixes any omitted or misassigned scans before approval, records the correction and repeats the calculation. An applicant whose school login has closed uses a separate recovery process. The registrar holds a disputed link pending review. A replacement login by itself cannot take over an award.
+
+A zero needs evidence. [Known zero](vectors/known-zero.plan.json) keeps a row. [Unknown attendance](vectors/unknown-attendance.plan.json) leaves a member without a score and the ranking fails with `E_MISSING`. A visitor-only ranking can explicitly intersect the lists first. An issuer must announce that narrower rule in advance.
+
+## What applicants disclose
+
+The public plan for [four audiences](vectors/four-communities.plan.json) is deliberately synthetic. It illustrates why random aliases alone cannot prevent readers from linking identities in a full export. The owner of wallet ending 001f maps to alias 001f. The SSO list includes that alias. Anyone reading both tables can connect that wallet to membership even if the registrar withholds the original SSO file. The test finds 20 such links. Applying a new one-to-one label to every alias on both sides preserves all 20.
+
+Review the combined disclosure of owner rows, mappings, order, scores, prior decisions, winners, losers, route destinations and claim times. Check every book and receipt that repeats those data. Restrict access to login identifiers, recovery records and the participant lookup. Pin the lookup version to the approval and give participants a way to challenge it. A switched lookup can leave every public byte unchanged. If a link is sensitive, restrict the full replay to approved reviewers. Publishing only an invitation list lets everyone verify its distribution. Only reviewers with access to the underlying records can evaluate the ranking.
+
+## Two claims and a correction
+
+The registrar accepts the first revision at 49. Claims open at 50 and close at 100. The last valid second is 99. The decision clock governs. An application received at 99 and decided at 100 is late under these terms. Exercise at the door has its own deadline. If review is delayed, the organizer records the appeal separately.
+
+Alias 1 routes two tickets at 51. Alias 3 can route its pair to the same [destination](external/festival-2.receipt.json). The door system tracks event, accepted revision, phase and original subject. A wallet alone cannot distinguish the two awards. Routing does not establish that anyone entered the venue. Failed delivery leaves an obligation outstanding.
+
+Now take an alternative history. Alias 2 appeals after finding a badge mismatch. The registrar pauses intake at 60 and reviews an attempted route from alias 3. Assume a documented review authorizes release of the affected **unrouted** pair only. The remaining ranking puts 2 first on the waiting list. The original result stays available.
+
+| Decision accepted first | Account for the old four | Successor |
+|---|---|---|
+| 3's claim | Four routed, including the disputed pair | Hold the appeal. Zero available. |
+| Closure with release authority | Two carried for 1, two explicitly released | Reject the stale route. Reserve two for 2. |
+| Closure without release authority | Two carried, two still disputed | Zero available. Expiry alone changes nothing. |
+
+The issuer records each disposition against the closing book and journal hashes. Confirm the authority and scope of release before making that decision. A working system checks current revision, book, award and journal head in one transaction. The [executable model](tests/closeout.py) enumerates all six orders of two competing requests and closure, with and without release authority. Run `python tests/closeout.py --json` to inspect all twelve histories. This models serialized decisions in memory. It does not implement a concurrent service.
+
+In the approved branch the [successor book](books/waitlist-approved.book.json) carries two binding obligations at opening and allocates the remaining two to alias 2. At 101 a new claim window opens, ending before 200. Keep prior approval, dispute decision, old award dispositions, evidence of released quantities and closing journal in the issuer's separate acceptance record. At final close reconcile each of the four ticket units as exercised, still binding or explicitly released. Archive failed attempts and the consent for any authorized reassignment. Never credit a ticket solely because the payment or admission system has no record of it.
+
+## Why the waiting list uses a declaration
+
+The [linked calculation](vectors/waitlist-linked.plan.json) can identify the next student. Its parent awarded four tickets. A replacement book with only two committed cannot count all four as evidence for the same supply.
+
+| Proposal | Replay |
+|---|---|
+| [Retain the link but omit its parent](books/waitlist-unlinked.book.json) | `E_LINK` |
+| [Attach four original tickets against two committed](books/waitlist-gross.book.json) | `E_COMMITTED` |
+| [Commit four and award two more](books/waitlist-full.book.json) | `E_INVENTORY` |
+| [Document exclusions independently](books/waitlist-approved.book.json) | 2 committed + 2 new = 4 |
+
+In the final case, the registrar must support the exclusions outside the book. A reader can check the new arithmetic. The book cannot certify release authority or the earlier ranking. Keep those limits visible.
+
+## What a principal change means
+
+A passkey recovery alone leaves the same principal eligible. The [new membership example](books/later-membership.book.json) uses a distinct view. A conflicting mapping at the [same view](books/same-view-membership.book.json) fails. If Q merges into P after an award, keep Q as the historical winner. Hold any new exercise while succession is disputed. Verify any successor's authority under the effective policy and the approved terms. Never rewrite the parent.
+
+The [static grouping example](vectors/successor-group.plan.json) uses `groups` when attributing the earlier decision. For a later merger use [the same mapping under `successor`](vectors/later-merger.plan.json). The original two principals keep their historical wins. The new selection combines them only after checking that history. Both examples award one numbered NFT to the principal ending in `22`, so the final award alone cannot identify which policy the issuer used.
+
+## Other promises to state up front
+
+- A visitor set selects in alias order. With a 51st available visitor, [first in the file](vectors/extra-first.plan.json) and [last in the file](vectors/extra-last.plan.json) produce the same assignments. Choose a list for arrival priority or a draw for random priority.
+- [B wins the first draw](vectors/first-drawn.plan.json). A sorts first in the [later record](vectors/first-recorded.plan.json). To award serial 1 by draw order preserve evidence of the ordered selection.
+- [Two allowance rows](books/two-domains.book.json) can each award one admission even if a venue has only one physical seat. The issuer must reconcile the pool. A [single stock key](books/shared-stock.book.json) detects the shortfall.
+
+## An appeal arrives before closing
+
+Run `python tests/closeout.py --appeal` for a fictional appeal record. Alias 3 asks at second 99. The decision arrives at 100, exactly when the window closes. The journal rejects the claim. The issuer keeps both disputed tickets reserved and preserves the last accepted journal. A later appeal outcome requires separate evidence. The partial-release exercise also checks a replacement that needs two tickets. Releasing one unit leaves three committed and the replacement fails. Never backdate the decision.
+
+Before confirming an alias privately, record the event, namespace, alias revision, approval of terms, source cutoff, representative, appeal deadline and verification method. At close, bind the accepted plan, result, inventory and journal digests to a per-award quantity reconciliation. Record who authorized each release and why. Keep identifying evidence in the reviewer's restricted file. These examples illustrate issuer records outside the wire format.

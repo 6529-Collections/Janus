@@ -1,0 +1,24 @@
+{
+  "janus": "2.0-wd7",
+  "bookHash": "1c2eb39889bed6dfe6cf4c3d1afb69f94ac2b7f834fe94648a2a5f0b20fd7ed4",
+  "entries": [
+    {
+      "planHash": "9ead2bdbeeb36c49b46fb0952f1945d2a6dcbc20ca92a60119159f57bfbece62",
+      "resultHash": "b9f119ba7085c8621e8ad795410b8c8bea037c90e9f00940b4e452cd63a54503",
+      "awarded": "200"
+    }
+  ],
+  "balances": [
+    {
+      "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "right",
+        "id": "admission"
+      },
+      "capacity": "200",
+      "committed": "0",
+      "awarded": "200",
+      "remaining": "0"
+    }
+  ]
+}

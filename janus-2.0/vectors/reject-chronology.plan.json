@@ -1,0 +1,201 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "kind": "record",
+      "id": "r1",
+      "source": "Previous published allocation",
+      "method": "Synthetic entrants. Any positive award is a win.",
+      "at": "1",
+      "result": {
+        "janus": "2.0-wd7",
+        "chain": "1",
+        "planHash": "6b73451508160f5757db165ad66dabc71249e6819abcdf448fb8adc4ba6201f5",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x0000000000000000000000000000000000000001",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "1",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "1",
+          "index": "0",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002",
+            "0x0000000000000000000000000000000000000003"
+          ]
+        }
+      },
+      "resultHash": "3e206669c4e5321efe507f5429dbf9d21a8cc12f6f6af839a72d6caec8cdc91c",
+      "entered": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002",
+        "0x0000000000000000000000000000000000000003"
+      ]
+    },
+    {
+      "kind": "record",
+      "id": "r2",
+      "source": "Previous published allocation",
+      "method": "Synthetic entrants. Any positive award is a win.",
+      "at": "2",
+      "result": {
+        "janus": "2.0-wd7",
+        "chain": "1",
+        "planHash": "8a64c274680bc039eac8bf4863d9724d04682d1e44e70e87097ba099c10184e3",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x0000000000000000000000000000000000000002",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "1",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "2",
+          "index": "0",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002"
+          ]
+        }
+      },
+      "resultHash": "763cc53f531f360c44a43c2db072d37edd26a9a05e2d68d764f4001f61e04206",
+      "entered": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002"
+      ]
+    },
+    {
+      "kind": "record",
+      "id": "r3",
+      "source": "Previous published allocation",
+      "method": "Synthetic entrants. Any positive award is a win.",
+      "at": "3",
+      "result": {
+        "janus": "2.0-wd7",
+        "chain": "1",
+        "planHash": "f3a8a7ca80a02380d45c01cdae7e02b01329b2bab7bb849d0c0bda0ef4a64c5a",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x0000000000000000000000000000000000000003",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "1",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "3",
+          "index": "0",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000003"
+          ]
+        }
+      },
+      "resultHash": "4c1043deae375a394d152ce5cbcd152eb2da19e6c27d9d13f0244f6c2bf6e554",
+      "entered": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000003"
+      ]
+    },
+    {
+      "kind": "record",
+      "id": "r4",
+      "source": "Previous published allocation",
+      "method": "Synthetic entrants. Any positive award is a win.",
+      "at": "4",
+      "result": {
+        "janus": "2.0-wd7",
+        "chain": "1",
+        "planHash": "8dadd246beef0882873bb1b8ac113e43403ab8c7ef3cbe0862979f50bd6a73e3",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x0000000000000000000000000000000000000002",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "1",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "4",
+          "index": "0",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002"
+          ]
+        }
+      },
+      "resultHash": "2f1d158d1d0f1ca87b265dcc3511faf40a539b8dcdd4d6aedcd97583cbaaad55",
+      "entered": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002"
+      ]
+    },
+    {
+      "id": "candidates",
+      "kind": "list",
+      "source": "Synthetic participants",
+      "rows": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002",
+        "0x0000000000000000000000000000000000000003"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "misses",
+      "op": "participation",
+      "from": "candidates",
+      "records": [
+        "r4",
+        "r3",
+        "r2",
+        "r1"
+      ],
+      "metric": "wins"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "misses",
+      "phase": "early",
+      "cap": "50",
+      "quantities": "misses"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "sets",
+      "kind": "scores",
+      "method": "Exact integer test data",
+      "source": "Synthetic",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "8"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "value": "8"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "value": "8"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "pick",
+      "op": "draw",
+      "from": "sets",
+      "count": "3",
+      "seed": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "id": "top",
+      "op": "take",
+      "from": "pick",
+      "count": "1"
+    },
+    {
+      "id": "award",
+      "op": "grant",
+      "from": "top",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ]
+}

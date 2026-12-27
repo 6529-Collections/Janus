@@ -1,0 +1,89 @@
+{
+  "janus": "2.0-wd7",
+  "id": "example",
+  "source": "Synthetic opening register before these plans",
+  "inventory": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "erc20",
+        "contract": "0x0000000000000000000000000000000000000004",
+        "decimals": "0"
+      },
+      "capacity": "100",
+      "committed": "10"
+    }
+  ],
+  "plans": [
+    {
+      "janus": "2.0-wd7",
+      "id": "phase-a",
+      "chain": "1",
+      "unit": {
+        "kind": "erc20",
+        "contract": "0x0000000000000000000000000000000000000004",
+        "decimals": "0"
+      },
+      "inputs": [
+        {
+          "id": "payees",
+          "kind": "list",
+          "source": "Synthetic participants",
+          "rows": [
+            "0x0000000000000000000000000000000000000001"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "places",
+          "op": "grant",
+          "from": "payees",
+          "phase": "early",
+          "cap": "100",
+          "amount": "60"
+        }
+      ],
+      "budget": "100"
+    }
+  ],
+  "evidence": [
+    {
+      "janus": "2.0-wd7",
+      "id": "invite",
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "inputs": [
+        {
+          "id": "candidates",
+          "kind": "list",
+          "source": "Synthetic participants",
+          "rows": [
+            "0x0000000000000000000000000000000000000003",
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "top",
+          "op": "take",
+          "from": "candidates",
+          "count": "2"
+        },
+        {
+          "id": "places",
+          "op": "grant",
+          "from": "top",
+          "phase": "early",
+          "cap": "2",
+          "amount": "1"
+        }
+      ]
+    }
+  ]
+}

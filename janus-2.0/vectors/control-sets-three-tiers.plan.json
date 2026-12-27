@@ -1,0 +1,143 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "card-a",
+      "kind": "scores",
+      "method": "Exact integer test data",
+      "source": "Synthetic",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "1"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "value": "2"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "value": "5"
+        }
+      ]
+    },
+    {
+      "id": "card-b",
+      "kind": "scores",
+      "method": "Exact integer test data",
+      "source": "Synthetic",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "4"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "value": "2"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "value": "4"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "a1",
+      "op": "filter",
+      "from": "card-a",
+      "input": "card-a",
+      "min": "1"
+    },
+    {
+      "id": "b1",
+      "op": "filter",
+      "from": "card-b",
+      "input": "card-b",
+      "min": "1"
+    },
+    {
+      "id": "set1",
+      "op": "intersect",
+      "sources": [
+        "a1",
+        "b1"
+      ]
+    },
+    {
+      "id": "grant1",
+      "op": "grant",
+      "from": "set1",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    },
+    {
+      "id": "a2",
+      "op": "filter",
+      "from": "card-a",
+      "input": "card-a",
+      "min": "2"
+    },
+    {
+      "id": "b2",
+      "op": "filter",
+      "from": "card-b",
+      "input": "card-b",
+      "min": "2"
+    },
+    {
+      "id": "set2",
+      "op": "intersect",
+      "sources": [
+        "a2",
+        "b2"
+      ]
+    },
+    {
+      "id": "grant2",
+      "op": "grant",
+      "from": "set2",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    },
+    {
+      "id": "a3",
+      "op": "filter",
+      "from": "card-a",
+      "input": "card-a",
+      "min": "3"
+    },
+    {
+      "id": "b3",
+      "op": "filter",
+      "from": "card-b",
+      "input": "card-b",
+      "min": "3"
+    },
+    {
+      "id": "set3",
+      "op": "intersect",
+      "sources": [
+        "a3",
+        "b3"
+      ]
+    },
+    {
+      "id": "grant3",
+      "op": "grant",
+      "from": "set3",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ]
+}

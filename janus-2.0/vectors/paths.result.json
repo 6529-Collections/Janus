@@ -1,0 +1,38 @@
+{
+  "janus": "2.0-wd7",
+  "chain": "1",
+  "planHash": "86ace06375d93ff7bf94a2f25193d78f1602a48fc274ea5bcdf061fef4f6cee8",
+  "allocations": [
+    {
+      "phase": "early",
+      "recipient": "0x0000000000000000000000000000000000000001",
+      "amount": "1"
+    }
+  ],
+  "grants": [
+    {
+      "id": "places",
+      "awarded": "1",
+      "unused": "49"
+    }
+  ],
+  "matches": [
+    {
+      "id": "seats",
+      "rows": [
+        {
+          "group": "a",
+          "recipient": "0x0000000000000000000000000000000000000001"
+        },
+        {
+          "group": "b",
+          "recipient": "0x0000000000000000000000000000000000000003"
+        },
+        {
+          "group": "c",
+          "recipient": "0x0000000000000000000000000000000000000002"
+        }
+      ]
+    }
+  ]
+}

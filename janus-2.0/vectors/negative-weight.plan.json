@@ -1,0 +1,63 @@
+{
+  "janus": "2.0-wd7",
+  "id": "native-mint",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "nic",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "nic",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "-1"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "weight",
+      "op": "calc",
+      "fn": "add",
+      "args": [
+        {
+          "input": "nic"
+        },
+        {
+          "constant": "2"
+        }
+      ],
+      "from": "nic"
+    },
+    {
+      "id": "pick",
+      "op": "draw",
+      "weights": "nic",
+      "seed": "1111111111111111111111111111111111111111111111111111111111111111",
+      "count": "1",
+      "from": "nic"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "pick",
+      "phase": "early",
+      "amount": "1",
+      "cap": "1"
+    }
+  ]
+}

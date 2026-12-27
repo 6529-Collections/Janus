@@ -1,0 +1,50 @@
+{
+  "janus": "2.0-wd7",
+  "id": "native-mint",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "tdh",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "tdh",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "27000000"
+        },
+        {
+          "address": "2222222222222222222222222222222222222222222222222222222222222222",
+          "value": "27000000"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "27000000"
+        }
+      ],
+      "tdhDay": "none"
+    }
+  ],
+  "steps": [
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "tdh",
+      "phase": "early",
+      "amount": "1",
+      "cap": "50"
+    }
+  ]
+}

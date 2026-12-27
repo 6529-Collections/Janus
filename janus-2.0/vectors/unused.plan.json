@@ -1,0 +1,43 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "native",
+    "decimals": "18"
+  },
+  "inputs": [
+    {
+      "id": "weights",
+      "kind": "scores",
+      "source": "Synthetic measurements",
+      "method": "One observation each",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "98"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "value": "1"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "split",
+      "op": "split",
+      "from": "weights",
+      "cap": "100",
+      "phase": "early",
+      "weights": "weights"
+    }
+  ],
+  "budget": "100",
+  "perRecipient": "30"
+}

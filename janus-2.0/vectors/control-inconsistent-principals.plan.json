@@ -1,0 +1,90 @@
+{
+  "janus": "2.0-wd7",
+  "id": "native-mint",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "coins",
+      "kind": "coin6529",
+      "source": "Illustrative holder snapshot",
+      "method": "Positive wallet balances, one binding each",
+      "assetId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "decimals": "2",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "mapping": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ],
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "value": "100000"
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "kind": "nft6529",
+      "source": "Illustrative pooled class",
+      "method": "Held copies at cutoff",
+      "workId": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "classIndex": "1",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "mapping": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "recipient": "2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      ],
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "serial": "0",
+          "quantity": "1"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "copies",
+      "op": "measure",
+      "from": "work",
+      "metric": "copies"
+    },
+    {
+      "id": "combined",
+      "op": "union",
+      "sources": [
+        "coins",
+        "copies"
+      ]
+    },
+    {
+      "id": "award",
+      "op": "grant",
+      "from": "combined",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ]
+}

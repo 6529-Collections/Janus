@@ -1,0 +1,44 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "list",
+      "kind": "list",
+      "source": "Synthetic participants",
+      "rows": [
+        "0x0000000000000000000000000000000000000001"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "list",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    },
+    {
+      "id": "left",
+      "op": "account",
+      "from": "list",
+      "metric": "remaining"
+    },
+    {
+      "id": "rest",
+      "op": "grant",
+      "from": "list",
+      "phase": "early",
+      "cap": "50",
+      "quantities": "left"
+    }
+  ],
+  "budget": "3"
+}

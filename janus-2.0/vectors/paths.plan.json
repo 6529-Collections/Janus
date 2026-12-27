@@ -1,0 +1,72 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "kind": "list",
+      "id": "a",
+      "source": "Synthetic",
+      "rows": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002"
+      ]
+    },
+    {
+      "kind": "list",
+      "id": "b",
+      "source": "Synthetic",
+      "rows": [
+        "0x0000000000000000000000000000000000000002",
+        "0x0000000000000000000000000000000000000003"
+      ]
+    },
+    {
+      "kind": "list",
+      "id": "c",
+      "source": "Synthetic",
+      "rows": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "seats",
+      "op": "match",
+      "groups": [
+        {
+          "input": "a",
+          "seats": "1"
+        },
+        {
+          "input": "b",
+          "seats": "1"
+        },
+        {
+          "input": "c",
+          "seats": "1"
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "op": "take",
+      "count": "1",
+      "from": "seats"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "first",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ]
+}

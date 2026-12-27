@@ -1,0 +1,89 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "past",
+      "kind": "record",
+      "source": "Round 1",
+      "method": "Eligible before ranking",
+      "at": "5",
+      "result": {
+        "janus": "2.0-wd7",
+        "chain": "1",
+        "planHash": "a42255e69094aee6499b35da5a5bcdd39f9d0119cb73cc25649ee647d9d21e80",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x1111111111111111111111111111111111111111",
+            "amount": "1"
+          },
+          {
+            "phase": "early",
+            "recipient": "0x2222222222222222222222222222222222222222",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "2",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "5",
+          "index": "0",
+          "entered": [
+            "0x1111111111111111111111111111111111111111",
+            "0x2222222222222222222222222222222222222222",
+            "0x3333333333333333333333333333333333333333"
+          ]
+        }
+      },
+      "resultHash": "fa9e2bfeeeb5969ffb5ac50a56ab21ff66d1a582ef98794fbe5f0844237d33ae",
+      "entered": [
+        "0x1111111111111111111111111111111111111111",
+        "0x2222222222222222222222222222222222222222",
+        "0x3333333333333333333333333333333333333333",
+        "0x5555555555555555555555555555555555555555"
+      ]
+    },
+    {
+      "id": "candidates",
+      "kind": "set",
+      "source": "Five applicants",
+      "rows": [
+        "0x1111111111111111111111111111111111111111",
+        "0x2222222222222222222222222222222222222222",
+        "0x3333333333333333333333333333333333333333",
+        "0x4444444444444444444444444444444444444444",
+        "0x5555555555555555555555555555555555555555"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "losses",
+      "op": "participation",
+      "metric": "losses",
+      "records": [
+        "past"
+      ],
+      "from": "candidates"
+    },
+    {
+      "id": "give",
+      "op": "grant",
+      "phase": "next",
+      "quantities": "losses",
+      "cap": "5",
+      "from": "candidates"
+    }
+  ]
+}

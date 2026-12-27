@@ -1,0 +1,308 @@
+{
+  "janus": "2.0-wd7",
+  "id": "native-mint",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "coins",
+      "kind": "coin6529",
+      "source": "Illustrative holder snapshot",
+      "method": "Positive wallet balances, one binding each",
+      "assetId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "decimals": "2",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "mapping": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "recipient": "2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      ],
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "value": "100000"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "value": "100001"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "value": "99999"
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "kind": "nft6529",
+      "source": "Illustrative pooled class",
+      "method": "Held copies at cutoff",
+      "workId": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "classIndex": "1",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "mapping": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "recipient": "2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      ],
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "serial": "0",
+          "quantity": "1"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "serial": "0",
+          "quantity": "2"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "serial": "0",
+          "quantity": "3"
+        }
+      ]
+    },
+    {
+      "id": "tdh",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "tdh",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "27000000"
+        },
+        {
+          "address": "2222222222222222222222222222222222222222222222222222222222222222",
+          "value": "27000000"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "27000000"
+        }
+      ],
+      "tdhDay": "48"
+    },
+    {
+      "id": "nic",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "nic",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "5"
+        },
+        {
+          "address": "2222222222222222222222222222222222222222222222222222222222222222",
+          "value": "0"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "-8"
+        }
+      ]
+    },
+    {
+      "id": "rep",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "rep",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "110"
+        },
+        {
+          "address": "2222222222222222222222222222222222222222222222222222222222222222",
+          "value": "-5"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "17"
+        }
+      ]
+    },
+    {
+      "id": "category-rep",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "category-rep",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "7"
+        },
+        {
+          "address": "2222222222222222222222222222222222222222222222222222222222222222",
+          "value": "6"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "-3"
+        }
+      ],
+      "category": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    {
+      "id": "level",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "level",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "101"
+        },
+        {
+          "address": "2222222222222222222222222222222222222222222222222222222222222222",
+          "value": "101"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "101"
+        }
+      ],
+      "tdhDay": "48"
+    }
+  ],
+  "steps": [
+    {
+      "id": "copies",
+      "op": "measure",
+      "from": "work",
+      "metric": "copies"
+    },
+    {
+      "id": "rich",
+      "op": "filter",
+      "from": "coins",
+      "input": "coins",
+      "min": "100000"
+    },
+    {
+      "id": "both",
+      "op": "intersect",
+      "sources": [
+        "copies",
+        "rich"
+      ]
+    },
+    {
+      "id": "known",
+      "op": "filter",
+      "from": "both",
+      "input": "nic",
+      "min": "0"
+    },
+    {
+      "id": "veterans",
+      "op": "filter",
+      "from": "known",
+      "input": "level",
+      "min": "101"
+    },
+    {
+      "id": "active",
+      "op": "filter",
+      "from": "veterans",
+      "input": "rep",
+      "min": "-10"
+    },
+    {
+      "id": "leaders",
+      "op": "rank",
+      "from": "active",
+      "by": [
+        {
+          "input": "tdh",
+          "direction": "desc"
+        },
+        {
+          "input": "category-rep",
+          "direction": "desc"
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "op": "take",
+      "from": "leaders",
+      "count": "1"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "first",
+      "phase": "early",
+      "amount": "1",
+      "cap": "1"
+    }
+  ]
+}

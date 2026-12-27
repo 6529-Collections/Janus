@@ -1,0 +1,541 @@
+import json
+from copy import deepcopy
+from pathlib import Path
+
+base = Path(__file__).resolve().parent / "schema"
+
+
+def write(n, x):
+    (base / (n + ".schema.json")).write_text(
+        json.dumps(x, indent=2) + "\n", encoding="utf8", newline="\n"
+    )
+
+
+def obj(opt=(), **p):
+    return {
+        "type": "object",
+        "properties": p,
+        "required": [k for k in p if k not in opt],
+        "additionalProperties": False,
+    }
+
+
+def arr(item, empty=False):
+    return {"type": "array", "items": item, **({} if empty else {"minItems": 1})}
+
+
+def ref(k):
+    return {"$ref": "#/$defs/" + k}
+
+
+def const(x):
+    return {"const": x}
+
+
+def anyof(*x):
+    return {"oneOf": list(x)}
+
+
+def pat(p):
+    return {"type": "string", "pattern": "^(?:" + p + ")(?![\\s\\S])"}
+
+
+def enum(*s):
+    return {"enum": s}
+
+
+def doc(title, defs, root):
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md 6529CHAIN.md and EXTERNAL.md.",
+        "title": title,
+        "$defs": defs,
+        **root,
+    }
+
+
+defs = {
+    "id": pat("[a-z][a-z0-9_-]{0,63}"),
+    "uint": pat("0|[1-9][0-9]{0,77}"),
+    "positive": pat("[1-9][0-9]{0,77}"),
+    "signed": pat("0|-?[1-9][0-9]{0,77}"),
+    "evm": pat("0x(?!0{40})[0-9a-f]{40}"),
+    "principal": pat("(?!0{64})[0-9a-f]{64}"),
+    "network": pat("6529:[0-9a-f]{64}"),
+    "digest": pat("[0-9a-f]{64}"),
+    "text": {"type": "string", "minLength": 1},
+    "decimals": pat("0|[1-9][0-9]?|1[0-9]{2}|2[0-4][0-9]|25[0-5]"),
+}
+i, u, p, s, e, a, h, t, d = [
+    ref(x)
+    for x in [
+        "id",
+        "uint",
+        "positive",
+        "signed",
+        "evm",
+        "address",
+        "digest",
+        "text",
+        "decimals",
+    ]
+]
+defs.update(
+    address=anyof(e, ref("principal"), pat("x:(?!0{64})[0-9a-f]{64}")),
+    chain=anyof(p, ref("network"), pat("external:(?!0{64})[0-9a-f]{64}")),
+    snapshot=obj(chain=p, number=u, hash=pat("0x[0-9a-f]{64}")),
+    state=obj(chain=ref("network"), height=u, root=h, at=const("finalized"), rules=t),
+    mapping=arr(obj(address=a, recipient=a), True),
+)
+native = obj(kind=const("native"), decimals=d)
+erc20 = obj(kind=const("erc20"), contract=e, decimals=d)
+coin = obj(kind=const("coin6529"), assetId=h, decimals=d)
+defs.update(
+    currency=anyof(native, erc20),
+    unit=anyof(
+        obj(kind=const("spot"), id=i),
+        obj(kind=const("right"), id=i),
+        ref("currency"),
+        obj(kind=const("erc1155"), contract=e, tokenId=u),
+        obj(kind=const("erc721"), contract=e, tokenId=u),
+        coin,
+        obj(kind=const("nft6529"), workId=h, classIndex=p, serial=u),
+    ),
+)
+
+
+def inp(k, row, required=(), **props):
+    fields = {
+        "id": i,
+        "kind": const(k),
+        "source": t,
+        "method": t,
+        "rows": arr(row, True),
+        "mapping": ref("mapping"),
+    }
+    if k.endswith("6529"):
+        fields["state"] = ref("state")
+    else:
+        fields["snapshot"] = ref("snapshot")
+        if k in ("scores", "list", "set"):
+            declared = obj(
+                kind=enum("csv", "sso", "register"),
+                chain=ref("chain"),
+                at=u,
+                evidence=h,
+            )
+            fields["snapshot"] = anyof(ref("snapshot"), declared)
+    if k in ("balances", "coin6529"):
+        fields["walletMin"] = u
+    return obj(
+        {"method", "snapshot", "mapping", "walletMin"} - set(required),
+        **fields,
+        **props,
+    )
+
+
+hold = obj(address=a, tokenId=u, quantity=p)
+val = obj(address=a, value=p)
+metric = {
+    "type": "object",
+    "properties": {
+        "metric": enum("tdh", "nic", "rep", "category-rep", "level"),
+        "category": h,
+        "tdhDay": anyof(u, const("none")),
+    },
+}
+mi = inp(
+    "metric6529",
+    obj(address=a, value=s),
+    ["method", "category"],
+    **metric["properties"],
+)
+mi["required"].remove("category")
+mi["required"].remove("tdhDay")
+mi["allOf"] = [
+    {
+        "if": {"properties": {"metric": enum("tdh", "level")}},
+        "then": {"required": ["tdhDay"]},
+        "else": {"not": {"required": ["tdhDay"]}},
+    }
+]
+mi["if"] = {"properties": {"metric": const("category-rep")}}
+mi["then"] = {"required": ["category"]}
+mi["else"] = {"not": {"required": ["category"]}}
+defs["input"] = anyof(
+    inp("set", a),
+    inp("list", a),
+    inp("groups", obj(address=a, representative=a), ["method"]),
+    inp("scores", obj(address=a, value=u), ["method"]),
+    inp("balances", val, ["snapshot"], asset=ref("currency")),
+    inp(
+        "holdings",
+        hold,
+        ["snapshot"],
+        asset=obj(kind=enum("erc721", "erc1155"), contract=e),
+    ),
+    mi,
+    inp("coin6529", val, ["method"], assetId=h, decimals=d),
+    inp(
+        "nft6529",
+        obj(address=a, serial=u, quantity=p),
+        ["method"],
+        workId=h,
+        classIndex=p,
+    ),
+)
+
+
+def step(name, opt=(), **props):
+    return obj(
+        opt,
+        id=i,
+        op=const(name),
+        **{"from": i} if name not in ("union", "intersect") else {},
+        **props,
+    )
+
+
+ops = [
+    step(
+        "measure",
+        ["tokenIds", "requireAll"],
+        metric=enum("copies", "distinct", "sets"),
+        tokenIds=arr(u),
+        requireAll={"type": "boolean"},
+    ),
+    step("filter", ["max"], input=i, min=s, max=s),
+    step(
+        "rank",
+        ["tieSeed"],
+        tieSeed=h,
+        by=arr(obj(input=i, direction=enum("asc", "desc"))),
+    ),
+    step("union", sources=arr(i)),
+    step("intersect", sources=arr(i)),
+    step("exclude", remove=arr(i)),
+    step("grant", ["rounds"], phase=i, amount=p, cap=u, rounds={"type": "boolean"}),
+    step("split", phase=i, weights=i, cap=u),
+]
+for mode in ["take", "draw"]:
+    for attr, x in [("count", u), ("bps", pat("0|[1-9][0-9]{0,3}|10000"))]:
+        ops.append(
+            step(
+                mode,
+                ["weights"],
+                **{attr: x},
+                **({"seed": h, "weights": i} if mode == "draw" else {}),
+            )
+        )
+version = const("2.0-wd7")
+matchlog = obj(id=i, rows=arr(obj(group=i, recipient=a), True))
+success = obj(
+    ["matches", "deliveries", "decision"],
+    decision=obj(at=u,index=u,entered=arr(a,True)),
+    janus=version,
+    chain=ref("chain"),
+    planHash=h,
+    allocations=arr(obj(phase=i, recipient=a, amount=p), True),
+    grants=arr(obj(id=i, awarded=u, unused=u)),
+    matches=arr(matchlog),
+    deliveries=arr(obj(subject=a, wallet=e), True),
+)
+defs["success"] = success
+subject = anyof(a, const("unbound"))
+defs["input"]["oneOf"].append(
+    obj(
+        id=i,
+        kind=const("bindings"),
+        source=t,
+        method=t,
+        network=anyof(p, ref("network")),
+        evidence=h,
+        start=u,
+        end=u,
+        rows=arr(
+            obj(
+                address=e,
+                openingSubject=subject,
+                changes=arr(obj(at=u, index=u, subject=subject), True),
+            ),
+            True,
+        ),
+    )
+)
+defs["input"]["oneOf"].extend(
+    [
+        obj(
+            ["bindings", "index"],
+            id=i,
+            kind=const("record"),
+            bindings=i,
+            index=u,
+            source=t,
+            method=t,
+            at=u,
+            entered=arr(a, True),
+            resultHash=h,
+            result=ref("success"),
+        ),
+        obj(
+            ["bindings","network"],
+            network=ref("chain"),
+            id=i,
+            kind=const("history"),
+            bindings=i,
+            source=t,
+            method=t,
+            start=u,
+            end=u,
+            rows=arr(
+                obj(
+                    address=a, opening=u, changes=arr(obj(at=u, index=u, value=u), True)
+                ),
+                True,
+            ),
+        ),
+    ]
+)
+arg = anyof(obj(constant=s), obj(["missing"], input=i, missing=const("zero")))
+ops.extend(
+    [
+        step(
+            "calc",
+            fn=enum(
+                "add", "sub", "mul", "div", "min", "max", "sqrt", "percentile", "clamp"
+            ),
+            args=arr(arg),
+        ),
+        obj(id=i, op=const("breadth"), sources=arr(i)),
+        obj(id=i, op=const("portfolio"), sources=arr(i), policy=t),
+        obj(id=i, op=const("time"), history=i, metric=enum("min", "max", "average")),
+        obj(
+            id=i,
+            op=const("time"),
+            history=i,
+            metric=enum("duration", "continuous"),
+            threshold=p,
+        ),
+        step("participation", records=arr(i), metric=enum("wins", "entries", "losses")),
+        step("account", metric=enum("awarded", "remaining", "room")),
+        step("take", remaining=const(True)),
+        step(
+            "grant",
+            ["rounds"],
+            phase=i,
+            quantities=i,
+            cap=u,
+            rounds={"type": "boolean"},
+        ),
+        obj(id=i, op=const("match"), groups=arr(obj(input=i, seats=u))),
+    ]
+)
+defs["step"] = anyof(*ops)
+write(
+    "plan",
+    doc(
+        "Janus WD7 plan",
+        defs,
+        obj(
+            ["groups", "budget", "perRecipient", "delivery", "claim","decision","successor"],
+            decision=obj(at=u,index=u,population=i), successor=i,
+            janus=version,
+            id=i,
+            chain=ref("chain"),
+            unit=ref("unit"),
+            claim=obj(chain=ref("chain"), opens=u, until=p, method=t),
+            budget=u,
+            perRecipient=u,
+            groups=i,
+            delivery=arr(obj(subject=a, wallet=e), True),
+            inputs=arr(ref("input")),
+            steps=arr(ref("step")),
+        ),
+    ),
+)
+codes = [
+    "JSON",
+    "VERSION",
+    "SCHEMA",
+    "ID",
+    "REF",
+    "DUPLICATE",
+    "MAP",
+    "BINDING",
+    "TIMELINE",
+    "GROUP",
+    "RECORD",
+    "PORTFOLIO",
+    "OVERFLOW",
+    "MISSING",
+    "WEIGHT",
+    "DOMAIN",
+    "CAP",
+    "BUDGET",
+    "LIMIT",
+    "DELIVERY",
+]
+res = anyof(ref("success"), obj(error=enum(*["E_" + x for x in codes])))
+write(
+    "result",
+    doc(
+        "Janus WD7 result",
+        {
+            k: defs[k]
+            for k in [
+                "id",
+                "address",
+                "evm",
+                "principal",
+                "uint",
+                "positive",
+                "digest",
+                "success",
+                "chain",
+                "network",
+            ]
+        },
+        res,
+    ),
+)
+# Validate the inventory envelope separately from the constituent plans.
+stock_defs = deepcopy(defs)
+stock_defs["positive"] = pat("[1-9][0-9]*")
+stock_defs["uint"] = pat("0|[1-9][0-9]*")
+item = obj(chain=ref("chain"), unit=ref("unit"), capacity=u, committed=u)
+book = obj(
+    janus=version,
+    id=i,
+    source=t,
+    inventory=arr(item),
+    plans=arr({"type": "object"}),
+    evidence=arr({"type": "object"}, True),
+)
+write(
+    "book",
+    doc(
+        "Janus WD7 book envelope",
+        {
+            k: stock_defs[k]
+            for k in (
+                "text",
+                "id",
+                "uint",
+                "positive",
+                "evm",
+                "chain",
+                "network",
+                "decimals",
+                "digest",
+                "currency",
+                "unit",
+            )
+        },
+        book,
+    ),
+)
+balance = obj(
+    chain=ref("chain"),
+    unit=ref("unit"),
+    capacity=u,
+    committed=u,
+    awarded=u,
+    remaining=u,
+)
+entry = obj(planHash=h, resultHash=h, awarded=u)
+book_result = anyof(
+    obj(janus=version, bookHash=h, entries=arr(entry), balances=arr(balance)),
+    obj(
+        error=enum(
+            *[
+                "E_" + k
+                for k in [
+                    "JSON",
+                    "VERSION",
+                    "SCHEMA",
+                    "STOCK",
+                    "DUPLICATE",
+                    "ASSET",
+                    "PLAN",
+                    "LINK",
+                    "BINDING",
+                    "RECORD",
+                    "COMMITTED",
+                    "UNLISTED",
+                    "INVENTORY",
+                    "PREFIX",
+                ]
+            ]
+        )
+    ),
+)
+write(
+    "book-result",
+    doc(
+        "Janus WD7 inventory receipt",
+        {
+            k: defs[k]
+            for k in (
+                "id",
+                "uint",
+                "positive",
+                "evm",
+                "chain",
+                "network",
+                "decimals",
+                "digest",
+                "currency",
+                "unit",
+            )
+        },
+        book_result,
+    ),
+)
+claim_fields = {"phase": i, "subject": a, "address": a, "at": u, "evidence": h}
+pins = {"janus": version, "planHash": h, "resultHash": h}
+common = {
+    k: defs[k]
+    for k in ("id", "uint", "positive", "evm", "principal", "address", "digest")
+}
+write(
+    "journal",
+    doc(
+        "Janus WD7 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
+    ),
+)
+
+
+def err(*more):
+    return obj(error=enum(*["E_" + k for k in [*codes, *more]]))
+
+
+write(
+    "claim-result",
+    doc(
+        "Janus WD7 claim receipt",
+        common,
+        anyof(
+            obj(
+                **pins,
+                journalHash=h,
+                routes=arr(obj(**claim_fields, amount=p), True),
+                unclaimed=arr(obj(phase=i, recipient=a, amount=p), True),
+            ),
+            err("LINK", "CLAIM", "PREFIX"),
+        ),
+    ),
+)
+write(
+    "import",
+    doc(
+        "Janus WD7 CSV import",
+        common,
+        anyof(
+            obj(
+                evidence=h,
+                rows={"anyOf": [arr(a, True), arr(obj(address=a, value=u), True)]},
+            ),
+            err("CSV", "EVIDENCE"),
+        ),
+    ),
+)

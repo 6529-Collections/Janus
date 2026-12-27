@@ -1,0 +1,33 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "erc1155",
+    "contract": "0x4444444444444444444444444444444444444444",
+    "tokenId": "0"
+  },
+  "inputs": [
+    {
+      "id": "people",
+      "kind": "list",
+      "source": "Direct invitations",
+      "rows": [
+        "0x3333333333333333333333333333333333333333",
+        "0x2222222222222222222222222222222222222222",
+        "0x1111111111111111111111111111111111111111"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "people",
+      "phase": "early",
+      "amount": "1",
+      "cap": "50"
+    }
+  ],
+  "budget": "3"
+}

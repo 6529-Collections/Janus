@@ -1,0 +1,61 @@
+{
+  "janus": "2.0-wd7",
+  "id": "example",
+  "source": "Synthetic opening register before these plans",
+  "inventory": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "erc20",
+        "contract": "0x0000000000000000000000000000000000000004",
+        "decimals": "0"
+      },
+      "capacity": "100",
+      "committed": "10"
+    },
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "erc20",
+        "contract": "0x0000000000000000000000000000000000000004",
+        "decimals": "0"
+      },
+      "capacity": "50",
+      "committed": "0"
+    }
+  ],
+  "plans": [
+    {
+      "janus": "2.0-wd7",
+      "id": "phase-a",
+      "chain": "1",
+      "unit": {
+        "kind": "erc20",
+        "contract": "0x0000000000000000000000000000000000000004",
+        "decimals": "0"
+      },
+      "inputs": [
+        {
+          "id": "payees",
+          "kind": "list",
+          "source": "Synthetic participants",
+          "rows": [
+            "0x0000000000000000000000000000000000000001"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "places",
+          "op": "grant",
+          "from": "payees",
+          "phase": "early",
+          "cap": "100",
+          "amount": "60"
+        }
+      ],
+      "budget": "100"
+    }
+  ],
+  "evidence": []
+}

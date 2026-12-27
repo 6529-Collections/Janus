@@ -1,0 +1,75 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "erc20",
+    "contract": "0x0000000000000000000000000000000000000004",
+    "decimals": "0"
+  },
+  "inputs": [
+    {
+      "kind": "record",
+      "id": "winners",
+      "source": "Previous published allocation",
+      "method": "Synthetic entrants. Any positive award is a win.",
+      "at": "10",
+      "result": {
+        "janus": "2.0-wd7",
+        "chain": "1",
+        "planHash": "44ba1bc1e4d7814a0a1640732d57479aa1a21ad1e7a0d6d00a5ea3b4a25e8594",
+        "allocations": [
+          {
+            "phase": "draw",
+            "recipient": "0x0000000000000000000000000000000000000002",
+            "amount": "1"
+          },
+          {
+            "phase": "early",
+            "recipient": "0x0000000000000000000000000000000000000001",
+            "amount": "1"
+          },
+          {
+            "phase": "early",
+            "recipient": "0x0000000000000000000000000000000000000002",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "2",
+            "unused": "0"
+          },
+          {
+            "id": "bonus",
+            "awarded": "1",
+            "unused": "0"
+          }
+        ]
+      },
+      "resultHash": "4b60aace97fd53c548a7f6065c5478828da33b81184601ceb45fd3a456432249",
+      "entered": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "top",
+      "op": "take",
+      "count": "1",
+      "from": "winners"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "top",
+      "phase": "early",
+      "cap": "2000",
+      "amount": "1000"
+    }
+  ],
+  "budget": "2000"
+}

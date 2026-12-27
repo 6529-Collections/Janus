@@ -1,0 +1,94 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "ownership",
+      "kind": "history",
+      "source": "Synthetic ledger",
+      "method": "Post-event quantity in seconds since epoch",
+      "start": "0",
+      "end": "100",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "opening": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "changes": [
+            {
+              "at": "60",
+              "index": "0",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "opening": "1",
+          "changes": [
+            {
+              "at": "60",
+              "index": "0",
+              "value": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "groups",
+      "id": "accounts",
+      "source": "Synthetic",
+      "method": "Same identity",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "representative": "0x0000000000000000000000000000000000000001"
+        }
+      ]
+    },
+    {
+      "kind": "list",
+      "id": "one",
+      "source": "Synthetic",
+      "rows": [
+        "0x0000000000000000000000000000000000000001"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "check",
+      "op": "time",
+      "history": "ownership",
+      "metric": "min"
+    },
+    {
+      "op": "calc",
+      "id": "oops",
+      "fn": "div",
+      "args": [
+        {
+          "constant": "1"
+        },
+        {
+          "constant": "0"
+        }
+      ],
+      "from": "one"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "one",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ],
+  "groups": "accounts"
+}

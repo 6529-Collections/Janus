@@ -1,0 +1,72 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "ownership",
+      "kind": "history",
+      "source": "Synthetic ledger",
+      "method": "Post-event quantity in seconds since epoch",
+      "start": "0",
+      "end": "100",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "opening": "1",
+          "changes": [
+            {
+              "at": "60",
+              "index": "0",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "opening": "0",
+          "changes": [
+            {
+              "at": "60",
+              "index": "1",
+              "value": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "groups",
+      "id": "accounts",
+      "source": "Synthetic",
+      "method": "Same identity",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "representative": "0x0000000000000000000000000000000000000001"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "value",
+      "op": "time",
+      "history": "ownership",
+      "metric": "min"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "value",
+      "phase": "early",
+      "cap": "50",
+      "quantities": "value"
+    }
+  ],
+  "groups": "accounts"
+}

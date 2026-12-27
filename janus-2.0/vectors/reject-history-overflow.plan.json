@@ -1,0 +1,71 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "kind": "bindings",
+      "id": "owners",
+      "source": "Synthetic identity record",
+      "network": "1",
+      "method": "Effective after each event",
+      "evidence": "509f52962973ef6a6a6e69dc919ddf358e4e168bb4a8b94504f99ce6ed9bb091",
+      "start": "0",
+      "end": "100",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "openingSubject": "1111111111111111111111111111111111111111111111111111111111111111",
+          "changes": []
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "openingSubject": "1111111111111111111111111111111111111111111111111111111111111111",
+          "changes": []
+        }
+      ]
+    },
+    {
+      "id": "balances",
+      "kind": "history",
+      "source": "Synthetic register",
+      "method": "Atomic post-event balances",
+      "start": "0",
+      "end": "100",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "opening": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "changes": []
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "opening": "1",
+          "changes": []
+        }
+      ],
+      "bindings": "owners"
+    }
+  ],
+  "steps": [
+    {
+      "id": "period",
+      "op": "time",
+      "history": "balances",
+      "metric": "duration",
+      "threshold": "1"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "period",
+      "phase": "early",
+      "cap": "100000000",
+      "quantities": "period"
+    }
+  ]
+}

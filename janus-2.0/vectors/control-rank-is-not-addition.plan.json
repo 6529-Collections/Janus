@@ -1,0 +1,74 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "tdh",
+      "kind": "scores",
+      "method": "Exact integer test data",
+      "source": "Synthetic",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "10000"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "value": "9000"
+        }
+      ]
+    },
+    {
+      "id": "art-rep",
+      "kind": "scores",
+      "method": "Exact integer test data",
+      "source": "Synthetic",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "0"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "value": "200"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "ordered",
+      "op": "rank",
+      "from": "tdh",
+      "by": [
+        {
+          "input": "tdh",
+          "direction": "desc"
+        },
+        {
+          "input": "art-rep",
+          "direction": "desc"
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "op": "take",
+      "from": "ordered",
+      "count": "1"
+    },
+    {
+      "id": "award",
+      "op": "grant",
+      "from": "top",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ]
+}

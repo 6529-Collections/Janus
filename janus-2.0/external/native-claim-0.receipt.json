@@ -1,0 +1,19 @@
+{
+  "janus": "2.0-wd7",
+  "planHash": "d6748792ba4ac0bf5860934e8ef83f413709a7029b5d3fa18aa28a4f5075c4f3",
+  "resultHash": "aedbb5a5566c696ef2cf27b34bff4e3ffe3e9760deb72c43eb06bcd0ea8d6f9b",
+  "journalHash": "aa778a48d53dce613ac1ba1b8c1793f5e138614024660571ac9846b0eae75882",
+  "routes": [],
+  "unclaimed": [
+    {
+      "phase": "early",
+      "recipient": "x:0000000000000000000000000000000000000000000000000000000000000001",
+      "amount": "2"
+    },
+    {
+      "phase": "early",
+      "recipient": "x:0000000000000000000000000000000000000000000000000000000000000003",
+      "amount": "2"
+    }
+  ]
+}

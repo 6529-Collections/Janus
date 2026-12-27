@@ -1,0 +1,103 @@
+{
+  "janus": "2.0-wd7",
+  "id": "native-mint",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "coins",
+      "kind": "coin6529",
+      "source": "Illustrative holder snapshot",
+      "method": "Positive wallet balances, one binding each",
+      "assetId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "decimals": "2",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "mapping": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "recipient": "3333333333333333333333333333333333333333333333333333333333333333"
+        }
+      ],
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "value": "60000"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "value": "40000"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "value": "99999"
+        }
+      ]
+    },
+    {
+      "id": "nic",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "nic",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "5"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "-1"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "enough",
+      "op": "filter",
+      "from": "coins",
+      "input": "coins",
+      "min": "100000"
+    },
+    {
+      "id": "checked",
+      "op": "filter",
+      "from": "enough",
+      "input": "nic",
+      "min": "5",
+      "max": "5"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "checked",
+      "phase": "early",
+      "amount": "1",
+      "cap": "1"
+    }
+  ]
+}

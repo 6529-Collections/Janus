@@ -1,0 +1,75 @@
+{
+  "janus": "2.0-wd7",
+  "id": "native-mint",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "coin6529",
+    "assetId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "decimals": "2"
+  },
+  "inputs": [
+    {
+      "id": "work",
+      "kind": "nft6529",
+      "source": "Illustrative pooled class",
+      "method": "Held copies at cutoff",
+      "workId": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "classIndex": "1",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "mapping": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "recipient": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "recipient": "3333333333333333333333333333333333333333333333333333333333333333"
+        }
+      ],
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "serial": "7",
+          "quantity": "1"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "serial": "0",
+          "quantity": "2"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "serial": "0",
+          "quantity": "3"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "copies",
+      "op": "measure",
+      "from": "work",
+      "metric": "copies"
+    },
+    {
+      "id": "reward",
+      "op": "split",
+      "from": "copies",
+      "phase": "early",
+      "weights": "copies",
+      "cap": "60"
+    }
+  ],
+  "budget": "60"
+}

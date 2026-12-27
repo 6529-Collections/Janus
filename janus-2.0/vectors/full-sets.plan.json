@@ -1,0 +1,96 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "nft",
+      "kind": "holdings",
+      "asset": {
+        "kind": "erc1155",
+        "contract": "0x4444444444444444444444444444444444444444"
+      },
+      "source": "Fixture",
+      "snapshot": {
+        "chain": "1",
+        "number": "100",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "tokenId": "0",
+          "quantity": "3"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "tokenId": "1",
+          "quantity": "2"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "tokenId": "0",
+          "quantity": "4"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "tokenId": "1",
+          "quantity": "5"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "tokenId": "0",
+          "quantity": "20"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "tokenId": "1",
+          "quantity": "12"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000004",
+          "tokenId": "0",
+          "quantity": "50"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "sets",
+      "op": "measure",
+      "from": "nft",
+      "metric": "sets",
+      "tokenIds": [
+        "0",
+        "1"
+      ]
+    },
+    {
+      "id": "tickets",
+      "op": "calc",
+      "from": "sets",
+      "fn": "min",
+      "args": [
+        {
+          "input": "sets"
+        },
+        {
+          "constant": "10"
+        }
+      ]
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "sets",
+      "phase": "early",
+      "cap": "50",
+      "quantities": "tickets"
+    }
+  ]
+}

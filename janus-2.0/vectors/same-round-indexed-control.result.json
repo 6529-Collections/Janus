@@ -1,0 +1,18 @@
+{
+  "janus": "2.0-wd7",
+  "chain": "1",
+  "planHash": "342f3fc5ab8333f574e9e14193cccb976c1ff0dec639095ca3b7b227395aceb4",
+  "allocations": [],
+  "grants": [
+    {
+      "id": "payordinary",
+      "awarded": "0",
+      "unused": "1"
+    },
+    {
+      "id": "payindexed",
+      "awarded": "0",
+      "unused": "1"
+    }
+  ]
+}
