@@ -1,6 +1,6 @@
 # Shared inventory
 
-Two valid distributions can spend the same inventory. The normative inventory profile in Janus 2.0 Working Draft 9 checks all the plans against one declared supply. It calculates entitlements. It never locks funds or moves an asset.
+Two valid distributions can spend the same inventory. The normative inventory profile in Janus 2.0 Working Draft 10 checks all the plans against one declared supply. It calculates entitlements. It never locks funds or moves an asset.
 
 ## 1. One inventory book per supply
 
@@ -8,7 +8,7 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd9"` |
+| `janus` | `"2.0-wd10"` |
 | `id` | Stable ID of this book |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |
@@ -55,7 +55,7 @@ Decimals are metadata. A scale change cannot create a second pool. The same cont
 5. **Charged evidence** means an evidence plan with a listed inventory key and a positive total award. Unlisted or zero awards do not count. Any charged evidence requires the book's `opening` field. Apply the following checks in the E_COMMITTED pass.
    - For each key the sum of charged evidence awards must fit in committed. No charged evidence can depend directly or transitively on an active plan.
    - With an opening, every charged evidence decision must be at or before the cutoff. Use its own decision position, or, for a plan without a decision, the position asserted by its incoming records. Evidence is always cited. Those positions must already agree under the graph checks.
-   - Whenever an opening is present, **every active plan** must declare its own decision strictly after the cutoff, even when the plan awards zero. Compare numeric Unix seconds, then numeric indices within the same second. Use the same event order across networks. Do not infer time from array order.
+   - A time-only decision is sufficient. Whenever an opening is present, **every active plan** must declare its own decision strictly after the cutoff, even when the plan awards zero. Compare numeric Unix seconds, then numeric indices within the same second. Use the same event order across networks. Do not infer time from array order.
    - Reject violations with `E_COMMITTED`. A malformed opening fails earlier at E_SCHEMA. A book without charged evidence can omit the opening. Other outstanding promises still count in committed and require evidence outside replay.
 6. For each active plan, check the asset family, declared key and exact unit. Debit the sum of positive amounts in its replayed allocation rows, across phases and all recipients. A plan that awards nothing still needs the stock declaration. Count each entitlement once, regardless of the grant ledger or delivery destination.
 7. For each stock row calculate `remaining = capacity − committed − sum(active debits)`. Use unbounded intermediates. If any result is negative, reject the entire book. An accepted book records every stock row, including unused inventory.
@@ -97,7 +97,7 @@ A standalone book check can only compare the plans it receives. For an extension
 
 The accepting system `MUST` compare the digest of the accepted predecessor with the current authoritative digest and commit the replacement as a single serialized decision. A competing proposal based on a stale predecessor must be checked again against the newer book. For example, if two proposals each ask for the last 30 units, both can pass against the same old book. Only one can advance it. The local `--extend` command checks document consistency. It cannot perform that external acceptance.
 
-A new inventory limit, cancellation or correction requires a new book with an explicit reconciliation of outstanding commitments, a link to the superseded digest in its source evidence and fresh approval. Never infer that an old allocation disappeared because it was omitted. A verifier `MUST` report external authority, supply evidence, concurrent acceptance and settlement separately from arithmetic replay.
+A new inventory limit, cancellation or correction requires a new book with an explicit reconciliation of outstanding commitments, a link to the superseded digest in its source evidence and fresh approval. Never infer that an old allocation disappeared because it was omitted. A verifier `MUST` report authority, supply evidence, concurrent acceptance and settlement separately from arithmetic replay. Include [opening attribution and shared positions](STANDARD.md#review-scope) on a match.
 
 ### Closing and reopening a supply
 

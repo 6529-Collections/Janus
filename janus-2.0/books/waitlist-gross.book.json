@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd9",
+  "janus": "2.0-wd10",
   "id": "supply",
-  "source": "Synthetic closeout of 14aa7f4eaa22f446da356889a177748c8170eee3da4de957fa141f3c8e95763d after explicit release of two units. Retain two.",
+  "source": "Synthetic closeout of 84795c3b418811ab85487a9a339bd11e9d56ef7f3de11f4a65032d2d0cd878a0 after explicit release of two units. Retain two.",
   "plans": [
     {
-      "janus": "2.0-wd9",
+      "janus": "2.0-wd10",
       "id": "waitlist",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -70,9 +70,9 @@
           "source": "Festival",
           "method": "First round participants",
           "result": {
-            "janus": "2.0-wd9",
+            "janus": "2.0-wd10",
             "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "planHash": "4aa57a197e2b2e7dd68bf7c289d1fef9fa994390dcecaa0911b065563b41fb86",
+            "planHash": "69dd2ce05f764b65b07779cafb29f473839b30e43c372aacb8845b503d889209",
             "allocations": [
               {
                 "phase": "early",
@@ -93,7 +93,7 @@
               }
             ]
           },
-          "resultHash": "0a5f996e0cdbd6236602d9ffbae4ea2a1cb87befb906cc7a832e4719a83370b9",
+          "resultHash": "8a65c8326d8ffc8c645f5ac18faeb172b2005b65b7085438b3d37e582a8ee1a4",
           "entered": [
             "x:0000000000000000000000000000000000000000000000000000000000000002",
             "x:0000000000000000000000000000000000000000000000000000000000000003",
@@ -132,14 +132,13 @@
       ],
       "decision": {
         "at": "46",
-        "index": "0",
-        "population": "award"
+        "index": "0"
       }
     }
   ],
   "evidence": [
     {
-      "janus": "2.0-wd9",
+      "janus": "2.0-wd10",
       "id": "festival",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {

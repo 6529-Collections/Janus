@@ -1558,5 +1558,41 @@
       "STANDARD 7"
     ],
     "expected": "E_SCHEMA"
+  },
+  "history-across-plans": {
+    "profiles": [
+      "core",
+      "inventory"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "simultaneous-shows": {
+    "profiles": [
+      "core",
+      "inventory"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
   }
 }

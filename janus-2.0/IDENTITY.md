@@ -2,7 +2,7 @@
 
 A wallet's balance belongs to the subject bound to it at each event. A new binding moves the current balance for future calculations. It gives the new subject no earlier holding time, entries or wins.
 
-These rules supplement [Operations](OPERATIONS.md) and are normative for Janus 2.0 Working Draft 9.
+These rules supplement [Operations](OPERATIONS.md) and are normative for Janus 2.0 Working Draft 10.
 
 **Example.** A wallet holds 100 coins for 90 days. It joins a 6529 principal exactly 45 days into the period. That principal receives 45 qualifying days. It [misses the 90-day requirement](vectors/new-day-45.plan.json) and [meets a 45-day requirement](vectors/new-day-45-exact.plan.json). A delivery authorization has no effect on these numbers.
 

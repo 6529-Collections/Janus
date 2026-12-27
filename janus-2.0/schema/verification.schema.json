@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md 6529CHAIN.md and EXTERNAL.md.",
-  "title": "Janus WD9 verification report",
+  "title": "Janus WD10 verification report",
   "$defs": {
     "id": {
       "type": "string",
@@ -45,11 +45,149 @@
   "type": "object",
   "required": [
     "ok",
-    "status"
+    "status",
+    "authority",
+    "settlement",
+    "sources"
   ],
   "properties": {
     "ok": {
       "type": "boolean"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "planHash": {
+            "$ref": "#/$defs/digest"
+          },
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "status": {
+            "enum": [
+              "unchecked",
+              "unavailable",
+              "partial",
+              "matched within scope",
+              "contradicted"
+            ]
+          }
+        },
+        "required": [
+          "planHash",
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "authority": {
+      "enum": [
+        "unchecked",
+        "unavailable",
+        "partial",
+        "matched within scope",
+        "contradicted"
+      ]
+    },
+    "settlement": {
+      "enum": [
+        "unchecked",
+        "unavailable",
+        "partial",
+        "matched within scope",
+        "contradicted"
+      ]
+    },
+    "supplyEvidence": {
+      "enum": [
+        "unchecked",
+        "unavailable",
+        "partial",
+        "matched within scope",
+        "contradicted"
+      ]
+    },
+    "authorization": {
+      "enum": [
+        "unchecked",
+        "unavailable",
+        "partial",
+        "matched within scope",
+        "contradicted"
+      ]
+    },
+    "fulfillment": {
+      "enum": [
+        "unchecked",
+        "unavailable",
+        "partial",
+        "matched within scope",
+        "contradicted"
+      ]
+    },
+    "concurrentAcceptance": {
+      "enum": [
+        "unchecked",
+        "unavailable",
+        "partial",
+        "matched within scope",
+        "contradicted"
+      ]
+    },
+    "openingEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "committed": {
+            "$ref": "#/$defs/uint"
+          },
+          "attributed": {
+            "$ref": "#/$defs/uint"
+          },
+          "unattributed": {
+            "$ref": "#/$defs/uint"
+          }
+        },
+        "required": [
+          "committed",
+          "attributed",
+          "unattributed"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "sharedPositions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "$ref": "#/$defs/uint"
+          },
+          "index": {
+            "$ref": "#/$defs/uint"
+          },
+          "planHashes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/digest"
+            },
+            "minItems": 2,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "at",
+          "index",
+          "planHashes"
+        ],
+        "additionalProperties": false
+      }
     },
     "status": {
       "enum": [
@@ -205,6 +343,56 @@
     },
     {
       "if": {
+        "anyOf": [
+          {
+            "required": [
+              "bookHash"
+            ]
+          },
+          {
+            "required": [
+              "supplyEvidence"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "concurrentAcceptance",
+          "supplyEvidence"
+        ]
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "journalHash"
+            ]
+          },
+          {
+            "required": [
+              "authorization"
+            ]
+          },
+          {
+            "required": [
+              "fulfillment"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "concurrentAcceptance",
+          "authorization",
+          "fulfillment"
+        ]
+      }
+    },
+    {
+      "if": {
         "properties": {
           "status": {
             "const": "linked"
@@ -279,7 +467,9 @@
             "required": [
               "bookHash",
               "receiptHash",
-              "unlistedEvidence"
+              "unlistedEvidence",
+              "openingEvidence",
+              "sharedPositions"
             ],
             "not": {
               "anyOf": [

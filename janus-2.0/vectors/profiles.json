@@ -4940,5 +4940,183 @@
       "STANDARD 7"
     ],
     "expected": "OK"
+  },
+  "sale-time-only": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "time-only-wins": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "time-only-losses": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "time-only-entries": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "time-only-position": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "output-scale-conflict": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "output-scale": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "history-overlap": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "history-index-conflict": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "history-opening-conflict": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "history-missing-network": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
   }
 }

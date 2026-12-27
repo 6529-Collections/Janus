@@ -1,4 +1,4 @@
-# Check Working Draft 9 offline
+# Check Working Draft 10 offline
 
 The Python reader compares each plan with its recorded result or expected
 error. The tests also check how awards change when a wallet changes hands,
@@ -29,14 +29,14 @@ input and expected value at the reported line before editing either one.
 
 | Check | Expected result on the supplied data |
 | --- | --- |
-| [Plan replay](replay.py) | `299 cases agree with recorded results` |
+| [Plan replay](replay.py) | `310 cases agree with recorded results` |
 | [Stress cases](tests/stress.py) | `Passed 6735 checks`, including comparisons with separate calculations for splits, fair rounds, history and matching |
 | [Scale](tests/scale.py) | 204, 900 and 250 winners across the three examples. Timings vary. |
-| [Inventory and bindings](tests/extensions.py) | 1,651 checks including 80 books, followed by simultaneous wallet changes and a 100-plan book |
+| [Inventory and bindings](tests/extensions.py) | 1,653 checks including 82 books, followed by simultaneous wallet changes and a 100-plan book |
 | [External sources](tests/external_cases.py) | 314 checks on imports, evidence and claims |
 | [Closeout](tests/closeout.py) | 12 serialized histories and two admissible successor books |
-| [WD9 comparisons](tests/revision.py) | 63 checks on dates, digests, file order, source facts and grouping |
-| [Profile catalogue](tests/catalogue.py) | 299 plans and 80 books |
+| [WD10 comparisons](tests/revision.py) | 90 checks on decisions, histories, review fields, digests and error order, plus five invalid commands |
+| [Profile catalogue](tests/catalogue.py) | 310 plans and 82 books |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json)
 list the capabilities and applicable sections for each example. Tags on
@@ -49,6 +49,13 @@ reserved. The [proposed extension](books/opening-backfill.book.json)
 adds an earlier award against that reserve. Each book passes on its own.
 The extension fails with `E_PREFIX` because it changes which awards count
 against the original commitment.
+
+The [dated sale](vectors/sale-time-only.plan.json) and
+[roster sale](vectors/holder-roster.plan.json) pick the same winners.
+Only the second supports a consolation award. Check the
+[conflicting event](vectors/history-index-conflict.plan.json) against
+the [matching history](vectors/history-overlap.plan.json). The balance at
+the end of the overlap agrees in both cases. The event index differs.
 
 The verification tests also check that rejected options leave a batch
 usable, that an unavailable digest cannot match a pin and that an

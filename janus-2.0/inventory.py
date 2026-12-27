@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD9. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD10. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -6,7 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from replay import (
-    MAX,
+    MAX, review_scope, source_rows,
     Integrity, compare_receipt, content, pin_options, pinned,
     VERSION,
     Reject,
@@ -144,10 +144,12 @@ def position(d):
     return int(d["at"]), int(d.get("index", "0"))
 
 
-def replay_book(book, *, charged=None, unlisted=None):
+def replay_book(book, *, charged=None, unlisted=None, report=None):
     if isinstance(book, dict) and "janus" in book:
         need(book["janus"] == VERSION, "VERSION")
     need(BOOK.is_valid(book))
+    if "opening" in book:
+        need(all(len(value) <= 78 for value in book["opening"].values()))
     cutoff = position(book["opening"]) if "opening" in book else None
     if cutoff is not None:
         need(max(cutoff) <= MAX)
@@ -223,6 +225,21 @@ def replay_book(book, *, charged=None, unlisted=None):
         amount = sum(int(a["amount"]) for a in r["allocations"])
         totals[key] += amount
         entries.append({"planHash": k, "resultHash": digest(r), "awarded": str(amount)})
+    if report is not None:
+        report["sources"] = source_rows(documents)
+        report["openingEvidence"] = [
+            dict(committed=s["committed"], attributed=str(imported[key]),
+                 unattributed=str(int(s["committed"]) - imported[key]))
+            for key, s in stocks.items()
+        ]
+        positions = defaultdict(list)
+        for plan, key in zip(documents, hashes, strict=True):
+            if "decision" in plan:
+                positions[position(plan["decision"])].append(key)
+        report["sharedPositions"] = [
+            dict(at=str(at), index=str(index), planHashes=sorted(keys))
+            for (at, index), keys in sorted(positions.items()) if len(keys) > 1
+        ]
     balances = []
     for key, stock in stocks.items():
         left = int(stock["capacity"]) - int(stock["committed"]) - totals[key]
@@ -236,11 +253,11 @@ def replay_book(book, *, charged=None, unlisted=None):
     }
 
 
-def check(raw, previous=None, *, unlisted=None):
+def check(raw, previous=None, *, unlisted=None, report=None):
     try:
         book = parse(raw)
         charged = set()
-        result = replay_book(book, charged=charged, unlisted=unlisted)
+        result = replay_book(book, charged=charged, unlisted=unlisted, report=report)
         if previous is not None:
             old = parse(content(previous))
             previous_charges = set()
@@ -269,10 +286,16 @@ def verify_receipt(raw, receipt):
 
 
 def report_book(raw, receipt, *, book_hash=None, receipt_hash=None):
+    fields = _report_book(raw, receipt, book_hash, receipt_hash)
+    return review_scope("book", **fields)
+
+
+def _report_book(raw, receipt, book_hash, receipt_hash):
     try:
         unlisted = []
-        result = check(pinned(raw, book_hash), unlisted=unlisted)
-        fields = {} if "error" in result else {"bookHash": result["bookHash"], "unlistedEvidence": unlisted}
+        details = {}
+        result = check(pinned(raw, book_hash), unlisted=unlisted, report=details)
+        fields = {} if "error" in result else {"bookHash": result["bookHash"], "unlistedEvidence": unlisted, **details}
         return compare_receipt(result, receipt, receipt_hash, **fields)
     except (RecursionError, MemoryError):
         return dict(ok=False, status="limit")
@@ -285,9 +308,9 @@ def report_book(raw, receipt, *, book_hash=None, receipt_hash=None):
 def main(args):
     if args[:1] == ["--verify"] and (len(args) < 3 or any(v.startswith("--") for v in args[1:3])):
         raise ValueError("Missing document")
-    if len(args) == 1:
+    if len(args) == 1 and not args[0].startswith("--"):
         r = check(Path(args[0]).read_bytes())
-    elif len(args) == 3 and args[0] == "--extend":
+    elif len(args) == 3 and args[0] == "--extend" and not any(v.startswith("--") for v in args[1:]):
         r = check(Path(args[2]).read_bytes(), Path(args[1]).read_bytes)
     elif len(args) >= 3 and args[0] == "--verify":
         pins = pin_options(args[3:], ("book", "receipt"))
@@ -295,9 +318,7 @@ def main(args):
         print(json.dumps(r))
         sys.exit(int(not r["ok"]))
     else:
-        raise SystemExit(
-            "Usage: python inventory.py BOOK | --verify BOOK RECEIPT | --extend OLD_BOOK NEW_BOOK"
-        )
+        raise ValueError("Invalid command")
     RECEIPT.validate(r)
     print(json.dumps(r, indent=2))
     sys.exit(int("error" in r))
@@ -310,7 +331,7 @@ if __name__ == "__main__":
         print(json.dumps(dict(ok=False, status="limit")))
         sys.exit(1)
     except ValueError:
-        print(json.dumps(dict(ok=False, status="usage")))
+        print(json.dumps(review_scope("book", ok=False, status="usage")))
         sys.exit(2)
     except OSError:
         print(json.dumps(dict(ok=False, status="unavailable")))

@@ -1,4 +1,4 @@
-"""Check WD9 verification order, pin roles, attribution and overlapping observations."""
+"""Check WD10 verification order, pin roles, attribution and overlapping observations."""
 
 import json
 import sys
@@ -56,9 +56,19 @@ def run(directory, exchange=None):
             except OSError:
                 result = {"ok": False, "status": "unavailable"}
             except ValueError:
-                result = {"ok": False, "status": "usage"}
+                result = replay.review_scope("book" if mode=="verify-book" else "claims", ok=False, status="usage")
         if mode.startswith("verify"):
             schema.validate(result)
+            for key in ("authority", "settlement"):
+                assert result[key] == "unchecked"
+            if mode in ("verify-book", "verify-claims"):
+                assert result["concurrentAcceptance"] == "unchecked"
+            if mode == "verify-book":
+                assert result["supplyEvidence"] == "unchecked"
+            if mode == "verify-claims":
+                assert result["fulfillment"] == result["authorization"] == "unchecked"
+            keys = [(row["planHash"], row["id"]) for row in result["sources"]]
+            assert keys == sorted(set(keys))
         assert all(result.get(k) == v for k, v in expected.items()), (name, expected, result)
         jobs.append(command)
         reports.append((name, result))
@@ -79,14 +89,16 @@ def run(directory, exchange=None):
           read("one-winner"), result("one-winner"), "--links", read("prior-1"))
     check("no-links", "verify", dict(entry="none", status="matched"),
           first, result("badge-first"), "--links")
-    check("missing", "verify", dict(status="unavailable"), third, win, "--links", second)
+    check("missing", "verify", dict(status="unavailable", sources=replay.source_rows([third])),
+          third, win, "--links", second)
     changed = deepcopy(third)
     record = changed["inputs"][0]
     record["result"]["grants"][0]["unused"] = "1"
     record["resultHash"] = replay.digest(record["result"])
     different = replay.evaluate(json.dumps(changed).encode())
     assert "error" not in different
-    check("wrong-before-missing", "verify", dict(status="disagreement", comparison="matched"),
+    check("wrong-before-missing", "verify",
+          dict(status="disagreement", comparison="matched", sources=replay.source_rows([changed])),
           changed, different, "--links", second)
     for at in ("189", "190"):
         child = book("asserted-position-" + at)["plans"][0]
@@ -236,6 +248,62 @@ def run(directory, exchange=None):
     metric_input["tdhDay"] = "47"
     check("day-book", "book", dict(error="E_BINDING"), pool)
 
+    # A decision position alone cannot establish entry.
+    sale = read("sale-time-only")
+    award = result("sale-time-only")
+    assert "entered" not in award["decision"]
+    check("time-win", "verify", dict(status="matched", entry="uncommitted", parents=1),
+          read("time-only-wins"), result("time-only-wins"), "--links", sale)
+    for metric in ("entries", "losses"):
+        check("time-" + metric, "plan", dict(error="E_RECORD"), read("time-only-" + metric))
+    empty = deepcopy(sale)
+    empty["decision"]["population"] = "eligible"
+    empty["inputs"][0]["rows"] = []
+    expected = dict(at="5", index="0", entered=[])
+    check("known-empty", "plan", dict(decision=expected), empty)
+    check("profile-between-pin-and-value", "verify", dict(ok=False, status="usage"),
+          sale, award, "--plan-hash", "--core-only", replay.digest(sale))
+    for field in ("at", "index"):
+        for size in (79, 4300, 4301):
+            bad_book = book("evidence-at-opening")
+            bad_book["opening"][field] = "9" * size
+            check(f"long-{field}-{size}", "book", dict(error="E_SCHEMA"), bad_book)
+    for label, amount in (("opening-fixed", 0), ("evidence-at-opening", 2)):
+        b = book(label)
+        totals = [dict(committed="2", attributed=str(amount), unattributed=str(2 - amount))]
+        response = check("scope-" + label, "verify-book", dict(openingEvidence=totals, sharedPositions=[]),
+                         b, read(label, "books", "receipt"))
+        assert response["sources"] == replay.source_rows(b["evidence"] + b["plans"])
+        for key in ("sources", "supplyEvidence", "concurrentAcceptance", "sharedPositions", "openingEvidence"):
+            assert not schema.is_valid({k: v for k, v in response.items() if k != key})
+    shows = book("simultaneous-shows")
+    tied = [dict(at="100", index="3", planHashes=sorted(map(replay.digest, shows["plans"])))]
+    check("tie-report", "verify-book", dict(sharedPositions=tied), shows,
+          read("simultaneous-shows", "books", "receipt"))
+    fp = read("festival")
+    report = check("claim-scope", "verify-claims", dict(sources=replay.source_rows([fp])),
+                   fp, read("festival-1", "external", "journal"), read("festival-1", "external", "receipt"))
+    for key in ("sources", "fulfillment", "authorization", "concurrentAcceptance"):
+        assert not schema.is_valid({k: v for k, v in report.items() if k != key})
+
+    for name in ("history-overlap", "history-opening-conflict", "history-index-conflict",
+                 "history-missing-network", "output-scale", "output-scale-conflict"):
+        check("case-" + name, "plan", result(name), read(name))
+    h = read("history-overlap")
+    x, y = h["inputs"]
+    y["start"], y["end"] = "100", "105"
+    y["rows"][0].update(opening="300", changes=[])
+    check("history-touch", "plan", dict(planHash=replay.digest(h)), h)
+    y["asset"]["decimals"] = "7"
+    check("disjoint-scale", "plan", dict(error="E_BINDING"), h)
+    y["asset"].update(contract="0x" + "a" * 40)
+    check("different-asset", "plan", dict(planHash=replay.digest(h)), h)
+    y["asset"] = dict(kind="erc721", contract="0x" + "a" * 40, tokenId="0")
+    check("nft-opening", "plan", dict(error="E_SCHEMA"), h)
+    y["rows"][0]["opening"] = "1"
+    check("nft-valid", "plan", dict(planHash=replay.digest(h)), h)
+    check("book-history", "book", dict(error="E_BINDING"), book("history-across-plans"))
+
     # Exercise limits without large files or machine-dependent recursion depths.
     from unittest.mock import patch
     with patch.object(replay, "parse", side_effect=RecursionError):
@@ -261,6 +329,29 @@ def run(directory, exchange=None):
     return len(jobs)
 
 
+def check_commands():
+    import subprocess
+    plan = "vectors/holder-roster.plan.json"
+    result = "vectors/holder-roster.result.json"
+    pin = replay.digest(read("holder-roster"))
+    # Reject misplaced pins before opening even a missing document.
+    cases = [
+        ["replay.py", plan, "--plan-hash", pin],
+        ["replay.py", "absent.json", "--plan-hash", pin],
+        ["replay.py", "--verify", plan, result, "--plan-hash", "--core-only", pin],
+        ["inventory.py", "books/opening.book.json", "--book-hash", pin],
+        ["external.py", "claims", "vectors/festival.plan.json",
+         "external/festival-1.journal.json", "--journal-hash", pin],
+    ]
+    for args in cases:
+        outcome = subprocess.run([sys.executable, "-B", *args], cwd=D,
+                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=45)
+        response = json.loads(outcome.stdout)
+        assert outcome.returncode != 0 and response["ok"] is False and response["status"] == "usage", args
+    return len(cases)
+
+
 if __name__ == "__main__":
+    print(check_commands(), "invalid commands rejected")
     with TemporaryDirectory() as temp:
-        print(run(Path(temp)), "WD9 checks passed")
+        print(run(Path(temp)), "WD10 checks passed")

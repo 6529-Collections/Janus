@@ -1,4 +1,4 @@
-"""Janus WD9 declared source, CSV and deferred routing tools. Offline only."""
+"""Janus WD10 declared source, CSV and deferred routing tools. Offline only."""
 
 import csv
 import io
@@ -9,7 +9,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from replay import (
-    MAX,
+    MAX, source_rows, review_scope,
     Integrity, compare_receipt, content, pin_options, pinned,
     VERSION,
     Reject,
@@ -154,6 +154,11 @@ def claims(raw, data, prior=None, *, note=None):
 
 def verify_claims(raw, data, supplied, *, plan_hash=None, result_hash=None,
                   journal_hash=None, receipt_hash=None):
+    result = _verified(raw, data, supplied, plan_hash, result_hash, journal_hash, receipt_hash)
+    return review_scope("claims", **result)
+
+
+def _verified(raw, data, supplied, plan_hash, result_hash, journal_hash, receipt_hash):
     fields = {}
 
     def note(result):
@@ -163,9 +168,10 @@ def verify_claims(raw, data, supplied, *, plan_hash=None, result_hash=None,
         fields.update(planHash=result["planHash"], resultHash=actual)
 
     try:
-        result = claims(pinned(raw, plan_hash), lambda: pinned(data, journal_hash), note=note)
+        body = pinned(raw, plan_hash)
+        result = claims(body, lambda: pinned(data, journal_hash), note=note)
         if "error" not in result:
-            fields["journalHash"] = result["journalHash"]
+            fields.update(journalHash=result["journalHash"], sources=source_rows([parse(body)]))
         return compare_receipt(result, supplied, receipt_hash, **fields)
     except (RecursionError, MemoryError):
         return dict(ok=False, status="limit")
@@ -176,6 +182,18 @@ def verify_claims(raw, data, supplied, *, plan_hash=None, result_hash=None,
 
 
 def main(args):
+    if args[:1] == ["verify-claims"]:
+        try:
+            return review_scope("claims", **_main(args))
+        except ValueError:
+            return review_scope("claims", ok=False, status="usage")
+    counts = {"claims": 3, "extend-claims": 4, "csv": 4, "check-csv": 4}
+    if not args or len(args) != counts.get(args[0]) or any(a.startswith("--") for a in args):
+        return dict(ok=False, status="usage")
+    return _main(args)
+
+
+def _main(args):
     if args[:1] == ["verify-claims"] and (len(args) < 4 or any(v.startswith("--") for v in args[1:4])):
         return dict(ok=False, status="usage")
 

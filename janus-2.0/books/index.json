@@ -318,5 +318,13 @@
   [
     "cutoff-overflow",
     "E_SCHEMA"
+  ],
+  [
+    "history-across-plans",
+    "E_BINDING"
+  ],
+  [
+    "simultaneous-shows",
+    "OK"
   ]
 ]

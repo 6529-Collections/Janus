@@ -4,7 +4,7 @@ Janus 2.0 is a working draft. The criteria below are proposals. Maintainers have
 
 ## Status and scope
 
-The wire value `2.0-wd9` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd10` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -41,6 +41,26 @@ The registry consists of the field names, operations and profile errors in the [
 4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD10 review decisions
+
+The [dated sale](vectors/sale-time-only.plan.json) records two awards
+without claiming the winners were the only entrants. The second plan
+can count wins. A loss requires a [committed roster](vectors/holder-roster.plan.json).
+Verify roster completeness and publication time separately.
+
+[Asset histories](OPERATIONS.md#asset-histories) identify raw EVM holdings.
+Check the balances at the start of an overlap and the events that change
+them. A history without an asset can describe a derived quantity.
+[Book reports](STANDARD.md#review-scope) distinguish commitments attributed
+to recorded awards from reservations still requiring an explanation.
+
+### Source lists on incomplete ancestry
+
+In the WD10 trial, one reader listed inputs from a parent whose result
+failed comparison. Report only the root
+inputs if traversal stops early. Report the complete set after traversal,
+including when the subsequent graph checks find a conflict.
 
 ## WD9 review decisions
 

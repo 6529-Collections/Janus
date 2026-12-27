@@ -1,6 +1,6 @@
 # External identities, imports and deferred claims
 
-A festival can reserve tickets for members before anyone connects a wallet. A creator can combine that same audience with NFT holders. The optional external profile in Janus 2.0 Working Draft 9 defines the data both calculations require. An offline executor never signs in, calls an issuer, or treats a downloaded contact list as verified.
+A festival can reserve tickets for members before anyone connects a wallet. A creator can combine that same audience with NFT holders. The optional external profile in Janus 2.0 Working Draft 10 defines the data both calculations require. An offline executor never signs in, calls an issuer, or treats a downloaded contact list as verified.
 
 ## 1. Identity scope and rights
 
@@ -55,7 +55,7 @@ For physical attendance define the treatment of re-entry, duplicate scans, repla
 
 A plan `MAY` include `claim` only for `spot` or `right` and only without `delivery`. The object contains `chain` (any single target Chain), `opens` (Uint Unix second, inclusive), `until` (positive Uint Unix second, exclusive) and `method` (Text describing authorization, cutoff, routing and fulfillment). Require `opens` strictly below `until` and at least every declared `snapshot.at` second from [section 2](#2-declared-sources-and-sso), every history `end`, every record `at` and the optional decision `at` in this plan, even for unused inputs. Missing, reversed or earlier openings give `E_SCHEMA`. No timestamp is inferred from a block number. A claim routes **all** units of one awarded phase and subject. The target can be a wallet on an EVM chain, a 6529chain principal or an external alias. Several subjects can choose one target. An issuer delivering to a native wallet must separately establish the correct wallet and permission at fulfillment.
 
-Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd9`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
+Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd10`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
 
 | Field | Rule |
 |---|---|
@@ -82,7 +82,7 @@ An implementation of this profile `MUST` support external subjects, rights, decl
 
 ## 6. Current awards and corrections
 
-These are duties of the live issuer. They add no fields to the offline documents. Report fulfillment, source verification and current authorization separately from replay.
+These are duties of the live issuer. They add no fields to the offline documents. Report [fulfillment, source verification and current authorization](STANDARD.md#review-scope) separately from replay.
 
 1. Publish the decision clock, acceptance window, queue policy and any separate exercise deadline. Accept only after approval and eligibility freeze and within the declared window, using the decision time. A timely application alone does not reserve a late acceptance. `unclaimed` means unrouted, including after expiry. Publish whether a cap follows the award subject or requires an additional check on the target. The plan ceiling follows the subject.
 2. Authenticate the claimant and the chosen target in its own domain. Check wallet control for EVM, current principal policy for a native target and issuer-confirmed account authority for an external alias. At acceptance check the current event revision, approved plan and result, active entitlement, any applicable book revision and authoritative journal head together. Check and commit once as one serialized decision. A new digest alone cannot authorize an already carried award.

@@ -1,0 +1,83 @@
+{
+  "janus": "2.0-wd10",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "past",
+      "kind": "record",
+      "source": "Round 1",
+      "method": "No signup record. Only awards are authoritative.",
+      "at": "5",
+      "result": {
+        "janus": "2.0-wd10",
+        "chain": "1",
+        "planHash": "0c4a409bcccbca51129fa94032778ad0225bb530e470aff6375534ee1a57d0bd",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x1111111111111111111111111111111111111111",
+            "amount": "1"
+          },
+          {
+            "phase": "early",
+            "recipient": "0x2222222222222222222222222222222222222222",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "2",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "5",
+          "index": "0"
+        }
+      },
+      "resultHash": "bac5d38c7955381f265735878bba26d7b9c590e7e713237f8ed3d573f5995283",
+      "entered": [
+        "0x1111111111111111111111111111111111111111",
+        "0x2222222222222222222222222222222222222222",
+        "0x3333333333333333333333333333333333333333"
+      ]
+    },
+    {
+      "id": "candidates",
+      "kind": "set",
+      "source": "Five applicants",
+      "rows": [
+        "0x1111111111111111111111111111111111111111",
+        "0x2222222222222222222222222222222222222222",
+        "0x3333333333333333333333333333333333333333",
+        "0x4444444444444444444444444444444444444444",
+        "0x5555555555555555555555555555555555555555"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "losses",
+      "op": "participation",
+      "metric": "entries",
+      "records": [
+        "past"
+      ],
+      "from": "candidates"
+    },
+    {
+      "id": "give",
+      "op": "grant",
+      "phase": "next",
+      "quantities": "losses",
+      "cap": "5",
+      "from": "candidates"
+    }
+  ]
+}

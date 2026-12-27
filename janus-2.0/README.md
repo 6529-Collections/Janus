@@ -1,29 +1,31 @@
 # Janus 2.0
 
-Working Draft 9 proposes a format for replaying an allocation offline.
+Working Draft 10 proposes a format for replaying an allocation offline.
 A plan contains the inputs and the steps that select recipients. The result
 records how much each recipient earned in each phase. The examples use the
-proposed wire version `2.0-wd9` dated 27 December 2026.
+proposed wire version `2.0-wd10` dated 27 December 2026.
 
 > [!WARNING]
-> WD9 is experimental. Replay checks declared dates, overlapping observations
+> WD10 is experimental. Replay checks declared dates, overlapping observations
 > and inventory dependencies. Check the original evidence for missing awards,
 > omitted entrants and the dates of opening commitments. A matching result
 > cannot establish who approved a plan or whether anyone received an award.
 
-## What changed in WD9
+## What changed in WD10
 
-An issuer reserves two of six badges before three rounds award two more each. [Charging all three](books/all-active-six.book.json)
-exceeds capacity. Calling the [middle round evidence](books/late-independent.book.json)
-cannot move those awards into the opening balance.
+Two holders win a sale. Can the next round award a place to someone who
+entered and lost? A [dated award](vectors/sale-time-only.plan.json)
+supports a [win count](vectors/time-only-wins.plan.json).
+A [loss count](vectors/time-only-losses.plan.json) needs an entrant roster.
+Omitting the roster means the issuer made no claim about who entered.
+An empty roster means nobody entered.
 
-An award at the [opening cutoff](INVENTORY.md#3-replay-and-debit) can count
-against an existing commitment. An active award must come later. Compare the [valid example](books/evidence-at-opening.book.json)
-with [the same active decision at the cutoff](books/active-at-opening.book.json).
-
-Current TDH and level observations at one native state now share the
-[same applied day](6529CHAIN.md). A verifier rejects repeated or unknown
-options and checks a requested result digest even when checking links alone.
+The [verification report](STANDARD.md#review-scope) lists unchecked
+sources and external decisions. For a shared inventory it shows how much
+of each opening commitment the listed evidence accounts for. Review any
+[simultaneous awards](books/simultaneous-shows.book.json) before accepting
+the order. The reader also compares currency scales and
+[overlapping histories](vectors/history-overlap.plan.json).
 
 ## Try a consolation round
 
@@ -55,7 +57,7 @@ Only the installation needs a package source.
 
 ## Specification
 
-The six normative texts define WD9. The [review proposal](PROCESS.md)
+The six normative texts define WD10. The [review proposal](PROCESS.md)
 describes the evidence needed for a release.
 
 | For this task | Read |
@@ -157,6 +159,19 @@ For claims, `external.py verify-claims` accepts `--plan-hash`, `--result-hash`,
 digest. The result digest identifies the allocation, even when a later
 claim fails. See the [report schema](schema/verification.schema.json)
 and [comparison order](STANDARD.md#verification-reports).
+
+## Migrating from Working Draft 9
+
+Check whether each population names actual entrants. When only the award
+time is known, omit `population` and preserve the decision time. Rebuild
+dependent records and their hashes. Recover the original signup or other
+entry evidence before using a loss or entry count. A plan that needs those
+counts fails without that evidence in the parent result.
+
+Compare the input and output scale of each currency. For a raw EVM balance
+history name the network and asset where known. Keep derived scores separate.
+Update report consumers to read the [review fields](STANDARD.md#review-scope).
+The verification command rejects options it cannot apply.
 
 ## Migrating from Working Draft 8
 

@@ -1493,5 +1493,60 @@
     "merger-source",
     "OK",
     0
+  ],
+  [
+    "sale-time-only",
+    "OK",
+    2
+  ],
+  [
+    "time-only-wins",
+    "OK",
+    2
+  ],
+  [
+    "time-only-losses",
+    "E_RECORD",
+    0
+  ],
+  [
+    "time-only-entries",
+    "E_RECORD",
+    0
+  ],
+  [
+    "time-only-position",
+    "E_RECORD",
+    0
+  ],
+  [
+    "output-scale-conflict",
+    "E_BINDING",
+    0
+  ],
+  [
+    "output-scale",
+    "OK",
+    2
+  ],
+  [
+    "history-overlap",
+    "OK",
+    1
+  ],
+  [
+    "history-index-conflict",
+    "E_BINDING",
+    0
+  ],
+  [
+    "history-opening-conflict",
+    "E_BINDING",
+    0
+  ],
+  [
+    "history-missing-network",
+    "E_SCHEMA",
+    0
   ]
 ]
