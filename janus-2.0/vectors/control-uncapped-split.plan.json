@@ -1,0 +1,42 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "native",
+    "decimals": "18"
+  },
+  "inputs": [
+    {
+      "id": "weights",
+      "kind": "scores",
+      "method": "Exact integer test data",
+      "source": "Synthetic",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "98"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "value": "1"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "pay",
+      "op": "split",
+      "from": "weights",
+      "phase": "early",
+      "weights": "weights",
+      "cap": "100"
+    }
+  ],
+  "budget": "100"
+}

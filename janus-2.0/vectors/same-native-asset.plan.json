@@ -1,0 +1,123 @@
+{
+  "janus": "2.0-wd7",
+  "id": "native-mint",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "coins",
+      "kind": "coin6529",
+      "source": "Illustrative holder snapshot",
+      "method": "Positive wallet balances, one binding each",
+      "assetId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "decimals": "2",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "mapping": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "recipient": "3333333333333333333333333333333333333333333333333333333333333333"
+        }
+      ],
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "value": "60000"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "value": "40000"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "value": "99999"
+        }
+      ]
+    },
+    {
+      "id": "another",
+      "kind": "coin6529",
+      "source": "Illustrative holder snapshot",
+      "method": "Positive wallet balances, one binding each",
+      "assetId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "decimals": "2",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "mapping": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "recipient": "3333333333333333333333333333333333333333333333333333333333333333"
+        }
+      ],
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "value": "60000"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "value": "40000"
+        },
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "value": "99999"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "total",
+      "op": "portfolio",
+      "sources": [
+        "coins",
+        "another"
+      ],
+      "policy": "Synthetic 1 to 1 units. Excludes bridge escrow."
+    },
+    {
+      "id": "eligible",
+      "op": "filter",
+      "from": "total",
+      "input": "total",
+      "min": "200000"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "eligible",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ]
+}

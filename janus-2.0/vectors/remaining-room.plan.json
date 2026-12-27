@@ -1,0 +1,54 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "a",
+      "kind": "list",
+      "source": "Synthetic participants",
+      "rows": [
+        "0x0000000000000000000000000000000000000001"
+      ]
+    },
+    {
+      "id": "b",
+      "kind": "list",
+      "source": "Synthetic participants",
+      "rows": [
+        "0x0000000000000000000000000000000000000002",
+        "0x0000000000000000000000000000000000000003"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "a",
+      "phase": "early",
+      "cap": "3",
+      "amount": "3"
+    },
+    {
+      "id": "room",
+      "op": "account",
+      "from": "a",
+      "metric": "room"
+    },
+    {
+      "id": "next",
+      "op": "grant",
+      "from": "a",
+      "phase": "early",
+      "cap": "50",
+      "quantities": "room"
+    }
+  ],
+  "budget": "4",
+  "perRecipient": "4"
+}

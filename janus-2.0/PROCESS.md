@@ -1,0 +1,77 @@
+# How Janus would become a standard
+
+Janus 2.0 is a working draft. The criteria below are proposals. Maintainers have yet to approve a release or governance process.
+
+## Status and scope
+
+The wire value `2.0-wd7` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+
+## Who decides
+
+Under this proposal, maintainers would name the editors and profile owners and keep a public decision log in the [Janus repository](https://github.com/6529-Collections/Janus). Anyone can suggest a change, contribute a vector, build a reader or raise an objection. The proposal recommends publishing contributor terms and a disclosure process for material interests, patent claims and security reports before accepting proposals. The repository uses the [Apache 2.0 license](../LICENSE). Its scope does not grant rights to an issuer's data or art.
+
+Editors would maintain the text and examples, with maintainers publishing each decision and its evidence. The proposal recommends that editors with a conflict abstain. An unresolved objection goes to a maintainer who did not write the proposal. Record reasons for accepting or rejecting the objection before advancement. If no independent reviewer is available, keep the issue open.
+
+## A change request
+
+Include a use case, proposed text, before and after plans, expected allocations or errors, compatibility impact, data exposure, operating cost and alternatives. Identify any affected profile. Label changes that can affect winners or whether a plan passes. Every accepted behavioral change requires updated normative text, schema review, positive and negative fixtures, and a proposed migration.
+
+## Promotion criteria
+
+| Stage | Required evidence |
+|---|---|
+| Working draft | Proposed semantics, machine-readable shapes and reproducible examples. Working drafts carry no release approval. |
+| Public candidate | Publish the complete package, change log, open decisions, test instructions and a public review window of at least 30 days. Address substantive objections and restart review for material changes. |
+| Stable core | Two independent implementations in separate codebases reproduce every applicable result, error and digest and agree on additional cases supplied by the other implementer. Publish exact versions and reports, record limitations, resolve contradictory examples, then record the maintainers' decision. |
+| Stable profile | Meet the same interoperability bar for that profile. For chain bindings, also demonstrate a replay from a publicly checkable finalized historical view and a failed evidence check. Profiles can advance independently. |
+
+A second wrapper around one interpreter does not count as an independent implementation. Arithmetic replay, input coverage, identity authority and settlement need separate evidence. An independently authored small reader that covers only some operations provides useful review evidence but does not meet the stable criterion.
+
+## Versions and registry
+
+Reserve wire versions for specific behavior. Readers reject unknown versions and fields. A new semantic rule, non-editorial correction, new operation or changed validity requires a new wire version after publication. Keep archived plans and their interpreter versions available. Never overwrite a previous normative release. Editorial errata preserve every previous result and rejection.
+
+The registry consists of the field names, operations and profile errors in the [six normative texts](README.md#specification). Later proposals must supply a unique name, responsible editor, status, version and test corpus. Do not silently assign meaning to arbitrary extra fields. Experiments use a separate declared version.
+
+## Decisions to settle before a release
+
+1. **Profile scope.** Require fungible balances for eligibility in the core. Offer EVM asset awards and 6529chain as explicit profiles in the first release. Verify additional network families under separate profiles.
+2. **Tie policy.** The current draft defaults to the lower canonical ID and allows a seeded tie order. Decide whether to require an independently sourced tie seed for every public sale.
+3. **Release evidence.** Seek independent third-party replication, select a public historical fixture and confirm native snapshot availability. Avoid requiring archival access from every person checking a plan.
+4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
+5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
+6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD7 review decisions
+
+The review of WD6 reproduced a consolation award for someone absent from the original sale. A decision now names the sequence that counts as entry. The [eligible roster](vectors/holder-roster.plan.json) qualifies one losing applicant for the [consolation award](vectors/consolation.plan.json). Adding an [ineligible holder](vectors/unearned-loss.plan.json) or an [absent account](vectors/absent-player.plan.json) fails.
+
+WD7 adds a successor lookup for later consolidation, indices without calendars, explicit history networks, snapshot consistency across evidence, cutoff checks and verification reports for published errors. Evidence can depend on an earlier active debit when all active descendants follow that debit. Opening commitments and prior book prefixes remain fixed. The core retains history to keep a single interpretation of past awards.
+
+### Clarifications after independent implementation
+
+The final WD7 texts clarify that the external register rule applies across all evidence and that a claim verification report includes the underlying award digest. A supplied pin that cannot be computed gives `integrity`. See the [documentation history](../CHANGELOG.md) and [offline checks](STRESS.md).
+
+## Decisions retained from WD6
+
+| WD6 decision | Evidence |
+|---|---|
+| Compare the effective index, including implicit zero | [Position conflict](vectors/ordinary-vs-nonzero.plan.json) |
+| Compare each entrant in each destination | [Changed loser](vectors/loser-conflict.plan.json), [matching owners](vectors/same-attribution.plan.json) |
+| Compare all reachable decisions across branches | [Different positions](books/positions-branches.book.json), [different owners](books/calendars-branches.book.json) |
+| Keep execution, comparison, ancestry and source checks distinct | [Verification rules](STANDARD.md#8-reproduction-and-proof) |
+| Preserve simultaneous prizes with consistent evidence | [Two awards](books/two-consistent-prizes.book.json) |
+
+## Earlier decisions retained from WD5
+
+| Issue | Decision | Examples |
+|---|---|---|
+| Prior round recorded at two times or with different entrants | One event per plan digest. Compare every reference before use, including evidence and unused inputs. | [Conflict](vectors/two-winners.plan.json), [two valid prizes](books/two-consistent-prizes.book.json) |
+| Matching and arithmetic | Preserve the first path, bound the initial weight total, check history totals when sampled and keep the wider grouped coin range. | [Matching](vectors/paths.plan.json), [sum limit](vectors/draw-weight-1.plan.json), [timing](vectors/domain-first.plan.json), [coin grouping](vectors/native-grouped.plan.json) |
+| Shape and consistency | Check the complete embedded result shape before references. Preserve the specific match recipient exception. | [Range](vectors/record-unused.plan.json), [priority](vectors/record-precedence.plan.json), [match](vectors/reject-wrong-match-domain.plan.json) |
+| Inventory precedence | Traverse all record edges. Check evidence metadata before commitment totals. One counter per exact stock key. | [Evidence](books/past-confirmed.book.json), [separate counters](books/two-domains.book.json) |
+| Native, external and mixed profiles | State which capabilities a reader needs, permit explicit in-plan score transformations and distinguish a signer change from a different owner. | [Transformed score](vectors/computed-weight.plan.json), [later view](books/later-membership.book.json) |
+| Timing and corrections | Add the required claim opening, reject early decisions and reconcile old obligations before activating a replacement. | [Early opening](vectors/before-cutoff.plan.json), [operator exercise](tests/closeout.py) |
+| Identity, appeals, public links and waitlists | Check disclosures as a whole, confirm each assignment privately, and label the scope of independently checkable evidence. Preserve conservative stock accounting. | [Issuer walkthrough](ISSUER.md) |
+
+A public candidate still needs an outside review. Require a historical replay, a negative source-evidence test and an issuer rehearsal against the actual acceptance system before using the relevant profiles for a live event.

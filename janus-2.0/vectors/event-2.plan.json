@@ -1,0 +1,41 @@
+{
+  "janus": "2.0-wd7",
+  "id": "sale-2",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "list",
+      "kind": "list",
+      "source": "Synthetic participants",
+      "rows": [
+        "0x0000000000000000000000000000000000000002",
+        "0x0000000000000000000000000000000000000001"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "top",
+      "op": "take",
+      "from": "list",
+      "count": "1"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "top",
+      "phase": "early",
+      "cap": "1",
+      "amount": "1"
+    }
+  ],
+  "decision": {
+    "at": "40",
+    "index": "0",
+    "population": "list"
+  }
+}

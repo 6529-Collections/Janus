@@ -1,0 +1,11 @@
+{
+  "writer": "0.10.2",
+  "default_voice": "technical",
+  "voices": {
+    "AGENTS.md": "developer",
+    "CONTRIBUTING.md": "developer",
+    ".github/**": "developer",
+    "janus-2.0/STRESS.md": "developer"
+  },
+  "include": ["**/*.md"]
+}

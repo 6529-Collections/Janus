@@ -1,0 +1,36 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "names",
+      "kind": "set",
+      "source": "Fictional ENS snapshot — active second-level .eth",
+      "method": "One entry per owner. Check expiration, count wrapped owner once, omit custody contract.",
+      "snapshot": {
+        "chain": "1",
+        "number": "100",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "rows": [
+        "0x1111111111111111111111111111111111111111",
+        "0x2222222222222222222222222222222222222222"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "names",
+      "phase": "early",
+      "amount": "1",
+      "cap": "50"
+    }
+  ]
+}

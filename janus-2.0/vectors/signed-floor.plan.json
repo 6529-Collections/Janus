@@ -1,0 +1,121 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "tdh",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "tdh",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "10000"
+        },
+        {
+          "address": "2222222222222222222222222222222222222222222222222222222222222222",
+          "value": "9000"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "5000"
+        }
+      ],
+      "tdhDay": "48"
+    },
+    {
+      "id": "category-rep",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "category-rep",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "0"
+        },
+        {
+          "address": "2222222222222222222222222222222222222222222222222222222222222222",
+          "value": "200"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "-8"
+        }
+      ],
+      "category": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "steps": [
+    {
+      "id": "negative",
+      "op": "calc",
+      "from": "tdh",
+      "fn": "sub",
+      "args": [
+        {
+          "input": "category-rep"
+        },
+        {
+          "constant": "1"
+        }
+      ]
+    },
+    {
+      "id": "half",
+      "op": "calc",
+      "from": "tdh",
+      "fn": "div",
+      "args": [
+        {
+          "input": "negative"
+        },
+        {
+          "constant": "2"
+        }
+      ]
+    },
+    {
+      "id": "offset",
+      "op": "calc",
+      "from": "tdh",
+      "fn": "add",
+      "args": [
+        {
+          "input": "half"
+        },
+        {
+          "constant": "5"
+        }
+      ]
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "tdh",
+      "phase": "early",
+      "cap": "200",
+      "quantities": "offset"
+    }
+  ]
+}

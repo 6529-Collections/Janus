@@ -1,0 +1,30 @@
+{
+  "janus": "2.0-wd7",
+  "bookHash": "d002a1b0b84f7679dc7defee93b98781aca5a4d2352104ad6028bc1b7584bc1e",
+  "entries": [
+    {
+      "planHash": "052ee76562fbdb2c61419dd67c615c8cb217cb4b10154e5a3730712d93f5de77",
+      "resultHash": "5fe2187254bb318f8e045ed03858724eea3e197951411f260b7b5fdd76ae2525",
+      "awarded": "60"
+    },
+    {
+      "planHash": "0b0292f23069355f14e9ac6920a1c59641d75d90661dc91c495741d0ef6b2123",
+      "resultHash": "8f7a04cce370e21a7b2d1f6759334f48bf888b84e5b4b05c5fa249f627e0f0dc",
+      "awarded": "30"
+    }
+  ],
+  "balances": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "erc20",
+        "contract": "0x0000000000000000000000000000000000000004",
+        "decimals": "0"
+      },
+      "capacity": "100",
+      "committed": "10",
+      "awarded": "90",
+      "remaining": "0"
+    }
+  ]
+}

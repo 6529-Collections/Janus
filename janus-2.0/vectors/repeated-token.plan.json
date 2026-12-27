@@ -1,0 +1,63 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "nft",
+      "kind": "holdings",
+      "asset": {
+        "kind": "erc1155",
+        "contract": "0x4444444444444444444444444444444444444444"
+      },
+      "source": "Fixture",
+      "snapshot": {
+        "chain": "1",
+        "number": "100",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "tokenId": "0",
+          "quantity": "2"
+        },
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "tokenId": "3",
+          "quantity": "1"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "tokenId": "0",
+          "quantity": "3"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "n",
+      "op": "measure",
+      "from": "nft",
+      "metric": "distinct",
+      "tokenIds": [
+        "0",
+        "0"
+      ],
+      "requireAll": true
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "n",
+      "phase": "early",
+      "amount": "1",
+      "cap": "50"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "janus": "2.0-wd7",
+  "bookHash": "6c8a97ed9d5502a28320b8d1e162dbeaa7211ece1c1e9dba8c1f4ef1c9ed2f95",
+  "entries": [
+    {
+      "planHash": "6f17ab18f8e6d2b5adca80dc88c02c0b08beeadf4dc358f9d8379068659e8876",
+      "resultHash": "bf2dbeb70ac30c4e74dd25f81774f691819e624351bdb1bbfab53322be4ca4d2",
+      "awarded": "1"
+    },
+    {
+      "planHash": "8e070aab9c3b21267a7264e8a5c1d81f9b1290e6bda67846b4a4f3392d556cf2",
+      "resultHash": "96821434abd608df91a40bb09ab290c00686a7f92936dfd4045ad9d42951add7",
+      "awarded": "4"
+    }
+  ],
+  "balances": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "erc1155",
+        "contract": "0x0000000000000000000000000000000000000003",
+        "tokenId": "77"
+      },
+      "capacity": "5",
+      "committed": "0",
+      "awarded": "5",
+      "remaining": "0"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "nft6529",
+    "workId": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "classIndex": "1",
+    "serial": "2"
+  },
+  "inputs": [
+    {
+      "kind": "record",
+      "id": "selected",
+      "source": "Previous published allocation",
+      "method": "Synthetic entrants. Any positive award is a win.",
+      "at": "5",
+      "result": {
+        "janus": "2.0-wd7",
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "planHash": "35d5d2ced856e692775e7cc53930743ff65b434e22ec72182a5c2e0e5a5a8354",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "1111111111111111111111111111111111111111111111111111111111111111",
+            "amount": "1"
+          },
+          {
+            "phase": "early",
+            "recipient": "2222222222222222222222222222222222222222222222222222222222222222",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "2",
+            "unused": "0"
+          }
+        ]
+      },
+      "resultHash": "6b68caf2534ef2a4a5a0d2a38d8fdaa0dbade1d86fa138814a168b58d111afb3",
+      "entered": [
+        "1111111111111111111111111111111111111111111111111111111111111111",
+        "2222222222222222222222222222222222222222222222222222222222222222"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "top",
+      "op": "take",
+      "from": "selected",
+      "count": "1"
+    },
+    {
+      "id": "rest",
+      "op": "exclude",
+      "from": "selected",
+      "remove": [
+        "top"
+      ]
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "rest",
+      "phase": "early",
+      "cap": "1",
+      "amount": "1"
+    }
+  ],
+  "budget": "1"
+}

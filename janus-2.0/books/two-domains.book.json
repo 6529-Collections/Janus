@@ -1,0 +1,88 @@
+{
+  "janus": "2.0-wd7",
+  "id": "identity",
+  "source": "Synthetic prior decision",
+  "inventory": [
+    {
+      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "id": "admission",
+        "kind": "right"
+      },
+      "capacity": "1",
+      "committed": "0"
+    },
+    {
+      "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "id": "admission",
+        "kind": "right"
+      },
+      "capacity": "1",
+      "committed": "0"
+    }
+  ],
+  "evidence": [],
+  "plans": [
+    {
+      "janus": "2.0-wd7",
+      "id": "native",
+      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "budget": "1",
+      "unit": {
+        "id": "admission",
+        "kind": "right"
+      },
+      "inputs": [
+        {
+          "id": "one",
+          "kind": "list",
+          "source": "Synthetic",
+          "rows": [
+            "1111111111111111111111111111111111111111111111111111111111111111"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "op": "grant",
+          "id": "award",
+          "phase": "first",
+          "amount": "1",
+          "cap": "1",
+          "from": "one"
+        }
+      ]
+    },
+    {
+      "janus": "2.0-wd7",
+      "id": "external",
+      "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "budget": "1",
+      "unit": {
+        "id": "admission",
+        "kind": "right"
+      },
+      "inputs": [
+        {
+          "id": "one",
+          "kind": "list",
+          "source": "Synthetic",
+          "rows": [
+            "x:3333333333333333333333333333333333333333333333333333333333333333"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "op": "grant",
+          "id": "award",
+          "phase": "first",
+          "amount": "1",
+          "cap": "1",
+          "from": "one"
+        }
+      ]
+    }
+  ]
+}

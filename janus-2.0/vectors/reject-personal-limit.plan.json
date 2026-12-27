@@ -1,0 +1,54 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "entrants",
+      "kind": "list",
+      "source": "Synthetic participants",
+      "rows": [
+        "0x0000000000000000000000000000000000000003",
+        "0x0000000000000000000000000000000000000002",
+        "0x0000000000000000000000000000000000000001"
+      ]
+    },
+    {
+      "id": "want",
+      "kind": "scores",
+      "source": "Synthetic measurements",
+      "method": "One observation each",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "5"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "value": "5"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "value": "2"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "entrants",
+      "phase": "early",
+      "cap": "12",
+      "quantities": "want",
+      "rounds": false
+    }
+  ],
+  "budget": "50",
+  "perRecipient": "4"
+}

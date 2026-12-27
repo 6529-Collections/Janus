@@ -1,0 +1,71 @@
+{
+  "janus": "2.0-wd7",
+  "chain": "1",
+  "id": "clubs",
+  "unit": {
+    "kind": "spot",
+    "id": "entry"
+  },
+  "inputs": [
+    {
+      "kind": "list",
+      "id": "chess",
+      "source": "Synthetic roster",
+      "method": "One member",
+      "snapshot": {
+        "kind": "register",
+        "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "at": "42",
+        "evidence": "c3900aa61dd0668a8071deb207cd906bd3ccec37b4255930540c9176e77eed79"
+      },
+      "rows": [
+        "x:0000000000000000000000000000000000000000000000000000000000000001"
+      ],
+      "mapping": [
+        {
+          "address": "x:0000000000000000000000000000000000000000000000000000000000000001",
+          "recipient": "0x0000000000000000000000000000000000000001"
+        }
+      ]
+    },
+    {
+      "kind": "list",
+      "id": "music",
+      "source": "Synthetic roster",
+      "method": "One member",
+      "snapshot": {
+        "kind": "register",
+        "chain": "external:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "42",
+        "evidence": "c3900aa61dd0668a8071deb207cd906bd3ccec37b4255930540c9176e77eed79"
+      },
+      "rows": [
+        "x:0000000000000000000000000000000000000000000000000000000000000001"
+      ],
+      "mapping": [
+        {
+          "address": "x:0000000000000000000000000000000000000000000000000000000000000001",
+          "recipient": "0x0000000000000000000000000000000000000001"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "op": "union",
+      "id": "all",
+      "sources": [
+        "chess",
+        "music"
+      ]
+    },
+    {
+      "op": "grant",
+      "id": "award",
+      "from": "all",
+      "amount": "1",
+      "phase": "early",
+      "cap": "2"
+    }
+  ]
+}

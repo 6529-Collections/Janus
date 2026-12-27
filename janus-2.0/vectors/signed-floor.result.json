@@ -1,0 +1,24 @@
+{
+  "janus": "2.0-wd7",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "planHash": "97a9c9943a83f8632ce3ac4b8153f1ab317700751b7bd8fff9db0c9f1c1e847f",
+  "allocations": [
+    {
+      "phase": "early",
+      "recipient": "1111111111111111111111111111111111111111111111111111111111111111",
+      "amount": "4"
+    },
+    {
+      "phase": "early",
+      "recipient": "2222222222222222222222222222222222222222222222222222222222222222",
+      "amount": "104"
+    }
+  ],
+  "grants": [
+    {
+      "id": "places",
+      "awarded": "108",
+      "unused": "92"
+    }
+  ]
+}

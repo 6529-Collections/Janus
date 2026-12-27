@@ -1,0 +1,47 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "jan",
+      "kind": "list",
+      "source": "Synthetic",
+      "rows": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002"
+      ]
+    },
+    {
+      "id": "feb",
+      "kind": "list",
+      "source": "Synthetic",
+      "rows": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "both",
+      "op": "intersect",
+      "sources": [
+        "jan",
+        "feb"
+      ]
+    },
+    {
+      "id": "award",
+      "op": "grant",
+      "from": "both",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ]
+}

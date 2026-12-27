@@ -1,0 +1,44 @@
+{
+  "janus": "2.0-wd7",
+  "bookHash": "9a5bcc57757a25448410ea57ea221d28b473c949fea91758089db2ad624e5ae3",
+  "entries": [
+    {
+      "planHash": "25013fd8fa8654fc1e373445a7163d6f188a775d039d6c313aea52a5f47caa92",
+      "resultHash": "e1d7b5e40fe77f6b20e161de9c280f0e086804cc7d2ab2226dbd53ca69978a34",
+      "awarded": "1"
+    },
+    {
+      "planHash": "d48459ebd5c3946ba9b021e7ac5b11cc0c7ad09baa55b0d65adce5be7b1c4808",
+      "resultHash": "b26f572ea45b86b559e062851c6ebb8fb2a47bedf0d4f41badf2c4855dd5cbb1",
+      "awarded": "1"
+    }
+  ],
+  "balances": [
+    {
+      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "nft6529",
+        "workId": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "classIndex": "1",
+        "serial": "7"
+      },
+      "capacity": "1",
+      "committed": "0",
+      "awarded": "1",
+      "remaining": "0"
+    },
+    {
+      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "nft6529",
+        "workId": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "classIndex": "2",
+        "serial": "7"
+      },
+      "capacity": "1",
+      "committed": "0",
+      "awarded": "1",
+      "remaining": "0"
+    }
+  ]
+}

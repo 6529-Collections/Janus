@@ -1,0 +1,40 @@
+{
+  "janus": "2.0-wd7",
+  "bookHash": "6f86640b3ccbdf25ce06aa7b707c1d9f3bb20704a92697a4f465c79d3b130227",
+  "entries": [
+    {
+      "planHash": "d9dde92eee18786920f7e6c1a83a756383b426da18d51e3ef6f67ac0a99789cd",
+      "resultHash": "b26f9cd0e1d1950e03ca407873396c67af9118099b80026db449abec8e38273d",
+      "awarded": "1"
+    },
+    {
+      "planHash": "ea3026bba2454d06d6e5d31a70fcd8ec9ccd9c90343800fa2300a497d3aaca8c",
+      "resultHash": "03815de8ae4d65de62b76d675865558e738e79b954d5e2af19cf67f1997fa490",
+      "awarded": "1"
+    }
+  ],
+  "balances": [
+    {
+      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "id": "admission",
+        "kind": "right"
+      },
+      "capacity": "1",
+      "committed": "0",
+      "awarded": "1",
+      "remaining": "0"
+    },
+    {
+      "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "id": "admission",
+        "kind": "right"
+      },
+      "capacity": "1",
+      "committed": "0",
+      "awarded": "1",
+      "remaining": "0"
+    }
+  ]
+}

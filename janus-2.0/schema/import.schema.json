@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md 6529CHAIN.md and EXTERNAL.md.",
+  "title": "Janus WD7 CSV import",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9_-]{0,63})(?![\\s\\S])"
+    },
+    "uint": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,77})(?![\\s\\S])"
+    },
+    "positive": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]{0,77})(?![\\s\\S])"
+    },
+    "evm": {
+      "type": "string",
+      "pattern": "^(?:0x(?!0{40})[0-9a-f]{40})(?![\\s\\S])"
+    },
+    "principal": {
+      "type": "string",
+      "pattern": "^(?:(?!0{64})[0-9a-f]{64})(?![\\s\\S])"
+    },
+    "address": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/evm"
+        },
+        {
+          "$ref": "#/$defs/principal"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:x:(?!0{64})[0-9a-f]{64})(?![\\s\\S])"
+        }
+      ]
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{64})(?![\\s\\S])"
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/digest"
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/address"
+              }
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "$ref": "#/$defs/address"
+                  },
+                  "value": {
+                    "$ref": "#/$defs/uint"
+                  }
+                },
+                "required": [
+                  "address",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "evidence",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "error": {
+          "enum": [
+            "E_JSON",
+            "E_VERSION",
+            "E_SCHEMA",
+            "E_ID",
+            "E_REF",
+            "E_DUPLICATE",
+            "E_MAP",
+            "E_BINDING",
+            "E_TIMELINE",
+            "E_GROUP",
+            "E_RECORD",
+            "E_PORTFOLIO",
+            "E_OVERFLOW",
+            "E_MISSING",
+            "E_WEIGHT",
+            "E_DOMAIN",
+            "E_CAP",
+            "E_BUDGET",
+            "E_LIMIT",
+            "E_DELIVERY",
+            "E_CSV",
+            "E_EVIDENCE"
+          ]
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

@@ -1,0 +1,1233 @@
+"""Janus 2.0 working draft. Offline example evaluator, Python 3.11+, jsonschema 4.x."""
+
+import json
+import sys
+from collections import Counter, defaultdict, deque
+from hashlib import sha256
+from math import isqrt
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+HOME = Path(__file__).resolve().parent
+
+
+def validator(kind):
+    spec = json.loads((HOME / "schema" / (kind + ".schema.json")).read_bytes())
+    Draft202012Validator.check_schema(spec)
+    return Draft202012Validator(spec)
+
+
+PLAN, RESULT = validator("plan"), validator("result")
+VERSION = "2.0-wd7"
+MAX = 2**256 - 1
+NATIVE = {"coin6529", "metric6529", "nft6529"}
+
+
+class Reject(Exception):
+    pass
+
+
+def need(ok, error="SCHEMA"):
+    if not ok:
+        raise Reject("E_" + error)
+
+
+def obj(pairs):
+    x = dict(pairs)
+    need(len(x) == len(pairs), "JSON")
+    return x
+
+
+def invalid(_):
+    raise Reject("E_JSON")
+
+
+def parse(data):
+    try:
+        plan = json.loads(
+            data.decode("utf8"),
+            object_pairs_hook=obj,
+            parse_constant=invalid,
+            parse_int=lambda s: 0,
+        )
+        json.dumps(plan, ensure_ascii=False).encode("utf8")
+        return plan
+    except (UnicodeError, json.JSONDecodeError):
+        raise Reject("E_JSON")
+
+
+def digest(plan):
+    # Valid keys are all ASCII, and no JSON numbers occur in a plan.
+    return sha256(
+        json.dumps(
+            plan, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf8")
+    ).hexdigest()
+
+
+def native(chain):
+    return chain.startswith("6529:")
+
+
+def external(chain):
+    return chain.startswith("external:")
+
+
+def in_domain(value, chain):
+    # Syntax is checked by the schema before this domain check.
+    return len(value) == (66 if external(chain) else 64 if native(chain) else 42)
+
+
+def valid_chain(chain):
+    return native(chain) or external(chain) or int(chain) <= MAX
+
+
+def view_key(at):
+    if "kind" in at:
+        return ("declared", at["chain"], at["at"])
+    if "root" in at:
+        return ("native", at["chain"], at["height"], at["root"])
+    return ("block", at["chain"], at["number"], at["hash"])
+
+
+def address(row):
+    return row if isinstance(row, str) else row["address"]
+
+
+def source(x, plan):
+    return x.get("state", x.get("snapshot", plan))["chain"]
+
+
+def check_shape(plan):
+    if isinstance(plan, dict) and "janus" in plan:
+        need(plan["janus"] == VERSION, "VERSION")
+    need(PLAN.is_valid(plan))
+    dst, unit = plan["chain"], plan["unit"]
+    need(
+        not external(dst)
+        or ("delivery" not in plan and unit["kind"] in ("spot", "right"))
+    )
+    if "decision" in plan:
+        need(max(int(plan["decision"][k]) for k in ("at","index")) <= MAX)
+    if "claim" in plan:
+        policy = plan["claim"]
+        need(unit["kind"] in ("spot", "right") and "delivery" not in plan)
+        need(valid_chain(policy["chain"]))
+        opening = int(policy["opens"])
+        need(opening < int(policy["until"]) <= MAX)
+        need(opening >= int(plan.get("decision",{}).get("at",0)))
+        for item in plan["inputs"]:
+            if item["kind"] in ("history","record"):
+                need(opening >= int(item.get("at",item.get("end"))))
+            snapshot = item.get("snapshot", {})
+            if "at" in snapshot:
+                need(opening >= int(snapshot["at"]))
+    for dest in plan.get("delivery", []):
+        need(in_domain(dest["subject"], dst))
+    records = [plan, unit] + plan["inputs"] + plan["steps"]
+    for x in plan["inputs"]:
+        records.extend(x[k] for k in ("snapshot", "state", "asset") if k in x)
+        records.extend(r for r in x.get("rows", []) if isinstance(r, dict))
+    for row in records:
+        for k in (
+            "number",
+            "walletMin",
+            "start",
+            "end",
+            "opening",
+            "perRecipient",
+            "threshold",
+            "count",
+            "budget",
+            "amount",
+            "cap",
+            "quantity",
+            "tokenId",
+            "value",
+            "min",
+            "max",
+        ):
+            if k in row:
+                need(abs(int(row[k])) <= MAX)
+        if "chain" in row:
+            need(valid_chain(row["chain"]))
+        if row.get("kind") == "coin6529":
+            need(int(row["decimals"]) <= 18)
+        if row.get("kind") == "nft6529":
+            need(int(row["classIndex"]) <= 255)
+    if unit["kind"] != "spot":
+        need(
+            "budget" in plan
+            and (unit["kind"] == "right" or native(dst) == (unit["kind"] in NATIVE))
+        )
+        b = int(plan["budget"])
+        if unit["kind"] == "erc721":
+            need(b <= 1)
+        if unit["kind"] == "coin6529":
+            need(b < 2**128)
+        if unit["kind"] == "nft6529":
+            need(int(unit["serial"]) < 2**64 and b < 2**64)
+            need(unit["serial"] == "0" or b <= 1)
+    for x in plan["inputs"]:
+        k, rows, src = x["kind"], x.get("rows", []), source(x, plan)
+        raw_chain = (
+            "1" if k in ("nft6529", "coin6529", "bindings") or "bindings" in x else src
+        )
+        if "kind" in x.get("snapshot", {}):
+            snap = x["snapshot"]
+            need("method" in x and int(snap["at"]) <= MAX)
+            need(snap["kind"] != "sso" or external(src))
+        need((src != dst or k in ("nft6529", "coin6529")) == ("mapping" in x))
+        need(k != "groups" or src == dst)
+        for m in x.get("mapping", []):
+            need(in_domain(m["address"], raw_chain) and in_domain(m["recipient"], dst))
+        for row in rows:
+            need(in_domain(address(row), raw_chain))
+            if k == "groups":
+                need(in_domain(row["representative"], dst))
+        if k == "bindings":
+            check_timeline(x, dst)
+        if k == "history":
+            need(int(x["end"]) > int(x["start"]))
+            for row in rows:
+                last = (-1, -1)
+                for c in row["changes"]:
+                    key = int(c["at"]), int(c["index"])
+                    need(last < key and int(x["start"]) <= key[0] < int(x["end"]))
+                    need(key[1] <= MAX and int(c["value"]) <= MAX)
+                    last = key
+        if k=="history" and "network" in x:
+            need(valid_chain(x["network"]))
+        if k == "record":
+            result_shape(x["result"])
+            need(int(x["at"]) <= MAX)
+            need("bindings" not in x or "index" in x)
+            need(int(x.get("index", 0)) <= MAX)
+            need(all(in_domain(v, raw_chain) for v in x["entered"]))
+        if k in NATIVE:
+            need(int(x["state"]["height"]) < 2**64)
+        if k == "metric6529":
+            met = x["metric"]
+            if met == "category-rep":
+                need(x["category"] not in ["0" * 64, "f" * 64])
+            if met in ("tdh", "level") and x["tdhDay"] != "none":
+                need(int(x["tdhDay"]) < 2**32)
+            for r in rows:
+                v = int(r["value"])
+                if met == "tdh":
+                    need(0 <= v < 2**128 and (x["tdhDay"] != "none" or v == 0))
+                elif met == "level":
+                    need(0 <= v < 2**16)
+                else:
+                    need(-(2**127) <= v < 2**127)
+        if k == "coin6529":
+            need(all(int(r["value"]) < 2**128 for r in rows))
+        if k == "nft6529":
+            need(len({r["serial"] == "0" for r in rows}) <= 1)
+            for r in rows:
+                need(int(r["serial"]) < 2**64 and int(r["quantity"]) < 2**64)
+                need(r["serial"] == "0" or r["quantity"] == "1")
+        if k == "holdings" and x["asset"]["kind"] == "erc721":
+            need(all(r["quantity"] == "1" for r in rows))
+    for op in plan["steps"]:
+        need("requireAll" not in op or "tokenIds" in op)
+        need(all(int(t) <= MAX for t in op.get("tokenIds", [])))
+        if "max" in op:
+            need(int(op["max"]) >= int(op["min"]))
+
+        if op["op"] == "measure" and op["metric"] == "sets":
+            need("tokenIds" in op and "requireAll" not in op)
+        if op["op"] == "calc":
+            n = len(op["args"])
+            sizes = {"sqrt": 1, "percentile": 1, "clamp": 3, "sub": 2, "div": 2}
+            need(sizes.get(op["fn"], n) == n)
+            need(all(abs(int(a.get("constant", 0))) <= MAX for a in op["args"]))
+        if op["op"] == "match":
+            need(all(int(g["seats"]) <= MAX for g in op["groups"]))
+
+
+def unique(values, code="DUPLICATE"):
+    need(len(set(values)) == len(values), code)
+
+
+def numeric_refs(s):
+    return (
+        [s[k] for k in ("weights", "input", "quantities") if k in s]
+        + [z["input"] for z in s.get("by", [])]
+        + [z["input"] for z in s.get("args", []) if "input" in z]
+    )
+
+
+def refs(plan):
+    inputs, steps = plan["inputs"], plan["steps"]
+    unique([x["id"] for x in inputs + steps], "ID")
+    table = {x["id"]: x["kind"] for x in inputs}
+    nums = {
+        k
+        for k, v in table.items()
+        if v in ("scores", "balances", "coin6529", "metric6529", "record")
+    }
+    seqs = nums | {k for k, v in table.items() if v in ("set", "list")}
+    holdings = {k for k, v in table.items() if v in ("holdings", "nft6529")}
+    for x in inputs:
+        if "bindings" in x:
+            need(table.get(x["bindings"]) == "bindings", "REF")
+    if "successor" in plan:
+        need(table.get(plan["successor"])=="groups","REF")
+    if "groups" in plan:
+        need(table.get(plan["groups"]) == "groups", "REF")
+    need(any(s["op"] in ("grant", "split") for s in steps), "REF")
+    for s in steps:
+        op = s["op"]
+        if "from" in s:
+            need(s["from"] in (holdings if op == "measure" else seqs), "REF")
+        for v in (
+            s.get("sources", [])
+            + s.get("remove", [])
+            + [g["input"] for g in s.get("groups", [])]
+        ):
+            need(v in seqs, "REF")
+            if op == "portfolio":
+                need(table.get(v) in ("balances", "coin6529"), "REF")
+        for v in numeric_refs(s):
+            need(v in nums, "REF")
+        if op == "time":
+            need(table.get(s["history"]) == "history", "REF")
+        if op == "participation":
+            need(all(table.get(k) == "record" for k in s["records"]), "REF")
+        if s.get("remaining") or (op == "account" and s["metric"] == "remaining"):
+            need("budget" in plan, "REF")
+        if op == "account" and s["metric"] == "room":
+            need("perRecipient" in plan, "REF")
+        if op == "split":
+            need(plan["unit"]["kind"] in ("coin6529", "native", "erc20"), "REF")
+        seqs.add(s["id"])
+        if op in (
+            "measure",
+            "calc",
+            "breadth",
+            "portfolio",
+            "time",
+            "participation",
+            "account",
+        ):
+            nums.add(s["id"])
+    if "decision" in plan:
+        need(plan["decision"]["population"] in seqs, "REF")
+
+
+def result_shape(result):
+    """Check individual fields before references, totals or link consistency."""
+    chain = result["chain"]
+    need(valid_chain(chain))
+    if "decision" in result:
+        d=result["decision"]
+        need(max(int(d["at"]),int(d["index"]))<=MAX)
+        need(all(in_domain(v,chain) for v in d["entered"]))
+    for row in result["allocations"]:
+        need(in_domain(row["recipient"], chain) and int(row["amount"]) <= MAX)
+    for row in result["grants"]:
+        need(int(row["awarded"]) <= MAX and int(row["unused"]) <= MAX)
+    if "deliveries" in result:
+        need(not external(chain))
+        for row in result["deliveries"]:
+            need(in_domain(row["subject"], chain))
+    # Match recipients use the union syntax. Their domain is a consistency check.
+
+
+def check_views(plans):
+    views,bindings={},{}
+    for p in plans:
+        for x in p["inputs"]:
+            at=x.get("state",x.get("snapshot"))
+            if not at:
+                continue
+            v=view_key(at)
+            if v[0]!="declared":
+                need(views.setdefault(v[:-1],v[-1])==v[-1],"BINDING")
+            for m in x.get("mapping",[]):
+                key=(p["chain"],v,m["address"])
+                need(bindings.setdefault(key,m["recipient"])==m["recipient"],"BINDING")
+
+
+def check_decisions(plans):
+    """Compare events globally and resolved entrants per destination."""
+    decisions, owners = {}, {}
+    for plan in plans:
+        inputs = plan["inputs"]
+        groups = {r["address"]: r["representative"] for x in inputs
+                  if x["id"] == plan.get("groups") for r in x["rows"]}
+        calendars = {x["id"]: {r["address"]: r for r in x["rows"]}
+                     for x in inputs if x["kind"] == "bindings"}
+        for row in inputs:
+            if row["kind"] != "record":
+                continue
+            key = row["result"]["planHash"]
+            facts = (row["resultHash"], row["at"], row.get("index", "0"), frozenset(row["entered"]))
+            need(decisions.setdefault(key, facts) == facts, "RECORD")
+            subjects = record_subjects(row, calendars, groups)
+            domain = (key, plan["chain"])
+            need(owners.setdefault(domain, subjects) == subjects, "RECORD")
+
+
+def check_record(x, chain):
+    r = x["result"]
+    need(digest(r) == x["resultHash"] and r["chain"] == chain, "RECORD")
+    keys = [(a["phase"], a["recipient"]) for a in r["allocations"]]
+    need(sorted(set(keys)) == keys, "RECORD")
+    winners = {k[1] for k in keys}
+    need(winners <= set(x["entered"]), "RECORD")
+    if "decision" in r:
+        need(r["decision"] == dict(at=x["at"],index=x.get("index","0"),entered=sorted(x["entered"])), "RECORD")
+    cost = sum(int(v["amount"]) for v in r["allocations"])
+    need(cost <= MAX and cost == sum(int(g["awarded"]) for g in r["grants"]), "RECORD")
+    unique([g["id"] for g in r["grants"]], "RECORD")
+    need(
+        all(int(g["awarded"]) + int(g["unused"]) <= MAX for g in r["grants"]), "RECORD"
+    )
+    if "deliveries" in r:
+        need(not external(chain), "RECORD")
+        need([d["subject"] for d in r["deliveries"]] == sorted(winners), "RECORD")
+    unique(
+        [m["id"] for m in r.get("matches", [])] + [g["id"] for g in r["grants"]],
+        "RECORD",
+    )
+    for m in r.get("matches", []):
+        unique([z["recipient"] for z in m["rows"]], "RECORD")
+        need(
+            all(in_domain(z["recipient"], chain) for z in m["rows"]),
+            "RECORD",
+        )
+
+
+def asset(x):
+    if x["kind"] == "coin6529":
+        return (x["state"]["chain"], "coin6529", x["assetId"]), int(x["decimals"])
+    a = x["asset"]
+    return (x["snapshot"]["chain"], a["kind"], a.get("contract")), int(a["decimals"])
+
+
+def binding_key(event):
+    return int(event["at"]), int(event["index"])
+
+
+def check_timeline(x, dst):
+    need(int(x["end"]) > int(x["start"]))
+    if not native(x["network"]):
+        need(int(x["network"]) <= MAX)
+    for row in x["rows"]:
+        prior = (-1, -1)
+        subjects = [row["openingSubject"]]
+        for event in row["changes"]:
+            key = binding_key(event)
+            need(
+                prior < key
+                and int(x["start"]) <= key[0] < int(x["end"])
+                and key[1] <= MAX
+            )
+            prior = key
+            subjects.append(event["subject"])
+        need(all(v == "unbound" or in_domain(v, dst) for v in subjects))
+
+
+def timeline_index(inputs, idx):
+    networks = set()
+    schedules = {}
+    for table in inputs:
+        if table["kind"] != "bindings":
+            continue
+        need(table["network"] not in networks, "TIMELINE")
+        networks.add(table["network"])
+        schedules[table["id"]] = {row["address"]: row for row in table["rows"]}
+    for x in inputs:
+        if "bindings" not in x:
+            continue
+        b = idx[x["bindings"]]
+        if x["kind"] == "history":
+            need(
+                int(b["start"]) <= int(x["start"]) and int(x["end"]) <= int(b["end"]),
+                "TIMELINE",
+            )
+            wallets = {row["address"] for row in x["rows"]}
+        else:
+            need(int(b["start"]) <= int(x["at"]) < int(b["end"]), "TIMELINE")
+            need(
+                not native(b["network"]) and x["result"]["chain"] == b["network"],
+                "TIMELINE",
+            )
+            wallets = set(x["entered"])
+        need(wallets <= schedules[b["id"]].keys(), "TIMELINE")
+    return schedules
+
+
+def wallet_at(row, key):
+    subject = row["openingSubject"]
+    for event in row["changes"]:
+        if binding_key(event) > key:
+            break
+        subject = event["subject"]
+    return subject
+
+
+def historical_rows(table, schedule):
+    """Convert ownership and binding transitions to atomic deltas by subject."""
+    start, end = int(table["start"]), int(table["end"])
+    opening = defaultdict(int)
+    moves = defaultdict(lambda: defaultdict(int))
+    for row in table["rows"]:
+        wallet = schedule[row["address"]]
+        who = wallet_at(wallet, (start, -1))
+        balance = int(row["opening"])
+        if who != "unbound":
+            opening[who] += balance
+        bindings = {
+            binding_key(c): c["subject"]
+            for c in wallet["changes"]
+            if start <= int(c["at"]) < end
+        }
+        amounts = {binding_key(c): int(c["value"]) for c in row["changes"]}
+        for key in sorted(bindings.keys() | amounts.keys()):
+            if who != "unbound":
+                moves[who][key] -= balance
+            who = bindings.get(key, who)
+            balance = amounts.get(key, balance)
+            if who != "unbound":
+                moves[who][key] += balance
+    converted = []
+    for who in sorted(opening.keys() | moves.keys()):
+        balance = opening[who]
+        changes = []
+        for (at, index), change in sorted(moves[who].items()):
+            balance += change
+            changes.append({"at": str(at), "index": str(index), "value": str(balance)})
+        converted.append((who, {"opening": str(opening[who]), "changes": changes}))
+    return converted
+
+
+def record_subjects(x, schedules, g):
+    if "bindings" not in x:
+        return {v: g.get(v, v) for v in x["entered"]}
+    schedule = schedules[x["bindings"]]
+    return {v: wallet_at(schedule[v], binding_key(x)) for v in x["entered"]}
+
+
+def tables(plan):
+    g, maps, sets, nums, pools = {}, {}, {}, {}, {}
+    inputs = plan["inputs"]
+    idx = {x["id"]: x for x in inputs}
+    unique([z["subject"] for z in plan.get("delivery", [])])
+    for x in inputs:
+        k, rows = x["kind"], x.get("rows", [])
+
+        def key(r, k=k, x=x):
+            if k == "nft6529":
+                return r["serial"] if r["serial"] != "0" else r["address"]
+            if k == "holdings":
+                return (
+                    r["tokenId"]
+                    if x["asset"]["kind"] == "erc721"
+                    else (r["address"], r["tokenId"])
+                )
+            return address(r)
+
+        unique([key(r) for r in rows])
+        unique(x.get("entered", []))
+        mapping = {r["address"]: r["recipient"] for r in x.get("mapping", [])}
+        need(len(mapping) == len(x.get("mapping", [])), "DUPLICATE")
+        maps[x["id"]] = mapping
+    for s in plan["steps"]:
+        unique(s.get("tokenIds", []))
+        if s["op"] in ("portfolio", "breadth"):
+            unique(s["sources"])
+        unique([z["input"] for z in s.get("groups", [])])
+    for x in inputs:
+        if "mapping" in x:
+            need(set(maps[x["id"]]) == {address(r) for r in x["rows"]}, "MAP")
+    schedules = timeline_index(inputs, idx)
+    for x in inputs:
+        if x["kind"]=="history" and "network" in x:
+            source_chain=idx[x["bindings"]]["network"] if "bindings" in x else plan["chain"]
+            need(x["network"]==source_chain,"TIMELINE")
+    historical = {
+        x["id"]: record_subjects(x, schedules, {})
+        for x in inputs
+        if x["kind"] == "record" and "bindings" in x
+    }
+    need(
+        all("unbound" not in resolved.values() for resolved in historical.values()),
+        "TIMELINE",
+    )
+    check_views([plan])
+    for x in inputs:
+        if x["kind"] == "groups":
+            groups = {r["address"]: r["representative"] for r in x["rows"]}
+            need(not set(groups).intersection(groups.values()), "GROUP")
+            if x["id"] == plan.get("groups"):
+                g = groups
+    for x in inputs:
+        k, name = x["kind"], x["id"]
+        if k == "bindings":
+            for row in x["rows"]:
+                need(
+                    row["openingSubject"] not in g
+                    and all(c["subject"] not in g for c in row["changes"]),
+                    "GROUP",
+                )
+            continue
+        if k == "history" and "bindings" in x:
+            pools[name] = historical_rows(x, schedules[x["bindings"]])
+            continue
+        if k in ("groups", "record"):
+            continue
+        rows = [
+            r
+            for r in x["rows"]
+            if "walletMin" not in x or int(r["value"]) >= int(x["walletMin"])
+        ]
+        recipients = []
+        for r in rows:
+            v = maps[name].get(address(r), address(r))
+            recipients.append(g.get(v, v))
+        if k in ("holdings", "nft6529"):
+            pools[name] = [
+                (v, r.get("tokenId", r.get("serial")), int(r["quantity"]))
+                for v, r in zip(recipients, rows)
+            ]
+            continue
+        if k == "history":
+            pools[name] = list(zip(recipients, rows))
+            continue
+        sets[name] = (
+            list(dict.fromkeys(recipients)) if k == "list" else sorted(set(recipients))
+        )
+        if k == "metric6529":
+            need(len(sets[name]) == len(recipients), "GROUP")
+        if k not in ("set", "list"):
+            nums[name] = defaultdict(int)
+            for v, r in zip(recipients, rows):
+                nums[name][v] += int(r["value"])
+    for x in inputs:
+        if x["kind"] == "record":
+            check_record(
+                x, idx[x["bindings"]]["network"] if "bindings" in x else plan["chain"]
+            )
+            subjects = (
+                historical[x["id"]]
+                if "bindings" in x
+                else record_subjects(x, schedules, g)
+            )
+            name = x["id"]
+            if "successor" in plan:
+                follow={row["address"]:row["representative"] for row in idx[plan["successor"]]["rows"]}
+                subjects={k:follow.get(v,v) for k,v in subjects.items()}
+            awards = defaultdict(int)
+            for r in x["result"]["allocations"]:
+                awards[subjects[r["recipient"]]] += int(r["amount"])
+            sets[name] = sorted(awards)
+            nums[name] = awards
+            pools[name] = set(subjects.values())
+    check_decisions([plan])
+    for s in plan["steps"]:
+        if s["op"] == "participation":
+            records = [idx[k] for k in s["records"]]
+            if s["metric"]!="wins":
+                need(all("decision" in r["result"] for r in records),"RECORD")
+            times = [(int(r["at"]), int(r.get("index", 0))) for r in records]
+            need(times == sorted(set(times)), "RECORD")
+            unique([r["result"]["planHash"] for r in records], "RECORD")
+    for s in plan["steps"]:
+        if s["op"] == "portfolio":
+            unique([asset(idx[k])[0] for k in s["sources"]], "PORTFOLIO")
+    need(all(n <= MAX for t in nums.values() for n in t.values()), "OVERFLOW")
+    return sets, nums, pools, idx
+
+
+def draw(s, people, weights, n):
+    remaining = sorted(people)
+    total = sum(weights.values())
+    out = []
+    counter = 0
+    while len(out) < n:
+        material = f"janus:2:draw:{s['seed']}:{s['id']}:{counter}".encode("ascii")
+        counter += 1
+        x = int.from_bytes(sha256(material).digest(), "big")
+        if x >= (2**256 // total) * total:
+            continue
+        pos = x % total
+        for v in remaining:
+            pos -= weights[v]
+            if pos < 0:
+                out.append(v)
+                remaining.remove(v)
+                total -= weights[v]
+                break
+    return out
+
+
+def split(people, w, cap):
+    if not people:
+        return {}
+    total = sum(w.values())
+    awards = {v: cap * w[v] // total for v in people}
+    order = sorted(people, key=lambda v: (-(cap * w[v] % total), v))
+    for v in order[: cap - sum(awards.values())]:
+        awards[v] += 1
+    return awards
+
+
+def calculate(s, people, num):
+    fn = s["fn"]
+    columns = []
+    for arg in s["args"]:
+        if "constant" in arg:
+            columns.append({v: int(arg["constant"]) for v in people})
+        else:
+            table = num[arg["input"]]
+            need("missing" in arg or all(v in table for v in people), "MISSING")
+            columns.append({v: table.get(v, 0) for v in people})
+    if fn == "percentile":
+        counts = Counter(columns[0].values())
+        lower = 0
+        pct = {}
+        for value in sorted(counts):
+            ties = counts[value]
+            pct[value] = (
+                10000
+                if len(people) == 1
+                else 5000 * (2 * lower + ties - 1) // (len(people) - 1)
+            )
+            lower += ties
+        return {v: pct[columns[0][v]] for v in people}
+    values = {}
+    for v in people:
+        a = [c[v] for c in columns]
+        if fn == "add":
+            r = sum(a)
+        elif fn == "sub":
+            r = a[0] - a[1]
+        elif fn == "mul":
+            if 0 in a:
+                r = 0
+            else:
+                r = 1
+                for n in a:
+                    r *= n
+                    if abs(r) > MAX:
+                        break
+        elif fn == "div":
+            need(a[1] > 0, "DOMAIN")
+            r = a[0] // a[1]
+        elif fn == "min":
+            r = min(a)
+        elif fn == "max":
+            r = max(a)
+        elif fn == "sqrt":
+            need(a[0] >= 0, "DOMAIN")
+            r = isqrt(a[0])
+        else:
+            need(a[1] <= a[2], "DOMAIN")
+            r = max(a[1], min(a[0], a[2]))
+        values[v] = r
+    return values
+
+
+def temporal(s, rows, history):
+    """Net changes for all wallets of one subject at an event before sampling."""
+    opening = defaultdict(int)
+    delta = defaultdict(lambda: defaultdict(int))
+    for subject, row in rows:
+        old = int(row["opening"])
+        opening[subject] += old
+        for event in row["changes"]:
+            new = int(event["value"])
+            delta[subject][int(event["at"]), int(event["index"])] += new - old
+            old = new
+    start, end = int(history["start"]), int(history["end"])
+    threshold = int(s.get("threshold", 1))
+    out = {}
+    for v, balance in opening.items():
+        lo = hi = balance
+        prev = start
+        duration = area = 0
+        since = start
+        for (at, _), change in sorted(delta[v].items()):
+            area += balance * (at - prev)
+            if balance >= threshold:
+                duration += at - prev
+            balance += change
+            if balance < threshold or balance - change < threshold:
+                since = at
+            lo, hi = min(lo, balance), max(hi, balance)
+            prev = at
+        need(hi <= MAX, "OVERFLOW")
+        area += balance * (end - prev)
+        if balance >= threshold:
+            duration += end - prev
+        out[v] = {
+            "min": lo,
+            "max": hi,
+            "duration": duration,
+            "average": area // (end - start),
+            "continuous": end - since if balance >= threshold else 0,
+        }[s["metric"]]
+    return out
+
+
+def match(s, seq):
+    """Breadth-first alternating paths. Stop once a group's next seat cannot fill."""
+    owner, groups = {}, []
+    for group in s["groups"]:
+        source = group["input"]
+        for _ in range(min(len(seq[source]), int(group["seats"]))):
+            root = len(groups)
+            groups.append(source)
+            queue = deque([root])
+            parent = {root: None}
+            available = None
+            while queue and available is None:
+                slot = queue.popleft()
+                for v in seq[groups[slot]]:
+                    if v not in owner:
+                        available = v
+                        break
+                    nxt = owner[v]
+                    if nxt not in parent:
+                        parent[nxt] = (slot, v)
+                        queue.append(nxt)
+            if available is None:
+                groups.pop()
+                break
+            while True:
+                owner[available] = slot
+                if slot == root:
+                    break
+                slot, available = parent[slot]
+    return [
+        {"group": groups[n], "recipient": v}
+        for v, n in sorted(owner.items(), key=lambda x: x[1])
+    ]
+
+
+def proportional(people, w, cap, room):
+    active = list(people)
+    result = {}
+    while active:
+        total = sum(w[v] for v in active)
+        full = [v for v in active if cap * w[v] >= room[v] * total]
+        if not full:
+            result.update(split(active, {v: w[v] for v in active}, cap))
+            break
+        for v in full:
+            result[v] = room[v]
+            cap -= room[v]
+        active = [v for v in active if v not in result]
+    return result
+
+
+def fair_rounds(people, demands, cap):
+    """Find the last affordable complete round, then spend at most one more per person."""
+    lo, hi = 0, max(demands.values(), default=0)
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if sum(min(n, mid) for n in demands.values()) <= cap:
+            lo = mid
+        else:
+            hi = mid - 1
+    result = {v: min(demands[v], lo) for v in people}
+    left = cap - sum(result.values())
+    for v in people:
+        if left and result[v] < demands[v]:
+            result[v] += 1
+            left -= 1
+    return result
+
+
+def evaluate(raw):
+    try:
+        plan = parse(raw)
+        check_shape(plan)
+        refs(plan)
+        seq, num, pools, idx = tables(plan)
+        total = 0
+        ledger = defaultdict(int)
+        previous = defaultdict(int)
+        grants, matches = [], []
+        budget = int(plan.get("budget", MAX))
+        ceiling = int(plan.get("perRecipient", MAX))
+        for s in plan["steps"]:
+            name, op = s["id"], s["op"]
+            people = seq.get(s.get("from"), [])
+            if op != "calc":
+                for table in numeric_refs(s):
+                    need(all(v in num[table] for v in people), "MISSING")
+            if op in ("draw", "split"):
+                w = {v: num[s["weights"]][v] if "weights" in s else 1 for v in people}
+                need(all(z > 0 for z in w.values()), "WEIGHT")
+                need(sum(w.values()) <= MAX, "OVERFLOW")
+            values = None
+            if op == "calc":
+                values = calculate(s, people, num)
+            elif op == "time":
+                values = temporal(s, pools[s["history"]], idx[s["history"]])
+            elif op == "participation":
+                values = {}
+                for v in people:
+                    wins = entries = losses = 0
+                    for k in s["records"]:
+                        if v in pools[k]:
+                            entries += 1
+                            if v in num[k]:
+                                wins += 1
+                                losses = 0
+                            else:
+                                losses += 1
+                    values[v] = {"wins": wins, "entries": entries, "losses": losses}[
+                        s["metric"]
+                    ]
+            elif op == "account":
+                values = {
+                    v: {
+                        "awarded": previous.get(v, 0),
+                        "remaining": budget - total,
+                        "room": ceiling - previous.get(v, 0),
+                    }[s["metric"]]
+                    for v in people
+                }
+            elif op == "breadth":
+                values = Counter(v for k in s["sources"] for v in seq[k])
+            elif op == "portfolio":
+                values = defaultdict(int)
+                scale = max(asset(idx[k])[1] for k in s["sources"])
+                for k in s["sources"]:
+                    factor = 10 ** (scale - asset(idx[k])[1])
+                    for v, n in num[k].items():
+                        values[v] += n * factor
+            elif op == "measure":
+                ids = set(s.get("tokenIds", []))
+                owned = defaultdict(lambda: defaultdict(int))
+                for who, token, n in pools[s["from"]]:
+                    if not ids or token in ids:
+                        owned[who][token] += n
+                values = {}
+                for who, z in owned.items():
+                    if (
+                        s.get("requireAll") or s["metric"] == "sets"
+                    ) and not ids <= z.keys():
+                        continue
+                    if s["metric"] == "copies":
+                        values[who] = sum(z.values())
+                    elif s["metric"] == "sets":
+                        values[who] = min(z.values())
+                    else:
+                        values[who] = len(z)
+            elif op == "match":
+                rows = match(s, seq)
+                matches.append({"id": name, "rows": rows})
+                out = [r["recipient"] for r in rows]
+            elif op == "filter":
+                out = [
+                    v
+                    for v in people
+                    if int(s["min"]) <= num[s["input"]][v] <= int(s.get("max", MAX))
+                ]
+            elif op == "rank":
+                out = sorted(people)
+                if "tieSeed" in s:
+                    prefix = f"janus:2:tie:{s['tieSeed']}:{name}:"
+                    out.sort(
+                        key=lambda v: sha256((prefix + v).encode("ascii")).digest()
+                    )
+                for rule in reversed(s["by"]):
+                    out.sort(
+                        key=num[rule["input"]].__getitem__,
+                        reverse=rule["direction"] == "desc",
+                    )
+            elif op in ("take", "draw"):
+                if "remaining" in s:
+                    n = min(len(people), budget - total)
+                elif "count" in s:
+                    n = min(len(people), int(s["count"]))
+                else:
+                    n = len(people) * int(s["bps"]) // 10000
+                out = people[:n] if op == "take" else draw(s, people, w, n)
+            elif op == "union":
+                out = list(dict.fromkeys(v for k in s["sources"] for v in seq[k]))
+            elif op == "intersect":
+                first, *rest = s["sources"]
+                common = set(seq[first]).intersection(*(seq[k] for k in rest))
+                out = [v for v in seq[first] if v in common]
+            elif op == "exclude":
+                remove = set().union(*(seq[k] for k in s["remove"]))
+                out = [v for v in people if v not in remove]
+            else:
+                cap = int(s["cap"])
+                room = {v: ceiling - previous.get(v, 0) for v in people}
+                if op == "grant":
+                    awards = {
+                        v: int(s["amount"])
+                        if "amount" in s
+                        else num[s["quantities"]][v]
+                        for v in people
+                    }
+                    need(all(n >= 0 for n in awards.values()), "DOMAIN")
+                    if s.get("rounds"):
+                        demands = {v: min(awards[v], room[v]) for v in people}
+                        awards = fair_rounds(people, demands, min(cap, budget - total))
+                else:
+                    awards = (
+                        proportional(people, w, cap, room)
+                        if "perRecipient" in plan
+                        else split(people, w, cap)
+                    )
+                cost = sum(awards.values())
+                total += cost
+                need(total <= MAX, "OVERFLOW")
+                need(cost <= cap, "CAP")
+                need(total <= budget, "BUDGET")
+                need(all(awards[v] <= room[v] for v in people), "LIMIT")
+                out = [v for v in people if awards[v] > 0]
+                for v in out:
+                    ledger[s["phase"], v] += awards[v]
+                    previous[v] += awards[v]
+                grants.append(
+                    {"id": name, "awarded": str(cost), "unused": str(cap - cost)}
+                )
+            if values is not None:
+                need(all(abs(n) <= MAX for n in values.values()), "OVERFLOW")
+                num[name] = values
+                out = (
+                    sorted(values)
+                    if op in ("time", "portfolio", "breadth", "measure")
+                    else list(people)
+                )
+            seq[name] = out
+        rows = [
+            {"phase": k[0], "recipient": k[1], "amount": str(ledger[k])}
+            for k in sorted(ledger)
+        ]
+        result = {
+            "janus": VERSION,
+            "chain": plan["chain"],
+            "planHash": digest(plan),
+            "allocations": rows,
+            "grants": grants,
+        }
+        if matches:
+            result["matches"] = matches
+        if "delivery" in plan:
+            routes = {r["subject"]: r["wallet"] for r in plan["delivery"]}
+            need(set(previous) <= routes.keys(), "DELIVERY")
+            result["deliveries"] = [
+                {"subject": v, "wallet": routes[v]} for v in sorted(previous)
+            ]
+        if "decision" in plan:
+            d=plan["decision"]
+            entered=sorted(seq[d["population"]])
+            need(set(previous)<=set(entered),"RECORD")
+            result["decision"]=dict(at=d["at"],index=d["index"],entered=entered)
+        return result
+    except Reject as e:
+        return {"error": str(e)}
+
+
+def verify_links(target, parents, *, report=None, verified=None, profiles=None):
+    """Replay every referenced parent from explicit local files. No issuer authentication."""
+
+    def checked(path):
+        raw = Path(path).read_bytes()
+        r = evaluate(raw)
+        if "error" in r:
+            raise ValueError(f"Rejected plan {Path(path).name}: {r['error']}")
+        return parse(raw), r
+
+    leaf, _ = verified or checked(target)
+    available = {}
+    for path in parents:
+        try:
+            raw = Path(path).read_bytes()
+            p = parse(raw)
+        except (Reject,OSError,RecursionError):
+            continue
+        available[digest(p)] = (p, raw)
+    by_digest = {}
+    seen = set()
+    active = set()
+    todo = [(leaf, iter(leaf["inputs"]))]
+    active.add(digest(leaf))
+    while todo:
+        current, rows = todo[-1]
+        x=next(rows,None)
+        if x is None:
+            key=digest(current)
+            active.remove(key)
+            seen.add(key)
+            todo.pop()
+            continue
+        if x["kind"]!="record":
+            continue
+        key=x["result"]["planHash"]
+        if key in active:
+            raise ValueError("Circular ancestry")
+        if key not in available:
+            raise ValueError(f"Missing source plan {key}")
+        if key not in by_digest:
+            parent, raw = available[key]
+            require_profiles(parent,profiles)
+            by_digest[key]=(parent,evaluate(raw))
+        parent, actual=by_digest[key]
+        if x["result"]!=actual:
+            raise ValueError(f"Linked result mismatch {key}")
+        if key not in seen:
+            active.add(key)
+            todo.append((parent,iter(parent["inputs"])))
+    seen.remove(digest(leaf))
+    reached = [leaf] + [by_digest[h][0] for h in sorted(seen)]
+    if report is not None:
+        report["parentHashes"] = sorted(seen)
+        report["parents"] = len(seen)
+        report["unused"] = len(parents)-len(seen)
+        report["entry"] = ("none" if not seen else "committed" if all(
+            "decision" in x["result"] for p in reached for x in p["inputs"] if x["kind"]=="record"
+        ) else "partial")
+        report["sources"] = [{"planHash": digest(p), "id": i["id"], "status": "unchecked"}
+                             for p in reached for i in p["inputs"]]
+    try:
+        check_views(reached)
+        check_decisions(reached)
+    except Reject as exc:
+        raise ValueError("Contradictory decision: " + str(exc)) from None
+    return len(seen)
+
+
+def verify_result(raw, supplied):
+    result = evaluate(raw)
+    try:
+        claim = parse(supplied)
+    except Reject:
+        raise ValueError("Unreadable result") from None
+    if not RESULT.is_valid(claim) or claim != result:
+        raise ValueError("Result mismatch")
+    if "error" in result:
+        raise ValueError("Matched rejection: " + result["error"])
+    return result
+
+
+class Unsupported(Exception):
+    pass
+
+
+def require_profiles(p, supported):
+    """Optional capability check for a plan, before execution."""
+    if supported is None or not PLAN.is_valid(p):
+        return
+    needed = set()
+    if native(p["chain"]) or any("state" in i or native(i.get("network", "")) for i in p["inputs"]):
+        needed.add("6529chain")
+    if p["unit"]["kind"] not in {"spot", "right", "nft6529", "coin6529"}:
+        needed.add("asset")
+    if ("claim" in p or p["chain"].startswith("external:") or p["unit"]["kind"] == "right"
+            or any("kind" in i.get("snapshot", {}) for i in p["inputs"])):
+        needed.add("external")
+    if needed - supported:
+        raise Unsupported(sorted(needed - supported))
+
+
+def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_hash=None, profiles=None):
+    report = dict(ok=False, stage="plan", authority="unchecked", settlement="unchecked", sources=[])
+    try:
+        raw = Path(path).read_bytes()
+        try:
+            plan = parse(raw)
+        except Reject:
+            plan = None
+        if plan_hash is not None and (plan is None or digest(plan) != plan_hash):
+            return dict(report, status="integrity")
+        require_profiles(plan, profiles)
+        report["stage"] = "execution"
+        result = evaluate(raw)
+        if "error" in result:
+            report.update(status="rejected", error=result["error"])
+        else:
+            report.update(planHash=result["planHash"], resultHash=digest(result))
+            report["sources"] = [dict(planHash=result["planHash"], id=i["id"], status="unchecked")
+                                 for i in plan["inputs"]]
+        if supplied is not None:
+            report["stage"] = "result"
+            expected = parse(Path(supplied).read_bytes())
+            if result_hash is not None and digest(expected) != result_hash:
+                return dict(report, status="integrity")
+            equal = RESULT.is_valid(expected) and expected == result
+            report["comparison"] = "matched" if equal else "disagreement"
+            if "error" in result:
+                report["stage"] = "execution"
+                return report
+            if not equal:
+                return dict(report, status="disagreement")
+        if "error" in result:
+            return report
+        if parents is not None:
+            report["stage"] = "ancestry"
+            verify_links(path, parents, report=report, verified=(plan, result), profiles=profiles)
+        return dict(report, ok=True, stage="complete", status="matched" if supplied is not None else "linked")
+    except Unsupported as exc:
+        return dict(report, status="unsupported", profiles=exc.args[0])
+    except OSError:
+        return dict(report, status="unavailable")
+    except Reject as exc:
+        return dict(report, status="integrity", documentError=str(exc))
+    except RecursionError:
+        return dict(report, status="limit")
+    except ValueError as exc:
+        if str(exc).startswith("Contradictory decision"):
+            return dict(report, status="inconsistent", error="E_BINDING" if str(exc).endswith("E_BINDING") else "E_RECORD")
+        return dict(report, status="unavailable" if str(exc).startswith("Missing source") else "disagreement")
+
+
+def check_vectors():
+    passed = 0
+    paths = sorted((HOME / "vectors").glob("*.plan.json"))
+    if not paths:
+        raise SystemExit("No cases found")
+    for path in paths:
+        result = evaluate(path.read_bytes())
+        RESULT.validate(result)
+        expected = json.loads(
+            path.with_name(path.name.replace(".plan.", ".result.")).read_bytes()
+        )
+        if result != expected:
+            raise SystemExit("Mismatch: " + path.name)
+        passed += 1
+    print(f"{passed} cases agree with recorded results")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--check"]:
+        check_vectors()
+    elif sys.argv[1:2] in (["--verify"], ["--links"]):
+        import argparse
+        parser = argparse.ArgumentParser()
+        parser.add_argument("plan")
+        if sys.argv[1] == "--verify":
+            parser.add_argument("result")
+            parser.add_argument("--result-hash")
+            parser.add_argument("--links", nargs="*")
+        else:
+            parser.add_argument("links", nargs="*")
+        parser.add_argument("--plan-hash")
+        parser.add_argument("--core-only", action="store_true")
+        opt = parser.parse_args(sys.argv[2:])
+        r = report_plan(opt.plan, getattr(opt, "result", None), parents=opt.links,
+                        plan_hash=opt.plan_hash, result_hash=getattr(opt, "result_hash", None),
+                        profiles=set() if opt.core_only else None)
+        print(json.dumps(r, indent=2))
+        sys.exit(int(not r["ok"]))
+    elif len(sys.argv) == 2:
+        try:
+            result = evaluate(Path(sys.argv[1]).read_bytes())
+        except OSError:
+            raise SystemExit("Plan unavailable") from None
+        print(json.dumps(result, indent=2))
+        sys.exit(int("error" in result))
+    else:
+        raise SystemExit("Usage: replay.py PLAN | --check | --verify PLAN RESULT | --links CHILD PARENTS...")

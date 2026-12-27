@@ -1,0 +1,66 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "people",
+      "kind": "list",
+      "source": "Direct invitations",
+      "rows": [
+        "0x3333333333333333333333333333333333333333",
+        "0x2222222222222222222222222222222222222222",
+        "0x1111111111111111111111111111111111111111"
+      ]
+    },
+    {
+      "kind": "groups",
+      "id": "accounts",
+      "source": "Synthetic",
+      "method": "B belongs to A",
+      "rows": [
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "representative": "0x1111111111111111111111111111111111111111"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "half",
+      "op": "take",
+      "from": "people",
+      "bps": "5000"
+    },
+    {
+      "id": "combined",
+      "op": "union",
+      "sources": [
+        "half",
+        "people"
+      ]
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "combined",
+      "phase": "early",
+      "amount": "1",
+      "cap": "50"
+    },
+    {
+      "id": "more",
+      "op": "grant",
+      "from": "half",
+      "phase": "early",
+      "amount": "1",
+      "cap": "50"
+    }
+  ],
+  "groups": "accounts"
+}

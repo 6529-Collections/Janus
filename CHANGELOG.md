@@ -1,0 +1,60 @@
+# Janus documentation history
+
+Janus 1.0 describes the historical JavaScript operations. Janus 2.0
+Working Draft 7 proposes a wire format for offline replay. Neither a
+protocol release nor a change to an existing distribution follows from
+publishing the draft.
+
+## Janus 1.0
+
+The [operation reference](janus-1.0/README.md) groups the 26 operations
+from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md)
+by task. It retains the parameter names and the historical TDH reference.
+Consult the original engine when checking the result of an earlier plan.
+
+## Janus 2.0 · Working Draft 7 · 27 December 2026
+
+The [specification](janus-2.0/README.md#specification) uses the final
+`2.0-wd7` texts. They include two clarifications made after the initial
+implementation trial. Readers compare external register mappings across
+the full evidence graph. Successful claim reports include the underlying
+award digest. See the [draft decisions](janus-2.0/PROCESS.md#wd7-review-decisions).
+
+The repository edition links section references, edits prose and
+distinguishes the [runnable Python checks](janus-2.0/STRESS.md) from the
+earlier trial. The trial implementations and reports are outside this
+edition. The Python reader, its included tests, schemas and examples retain
+their original bytes, apart from one added entry in the plan index.
+The [later merger](janus-2.0/vectors/later-merger.plan.json) and its
+[result](janus-2.0/vectors/later-merger.result.json) illustrate the
+existing `successor` rule. Compare the same inputs under the
+[static grouping example](janus-2.0/vectors/successor-group.plan.json).
+The editorial changes introduce no new wire version,
+operation or allocation rule.
+
+The SHA-256 digests below identify the six input texts before the editorial
+changes. Use the Git revision to identify the edited text you read.
+
+| Source file | SHA-256 before editing |
+| --- | --- |
+| `STANDARD.md` | `aeb6a252670a09008b9c1a555ab0ecb406618ecf3da5712b72f5eb9f6a9cf315` |
+| `OPERATIONS.md` | `760d8e271df833a59a9bfbc9a687932f8c132d57d9d8c1bca8612700ea2de844` |
+| `IDENTITY.md` | `574cb9b45008ee8ad9405b40091bdc132cd9e7ab1a5563b7c0a7c3873e9f68a0` |
+| `INVENTORY.md` | `2719607ee1f7f27d06642d19cac497c91fa8a7993a3ca567e71e64313d3ba9b2` |
+| `6529CHAIN.md` | `bface59e72fe0a8e22b14c2828ce8cb8ad0c7cc677857b836308628be8b180e2` |
+| `EXTERNAL.md` | `37301612d1ad2ba7747dde7d52c7ca9741e235d10fcbcad92ebc1e18f2f452d6` |
+
+## Writing checks
+
+[6529 Writer](https://github.com/6529-Collections/6529-writer/tree/c4367d585cea663be630b97356a8654455a3b3ab)
+v0.10.2 checks every Markdown file on pull requests. To match the
+[workflow](.github/workflows/writing.yml), use Python 3.12 and Git
+from the repository root.
+
+```sh
+python -m pip install "git+https://github.com/6529-Collections/6529-writer@c4367d585cea663be630b97356a8654455a3b3ab"
+6529-writer check
+```
+
+A strict finding fails the check. Review the reported line against
+the source before changing a term, field or requirement.

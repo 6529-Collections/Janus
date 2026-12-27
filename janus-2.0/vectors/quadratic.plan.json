@@ -1,0 +1,52 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "hold",
+      "kind": "scores",
+      "source": "Synthetic measurements",
+      "method": "One observation each",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "100"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "value": "10000"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "value": "1000000"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "tickets",
+      "op": "calc",
+      "from": "hold",
+      "fn": "sqrt",
+      "args": [
+        {
+          "input": "hold"
+        }
+      ]
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "hold",
+      "phase": "early",
+      "cap": "1110",
+      "quantities": "tickets"
+    }
+  ]
+}

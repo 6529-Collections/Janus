@@ -1,0 +1,81 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "eth",
+      "kind": "balances",
+      "source": "Example holder register at the close of block 100",
+      "method": "All positive balances in a four-account simulation",
+      "snapshot": {
+        "chain": "1",
+        "number": "100",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "asset": {
+        "kind": "erc20",
+        "contract": "0x9999999999999999999999999999999999999999",
+        "decimals": "2"
+      },
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "60000"
+        }
+      ]
+    },
+    {
+      "id": "base",
+      "kind": "balances",
+      "source": "Example holder register at the close of block 100",
+      "method": "All positive balances in a four-account simulation",
+      "snapshot": {
+        "chain": "1",
+        "number": "100",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "asset": {
+        "kind": "erc20",
+        "contract": "0x9999999999999999999999999999999999999999",
+        "decimals": "2"
+      },
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "60000"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "total",
+      "op": "portfolio",
+      "sources": [
+        "eth",
+        "base"
+      ],
+      "policy": "Synthetic 1 to 1 units. Excludes bridge escrow."
+    },
+    {
+      "id": "eligible",
+      "op": "filter",
+      "from": "total",
+      "input": "total",
+      "min": "1000000000"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "eligible",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ]
+}

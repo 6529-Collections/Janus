@@ -1,0 +1,51 @@
+{
+  "chain": "1",
+  "id": "p",
+  "inputs": [
+    {
+      "at": "0",
+      "entered": [
+        "0x0000000000000000000000000000000000000001"
+      ],
+      "id": "prev",
+      "kind": "record",
+      "method": "fixture",
+      "result": {
+        "allocations": [
+          {
+            "amount": "115792089237316195423570985008687907853269984665640564039457584007913129639936",
+            "phase": "a",
+            "recipient": "0x0000000000000000000000000000000000000001"
+          }
+        ],
+        "chain": "1",
+        "grants": [
+          {
+            "awarded": "1",
+            "id": "g",
+            "unused": "0"
+          }
+        ],
+        "janus": "2.0-wd7",
+        "planHash": "d2bf473e6a25749e36af5376f3bcadd7bfb78fe8a4d806bfce7955c74bd45276"
+      },
+      "resultHash": "afd5d7dda7e089ed73ce34a41f8525231ea6bed952e507dab0de49fa6a8abd54",
+      "source": "synthetic"
+    }
+  ],
+  "janus": "2.0-wd7",
+  "steps": [
+    {
+      "amount": "1",
+      "cap": "1",
+      "from": "prev",
+      "id": "next",
+      "op": "grant",
+      "phase": "a"
+    }
+  ],
+  "unit": {
+    "id": "r",
+    "kind": "spot"
+  }
+}

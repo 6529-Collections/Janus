@@ -1,0 +1,141 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "tdh",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "tdh",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "10000"
+        },
+        {
+          "address": "2222222222222222222222222222222222222222222222222222222222222222",
+          "value": "9000"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "5000"
+        }
+      ],
+      "tdhDay": "48"
+    },
+    {
+      "id": "category-rep",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One row per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1"
+      },
+      "metric": "category-rep",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "0"
+        },
+        {
+          "address": "2222222222222222222222222222222222222222222222222222222222222222",
+          "value": "200"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "-8"
+        }
+      ],
+      "category": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "steps": [
+    {
+      "id": "bonus",
+      "op": "calc",
+      "from": "tdh",
+      "fn": "mul",
+      "args": [
+        {
+          "input": "category-rep"
+        },
+        {
+          "constant": "10"
+        }
+      ]
+    },
+    {
+      "id": "bounded",
+      "op": "calc",
+      "from": "tdh",
+      "fn": "clamp",
+      "args": [
+        {
+          "input": "bonus"
+        },
+        {
+          "constant": "0"
+        },
+        {
+          "constant": "5000"
+        }
+      ]
+    },
+    {
+      "id": "score",
+      "op": "calc",
+      "from": "tdh",
+      "fn": "add",
+      "args": [
+        {
+          "input": "tdh"
+        },
+        {
+          "input": "bounded"
+        }
+      ]
+    },
+    {
+      "id": "pick",
+      "op": "rank",
+      "from": "tdh",
+      "by": [
+        {
+          "input": "score",
+          "direction": "desc"
+        }
+      ]
+    },
+    {
+      "id": "top",
+      "op": "take",
+      "from": "pick",
+      "count": "1"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "top",
+      "phase": "early",
+      "cap": "50",
+      "amount": "1"
+    }
+  ]
+}

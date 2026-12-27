@@ -1,0 +1,27 @@
+{
+  "janus": "2.0-wd7",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "people",
+      "kind": "list",
+      "source": "Direct invitations",
+      "rows": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "people",
+      "phase": "early",
+      "amount": "1",
+      "cap": "50"
+    }
+  ]
+}
