@@ -1,7 +1,7 @@
 # Janus documentation history
 
 Janus 1.0 describes the historical JavaScript operations. Janus 2.0
-Working Draft 7 proposes a wire format for offline replay. Neither a
+Working Draft 8 proposes a wire format for offline replay. Neither a
 protocol release nor a change to an existing distribution follows from
 publishing the draft.
 
@@ -11,6 +11,17 @@ The [operation reference](janus-1.0/README.md) groups the 26 operations
 from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md)
 by task. It retains the parameter names and the historical TDH reference.
 Consult the original engine when checking the result of an earlier plan.
+
+## Janus 2.0 · Working Draft 8 · 27 December 2026
+
+The [WD8 proposal](janus-2.0/PROCESS.md#wd8-review-decisions) checks
+decision dates, inventory dependencies and conflicting observations.
+It separates current balance grouping from earlier attribution and
+defines the fields in [verification reports](janus-2.0/STANDARD.md#verification-reports).
+The [offline suite](janus-2.0/STRESS.md) includes 294 plans and 67 books.
+
+For the [previous draft](https://github.com/6529-Collections/Janus/tree/f6f16ecb46e10e03e98365b6c79ffc836c22e157/janus-2.0),
+use the original files together. A WD8 digest cannot authenticate a WD7 plan.
 
 ## Janus 2.0 · Working Draft 7 · 27 December 2026
 

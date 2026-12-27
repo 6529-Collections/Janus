@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd8",
   "id": "invite",
   "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "unit": {
@@ -47,9 +47,9 @@
       "method": "Synthetic entrants. Any positive award is a win.",
       "at": "40",
       "result": {
-        "janus": "2.0-wd7",
+        "janus": "2.0-wd8",
         "chain": "1",
-        "planHash": "11ac88c69b9252f4c7f602da506bdfd6566846e65209bb0d18235f93c464526f",
+        "planHash": "f9e5c3beffd681f985cce75e723ba10246528028d20f661ff8188d25f35855a0",
         "allocations": [
           {
             "phase": "early",
@@ -74,7 +74,7 @@
           ]
         }
       },
-      "resultHash": "58592b3ad0f139c0fda59688a005bea60de4b3766445cacf650107cc4ccb05e2",
+      "resultHash": "d19ace28e67e413abb7acb5a3f538c77cd7a97e93a49bd4982fc280abac71a38",
       "entered": [
         "0x0000000000000000000000000000000000000001",
         "0x0000000000000000000000000000000000000002",
@@ -90,9 +90,9 @@
       "method": "Synthetic entrants. Any positive award is a win.",
       "at": "40",
       "result": {
-        "janus": "2.0-wd7",
+        "janus": "2.0-wd8",
         "chain": "1",
-        "planHash": "e07f70169e4156b1da963ff61f6b8933fff9695caf733e45456656b1588cdc8d",
+        "planHash": "45adda0065961e314736f46a8f1b78d57deceb3c141687ad82a0a688c2cca77a",
         "allocations": [
           {
             "phase": "early",
@@ -116,7 +116,7 @@
           ]
         }
       },
-      "resultHash": "bb73fec2d0b603d874ea2613a5525b08787e00116116c44e0bbea95c200190b1",
+      "resultHash": "c6487e9b9437c4c05f4d73a634f1170d8f1625fe37e7f0ded4f9b406b11e1746",
       "entered": [
         "0x0000000000000000000000000000000000000001",
         "0x0000000000000000000000000000000000000002"

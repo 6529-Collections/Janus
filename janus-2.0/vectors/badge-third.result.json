@@ -1,0 +1,19 @@
+{
+  "janus": "2.0-wd8",
+  "chain": "1",
+  "planHash": "b193da11bae812a32ec6405714a4d153e27db7cb9db68b3e4ffdde89d4cf50e3",
+  "allocations": [
+    {
+      "phase": "final",
+      "recipient": "0xcccccccccccccccccccccccccccccccccccccccc",
+      "amount": "1"
+    }
+  ],
+  "grants": [
+    {
+      "id": "offer",
+      "awarded": "1",
+      "unused": "0"
+    }
+  ]
+}

@@ -19,7 +19,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd7"
+VERSION = "2.0-wd8"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -247,6 +247,23 @@ def check_shape(plan):
             need(all(int(g["seats"]) <= MAX for g in op["groups"]))
 
 
+    if "decision" in plan:
+        need(ordered(plan, plan["decision"]))
+
+
+def ordered(plan, decision):
+    at = int(decision["at"])
+    position = at, int(decision.get("index", "0"))
+    for x in plan["inputs"]:
+        if at < int(x.get("snapshot", {}).get("at", "0")):
+            return False
+        if x["kind"] == "history" and at < int(x["end"]):
+            return False
+        if x["kind"] == "record" and position <= (int(x["at"]), int(x.get("index", "0"))):
+            return False
+    return True
+
+
 def unique(values, code="DUPLICATE"):
     need(len(set(values)) == len(values), code)
 
@@ -336,8 +353,47 @@ def result_shape(result):
     # Match recipients use the union syntax. Their domain is a consistency check.
 
 
+def observations(x):
+    kind = x["kind"]
+    rows = x.get("rows", [])
+    if kind in ("balances", "holdings"):
+        asset = x["asset"]
+        key = kind, asset["kind"], asset.get("contract")
+        if kind == "balances":
+            yield key, asset["decimals"]
+        elif asset["kind"] == "erc721":
+            for r in rows:
+                yield (*key, r["tokenId"]), r["address"]
+            return
+        else:
+            for r in rows:
+                yield (*key, r["tokenId"], r["address"]), r["quantity"]
+            return
+    elif kind == "coin6529":
+        key = kind, x["assetId"]
+        yield key, x["decimals"]
+    elif kind == "metric6529":
+        key = kind, x["metric"], x.get("category")
+        if "tdhDay" in x:
+            yield key, x["tdhDay"]
+    elif kind == "nft6529":
+        key = kind, x["workId"], x["classIndex"]
+        for r in rows:
+            pooled = r["serial"] == "0"
+            yield key, pooled
+            if pooled:
+                yield (*key, r["address"]), r["quantity"]
+            else:
+                yield (*key, r["serial"]), r["address"]
+        return
+    else:
+        return
+    for r in rows:
+        yield (*key, r["address"]), r["value"]
+
+
 def check_views(plans):
-    views,bindings={},{}
+    views, bindings, facts = {}, {}, {}
     for p in plans:
         for x in p["inputs"]:
             at=x.get("state",x.get("snapshot"))
@@ -346,6 +402,8 @@ def check_views(plans):
             v=view_key(at)
             if v[0]!="declared":
                 need(views.setdefault(v[:-1],v[-1])==v[-1],"BINDING")
+            for fact, value in observations(x):
+                need(facts.setdefault((v, fact), value) == value, "BINDING")
             for m in x.get("mapping",[]):
                 key=(p["chain"],v,m["address"])
                 need(bindings.setdefault(key,m["recipient"])==m["recipient"],"BINDING")
@@ -354,6 +412,7 @@ def check_views(plans):
 def check_decisions(plans):
     """Compare events globally and resolved entrants per destination."""
     decisions, owners = {}, {}
+    parents = {digest(p): p for p in plans} if len(plans) > 1 else {}
     for plan in plans:
         inputs = plan["inputs"]
         groups = {r["address"]: r["representative"] for x in inputs
@@ -366,7 +425,9 @@ def check_decisions(plans):
             key = row["result"]["planHash"]
             facts = (row["resultHash"], row["at"], row.get("index", "0"), frozenset(row["entered"]))
             need(decisions.setdefault(key, facts) == facts, "RECORD")
-            subjects = record_subjects(row, calendars, groups)
+            if key in parents and "decision" not in parents[key]:
+                need(ordered(parents[key], row), "RECORD")
+            subjects = record_subjects(row, calendars, {} if "successor" in plan else groups)
             domain = (key, plan["chain"])
             need(owners.setdefault(domain, subjects) == subjects, "RECORD")
 
@@ -568,6 +629,9 @@ def tables(plan):
     for x in inputs:
         k, name = x["kind"], x["id"]
         if k == "bindings":
+            if ("successor" in plan and plan["successor"] == plan.get("groups")
+                    and {i["kind"] for i in inputs if i.get("bindings") == name} == {"record"}):
+                continue
             for row in x["rows"]:
                 need(
                     row["openingSubject"] not in g
@@ -615,7 +679,7 @@ def tables(plan):
             subjects = (
                 historical[x["id"]]
                 if "bindings" in x
-                else record_subjects(x, schedules, g)
+                else record_subjects(x, schedules, {} if "successor" in plan else g)
             )
             name = x["id"]
             if "successor" in plan:
@@ -1087,9 +1151,6 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
         report["parentHashes"] = sorted(seen)
         report["parents"] = len(seen)
         report["unused"] = len(parents)-len(seen)
-        report["entry"] = ("none" if not seen else "committed" if all(
-            "decision" in x["result"] for p in reached for x in p["inputs"] if x["kind"]=="record"
-        ) else "partial")
         report["sources"] = [{"planHash": digest(p), "id": i["id"], "status": "unchecked"}
                              for p in reached for i in p["inputs"]]
     try:
@@ -1097,6 +1158,10 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
         check_decisions(reached)
     except Reject as exc:
         raise ValueError("Contradictory decision: " + str(exc)) from None
+    if report is not None:
+        committed = ["decision" in x["result"] for p in reached for x in p["inputs"] if x["kind"] == "record"]
+        report["entry"] = ("none" if not committed else "committed" if all(committed)
+                           else "partial" if any(committed) else "uncommitted")
     return len(seen)
 
 
@@ -1133,6 +1198,67 @@ def require_profiles(p, supported):
         raise Unsupported(sorted(needed - supported))
 
 
+def document_hash(value):
+    """Digest untrusted comparison documents only within the Janus value domain."""
+    def ordered_value(x):
+        if isinstance(x, dict):
+            keys = sorted(x, key=lambda k: k.encode("utf-16-be"))
+            return {k: ordered_value(x[k]) for k in keys}
+        if isinstance(x, list):
+            return [ordered_value(item) for item in x]
+        if x is None or type(x) in (int, float):
+            raise Integrity
+        return x
+
+    try:
+        raw = json.dumps(ordered_value(value), ensure_ascii=False, separators=(",", ":"))
+        return sha256(raw.encode("utf8")).hexdigest()
+    except Integrity:
+        return None
+
+
+def content(value):
+    return value() if callable(value) else value
+
+
+class Integrity(Exception):
+    pass
+
+
+def pinned(source, expected):
+    data = content(source)
+    if expected is not None:
+        try:
+            if document_hash(parse(data)) != expected:
+                raise Integrity
+        except Reject:
+            raise Integrity from None
+    return data
+
+
+def pin_options(args, names):
+    options = {}
+    allowed = {"--" + name + "-hash" for name in names}
+    for key, value in zip(args[::2], args[1::2], strict=True):
+        if key not in allowed:
+            raise ValueError("Unknown or repeated pin")
+        allowed.remove(key)
+        options[key[2:].replace("-", "_")] = value
+    return options
+
+
+def compare_receipt(result, supplied, receipt_hash, **fields):
+    expected = parse(pinned(supplied, receipt_hash))
+    equal = expected == result
+    status = "matched" if equal else "disagreement"
+    if not equal and (supplied_hash := document_hash(expected)) is not None:
+        fields["suppliedHash"] = supplied_hash
+    if "error" in result:
+        return dict(ok=False, status="rejected", comparison=status, **result, **fields)
+    return dict(ok=equal, status=status, comparison=status, receiptHash=digest(result),
+                authority="unchecked", settlement="unchecked", **fields)
+
+
 def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_hash=None, profiles=None):
     report = dict(ok=False, stage="plan", authority="unchecked", settlement="unchecked", sources=[])
     try:
@@ -1141,7 +1267,7 @@ def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_has
             plan = parse(raw)
         except Reject:
             plan = None
-        if plan_hash is not None and (plan is None or digest(plan) != plan_hash):
+        if plan_hash is not None and (plan is None or document_hash(plan) != plan_hash):
             return dict(report, status="integrity")
         require_profiles(plan, profiles)
         report["stage"] = "execution"
@@ -1155,10 +1281,12 @@ def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_has
         if supplied is not None:
             report["stage"] = "result"
             expected = parse(Path(supplied).read_bytes())
-            if result_hash is not None and digest(expected) != result_hash:
+            if result_hash is not None and document_hash(expected) != result_hash:
                 return dict(report, status="integrity")
             equal = RESULT.is_valid(expected) and expected == result
             report["comparison"] = "matched" if equal else "disagreement"
+            if not equal and (supplied_hash := document_hash(expected)) is not None:
+                report["suppliedHash"] = supplied_hash
             if "error" in result:
                 report["stage"] = "execution"
                 return report

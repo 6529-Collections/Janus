@@ -1,0 +1,90 @@
+{
+  "janus": "2.0-wd8",
+  "id": "holder-sale",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "paid-mint"
+  },
+  "inputs": [
+    {
+      "id": "coin",
+      "kind": "balances",
+      "source": "Example holder register at the close of block 100",
+      "method": "All positive balances in a four-account simulation",
+      "snapshot": {
+        "chain": "1",
+        "number": "100",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "asset": {
+        "kind": "erc20",
+        "contract": "0x9999999999999999999999999999999999999999",
+        "decimals": "6"
+      },
+      "rows": [
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "value": "100000000"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "value": "100000000"
+        },
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "value": "250000000"
+        },
+        {
+          "address": "0x4444444444444444444444444444444444444444",
+          "value": "99999999"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "eligible",
+      "op": "filter",
+      "from": "coin",
+      "input": "coin",
+      "min": "100000000"
+    },
+    {
+      "id": "leaders",
+      "op": "rank",
+      "from": "eligible",
+      "by": [
+        {
+          "input": "coin",
+          "direction": "desc"
+        }
+      ]
+    },
+    {
+      "id": "invited",
+      "op": "take",
+      "from": "leaders",
+      "count": "2"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "invited",
+      "phase": "early",
+      "amount": "1",
+      "cap": "2"
+    }
+  ],
+  "decision": {
+    "at": "5",
+    "index": "0",
+    "population": "eligible"
+  },
+  "claim": {
+    "chain": "1",
+    "opens": "4",
+    "until": "104",
+    "method": "Test"
+  }
+}

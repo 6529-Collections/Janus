@@ -1,0 +1,4371 @@
+{
+  "holder-rank": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "equal-split": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "holder-threshold": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "native-threshold": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "holder-weighted": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "draw-retry": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "uniform": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "exact-coin": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "split-empty": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "zero": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "memes-50-200": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "group-list": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "cross-evm": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-map": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_MAP"
+  },
+  "ens-owners": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "edition-set": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-duplicate-nft": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_DUPLICATE"
+  },
+  "unique": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "6529-all": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-native-map": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_MAP"
+  },
+  "reject-head": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-category": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-missing-rep": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_MISSING"
+  },
+  "reject-weight": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_WEIGHT"
+  },
+  "6529-to-eth": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-metric-collision": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_GROUP"
+  },
+  "6529-split": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-mixed": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "6529-serial": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "6529-rollup": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "6529-wallet-first": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "eth-to-6529": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "6529-numbered": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-serial": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_DUPLICATE"
+  },
+  "reject-day": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "edition-output": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "evm-coin-output": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "uniform-bps": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-id": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_ID"
+  },
+  "reject-ref": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_REF"
+  },
+  "reject-cap": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_CAP"
+  },
+  "reject-schema": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-overflow": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "reject-budget": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BUDGET"
+  },
+  "reject-version": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 7"
+    ],
+    "expected": "E_VERSION"
+  },
+  "reject-key": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 7"
+    ],
+    "expected": "E_JSON"
+  },
+  "composite-rep": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "signed-floor": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-sqrt": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_DOMAIN"
+  },
+  "reject-division": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_DOMAIN"
+  },
+  "quadratic": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-product-overflow": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "tied-percentiles": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-absent": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_MISSING"
+  },
+  "absent-as-zero": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "artist-breadth": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-repeat-artist": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_DUPLICATE"
+  },
+  "full-sets": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "cross-chain-sum": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "cross-chain-below": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-repeat-asset": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_PORTFOLIO"
+  },
+  "holding-min": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "holding-max": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "holding-average": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "holding-duration": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "holding-continuous": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "first-time": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-event-order": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "internal-transfer": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "brief-interruption": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "redistribute": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "unused": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "prior-awards": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "fair-rounds": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-personal-limit": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_LIMIT"
+  },
+  "overlap-match": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "remaining-spots": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "remaining-room": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "tie-draw": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-binding-conflict": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "shared-delegate": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-delivery": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_DELIVERY"
+  },
+  "prior-1": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "roster-1": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "prior-2": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "roster-2": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "prior-3": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "roster-3": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "prior-4": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "roster-4": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "loyal-entrant": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "entry-counts": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "win-counts": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-chronology": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "linked-selection": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "linked-coins": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "linked-edition": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-edited-result": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "last-three-of-fifty": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "lower-entrant": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "native-winners": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "linked-serial-1": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "linked-serial-2": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "four-metrics": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-unbalanced-record": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "minimum-award": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "award-history": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "remaining-budget": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-consistent-principal": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-fill-50": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-imported-score": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-inconsistent-principals": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "control-overlap-greedy": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-overlap-reversed": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-rank-is-not-addition": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-sets-three-tiers": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-shuffle-only": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-shuffle-then-rank": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-spot-split": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "E_REF"
+  },
+  "control-two-snapshots": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-uncapped-split": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "control-union-as-number": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_REF"
+  },
+  "new-former-owner": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-trailing-unbound": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-window": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-trailing": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-average": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-late-entry": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-exit-rejoin": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-day-45": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-day-45-exact": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-swap": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-momentary-gap": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-atomic": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-same-second": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-no-binding": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-end-event": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-double-owner": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-incomplete-window": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_TIMELINE"
+  },
+  "reject-missing-wallet": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_TIMELINE"
+  },
+  "reject-two-calendars": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_TIMELINE"
+  },
+  "reject-double-group": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_GROUP"
+  },
+  "reject-history-overflow": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "reject-binding-ref": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_REF"
+  },
+  "new-entry-before": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-entry-after": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-unbound-entrant": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_TIMELINE"
+  },
+  "new-wins-at-event": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "event-1": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "event-2": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-entries-at-event": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "new-unique-output": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-unique-budget": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "festival": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-zero-scope": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-zero-alias": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-wallet-as-external": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-no-method": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-sso-wallet": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-csv-time": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-route-and-claim": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-no-right-budget": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-expired-policy": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-external-asset": {
+    "profiles": [
+      "asset",
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reject-external-calendar": {
+    "profiles": [
+      "6529chain",
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "zero-claims-due": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "external-no-route": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "external-claim": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "native-claim": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "repeat-phases": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "different-issuers": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "same-member": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "same-instant-conflict": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "different-instants": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "missing-alias": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_MAP"
+  },
+  "native-signers-1": {
+    "profiles": [
+      "6529chain",
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "native-signers-2": {
+    "profiles": [
+      "6529chain",
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "native-new-owner": {
+    "profiles": [
+      "6529chain",
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-credential": {
+    "profiles": [
+      "6529chain",
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "external-timeline": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "reject-wrong-match-domain": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "four-communities": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "paths": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "domain-first": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_DOMAIN"
+  },
+  "time-first": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "unused-history": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "native-grouped": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "native-raw": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "two-winners": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "one-winner": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "draw-weight-0": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "draw-zero-room-0": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "draw-weight-1": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "draw-zero-room-1": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "draw-weight-2": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "draw-zero-room-2": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "split-weight-0": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "split-zero-room-0": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "split-weight-1": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "split-zero-room-1": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "split-weight-2": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "split-zero-room-2": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "entrants-reordered": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "missing-loser": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "other-second": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "other-result": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "unused-conflict": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "computed-weight": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "negative-weight": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_WEIGHT"
+  },
+  "no-opening": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "before-cutoff": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "at-cutoff": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "empty-window": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "reversed-window": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "unknown-attendance": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_MISSING"
+  },
+  "known-zero": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "record-unused": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "record-awarded": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "record-amount": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "record-recipient": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "record-subject": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "record-chain": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "record-deliveries": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "record-precedence": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "extra-first": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "extra-last": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "waitlist-linked": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "waitlist-declared": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "first-drawn": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "first-recorded": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "successor-group": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "later-merger": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "one-wallet-two-modes": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "two-modes-control": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "same-round-two-orders": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "ordered-round-2": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "ordered-round-1": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "same-round-indexed-control": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "empty-negative-root": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "populated-negative-root": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_DOMAIN"
+  },
+  "wallet-first": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "wallet-after": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "two-native-assets": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "same-native-asset": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_PORTFOLIO"
+  },
+  "class-index-0": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "class-index-999": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "repeated-token": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_DUPLICATE"
+  },
+  "repeated-token-invalid-id": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "binding-end-90": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "binding-end-256": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "null-snapshot": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "big-count": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "duplicate-match": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_DUPLICATE"
+  },
+  "same-attribution": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "loser-conflict": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "after-decision": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "ordinary-vs-nonzero": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "positions-leaf": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "calendars-leaf": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "consistent-leaf": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "holder-roster": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "consolation": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "unearned-loss": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "absent-player": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "split-after-grant-less-ten": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "E_BUDGET"
+  },
+  "split-after-grant-less-ten-ceiling": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "E_BUDGET"
+  },
+  "split-after-grant-less": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "split-after-grant-less-ceiling": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "split-after-grant-max-ten": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "split-after-grant-max-ten-ceiling": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "E_BUDGET"
+  },
+  "split-after-grant-max": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "E_OVERFLOW"
+  },
+  "split-after-grant-max-ceiling": {
+    "profiles": [
+      "asset",
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 6.5",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "badge-first": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "badge-second": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "badge-third": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "signup-decision-189": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "signup-decision-190": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "indexed-next-0": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "indexed-next-1": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "indexed-first": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "indexed-next-2": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "merge-now": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "same-view-value": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "same-view-hash": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "same-view-precision": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "same-view-equal": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "history-network": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_TIMELINE"
+  },
+  "early-claim-history": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "on-time-claim-history": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "early-claim-record": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "on-time-claim-record": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "early-claim-decision": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "on-time-claim-decision": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "early-history-decision": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  }
+}

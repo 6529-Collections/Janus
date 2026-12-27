@@ -1,0 +1,43 @@
+{
+  "janus": "2.0-wd8",
+  "id": "friday",
+  "decision": {
+    "at": "100",
+    "index": "0",
+    "population": "queue"
+  },
+  "chain": "1",
+  "unit": {
+    "kind": "right",
+    "id": "badge"
+  },
+  "budget": "2",
+  "inputs": [
+    {
+      "kind": "list",
+      "id": "queue",
+      "source": "Synthetic signup",
+      "rows": [
+        "0xcccccccccccccccccccccccccccccccccccccccc",
+        "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "pick",
+      "op": "take",
+      "from": "queue",
+      "count": "2"
+    },
+    {
+      "id": "badges",
+      "op": "grant",
+      "from": "pick",
+      "cap": "2",
+      "phase": "doors",
+      "amount": "1"
+    }
+  ]
+}

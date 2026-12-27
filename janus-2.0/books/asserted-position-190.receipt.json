@@ -1,0 +1,24 @@
+{
+  "janus": "2.0-wd8",
+  "bookHash": "4fde3a1ed2fb372031a48c7b47586305a030c64844c7feefb84d5c81b07fd747",
+  "entries": [
+    {
+      "planHash": "db65b9f7d08ec8037a5367d9ecba57c1f7ee8af11b846dda2fd70f83439464fa",
+      "resultHash": "0359a116e03f8b1af09f6e220369c53cb9abbf47c4e82b30688cb21acf1f0232",
+      "awarded": "1"
+    }
+  ],
+  "balances": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "standby"
+      },
+      "capacity": "1",
+      "committed": "0",
+      "awarded": "1",
+      "remaining": "0"
+    }
+  ]
+}

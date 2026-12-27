@@ -1,6 +1,6 @@
 # Shared inventory
 
-Two valid distributions can spend the same inventory. The normative inventory profile in Janus 2.0 Working Draft 7 checks all the plans against one declared supply. It calculates entitlements. It never locks funds or moves an asset.
+Two valid distributions can spend the same inventory. The normative inventory profile in Janus 2.0 Working Draft 8 checks all the plans against one declared supply. It calculates entitlements. It never locks funds or moves an asset.
 
 ## 1. One inventory book per supply
 
@@ -8,7 +8,7 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd7"` |
+| `janus` | `"2.0-wd8"` |
 | `id` | Stable ID of this book |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `inventory` | Nonempty array of stock rows in reporting order |
@@ -49,7 +49,7 @@ Decimals are metadata. A scale change cannot create a second pool. The same cont
 
 1. Validate the book, stock rows and plans under the error order in [section 4](#4-receipt-and-failures). Use full canonical plan digests as identities. Require unique digests across both arrays. An ID label alone cannot establish equality. Changing the label on an otherwise identical payout cannot avoid charging it a second time.
 2. Replay every evidence plan, then every active plan, in array order. A rejected plan rejects the book. Every `record` `MUST` identify a plan in the book and match its entire computed result. Reject cycles. An evidence plan can cite only earlier evidence or an active plan. An active plan at position j can depend, directly or through any number of evidence edges, only on active plans at positions strictly below j. Evidence order never changes debit order. For example an appended evidence decision can cite active plan 1 if it supports only active plans after 1. This does not authorize a new debit as evidence. Every evidence plan must be used directly or transitively by an active plan. Follow every declared record edge recursively from each active plan, even for inputs unused by any step. A prior selection used by three prizes is included once.
-3. After checking snapshot bindings across the complete book and overlapping calendars across active plans, check consistency of repeated decisions across **all** evidence and active plans together using [historical attribution](IDENTITY.md#3-earlier-rounds-and-linked-awards). Compare the effective position and the subject of each entrant at the decision, including evidence-only branches. For active bindings use the calendar and mapping rules in [Identity section 4](IDENTITY.md#4-consistency-and-failure-order). Check each evidence unit against the asset family rules. For evidence with a key listed in inventory, require an exact unit match. Add its actual awards to the evidence subtotal for that key. The subtotal `MUST` fit in committed. These past awards consume no additional units. An evidence asset absent from inventory supplies history only. An issuer `MUST NOT` classify a new debit as evidence.
+3. After checking snapshot bindings across the complete book and overlapping calendars across active plans, check consistency of repeated decisions across **all** evidence and active plans together using [historical attribution](IDENTITY.md#3-earlier-rounds-and-linked-awards). Compare the effective position and the subject of each entrant at the decision, including evidence-only branches. For active bindings use the calendar and mapping rules in [Identity section 4](IDENTITY.md#4-consistency-and-failure-order). Check each evidence unit against the asset family rules. For evidence with a key listed in inventory, require an exact unit match. Add its actual awards to the evidence subtotal for that key. The subtotal `MUST` fit in committed. In the same E_COMMITTED pass reject a positive award on a listed key from any evidence plan that depends directly or transitively on an active plan. Such awards must appear as active debits. Zero awards and unlisted evidence do not trigger this rule. Check all evidence metadata before this pass. These past awards consume no additional units. An evidence asset absent from inventory supplies history only. An issuer `MUST NOT` classify a new debit as evidence.
 4. For each active plan, check the asset family, declared key and exact unit. Debit the sum of positive amounts in its replayed allocation rows, across phases and all recipients. A plan that awards nothing still needs the stock declaration. Count each entitlement once, regardless of the grant ledger or delivery destination.
 5. For each stock row calculate `remaining = capacity − committed − sum(active debits)`. Use unbounded intermediates. If any result is negative, reject the entire book. An accepted book records every stock row, including unused inventory.
 
@@ -75,14 +75,14 @@ Return only an error object with the single field `error` on failure. Each table
 | Contradictory snapshot bindings anywhere or active calendars | `E_BINDING` |
 | Contradictory copies of an earlier decision anywhere in the book | `E_RECORD` |
 | Evidence family or metadata mismatch | `E_ASSET` |
-| Insufficient commitment for an evidence subtotal | `E_COMMITTED` |
+| Insufficient commitment or positive listed evidence depending on active plans | `E_COMMITTED` |
 | Each active plan's family, presence and metadata | `E_ASSET`, `E_UNLISTED`, `E_ASSET` |
 | Negative remainder anywhere | `E_INVENTORY` |
 | Valid books fail the extension rules below | `E_PREFIX` |
 
 The envelope requires the declared top-level fields, array lengths and stock object shapes. Each element of `plans` and `evidence` must be an object. **Stop structural validation at that object boundary.** Every defect inside one, including an unknown field, version or a budget equal to 2²⁵⁶, is `E_PLAN` when replayed. Duplicate JSON member names anywhere still fail document parsing first. Compute plan digests only after successful evaluation.
 
-For stock, check field names and variants, address and ID syntax and the standard decimal spelling at the envelope stage. EVM chain and class index must use positive spelling. Stock decimals must be in 0–255 at this stage, so 256 gives `E_SCHEMA`. Other stock integer fields use canonical unsigned spelling with no digit limit at this stage. Then check the actual numeric limits, including the 18-decimal native coin limit, chain and unit compatibility and the opening balance with `E_STOCK`. For example, `coin6529` scale 19 gives `E_STOCK`. External stock supports only spots and rights.
+For stock, check field names and variants, address and ID syntax and the standard decimal spelling at the envelope stage. EVM chain and class index must use positive spelling. Stock decimals must be in 0–255 at this stage, so 256 gives `E_SCHEMA`. Other stock integer fields use canonical unsigned spelling with no digit limit at this stage. Then check the actual numeric limits, including the 18-decimal limit for 6529chain coins, chain and unit compatibility and the opening balance with `E_STOCK`. For example, `coin6529` scale 19 gives `E_STOCK`. External stock supports only spots and rights.
 
 ## 5. Accepting a new plan
 

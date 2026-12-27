@@ -1,0 +1,24 @@
+{
+  "janus": "2.0-wd8",
+  "chain": "1",
+  "planHash": "d73738bad1e0c49d6342d65fbb3e635827c2e91fd30a6accea9849b1963fe0fa",
+  "allocations": [
+    {
+      "phase": "doors",
+      "recipient": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "amount": "1"
+    },
+    {
+      "phase": "doors",
+      "recipient": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "amount": "1"
+    }
+  ],
+  "grants": [
+    {
+      "id": "issue",
+      "awarded": "2",
+      "unused": "0"
+    }
+  ]
+}

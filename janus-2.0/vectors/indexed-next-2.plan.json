@@ -1,0 +1,118 @@
+{
+  "janus": "2.0-wd8",
+  "id": "saturday",
+  "chain": "1",
+  "unit": {
+    "kind": "right",
+    "id": "badge"
+  },
+  "budget": "2",
+  "claim": {
+    "chain": "1",
+    "opens": "200",
+    "until": "300",
+    "method": "Synthetic in-person claim at the desk"
+  },
+  "inputs": [
+    {
+      "id": "early",
+      "kind": "record",
+      "at": "100",
+      "entered": [
+        "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "0xcccccccccccccccccccccccccccccccccccccccc"
+      ],
+      "source": "Synthetic",
+      "method": "Test",
+      "result": {
+        "janus": "2.0-wd8",
+        "chain": "1",
+        "planHash": "3cb1cbd0f4e4046cd4216781905be19d8e65bea645576affe8e9e28ebf9ddd0f",
+        "allocations": [
+          {
+            "phase": "doors",
+            "recipient": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "amount": "1"
+          },
+          {
+            "phase": "doors",
+            "recipient": "0xcccccccccccccccccccccccccccccccccccccccc",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "badges",
+            "awarded": "2",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "100",
+          "index": "1",
+          "entered": [
+            "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "0xcccccccccccccccccccccccccccccccccccccccc"
+          ]
+        }
+      },
+      "resultHash": "1060fb3b1a38110ae35eea089aa26f40d363144ad2a8e07558afcad0f07eb134",
+      "index": "1"
+    },
+    {
+      "id": "signup",
+      "kind": "list",
+      "source": "queue.csv",
+      "method": "Synthetic list in arrival order",
+      "rows": [
+        "0xcccccccccccccccccccccccccccccccccccccccc",
+        "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshot": {
+        "kind": "csv",
+        "at": "100",
+        "chain": "1",
+        "evidence": "01d776ede5ef3f678e533537f8022a9939529531c7706384415a0d4db4258f50"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "op": "participation",
+      "id": "waiting",
+      "from": "signup",
+      "records": [
+        "early"
+      ],
+      "metric": "losses"
+    },
+    {
+      "op": "rank",
+      "id": "priority",
+      "from": "signup",
+      "by": [
+        {
+          "input": "waiting",
+          "direction": "desc"
+        }
+      ]
+    },
+    {
+      "op": "grant",
+      "id": "issue",
+      "from": "priority",
+      "rounds": true,
+      "cap": "2",
+      "amount": "1",
+      "phase": "doors"
+    }
+  ],
+  "decision": {
+    "at": "100",
+    "index": "2",
+    "population": "signup"
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md 6529CHAIN.md and EXTERNAL.md.",
+  "title": "Janus WD8 verification report",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9_-]{0,63})(?![\\s\\S])"
+    },
+    "uint": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,77})(?![\\s\\S])"
+    },
+    "positive": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]{0,77})(?![\\s\\S])"
+    },
+    "evm": {
+      "type": "string",
+      "pattern": "^(?:0x(?!0{40})[0-9a-f]{40})(?![\\s\\S])"
+    },
+    "principal": {
+      "type": "string",
+      "pattern": "^(?:(?!0{64})[0-9a-f]{64})(?![\\s\\S])"
+    },
+    "address": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/evm"
+        },
+        {
+          "$ref": "#/$defs/principal"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:x:(?!0{64})[0-9a-f]{64})(?![\\s\\S])"
+        }
+      ]
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{64})(?![\\s\\S])"
+    }
+  },
+  "type": "object",
+  "required": [
+    "ok",
+    "status"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "matched",
+        "linked",
+        "integrity",
+        "unavailable",
+        "unsupported",
+        "limit",
+        "rejected",
+        "disagreement",
+        "inconsistent"
+      ]
+    },
+    "comparison": {
+      "enum": [
+        "matched",
+        "disagreement"
+      ]
+    },
+    "entry": {
+      "enum": [
+        "none",
+        "uncommitted",
+        "partial",
+        "committed"
+      ]
+    },
+    "parentHashes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/digest"
+      }
+    },
+    "planHash": {
+      "$ref": "#/$defs/digest"
+    },
+    "resultHash": {
+      "$ref": "#/$defs/digest"
+    },
+    "bookHash": {
+      "$ref": "#/$defs/digest"
+    },
+    "receiptHash": {
+      "$ref": "#/$defs/digest"
+    },
+    "journalHash": {
+      "$ref": "#/$defs/digest"
+    },
+    "suppliedHash": {
+      "$ref": "#/$defs/digest"
+    },
+    "parents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unused": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "matched",
+              "linked"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "ok": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "rejected",
+              "inconsistent"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "error"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "matched"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "comparison"
+        ],
+        "properties": {
+          "comparison": {
+            "const": "matched"
+          }
+        }
+      }
+    }
+  ]
+}

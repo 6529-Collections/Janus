@@ -1,0 +1,33 @@
+{
+  "janus": "2.0-wd8",
+  "chain": "1",
+  "planHash": "711c1516221a426e7e4f9234317aa8da38762608a994ee22adc806d2db5980e3",
+  "allocations": [
+    {
+      "phase": "doors",
+      "recipient": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "amount": "1"
+    },
+    {
+      "phase": "doors",
+      "recipient": "0xcccccccccccccccccccccccccccccccccccccccc",
+      "amount": "1"
+    }
+  ],
+  "grants": [
+    {
+      "id": "badges",
+      "awarded": "2",
+      "unused": "0"
+    }
+  ],
+  "decision": {
+    "at": "100",
+    "index": "0",
+    "entered": [
+      "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "0xcccccccccccccccccccccccccccccccccccccccc"
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd8",
   "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "planHash": "77753e946a117a6a35dc02193f5804ec3e18da092350d461d7449f75e96edd8f",
+  "planHash": "527df385d67ce48d951c9950369306f9dae32e8fde2fc29f6cb14abdd1339be7",
   "allocations": [
     {
       "phase": "early",

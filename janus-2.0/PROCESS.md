@@ -4,7 +4,7 @@ Janus 2.0 is a working draft. The criteria below are proposals. Maintainers have
 
 ## Status and scope
 
-The wire value `2.0-wd7` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd8` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -42,11 +42,31 @@ The registry consists of the field names, operations and profile errors in the [
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
 
+## WD8 review decisions
+
+A decision cannot predate its cited observations. A positive award on listed
+stock that depends on an active plan cannot count toward the opening balance.
+Two observations at the same view must agree where they overlap.
+
+The [indexed control](vectors/same-round-indexed-control.plan.json) now
+compares an ordinary record with a calendar record at the same position.
+The [two grouping rules](ISSUER.md#current-balances-and-earlier-wins)
+separate an earlier winner from a later merger. The
+[verification rules](STANDARD.md#verification-reports) define which
+digest a report names, including after disagreement.
+
+### Clarifications after the WD8 implementation trial
+
+A well-formed ordinary record on the wrong chain gives `E_RECORD`.
+A conflict with the selected calendar network gives `E_TIMELINE`.
+A document containing null or JSON numbers has no Janus digest.
+The [regression checks](tests/revision.py) exercise both distinctions.
+
 ## WD7 review decisions
 
 The review of WD6 reproduced a consolation award for someone absent from the original sale. A decision now names the sequence that counts as entry. The [eligible roster](vectors/holder-roster.plan.json) qualifies one losing applicant for the [consolation award](vectors/consolation.plan.json). Adding an [ineligible holder](vectors/unearned-loss.plan.json) or an [absent account](vectors/absent-player.plan.json) fails.
 
-WD7 adds a successor lookup for later consolidation, indices without calendars, explicit history networks, snapshot consistency across evidence, cutoff checks and verification reports for published errors. Evidence can depend on an earlier active debit when all active descendants follow that debit. Opening commitments and prior book prefixes remain fixed. The core retains history to keep a single interpretation of past awards.
+WD7 added a successor lookup for later consolidation, indices without calendars, explicit history networks, snapshot consistency across evidence, cutoff checks and verification reports for published errors. Evidence can depend on an earlier active debit when all active descendants follow that debit. Opening commitments and prior book prefixes remain fixed. The core retains history to keep a single interpretation of past awards.
 
 ### Clarifications after independent implementation
 

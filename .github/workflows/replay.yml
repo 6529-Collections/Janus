@@ -26,3 +26,5 @@ jobs:
       - run: python tests/extensions.py
       - run: python tests/external_cases.py
       - run: python tests/closeout.py
+      - run: python tests/revision.py
+      - run: python tests/catalogue.py

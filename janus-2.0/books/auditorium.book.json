@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd8",
   "id": "supply",
   "source": "Synthetic stock",
   "plans": [
     {
-      "janus": "2.0-wd7",
+      "janus": "2.0-wd8",
       "id": "four-communities",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {

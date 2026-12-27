@@ -234,5 +234,37 @@
   [
     "consistent-branches",
     "OK"
+  ],
+  [
+    "asserted-position-189",
+    "E_RECORD"
+  ],
+  [
+    "asserted-position-190",
+    "OK"
+  ],
+  [
+    "later-debit",
+    "E_COMMITTED"
+  ],
+  [
+    "all-debits",
+    "E_INVENTORY"
+  ],
+  [
+    "unlisted-bridge",
+    "OK"
+  ],
+  [
+    "transitive-debit",
+    "E_COMMITTED"
+  ],
+  [
+    "rewrite-history",
+    "E_RECORD"
+  ],
+  [
+    "merge-awards",
+    "OK"
   ]
 ]

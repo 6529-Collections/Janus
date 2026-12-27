@@ -1,4 +1,4 @@
-"""Janus WD7 declared source, CSV and deferred routing tools. Offline only."""
+"""Janus WD8 declared source, CSV and deferred routing tools. Offline only."""
 
 import csv
 import io
@@ -10,6 +10,7 @@ from pathlib import Path
 
 from replay import (
     MAX,
+    Integrity, compare_receipt, content, pin_options, pinned,
     VERSION,
     Reject,
     digest,
@@ -81,7 +82,7 @@ def verify_csv(raw, name, data):
         table = next((x for x in parse(raw)["inputs"] if x["id"] == name), None)
         need(table and table.get("snapshot", {}).get("kind") == "csv", "REF")
         snap = table["snapshot"]
-        record = decode(table["kind"], snap["chain"], data)
+        record = decode(table["kind"], snap["chain"], content(data))
         need(
             record == {"evidence": snap["evidence"], "rows": table["rows"]}, "EVIDENCE"
         )
@@ -128,17 +129,19 @@ def route(plan, result, journal):
     }
 
 
-def claims(raw, data, prior=None):
+def claims(raw, data, prior=None, *, note=None):
     result = evaluate(raw)
     if "error" in result:
         return result
     try:
+        if note is not None:
+            note(result)
         plan = parse(raw)
         need("claim" in plan, "REF")
-        doc = parse(data)
+        doc = parse(content(data))
         receipt = route(plan, result, doc)
         if prior is not None:
-            old = parse(prior)
+            old = parse(content(prior))
             route(plan, result, old)
             n = len(old["claims"])
             need(
@@ -149,24 +152,25 @@ def claims(raw, data, prior=None):
         return {"error": str(exc)}
 
 
-def verify_claims(raw, data, supplied):
-    r = claims(raw, data)
+def verify_claims(raw, data, supplied, *, plan_hash=None, result_hash=None,
+                  journal_hash=None, receipt_hash=None):
+    fields = {}
+
+    def note(result):
+        actual = digest(result)
+        if result_hash is not None and actual != result_hash:
+            raise Integrity
+        fields.update(planHash=result["planHash"], resultHash=actual)
+
     try:
-        expected=parse(supplied)
-    except Reject:
-        return dict(ok=False,status="integrity")
-    cmp="matched" if expected==r else "disagreement"
-    if "error" in r:
-        return dict(ok=False,status="rejected",comparison=cmp,**r)
-    return {
-        "ok": cmp=="matched", "status":cmp,"comparison":cmp,
-        "planHash": r["planHash"],
-        "resultHash": r["resultHash"],
-        "journalHash": r["journalHash"],
-        "receiptHash": digest(r),
-        "authority": "unchecked",
-        "settlement": "unchecked",
-    }
+        result = claims(pinned(raw, plan_hash), lambda: pinned(data, journal_hash), note=note)
+        if "error" not in result:
+            fields["journalHash"] = result["journalHash"]
+        return compare_receipt(result, supplied, receipt_hash, **fields)
+    except (Integrity, Reject):
+        return dict(ok=False, status="integrity", **fields)
+    except OSError:
+        return dict(ok=False, status="unavailable", **fields)
 
 
 def main(args):
@@ -177,13 +181,14 @@ def main(args):
         case ["csv", kind, chain, _]:
             result = import_csv(kind, chain, read(3))
         case ["check-csv", _, name, _]:
-            result = verify_csv(read(1), name, read(3))
+            result = verify_csv(read(1), name, lambda: read(3))
         case ["claims", _, _]:
-            result = claims(read(1), read(2))
+            result = claims(read(1), lambda: read(2))
         case ["extend-claims", _, _, _]:
-            result = claims(read(1), read(3), read(2))
-        case ["verify-claims", _, _, _]:
-            return verify_claims(read(1), read(2), read(3))
+            result = claims(read(1), lambda: read(3), lambda: read(2))
+        case ["verify-claims", _, _, _, *options]:
+            pins = pin_options(options, ("plan", "result", "journal", "receipt"))
+            return verify_claims(lambda: read(1), lambda: read(2), lambda: read(3), **pins)
         case _:
             raise SystemExit(
                 "Use csv KIND CHAIN FILE | check-csv PLAN ID FILE | claims PLAN JOURNAL | extend-claims PLAN OLD NEW | verify-claims PLAN JOURNAL RECEIPT"

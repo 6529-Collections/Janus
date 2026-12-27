@@ -1,0 +1,42 @@
+{
+  "janus": "2.0-wd8",
+  "id": "split",
+  "chain": "1",
+  "unit": {
+    "kind": "native",
+    "decimals": "18"
+  },
+  "inputs": [
+    {
+      "kind": "scores",
+      "id": "w",
+      "source": "Synthetic",
+      "method": "Unit weight",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "pay",
+      "op": "grant",
+      "from": "w",
+      "phase": "main",
+      "cap": "1",
+      "amount": "1"
+    },
+    {
+      "id": "award",
+      "op": "split",
+      "from": "w",
+      "weights": "w",
+      "cap": "115792089237316195423570985008687907853269984665640564039457584007913129639934",
+      "phase": "main"
+    }
+  ],
+  "budget": "10"
+}

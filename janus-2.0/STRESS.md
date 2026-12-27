@@ -1,4 +1,4 @@
-# Check Working Draft 7 offline
+# Check Working Draft 8 offline
 
 The Python reader compares each plan with its recorded result or expected
 error. The tests also check how awards change when a wallet changes hands,
@@ -17,6 +17,8 @@ python tests/scale.py
 python tests/extensions.py
 python tests/external_cases.py
 python tests/closeout.py
+python tests/revision.py
+python tests/catalogue.py
 ```
 
 Each command exits with zero on success. The
@@ -27,12 +29,25 @@ input and expected value at the reported line before editing either one.
 
 | Check | Expected result on the supplied data |
 | --- | --- |
-| [Plan replay](replay.py) | `264 cases agree with recorded results` |
+| [Plan replay](replay.py) | `294 cases agree with recorded results` |
 | [Stress cases](tests/stress.py) | `Passed 6735 checks`, including comparisons with separate calculations for splits, fair rounds, history and matching |
 | [Scale](tests/scale.py) | 204, 900 and 250 winners across the three examples. Timings vary. |
-| [Inventory and bindings](tests/extensions.py) | 1,630 checks including 59 books, followed by simultaneous wallet changes and a 100-plan book |
+| [Inventory and bindings](tests/extensions.py) | 1,638 checks including 67 books, followed by simultaneous wallet changes and a 100-plan book |
 | [External sources](tests/external_cases.py) | 314 checks on imports, evidence and claims |
 | [Closeout](tests/closeout.py) | 12 serialized histories and two admissible successor books |
+| [WD8 comparisons](tests/revision.py) | 38 checks on dates, digests, file order, source facts and grouping |
+| [Profile catalogue](tests/catalogue.py) | 294 plans and 67 books |
+
+The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json)
+list the capabilities and applicable sections for each example. Tags on
+malformed inputs describe recognizable fields. The error itself follows
+the validation order. Run `python tests/catalogue.py --write` after changing
+the examples, then inspect the changed tags.
+
+Try the [split after an earlier grant](vectors/split-after-grant-max.plan.json).
+One unit plus the largest Uint overflows. An
+[explicit ceiling](vectors/split-after-grant-max-ceiling.plan.json)
+leaves one unit unused. A small budget alone cannot clip a split.
 
 ## Separate a failed plan from a failed test
 

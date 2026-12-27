@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD7. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD8. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -7,6 +7,7 @@ from pathlib import Path
 
 from replay import (
     MAX,
+    Integrity, compare_receipt, content, pin_options, pinned,
     VERSION,
     Reject,
     binding_key,
@@ -180,14 +181,17 @@ def replay_book(book):
     joint_bindings(book["plans"])
     check_decisions(documents)
     imported = defaultdict(int)
+    deferred = False
     for k, p in zip(hashes, book["evidence"]):
         check_unit_family(p["chain"], p["unit"], seen)
         key = identity(p["chain"], p["unit"])
         if key in stocks:
             need(p["unit"] == stocks[key]["unit"], "ASSET")
-            imported[key] += sum(int(a["amount"]) for a in known[k]["allocations"])
+            amount = sum(int(a["amount"]) for a in known[k]["allocations"])
+            deferred |= amount > 0 and latest[k] >= 0
+            imported[key] += amount
     need(
-        all(
+        not deferred and all(
             amount <= int(stocks[key]["committed"]) for key, amount in imported.items()
         ),
         "COMMITTED",
@@ -221,7 +225,7 @@ def check(raw, previous=None):
         book = parse(raw)
         result = replay_book(book)
         if previous is not None:
-            old = parse(previous)
+            old = parse(content(previous))
             replay_book(old)
             for key in ("id", "source", "inventory"):
                 need(book[key] == old[key], "PREFIX")
@@ -245,29 +249,25 @@ def verify_receipt(raw, receipt):
     return r
 
 
-def report_book(raw,receipt):
-    result=check(raw)
+def report_book(raw, receipt, *, book_hash=None, receipt_hash=None):
     try:
-        expected=parse(receipt)
-    except Reject:
-        return dict(ok=False,status="integrity")
-    cmp="matched" if expected==result else "disagreement"
-    if "error" in result:
-        return dict(ok=False,status="rejected",comparison=cmp,**result)
-    return dict(ok=cmp=="matched",status=cmp,comparison=cmp,bookHash=result["bookHash"],
-                receiptHash=digest(result),authority="unchecked",settlement="unchecked")
+        result = check(pinned(raw, book_hash))
+        fields = {} if "error" in result else {"bookHash": result["bookHash"]}
+        return compare_receipt(result, receipt, receipt_hash, **fields)
+    except (Integrity, Reject):
+        return dict(ok=False, status="integrity")
+    except OSError:
+        return dict(ok=False, status="unavailable")
 
 
 def main(args):
     if len(args) == 1:
         r = check(Path(args[0]).read_bytes())
     elif len(args) == 3 and args[0] == "--extend":
-        r = check(Path(args[2]).read_bytes(), Path(args[1]).read_bytes())
-    elif len(args) == 3 and args[0] == "--verify":
-        try:
-            r=report_book(Path(args[1]).read_bytes(),Path(args[2]).read_bytes())
-        except OSError:
-            r=dict(ok=False,status="unavailable")
+        r = check(Path(args[2]).read_bytes(), Path(args[1]).read_bytes)
+    elif len(args) >= 3 and args[0] == "--verify":
+        pins = pin_options(args[3:], ("book", "receipt"))
+        r = report_book(Path(args[1]).read_bytes, Path(args[2]).read_bytes, **pins)
         print(json.dumps(r))
         sys.exit(int(not r["ok"]))
     else:

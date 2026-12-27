@@ -1,16 +1,28 @@
 # Janus 2.0
 
-Working Draft 7 proposes a format for replaying an allocation offline.
+Working Draft 8 proposes a format for replaying an allocation offline.
 A plan contains the inputs and the steps that select recipients. The result
 records how much each recipient earned in each phase. The examples use the
-proposed wire version `2.0-wd7` dated 27 December 2026.
+proposed wire version `2.0-wd8` dated 27 December 2026.
 
 > [!WARNING]
-> WD7 is experimental. A parent decision can pass replay even if it predates
-> an input cutoff. A book can count a later award as an opening commitment.
-> Check every ancestor's decision time against its inputs and reconcile each
-> opening commitment with dated evidence. Replay cannot establish who
-> approved a plan or whether recipients received their awards.
+> WD8 is experimental. Replay checks declared dates, overlapping observations
+> and inventory dependencies. Check the original evidence for missing awards,
+> omitted entrants and the dates of opening commitments. A matching result
+> cannot establish who approved a plan or whether anyone received an award.
+
+## What changed in WD8
+
+A book has six badges. Two are already reserved. Three rounds award two,
+two and one. The [full book](books/all-debits.book.json) exceeds capacity.
+The [second book](books/later-debit.book.json) calls Saturday an opening
+commitment even though it depends on Friday. WD8 rejects both.
+
+A decision must also follow the records it uses and respect each declared
+cutoff. Compare the signup decisions at [189](vectors/signup-decision-189.plan.json)
+and [190](vectors/signup-decision-190.plan.json). The register closes at 190.
+See the [issuer guide](ISSUER.md#current-balances-and-earlier-wins) for
+combining balances while preserving historical awards.
 
 ## Try a consolation round
 
@@ -42,7 +54,7 @@ Only the installation needs a package source.
 
 ## Specification
 
-The six normative texts define WD7. The [review proposal](PROCESS.md)
+The six normative texts define WD8. The [review proposal](PROCESS.md)
 describes the evidence needed for a release.
 
 | For this task | Read |
@@ -136,7 +148,21 @@ Run the tools on the original bytes. Parsing JSON first can hide duplicate
 keys. The schemas alone cannot check every numeric bound, relationship or
 accounting rule. Use the [test suite](STRESS.md) with bounded offline data.
 
-## Migrating from Working Draft 6
+## Check a publication
+
+For books, pass `--book-hash` and `--receipt-hash` to `inventory.py --verify`.
+For claims, `external.py verify-claims` accepts `--plan-hash`, `--result-hash`,
+`--journal-hash` and `--receipt-hash`. Each takes an independently obtained
+digest. The result digest identifies the allocation, even when a later
+claim fails. See the [report schema](schema/verification.schema.json)
+and [comparison order](STANDARD.md#verification-reports).
+
+## Migrating from Working Draft 7
+
+Keep each original document with its versioned reader. Check decision dates
+and raw balances across the whole graph. Separate awards that depend on an
+active plan from the opening commitments. Rebuild hashes from parents to
+children and obtain fresh approval before relying on the new documents.
 
 Identify the population for each earlier round that contributes entries
 or losses and recover the evidence. Obtain fresh approval. Give the decision

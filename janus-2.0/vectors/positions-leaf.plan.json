@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd8",
   "id": "award",
   "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "unit": {
@@ -18,9 +18,9 @@
         "2222222222222222222222222222222222222222222222222222222222222222"
       ],
       "result": {
-        "janus": "2.0-wd7",
+        "janus": "2.0-wd8",
         "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "planHash": "ff2f1898ad379af684f85483c2cd2c41117c606502d5e57ab48079915925cd5a",
+        "planHash": "6161e02d4bc0454ae01f8ed372d770a37cad5ed57f3a2fd3d71bd2dd3f4b2f58",
         "allocations": [
           {
             "phase": "early",
@@ -36,7 +36,7 @@
           }
         ]
       },
-      "resultHash": "68eb67c06d0a8f7f6591b3a34e46d8b867ec9917028fc82209ed93ccc20fdc67"
+      "resultHash": "27ff5328b63b633e619f7515d860976eddf9bf1190b621073cc76eff062d03d1"
     },
     {
       "kind": "record",
@@ -49,9 +49,9 @@
         "2222222222222222222222222222222222222222222222222222222222222222"
       ],
       "result": {
-        "janus": "2.0-wd7",
+        "janus": "2.0-wd8",
         "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "planHash": "fbd9029f348c6b28b3ddfb3284c7a8099d52bff333cc4310ee8fa5fd643081ff",
+        "planHash": "99fcf9e8792e627dc9bd0c98081f15c7d993e6ba7e436ddc2036c73b98e9d887",
         "allocations": [
           {
             "phase": "early",
@@ -67,7 +67,7 @@
           }
         ]
       },
-      "resultHash": "26a31589efa856e10b62b3e4d4cf5eede748558e0621999437bda9fe2de5e70e"
+      "resultHash": "139f2adb83ea9d3aea92b6b4a0f4aa126c322b6027b0c80ed2cdfd0f1a70210f"
     }
   ],
   "steps": [

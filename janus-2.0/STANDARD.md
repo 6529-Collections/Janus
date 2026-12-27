@@ -1,6 +1,6 @@
 # Janus 2.0
 
-Working Draft 7 proposes the wire version `2.0-wd7` for reproducible allocations (27 December 2026).
+Working Draft 8 proposes the wire version `2.0-wd8` for reproducible allocations (27 December 2026).
 
 A Janus plan answers a question a recipient can check. **Given these inputs and these rules, who earned what, in which phase?** A reader can download the plan, disconnect from the network and calculate every award. The plan can describe a handful of invitations, a collector ranking or a lottery with thousands of participants.
 
@@ -10,7 +10,7 @@ The [6529chain profile](6529CHAIN.md) brings native NFTs, coins, TDH, NIC, reput
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD7.** The `entries` and `losses` metrics require the original plan to commit to the roster. A follow-up can combine historical entitlements without changing who entered. Readers check for conflicting block hashes, state roots and recipient mappings across linked evidence. Check raw balances against the original sources separately.
+**New in WD8.** Decision dates follow the evidence they use. A later award cannot consume a book's opening commitment. A plan can combine current balances and credit earlier wins without changing the original decisions. Readers compare overlapping facts at a common view and give the same meaning to a result digest on agreement and disagreement.
 
 ## 1. A holder allowlist in one file
 
@@ -18,7 +18,7 @@ Janus ends at the entitlement. An allocation of one mint spot means one use of a
 
 ```json
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd8",
   "id": "holder-sale",
   "chain": "1",
   "unit": {"kind": "spot", "id": "paid-mint"},
@@ -71,9 +71,9 @@ The optional **external profile** adds declared snapshots, external domains, rig
 
 ### Profile selection and version policy
 
-WD7 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules. For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
+WD8 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules. For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-Only WD7 documents can appear inside a WD7 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN. Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD7 parent. An imported roster requires its own evidenced WD7 decision before it can support loss credit.
+Only WD8 documents can appear inside a WD8 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN. Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD8 parent. An imported roster requires its own evidenced WD8 decision before it can support loss credit.
 
 
 Core includes ordinary EVM wallet tables and calendars. A native destination, native state input, native calendar network or native stock requires the 6529chain profile. An EVM asset award or EVM asset stock requires asset output. The shared inventory profile governs books and their receipts. An external destination or stock, a right, any declared snapshot, CSV import or deferred claim requires the external profile. This includes checking the address syntax of **all** declared snapshot domains and claim targets. A native claim target or a native domain on a declared register alone does not require native state support. Apply these rules to every plan supplied for replay, including parents. Reading the shape of an embedded result alone does not require replaying its parent.
@@ -97,13 +97,15 @@ All objects are closed. Only fields specified for the chosen variant are permitt
 
 Compare IDs and addresses in ascending unsigned ASCII byte order unless specified otherwise. Compare Uints and Signed values by numeric value. Use exact integer arithmetic even for intermediate products wider than 256 bits. An importer `MAY` normalize checksummed addresses and human-readable quantities before producing the plan. It `MUST` detect resulting duplicate keys and `MUST NOT` round quantities silently.
 
+For verification pins and mismatch reports, a parsed document containing JSON numbers or null has no Janus digest. Reject a requested pin as integrity. Without a publication pin, compare such a publication as unequal and omit suppliedHash.
+
 The digest of a valid document or input object is SHA-256 of its UTF-8 RFC 8785 canonical serialization, encoded as a Digest. Canonicalization recursively sorts object names by UTF-16 code units, preserves arrays, and adds no final newline. Hash the submitted data before grouping or sorting rows for execution. Reordering a set changes the plan digest even when all allocations agree. An object `MUST NOT` contain its own digest.
 
 ## 4. Plan and accounting unit
 
 | Field | Meaning |
 |---|---|
-| `janus` | Exact string `"2.0-wd7"` |
+| `janus` | Exact string `"2.0-wd8"` |
 | `id` | ID chosen by the author. Use the digest to distinguish revisions. |
 | `chain` | Output Chain, also the default domain for rows without a snapshot |
 | `unit` | One output unit object for the entire plan |
@@ -118,6 +120,11 @@ The digest of a valid document or input object is SHA-256 of its UTF-8 RFC 8785 
 | `claim` | Optional [deferred claim policy](EXTERNAL.md#4-deferred-claims) |
 
 A plan `MAY` name a decision as `{"at":"100","index":"0","population":"eligible"}`. Require exactly these keys. The first two are Uint Unix second and Uint position within that second. The last is an ID of any sequence in the completed plan, including any step. An unknown or non-sequence population, or a successor reference other than a groups input, gives `E_REF`. The population defines entry after the original mappings and grouping. Include everyone who entered and every award recipient across all phases. For a separately approved signup, use a named set or list with evidence. A publisher `MUST` freeze the definition, cutoff and roster evidence before selecting winners. A replay cannot prove this procedure was followed.
+
+**Decision order.** The decision takes effect at the stated (at, index). Its second must be at least every declared snapshot second and every history end in this plan. Its pair must be strictly later than every record's (at, effective index), including unused inputs on any network. Compare numerically, second first, using zero for a missing index. The issuer must supply a common order for events in a shared second. Violations give E_SCHEMA. Do not infer time from block heights, roots or the end of a calendar's coverage.
+
+When a record cites a parent without a decision, apply these same bounds to the position asserted for that parent, using the parent's own inputs. Check this at the graph decision pass in books and verified ancestry, after binding checks. Failure gives E_RECORD. A standalone child cannot perform this check. A parent with a decision already binds the position through its result.
+
 
 The unit’s `kind` selects its exact remaining fields. Both `spot` and `right` apply to every destination. Other units in this table require an EVM destination. See [section 5.4](#54-native-6529chain-profile) for 6529chain assets.
 
@@ -166,6 +173,19 @@ A mapping is an array of `{address,recipient}` pairs. Raw rows and `mapping.addr
 This permits several sources in one plan. For example, a holder on chain 10 and a holder on chain 1 can compete for spots on chain 1. The first table needs an explicit mapping to chain 1. That mapping nominates a recipient for calculation. It provides no authorization to move assets. A contract at identical addresses on two networks can have different controllers.
 
 Every EVM snapshot at one (chain, number) `MUST` have the same hash. Every native state at one (chain, height) `MUST` have the same root. Compare even unmapped, empty and unused tables, independently of destination, asset and rules label. Declared snapshots have no block identity. Exclude them only from the height and root comparison. For their mappings use the declaration key in [External section 2](EXTERNAL.md#2-declared-sources-and-sso) across the same complete graph. A conflict gives `E_BINDING` in the ordinary binding pass. Apply this rule and the following mapped-table check across the entire reachable graph for ancestry and all evidence and active plans of a book. Compare mapped recipients only within the same destination. A fork or correction requires separate evidence and reconciliation outside this graph.
+
+**Overlapping observations.** In the same binding pass and with the same scope, compare these facts across all input tables at one EVM or native view. Compare the raw rows before thresholds, mappings, grouping or filtering. The check includes unused tables and spans destinations. Different values for one key give E_BINDING. Missing rows assert nothing. A missing owner's row cannot cancel an explicit observation.
+
+| Input | Key within this view | Required agreement |
+| --- | --- | --- |
+| balances | Asset kind and contract when present | Decimals, even for empty tables. Also value per wallet. |
+| holdings, ERC-721 | Contract and token ID | Owner wallet |
+| holdings, ERC-1155 | Contract, token ID and wallet | Quantity |
+| coin6529 | Asset ID | Decimals, even for empty tables. Also value per wallet. |
+| nft6529 | Work and class | Pooled or numbered mode for nonempty tables. For pooled compare quantity per wallet. For numbered compare owner per serial. |
+| metric6529 | Metric and category if present | Same tdhDay for a metric carrying it, and the same value per principal. A different rules label does not distinguish facts. |
+
+Compare within each table kind. Scores, lists, sets, histories and declared registers do not assert these raw facts. The separate mapping checks still apply. Check the underlying evidence for truth and completeness.
 
 Mapped tables at the same source view `MUST` agree on the destination of each raw account, including rows later discarded by a wallet minimum. For EVM use the tuple of chain, number and hash. For 6529chain use chain, height and state root. A discrepancy is `E_BINDING`. Different views can have different bindings. Verify the view itself separately. A binding check alone cannot establish which principal controlled a wallet.
 
@@ -226,7 +246,7 @@ For `filter`, `rank`, weighted `draw` and `split`, every referenced numeric tabl
 
 `rank` takes `from` (sequence) and `by` (array of objects with `input`, a numeric reference, and `direction`, either `asc` or `desc`). Compare numeric values using the first criterion, then the second on equality, continuing until they differ. After a complete tie, the lower recipient address wins by default. Optional `tieSeed` replaces this final comparison with the seeded order in the [operations annex](OPERATIONS.md). Input order never breaks a rank tie.
 
-`take` can instead specify `remaining` set to true with `from` and no count or bps. Require a plan budget and take at most as many people as there are unspent output units. Otherwise `take` takes `from` (sequence) and exactly one of `count` (Uint) or `bps` (Uint up to 10000). Return the first K recipients. For N candidates, K equals the smaller of count and N, or the floor of N × bps / 10000. A zero target gives an empty sequence. Applying `take` to an unordered set therefore selects the lowest addresses.
+`take` requires `from` (sequence) and exactly one of `count` (Uint), `bps` (Uint up to 10000) or `remaining: true`. The last form requires a plan budget and uses the unspent output units as the count. Return the first K recipients. For N candidates, K equals the smaller of count and N, or the floor of N × bps / 10000. A zero target gives an empty sequence. Applying `take` to an unordered set therefore selects the lowest addresses.
 
 *Example.* An earlier grant awarded A. From the ordered list A, B, C, take two then exclude that grant to obtain B alone. Exclude it first then take two to obtain B and C. This placement controls replacement. No capacity moves automatically between phases.
 
@@ -262,7 +282,7 @@ Both operations take `from` (sequence), `phase` (ID) and `cap` (Uint in output u
 
 `grant` requires exactly one of `amount` (constant positive Uint) and `quantities` (numeric reference, one nonnegative amount per candidate). Without `rounds` set to true, assign the requested amounts exactly. Fail if the total exceeds the step cap or plan budget or any recipient exceeds `perRecipient`. The [operations annex](OPERATIONS.md) specifies round allocation, which can fill only part of a request.
 
-`split` also requires `weights` (numeric reference). Only `native`, `erc20` and `coin6529` output support `split`. Apply the [capped redistribution rule](OPERATIONS.md) first if `perRecipient` is present. Distribute the residual cap among active candidates by largest remainder. Every candidate needs a positive weight even for a zero cap. Apply the initial Uint weight sum check in [section 6.4](#64-draw-without-replacement) even for zero cap or zero personal room. An empty sequence awards nothing and leaves the full cap unused. For a nonempty sequence use exact integer division.
+`split` also requires `weights` (numeric reference). Only `native`, `erc20` and `coin6529` output support `split`. Apply the [capped redistribution rule](OPERATIONS.md) first if `perRecipient` is present. Without a declared ceiling, distribute the full cap when candidates exist. Never use Uint maximum as an implicit personal ceiling or clip shares against the remaining budget. A cumulative sum above Uint gives E_OVERFLOW before E_BUDGET. Distribute the residual cap among active candidates by largest remainder. Every candidate needs a positive weight even for a zero cap. Apply the initial Uint weight sum check in [section 6.4](#64-draw-without-replacement) even for zero cap or zero personal room. An empty sequence awards nothing and leaves the full cap unused. For a nonempty sequence use exact integer division.
 
 ```
 W = sum of candidate weights
@@ -281,7 +301,7 @@ Only actual awards consume the plan budget. Empty capacity is neither reserved n
 
 ```json
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd8",
   "id": "pool",
   "chain": "1",
   "unit": {
@@ -313,7 +333,7 @@ A success object has five mandatory fields. The final three fields are condition
 
 | Field | Value |
 |---|---|
-| `janus` | `"2.0-wd7"` |
+| `janus` | `"2.0-wd8"` |
 | `chain` | The plan’s destination chain |
 | `planHash` | Digest of the entire plan |
 | `allocations` | Array of `{phase,recipient,amount}` sorted by phase ID then recipient Address, both ascending. One row per pair, positive Uint sum. |
@@ -329,16 +349,16 @@ A rejected plan returns only `{"error":"CODE"}` using the first applicable code.
 | Code | Condition |
 |---|---|
 | `E_JSON` | Transport or JSON parsing failure under [section 3](#3-encoding-and-identifiers), including duplicate member names |
-| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd7"` |
+| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd8"` |
 | `E_SCHEMA` | Any remaining shape, variant, syntax or scalar constraint failure, including missing version, forbidden mapping, invalid quantity or reversed filter bounds |
 | `E_ID` | Repeated input or step ID across the shared namespace |
 | `E_REF` | Unknown, forward or mistyped reference, no award operation, split on an incompatible unit or access to a required undeclared budget or ceiling |
 | `E_DUPLICATE` | Duplicate raw row key, mapping source, delivery subject, entrant, `tokenIds` entry, breadth or portfolio reference, or match group reference |
 | `E_MAP` | Mapping domain differs from the distinct source addresses |
 | `E_TIMELINE` | Missing or incompatible binding coverage, ambiguous calendars or unbound entrants as defined in the identity annex |
-| `E_BINDING` | Conflicting hashes or roots at one height, or conflicting account mappings at the same view |
+| `E_BINDING` | Conflicting hashes or roots at one height, or conflicting raw facts or account mappings at the same view |
 | `E_GROUP` | Representative is also a group source key, native metric recipients collide or a dated subject would be regrouped |
-| `E_RECORD` | Inconsistent linked result, entrant set, repeated decision ([section 3](IDENTITY.md#3-earlier-rounds-and-linked-awards)) or round ordering |
+| `E_RECORD` | Inconsistent linked result, ordinary record on the wrong chain, entrant set, repeated decision ([section 3](IDENTITY.md#3-earlier-rounds-and-linked-awards)) or round ordering |
 | `E_PORTFOLIO` | Same asset counted twice in one portfolio |
 | `E_OVERFLOW` | A grouped balance or score input exceeds Uint. Check history aggregates only at the consuming time step. |
 
@@ -364,13 +384,23 @@ Report source review independently for each input. Use **unchecked**, **unavaila
 
 Report execution separately from comparison and historical verification. A rejection `MUST` preserve its error code. A verifier comparing a published rejection `MUST` compare the entire error object. A matching negative test never makes a plan valid. A valid local replay alone makes no claim about ancestry. Report conflicting decision evidence separately from an unavailable parent or mismatched result. For a link check identify the verified parent digests. Report the scope of evidence checked, including which input sources remain unchecked.
 
-For interchange use the following status names. In every plan, book or claim comparison return a Boolean `ok` true only for successful agreement, and `status`. On execution rejection include `error` and status `rejected`, even for malformed primary JSON (`E_JSON`). Compare with the published object even on rejection. Include `comparison` equal to `matched` or `disagreement` whenever compared. For claims use the claim evaluator's own order, including errors for the embedded plan check. Missing required files give `unavailable`. Malformed published output or a failed supplied digest pin gives `integrity` before comparison. Report the canonical digest of each successful input and output using planHash and resultHash for plans, bookHash and receiptHash for books, planHash, resultHash, journalHash and receiptHash for successful claim comparisons. The resultHash identifies the underlying award. For a malformed primary document with an expected digest, report integrity because the pin cannot be checked. Without a pin preserve the JSON rejection. Additional diagnostics are permitted.
+### Verification reports
 
-In link mode treat supplied parent files as a pool indexed by digest. Ignore missing, unreadable and malformed candidates, duplicates and irrelevant files. Count supplied paths beyond the distinct reached parents as `unused` on completed traversal. A required digest absent from the pool gives `unavailable`. Traverse every record edge of the root and its ancestors in input order, depth first. A rejected or mismatching parent or cycle gives `disagreement`. Keep the root comparison separate. After matching all links include `parentHashes` sorted ascending, excluding root, and `parents` as their count. Check graph snapshot bindings before decision consistency. On conflict report `inconsistent` with `error` set to `E_BINDING` or `E_RECORD` respectively. Report `entry` for a successfully linked graph as `none` for no edges, `committed` if every edge carries a decision, otherwise `partial`. This describes roster replay only. Independent evidence review remains mandatory.
+Every plan, book and claim verification report contains Boolean `ok` and a `status` from the table. Only a successful match or a successful links-only check gives true. Keep implementation diagnostics separate from wire results. Additional report fields are allowed. The following order resolves multiple faults. Stop at the first decisive failure.
+
+1. Open the primary input (plan for claims). A required file that cannot be opened gives unavailable. If a requested document pin cannot be computed or differs, give integrity. Parse failures on a primary input without a pin give an execution rejection with E_JSON.
+2. Evaluate in the document's specified order. Open secondary files only at the step that consumes them. For claims first execute the plan, checking any result pin against the computed award immediately on success. Then require a claim policy, then open, check any journal pin and evaluate the journal. This order also governs missing files in imports and extensions. A rejected execution is still compared with a supplied publication.
+3. When comparing, open the publication now. Unreadable files give unavailable. Malformed JSON or a wrong publication pin gives integrity. A result pin on a plan comparison pins the published result. A receipt pin on a book or claim comparison pins the published receipt. Compare the whole canonical object with the local result or error. Include `comparison` equal to `matched` or `disagreement` on every comparison, including rejections. On disagreement include `suppliedHash` for the parsed publication when canonically representable. The standard result and receipt fields always name computed outputs, even on disagreement.
+4. A rejection gives rejected and `error` with the execution code, including when the publication agrees. A successful execution with unequal publication gives disagreement. For a successful execution reaching comparison include the following digests. Use planHash and resultHash for plans, bookHash and receiptHash for books, and planHash, resultHash, journalHash and receiptHash for claims. The resultHash for claims names the underlying allocation. For a rejected claim with a successful plan include its planHash and resultHash. Do not identify an invalid wire document as a successful output.
+5. After a successful comparison, check ancestry if requested. A links-only check without a publication follows the same rules, omits comparison and returns linked with planHash and resultHash on success.
+
+In link mode use the supplied files as a pool indexed by computed digest. Ignore missing, unreadable, malformed, duplicate and irrelevant candidates. Visit every record edge in input order, depth first, including unused inputs. For each edge check for a cycle, find the parent, replay it and compare the whole embedded result **before** descending into the parent. A cycle, rejected parent or mismatch gives disagreement. A required digest absent from the pool gives unavailable. Recheck equality on every incoming edge. Traverse a matched parent's children only once.
+
+After traversal include sorted `parentHashes` excluding root, their count `parents`, and `unused` equal to supplied path count minus distinct reached parents. Check graph snapshot bindings before decision consistency and chronology. A conflict gives inconsistent with `error` E_BINDING or E_RECORD respectively. Preserve the root comparison. On successfully linked graphs include `entry`. Use `none` for zero edges, `uncommitted` if no edge carries a decision, `committed` if every edge does, otherwise `partial`. This describes roster replay only. Verify the original evidence separately.
 
 A capability refusal or local limit gives no execution verdict. Where the input is well formed, check recognized profiles before running the affected plan. A malformed document outside the supported profiles need not receive a validation code from a partial reader.
 
-| Outcome | Suggested status |
+| Outcome | Status |
 |---|---|
 | Expected pin or document integrity failed | `integrity` |
 | Required input missing | `unavailable` |
@@ -379,6 +409,7 @@ A capability refusal or local limit gives no execution verdict. Where the input 
 | Successful result differs from publication | `disagreement` |
 | Linked results replay but their evidence conflicts | `inconsistent` with the applicable code |
 | All requested comparisons agree on a success | `matched` |
+| Successful ancestry without a publication | `linked` |
 
 A verifier `MUST` distinguish allocation from settlement. If reporting delivery, link the accepted plan and result digests to a separate record of exercised rights or transferred amounts, downstream exclusions, destination changes and supporting evidence. Payment fees, rebases, eligibility at claim time and failed transactions can change actual receipts.
 

@@ -74,3 +74,22 @@ The [static grouping example](vectors/successor-group.plan.json) uses `groups` w
 Run `python tests/closeout.py --appeal` for a fictional appeal record. Alias 3 asks at second 99. The decision arrives at 100, exactly when the window closes. The journal rejects the claim. The issuer keeps both disputed tickets reserved and preserves the last accepted journal. A later appeal outcome requires separate evidence. The partial-release exercise also checks a replacement that needs two tickets. Releasing one unit leaves three committed and the replacement fails. Never backdate the decision.
 
 Before confirming an alias privately, record the event, namespace, alias revision, approval of terms, source cutoff, representative, appeal deadline and verification method. At close, bind the accepted plan, result, inventory and journal digests to a per-award quantity reconciliation. Record who authorized each release and why. Keep identifying evidence in the reviewer's restricted file. These examples illustrate issuer records outside the wire format.
+
+## Current balances and earlier wins
+
+Two wallets hold 60 and 40 units. The minimum is 100. In the
+[combined plan](vectors/merge-now.plan.json), wallet 2 qualifies with
+100 units. The earlier roster still contains both wallets. The
+[book](books/merge-awards.book.json) credits a single loss after the merger.
+
+| Issuer decision | Field | When it applies |
+| --- | --- | --- |
+| Who receives each source balance on the destination network? | `mapping` | Before combining current balances |
+| Which current balances count together? | `groups` | After mapping. Without a successor, it also applies to ordinary records. |
+| Who controlled the wallet at the earlier event? | `bindings` | At the recorded second and index |
+| Who inherits credit for earlier wins and entries? | `successor` | Once, after comparing the original entrants and their historical attribution |
+
+When the same merger applies to balances and past awards, name the table
+in both `groups` and `successor`. Check that current candidates use the
+intended representatives. Excluding past winners alone does not establish
+that anyone else entered.
