@@ -1,0 +1,37 @@
+version: 1
+enabled: true
+
+reviewKinds:
+  allowed: [general, followup, wcag, i18n, security, deploy-actions, auth-api, db-lambda, media-external, stream-contracts, safe-write, release-deploy, privacy-evidence, signer-ux, glm-swarm, responsiveness]
+  initial: [general, security]
+  followup: [followup]
+
+commands:
+  enabled: true
+
+limits:
+  maxJobsPerDelivery: 4
+
+admission:
+  publicRepoMode: trusted
+  privateRepoMode: open
+  draftPrMode: skip
+  trustedPermission: write
+  trustedUsers: []
+  trustedTeams: []
+  trustedOrganizations: []
+  denyUsers: []
+
+budget:
+  mode: enforce
+  defaultEstimatedCostUsd: 1
+  caps:
+    repo:
+      dailyUsd: 10
+      monthlyUsd: 200
+    requestor:
+      dailyUsd: 5
+    pr:
+      dailyUsd: 3
+    review_kind:
+      dailyUsd: 5
