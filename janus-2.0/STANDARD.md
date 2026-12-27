@@ -1,6 +1,6 @@
 # Janus 2.0
 
-Working Draft 8 proposes the wire version `2.0-wd8` for reproducible allocations (27 December 2026).
+Working Draft 9 proposes the wire version `2.0-wd9` for reproducible allocations (27 December 2026).
 
 A Janus plan answers a question a recipient can check. **Given these inputs and these rules, who earned what, in which phase?** A reader can download the plan, disconnect from the network and calculate every award. The plan can describe a handful of invitations, a collector ranking or a lottery with thousands of participants.
 
@@ -10,7 +10,7 @@ The [6529chain profile](6529CHAIN.md) brings native NFTs, coins, TDH, NIC, reput
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD8.** Decision dates follow the evidence they use. A later award cannot consume a book's opening commitment. A plan can combine current balances and credit earlier wins without changing the original decisions. Readers compare overlapping facts at a common view and give the same meaning to a result digest on agreement and disagreement.
+**New in WD9.** Books distinguish earlier commitments from active decisions with a cutoff. TDH and level at one current state share one applied day. Verifiers check every requested digest, including in a links-only check. Decision times cover declared snapshot seconds, history ends and recorded decisions. EVM block times and native state times still require external evidence.
 
 ## 1. A holder allowlist in one file
 
@@ -18,7 +18,7 @@ Janus ends at the entitlement. An allocation of one mint spot means one use of a
 
 ```json
 {
-  "janus": "2.0-wd8",
+  "janus": "2.0-wd9",
   "id": "holder-sale",
   "chain": "1",
   "unit": {"kind": "spot", "id": "paid-mint"},
@@ -71,9 +71,9 @@ The optional **external profile** adds declared snapshots, external domains, rig
 
 ### Profile selection and version policy
 
-WD8 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules. For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
+WD9 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules. For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-Only WD8 documents can appear inside a WD8 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN. Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD8 parent. An imported roster requires its own evidenced WD8 decision before it can support loss credit.
+Only WD9 documents can appear inside a WD9 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN. Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD9 parent. An imported roster requires its own evidenced WD9 decision before it can support loss credit.
 
 
 Core includes ordinary EVM wallet tables and calendars. A native destination, native state input, native calendar network or native stock requires the 6529chain profile. An EVM asset award or EVM asset stock requires asset output. The shared inventory profile governs books and their receipts. An external destination or stock, a right, any declared snapshot, CSV import or deferred claim requires the external profile. This includes checking the address syntax of **all** declared snapshot domains and claim targets. A native claim target or a native domain on a declared register alone does not require native state support. Apply these rules to every plan supplied for replay, including parents. Reading the shape of an embedded result alone does not require replaying its parent.
@@ -105,7 +105,7 @@ The digest of a valid document or input object is SHA-256 of its UTF-8 RFC 8785 
 
 | Field | Meaning |
 |---|---|
-| `janus` | Exact string `"2.0-wd8"` |
+| `janus` | Exact string `"2.0-wd9"` |
 | `id` | ID chosen by the author. Use the digest to distinguish revisions. |
 | `chain` | Output Chain, also the default domain for rows without a snapshot |
 | `unit` | One output unit object for the entire plan |
@@ -183,7 +183,7 @@ Every EVM snapshot at one (chain, number) `MUST` have the same hash. Every nativ
 | holdings, ERC-1155 | Contract, token ID and wallet | Quantity |
 | coin6529 | Asset ID | Decimals, even for empty tables. Also value per wallet. |
 | nft6529 | Work and class | Pooled or numbered mode for nonempty tables. For pooled compare quantity per wallet. For numbered compare owner per serial. |
-| metric6529 | Metric and category if present | Same tdhDay for a metric carrying it, and the same value per principal. A different rules label does not distinguish facts. |
+| metric6529 | Metric and category if present | One shared `tdhDay` across all TDH and level tables at this view, including empty tables. Require the same value per principal within each metric. A different rules label does not distinguish facts. |
 
 Compare within each table kind. Scores, lists, sets, histories and declared registers do not assert these raw facts. The separate mapping checks still apply. Check the underlying evidence for truth and completeness.
 
@@ -301,7 +301,7 @@ Only actual awards consume the plan budget. Empty capacity is neither reserved n
 
 ```json
 {
-  "janus": "2.0-wd8",
+  "janus": "2.0-wd9",
   "id": "pool",
   "chain": "1",
   "unit": {
@@ -333,7 +333,7 @@ A success object has five mandatory fields. The final three fields are condition
 
 | Field | Value |
 |---|---|
-| `janus` | `"2.0-wd8"` |
+| `janus` | `"2.0-wd9"` |
 | `chain` | The plan’s destination chain |
 | `planHash` | Digest of the entire plan |
 | `allocations` | Array of `{phase,recipient,amount}` sorted by phase ID then recipient Address, both ascending. One row per pair, positive Uint sum. |
@@ -349,7 +349,7 @@ A rejected plan returns only `{"error":"CODE"}` using the first applicable code.
 | Code | Condition |
 |---|---|
 | `E_JSON` | Transport or JSON parsing failure under [section 3](#3-encoding-and-identifiers), including duplicate member names |
-| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd8"` |
+| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd9"` |
 | `E_SCHEMA` | Any remaining shape, variant, syntax or scalar constraint failure, including missing version, forbidden mapping, invalid quantity or reversed filter bounds |
 | `E_ID` | Repeated input or step ID across the shared namespace |
 | `E_REF` | Unknown, forward or mistyped reference, no award operation, split on an incompatible unit or access to a required undeclared budget or ceiling |
@@ -384,6 +384,14 @@ Report source review independently for each input. Use **unchecked**, **unavaila
 
 Report execution separately from comparison and historical verification. A rejection `MUST` preserve its error code. A verifier comparing a published rejection `MUST` compare the entire error object. A matching negative test never makes a plan valid. A valid local replay alone makes no claim about ancestry. Report conflicting decision evidence separately from an unavailable parent or mismatched result. For a link check identify the verified parent digests. Report the scope of evidence checked, including which input sources remain unchecked.
 
+### Verification options
+
+Readers `MUST NOT` silently ignore a requested digest. Check option names, multiplicity and applicability before opening files. An unsupported option, missing option value, repeated option (even if identical) or incompatible mode gives `usage` with `ok` false. Treat supplied pin values as literal strings. A wrong value gives integrity when its check is reached.
+
+For the command-line interface, use `--plan-hash` and `--result-hash` for plan comparisons and links-only checks, `--book-hash` and `--receipt-hash` for books, and `--plan-hash`, `--result-hash`, `--journal-hash` and `--receipt-hash` for claims. Use each option at most once, after the documents and before any `--links`. Only plan verification accepts `--links` followed by zero or more parent paths. Treat any option token beginning with two hyphens in the path list as usage. A result path can be omitted only for a links-only check. CLI adapters can name the commands differently.
+
+For single commands exit zero only for successful execution or verification. Emit one JSON response per batch request. A rejected request or usage error must not interrupt subsequent batch requests. A batch can exit zero after emitting all responses.
+
 ### Verification reports
 
 Every plan, book and claim verification report contains Boolean `ok` and a `status` from the table. Only a successful match or a successful links-only check gives true. Keep implementation diagnostics separate from wire results. Additional report fields are allowed. The following order resolves multiple faults. Stop at the first decisive failure.
@@ -392,16 +400,19 @@ Every plan, book and claim verification report contains Boolean `ok` and a `stat
 2. Evaluate in the document's specified order. Open secondary files only at the step that consumes them. For claims first execute the plan, checking any result pin against the computed award immediately on success. Then require a claim policy, then open, check any journal pin and evaluate the journal. This order also governs missing files in imports and extensions. A rejected execution is still compared with a supplied publication.
 3. When comparing, open the publication now. Unreadable files give unavailable. Malformed JSON or a wrong publication pin gives integrity. A result pin on a plan comparison pins the published result. A receipt pin on a book or claim comparison pins the published receipt. Compare the whole canonical object with the local result or error. Include `comparison` equal to `matched` or `disagreement` on every comparison, including rejections. On disagreement include `suppliedHash` for the parsed publication when canonically representable. The standard result and receipt fields always name computed outputs, even on disagreement.
 4. A rejection gives rejected and `error` with the execution code, including when the publication agrees. A successful execution with unequal publication gives disagreement. For a successful execution reaching comparison include the following digests. Use planHash and resultHash for plans, bookHash and receiptHash for books, and planHash, resultHash, journalHash and receiptHash for claims. The resultHash for claims names the underlying allocation. For a rejected claim with a successful plan include its planHash and resultHash. Do not identify an invalid wire document as a successful output.
-5. After a successful comparison, check ancestry if requested. A links-only check without a publication follows the same rules, omits comparison and returns linked with planHash and resultHash on success.
+5. After a successful comparison, check ancestry if requested. A links-only check without a publication omits comparison. Immediately after successful execution, compare a requested result pin against the computed result before traversing links. A mismatch gives integrity. An execution rejection takes precedence over this computed result pin. On success return linked with planHash and resultHash.
 
-In link mode use the supplied files as a pool indexed by computed digest. Ignore missing, unreadable, malformed, duplicate and irrelevant candidates. Visit every record edge in input order, depth first, including unused inputs. For each edge check for a cycle, find the parent, replay it and compare the whole embedded result **before** descending into the parent. A cycle, rejected parent or mismatch gives disagreement. A required digest absent from the pool gives unavailable. Recheck equality on every incoming edge. Traverse a matched parent's children only once.
+In link mode use the supplied files as a pool indexed by computed digest. Ignore missing, unreadable, malformed, duplicate and irrelevant candidates. Visit every record edge in input order, depth first, including unused inputs. For each edge check for a cycle, find the parent, replay it and compare the whole embedded result **before** descending into the parent. A cycle, rejected parent or mismatch gives disagreement. Skip a candidate that hits a local limit and remember that the pool is incomplete. A required digest absent from the pool gives limit if any candidate hit a local limit, otherwise unavailable. A skipped candidate cannot invalidate fully resolved links. Outside this candidate search, a reader reaching its resource limit returns limit with ok false, including for a primary document, publication, journal or standalone operation. Recheck equality on every incoming edge. Traverse a matched parent's children only once.
 
 After traversal include sorted `parentHashes` excluding root, their count `parents`, and `unused` equal to supplied path count minus distinct reached parents. Check graph snapshot bindings before decision consistency and chronology. A conflict gives inconsistent with `error` E_BINDING or E_RECORD respectively. Preserve the root comparison. On successfully linked graphs include `entry`. Use `none` for zero edges, `uncommitted` if no edge carries a decision, `committed` if every edge does, otherwise `partial`. This describes roster replay only. Verify the original evidence separately.
+
+On a successful book comparison include `unlistedEvidence`, an array in evidence order. Include one object with `planHash` and `awarded` (total as Uint) for each evidence plan with a positive award whose inventory key is absent. Use an empty array when none qualify. This information belongs only in the verification report.
 
 A capability refusal or local limit gives no execution verdict. Where the input is well formed, check recognized profiles before running the affected plan. A malformed document outside the supported profiles need not receive a validation code from a partial reader.
 
 | Outcome | Status |
 |---|---|
+| Invalid verification options | `usage` |
 | Expected pin or document integrity failed | `integrity` |
 | Required input missing | `unavailable` |
 | Recognized profile unavailable or local resource limit reached | `unsupported` or `limit`, respectively |

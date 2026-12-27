@@ -1468,5 +1468,30 @@
     "early-history-decision",
     "E_SCHEMA",
     0
+  ],
+  [
+    "level-day-before",
+    "E_BINDING",
+    0
+  ],
+  [
+    "level-day-after",
+    "E_BINDING",
+    0
+  ],
+  [
+    "level-day-mismatch",
+    "E_BINDING",
+    0
+  ],
+  [
+    "level-day-aligned",
+    "OK",
+    1
+  ],
+  [
+    "merger-source",
+    "OK",
+    0
   ]
 ]

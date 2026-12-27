@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd8",
+  "janus": "2.0-wd9",
   "id": "example",
   "source": "Synthetic opening register before these plans",
   "inventory": [
@@ -17,7 +17,7 @@
   "plans": [
     "bad",
     {
-      "janus": "2.0-wd8",
+      "janus": "2.0-wd9",
       "id": "phase-b",
       "chain": "1",
       "unit": {

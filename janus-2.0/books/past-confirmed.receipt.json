@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd8",
-  "bookHash": "48603684e8beb533f4aac25e2de7dda74e71e0ca188a9186f58a5cd3a8d9ea69",
+  "janus": "2.0-wd9",
+  "bookHash": "cde377d3826052d7327e62e5ea8c375a81d941794a8faa3c1562fc6172bb1364",
   "entries": [
     {
-      "planHash": "f3f8995ff3e721e98368a51678ad109b0a865c72577b5a9a1e447bc63112bd90",
-      "resultHash": "06e2f0d30bfc1d608b38147bf570c81aed64c39a0757d6caeed72778a95ae6d6",
+      "planHash": "e674a0635c084825c0f1d0d7f01701f9423e760d13cbc457c9fb116c56725737",
+      "resultHash": "ebc5f9ac269f699a534bd3b87865670b2caf975b650493947321653eb7cd5cb3",
       "awarded": "1"
     }
   ],

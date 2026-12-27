@@ -227,7 +227,7 @@ for mode in ["take", "draw"]:
                 **({"seed": h, "weights": i} if mode == "draw" else {}),
             )
         )
-version = const("2.0-wd8")
+version = const("2.0-wd9")
 matchlog = obj(id=i, rows=arr(obj(group=i, recipient=a), True))
 success = obj(
     ["matches", "deliveries", "decision"],
@@ -334,7 +334,7 @@ defs["step"] = anyof(*ops)
 write(
     "plan",
     doc(
-        "Janus WD8 plan",
+        "Janus WD9 plan",
         defs,
         obj(
             ["groups", "budget", "perRecipient", "delivery", "claim","decision","successor"],
@@ -379,7 +379,7 @@ res = anyof(ref("success"), obj(error=enum(*["E_" + x for x in codes])))
 write(
     "result",
     doc(
-        "Janus WD8 result",
+        "Janus WD9 result",
         {
             k: defs[k]
             for k in [
@@ -404,6 +404,8 @@ stock_defs["positive"] = pat("[1-9][0-9]*")
 stock_defs["uint"] = pat("0|[1-9][0-9]*")
 item = obj(chain=ref("chain"), unit=ref("unit"), capacity=u, committed=u)
 book = obj(
+    opt=("opening",),
+    opening=obj(at=u, index=u),
     janus=version,
     id=i,
     source=t,
@@ -414,7 +416,7 @@ book = obj(
 write(
     "book",
     doc(
-        "Janus WD8 book envelope",
+        "Janus WD9 book envelope",
         {
             k: stock_defs[k]
             for k in (
@@ -472,7 +474,7 @@ book_result = anyof(
 write(
     "book-result",
     doc(
-        "Janus WD8 inventory receipt",
+        "Janus WD9 inventory receipt",
         {
             k: defs[k]
             for k in (
@@ -500,7 +502,7 @@ common = {
 write(
     "journal",
     doc(
-        "Janus WD8 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
+        "Janus WD9 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
     ),
 )
 
@@ -512,7 +514,7 @@ def err(*more):
 write(
     "claim-result",
     doc(
-        "Janus WD8 claim receipt",
+        "Janus WD9 claim receipt",
         common,
         anyof(
             obj(
@@ -528,7 +530,7 @@ write(
 write(
     "import",
     doc(
-        "Janus WD8 CSV import",
+        "Janus WD9 CSV import",
         common,
         anyof(
             obj(
@@ -547,10 +549,12 @@ report = {
     "properties": {
         "ok": {"type": "boolean"},
         "status": enum("matched", "linked", "integrity", "unavailable", "unsupported",
-                       "limit", "rejected", "disagreement", "inconsistent"),
+                       "limit", "rejected", "disagreement", "inconsistent", "usage"),
         "comparison": enum("matched", "disagreement"),
         "entry": enum("none", "uncommitted", "partial", "committed"),
-        "parentHashes": arr(h, True),
+        "parentHashes": {**arr(h, True), "uniqueItems": True},
+        "unlistedEvidence": arr(obj(planHash=h, awarded=p), True),
+        "successorSources": {**arr(a), "uniqueItems": True},
         **{key + "Hash": h for key in ("plan", "result", "book", "receipt", "journal", "supplied")},
         **{key: {"type": "integer", "minimum": 0} for key in ("parents", "unused")},
     },
@@ -564,4 +568,20 @@ report = {
          "then": {"required": ["comparison"], "properties": {"comparison": const("matched")}}},
     ],
 }
-write("verification", doc("Janus WD8 verification report", common, report))
+report["allOf"].extend([
+    {"if": {"properties": {"status": const("linked")}},
+     "then": {"required": ["planHash", "resultHash", "parents", "parentHashes", "unused", "entry"],
+              "not": {"required": ["comparison"]}}},
+    {"if": {"properties": {"status": const("matched")}},
+     "then": {"oneOf": [
+         {"required": ["planHash", "resultHash"],
+          "not": {"anyOf": [{"required": [key]} for key in ("journalHash", "bookHash", "receiptHash")]}},
+         {"required": ["planHash", "resultHash", "journalHash", "receiptHash"],
+          "not": {"required": ["bookHash"]}},
+         {"required": ["bookHash", "receiptHash", "unlistedEvidence"],
+          "not": {"anyOf": [{"required": [key]} for key in ("planHash", "resultHash", "journalHash")]}}
+     ]}},
+    {"if": {"properties": {"status": const("matched")}, "required": ["parentHashes"]},
+     "then": {"required": ["parents", "unused", "entry"]}}
+])
+write("verification", doc("Janus WD9 verification report", common, report))

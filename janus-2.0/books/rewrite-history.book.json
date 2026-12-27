@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd8",
+  "janus": "2.0-wd9",
   "id": "book",
   "source": "Test",
   "evidence": [
     {
-      "janus": "2.0-wd8",
+      "janus": "2.0-wd9",
       "id": "sale-1",
       "chain": "1",
       "unit": {
@@ -48,7 +48,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd8",
+      "janus": "2.0-wd9",
       "id": "x",
       "chain": "1",
       "unit": {
@@ -68,9 +68,9 @@
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd8",
+            "janus": "2.0-wd9",
             "chain": "1",
-            "planHash": "57cda052181666edcc6d4a785fae5776b2d39d2b0ba5fbe0400430353b56b443",
+            "planHash": "f9799d94e2d4d9c954828fd53f2ad3c14a07aad92f0911e58505e922b6f3b573",
             "allocations": [
               {
                 "phase": "early",
@@ -95,7 +95,7 @@
               ]
             }
           },
-          "resultHash": "bc21d9ebd0e1457c96c5fe0f5fd3481428b8191d2603f1d0226aca9d8caa6036"
+          "resultHash": "edd3c547314500794c08a5cdc8e925e7011fd877ff0ce0487f4cbfb6483a59f3"
         },
         {
           "kind": "list",
@@ -129,7 +129,7 @@
       ]
     },
     {
-      "janus": "2.0-wd8",
+      "janus": "2.0-wd9",
       "id": "y",
       "chain": "1",
       "unit": {
@@ -149,9 +149,9 @@
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd8",
+            "janus": "2.0-wd9",
             "chain": "1",
-            "planHash": "57cda052181666edcc6d4a785fae5776b2d39d2b0ba5fbe0400430353b56b443",
+            "planHash": "f9799d94e2d4d9c954828fd53f2ad3c14a07aad92f0911e58505e922b6f3b573",
             "allocations": [
               {
                 "phase": "early",
@@ -176,7 +176,7 @@
               ]
             }
           },
-          "resultHash": "bc21d9ebd0e1457c96c5fe0f5fd3481428b8191d2603f1d0226aca9d8caa6036"
+          "resultHash": "edd3c547314500794c08a5cdc8e925e7011fd877ff0ce0487f4cbfb6483a59f3"
         },
         {
           "id": "coin",

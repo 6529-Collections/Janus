@@ -1,6 +1,6 @@
 # 6529chain
 
-The normative 6529chain profile in Janus 2.0 Working Draft 8 lets a project use 6529chain holdings and standing in the same calculation. A project can award mint rights, units of a native coin or copies of a native NFT. An Ethereum mint can also use 6529chain inputs. No Janus plan authorizes a transfer.
+The normative 6529chain profile in Janus 2.0 Working Draft 9 lets a project use 6529chain holdings and standing in the same calculation. A project can award mint rights, units of a native coin or copies of a native NFT. An Ethereum mint can also use 6529chain inputs. No Janus plan authorizes a transfer.
 
 ## 1. Identity and state
 
@@ -73,7 +73,7 @@ A `metric6529` input names exactly one `metric` below. Rows contain only `addres
 
 Use Uint for unsigned fields. For signed values use Signed in the range −2¹²⁷ through 2¹²⁷ − 1. A negative rating is valid for filtering and ranking. A draw or split weight `MUST` be strictly positive. Use `calc` for reproducible transformations within the plan. For a transformation performed outside the plan, describe it and supply a separate nonnegative scores input.
 
-Only TDH and level have `tdhDay`. It is a Uint below 2³², or the string `none` before the first TDH day. With `none`, each TDH value must be zero. The principal's level can still reflect REP. Only category REP has `category`, a Bytes32 category identifier. The all-zero key and all-ones key (64 hexadecimal f characters) are reserved and invalid here.
+Only TDH and level have `tdhDay`. At one native chain, height and root require one common day for both metrics across the full snapshot comparison scope. This includes empty tables and the value `none`. A conflict gives `E_BINDING`. It is a Uint below 2³², or the string `none` before the first TDH day. With `none`, each TDH value must be zero. The principal's level can still reflect REP. Only category REP has `category`, a Bytes32 category identifier. The all-zero key and all-ones key (64 hexadecimal f characters) are reserved and invalid here.
 
 Use the reported standing for the specified day and rule version. The referenced validator derives levels from TDH and REP. Do not add NIC, count category REP on top of total REP, sum per-wallet levels or infer a value of 100 from a progress bar. A missing category from a partial response, unavailable standing or incomplete scan is unknown. Use explicit zero only with evidence of zero. Validate completeness independently of arithmetic.
 

@@ -1,28 +1,29 @@
 # Janus 2.0
 
-Working Draft 8 proposes a format for replaying an allocation offline.
+Working Draft 9 proposes a format for replaying an allocation offline.
 A plan contains the inputs and the steps that select recipients. The result
 records how much each recipient earned in each phase. The examples use the
-proposed wire version `2.0-wd8` dated 27 December 2026.
+proposed wire version `2.0-wd9` dated 27 December 2026.
 
 > [!WARNING]
-> WD8 is experimental. Replay checks declared dates, overlapping observations
+> WD9 is experimental. Replay checks declared dates, overlapping observations
 > and inventory dependencies. Check the original evidence for missing awards,
 > omitted entrants and the dates of opening commitments. A matching result
 > cannot establish who approved a plan or whether anyone received an award.
 
-## What changed in WD8
+## What changed in WD9
 
-A book has six badges. Two are already reserved. Three rounds award two,
-two and one. The [full book](books/all-debits.book.json) exceeds capacity.
-The [second book](books/later-debit.book.json) calls Saturday an opening
-commitment even though it depends on Friday. WD8 rejects both.
+An issuer reserves two of six badges before three rounds award two more each. [Charging all three](books/all-active-six.book.json)
+exceeds capacity. Calling the [middle round evidence](books/late-independent.book.json)
+cannot move those awards into the opening balance.
 
-A decision must also follow the records it uses and respect each declared
-cutoff. Compare the signup decisions at [189](vectors/signup-decision-189.plan.json)
-and [190](vectors/signup-decision-190.plan.json). The register closes at 190.
-See the [issuer guide](ISSUER.md#current-balances-and-earlier-wins) for
-combining balances while preserving historical awards.
+An award at the [opening cutoff](INVENTORY.md#3-replay-and-debit) can count
+against an existing commitment. An active award must come later. Compare the [valid example](books/evidence-at-opening.book.json)
+with [the same active decision at the cutoff](books/active-at-opening.book.json).
+
+Current TDH and level observations at one native state now share the
+[same applied day](6529CHAIN.md). A verifier rejects repeated or unknown
+options and checks a requested result digest even when checking links alone.
 
 ## Try a consolation round
 
@@ -54,7 +55,7 @@ Only the installation needs a package source.
 
 ## Specification
 
-The six normative texts define WD8. The [review proposal](PROCESS.md)
+The six normative texts define WD9. The [review proposal](PROCESS.md)
 describes the evidence needed for a release.
 
 | For this task | Read |
@@ -157,7 +158,22 @@ digest. The result digest identifies the allocation, even when a later
 claim fails. See the [report schema](schema/verification.schema.json)
 and [comparison order](STANDARD.md#verification-reports).
 
-## Migrating from Working Draft 7
+## Migrating from Working Draft 8
+
+For each book, identify the cutoff that separates opening commitments
+from active awards. Where an earlier award draws on listed inventory,
+supply the opening position and give each active plan a decision.
+Reconcile the opening list before accepting the book. Adding a new charge
+to that list later requires a replacement book and new approval.
+
+A single verification command exits nonzero on failure. Check the
+`status` field for the reason. See the [verification options](STANDARD.md#verification-options)
+for the allowed pins. With the Python reader, run `replay.py --links PLAN`
+followed by any parent paths, then any pins. A valid links-only check returns
+`linked`. A successful book comparison lists positive awards outside the
+inventory in `unlistedEvidence`.
+
+## Preserving earlier decisions
 
 Keep each original document with its versioned reader. Check decision dates
 and raw balances across the whole graph. Separate awards that depend on an

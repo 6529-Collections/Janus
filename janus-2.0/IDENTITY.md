@@ -2,7 +2,7 @@
 
 A wallet's balance belongs to the subject bound to it at each event. A new binding moves the current balance for future calculations. It gives the new subject no earlier holding time, entries or wins.
 
-These rules supplement [Operations](OPERATIONS.md) and are normative for Janus 2.0 Working Draft 8.
+These rules supplement [Operations](OPERATIONS.md) and are normative for Janus 2.0 Working Draft 9.
 
 **Example.** A wallet holds 100 coins for 90 days. It joins a 6529 principal exactly 45 days into the period. That principal receives 45 qualifying days. It [misses the 90-day requirement](vectors/new-day-45.plan.json) and [meets a 45-day requirement](vectors/new-day-45-exact.plan.json). A delivery authorization has no effect on these numbers.
 
@@ -57,7 +57,7 @@ Return `E_RECORD` on conflict. Apply this check within one plan, across all evid
 
 ### Later consolidation
 
-A follow-up `MAY` identify a groups input in the plan field `successor`. First check historical attribution exactly as above, before this lookup. Then for all records in this plan only, map each resolved subject once through that table, keeping it unchanged if absent. Sum winner quantities and deduplicate entrants and winners under these final keys for execution, including numeric record references and participation. Two prior entrants now sharing one key receive one entry. If either won, the combined key won. Different plans can use different successor policies. This lookup does not change candidates in other inputs. Use groups to combine current inputs and successor to combine records. Both fields can name the same table. A reader `SHOULD` warn separately when a successor source key survives in a current candidate list. This warning has no effect on the result. Authors must express current candidates under the intended keys. As for every groups table, chains and self-links within the table fail with E_GROUP. The calendar restriction below still protects dated balance history.
+A follow-up `MAY` identify a groups input in the plan field `successor`. First check historical attribution exactly as above, before this lookup. Then for all records in this plan only, map each resolved subject once through that table, keeping it unchanged if absent. Sum winner quantities and deduplicate entrants and winners under these final keys for execution, including numeric record references and participation. Two prior entrants now sharing one key receive one entry. If either won, the combined key won. Different plans can use different successor policies. This lookup does not change candidates in other inputs. Use groups to combine current inputs and successor to combine records. Both fields can name the same table. A verifier `SHOULD` include `successorSources` with sorted distinct successor source addresses still present after mapping and current grouping in any set, list or numeric input sequence. Check the current plan only. Exclude records, holdings, NFT tables, histories and step outputs. Omit the field when empty. This warning has no effect on the result. Authors must express current candidates under the intended keys. As for every groups table, chains and self-links within the table fail with E_GROUP. The calendar restriction below still protects dated balance history.
 
 **Example.** A and B entered, and A won. Later both join P. Keep their original record unchanged. Use a successor table mapping A and B to P, and include P among current candidates. P has one win and no losses. An older book can continue to show A and B separately.
 
@@ -66,7 +66,7 @@ A follow-up `MAY` identify a groups input in the plan field `successor`. First c
 | [The same win as a wallet and a different owner](vectors/one-wallet-two-modes.plan.json) | `E_RECORD` |
 | [One loser changes owner](vectors/loser-conflict.plan.json) | `E_RECORD` |
 | [Two ways to order the same two rounds](vectors/same-round-two-orders.plan.json) | `E_RECORD` |
-| [Both participation steps cite `other` then `later`](vectors/same-round-indexed-control.plan.json) | Win last, zero losses |
+| [One path cites `other` then `lottery`, the second cites `other` then `later`](vectors/same-round-indexed-control.plan.json) | Win last, zero losses |
 | [A later transfer](vectors/after-decision.plan.json) | Earlier winner preserved |
 | [Conflicting evidence branches](books/calendars-branches.book.json) | `E_RECORD` |
 | [Consistent branches](books/consistent-branches.book.json) | One winner |

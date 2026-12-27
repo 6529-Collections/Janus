@@ -4,7 +4,7 @@ Janus 2.0 is a working draft. The criteria below are proposals. Maintainers have
 
 ## Status and scope
 
-The wire value `2.0-wd8` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd9` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -41,6 +41,19 @@ The registry consists of the field names, operations and profile errors in the [
 4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD9 review decisions
+
+The [opening cutoff](INVENTORY.md#3-replay-and-debit) applies even when an
+award has no dependency on the first active plan. The issuer must establish
+the underlying obligations independently. Check that the cutoff and the
+charged evidence remain fixed when appending plans.
+
+The [TDH and level example](vectors/level-day-before.plan.json) fails
+because the same view cannot both precede the first TDH day and represent
+day 48. [Verification options](STANDARD.md#verification-options) now have
+explicit failure behavior. The checker distinguishes local resource limits
+from missing documents and reports awards on unlisted stock separately.
 
 ## WD8 review decisions
 

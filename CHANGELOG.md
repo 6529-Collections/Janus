@@ -1,7 +1,7 @@
 # Janus documentation history
 
 Janus 1.0 describes the historical JavaScript operations. Janus 2.0
-Working Draft 8 proposes a wire format for offline replay. Neither a
+Working Draft 9 proposes a wire format for offline replay. Neither a
 protocol release nor a change to an existing distribution follows from
 publishing the draft.
 
@@ -11,6 +11,17 @@ The [operation reference](janus-1.0/README.md) groups the 26 operations
 from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md)
 by task. It retains the parameter names and the historical TDH reference.
 Consult the original engine when checking the result of an earlier plan.
+
+## Janus 2.0 · Working Draft 9 · 27 December 2026
+
+The [WD9 proposal](janus-2.0/PROCESS.md#wd9-review-decisions) adds a cutoff
+for opening commitments. Books with charged evidence must date the opening
+and all active decisions. Extensions preserve the opening charges.
+
+The current TDH and level must agree on the applied day at one state.
+The [verification rules](janus-2.0/STANDARD.md#verification-options)
+define how readers handle unsupported options, repeated pins and limits.
+The [offline suite](janus-2.0/STRESS.md) covers 299 plans and 80 books.
 
 ## Janus 2.0 · Working Draft 8 · 27 December 2026
 

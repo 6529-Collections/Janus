@@ -1,4 +1,4 @@
-"""Janus WD8 declared source, CSV and deferred routing tools. Offline only."""
+"""Janus WD9 declared source, CSV and deferred routing tools. Offline only."""
 
 import csv
 import io
@@ -167,6 +167,8 @@ def verify_claims(raw, data, supplied, *, plan_hash=None, result_hash=None,
         if "error" not in result:
             fields["journalHash"] = result["journalHash"]
         return compare_receipt(result, supplied, receipt_hash, **fields)
+    except (RecursionError, MemoryError):
+        return dict(ok=False, status="limit")
     except (Integrity, Reject):
         return dict(ok=False, status="integrity", **fields)
     except OSError:
@@ -174,6 +176,9 @@ def verify_claims(raw, data, supplied, *, plan_hash=None, result_hash=None,
 
 
 def main(args):
+    if args[:1] == ["verify-claims"] and (len(args) < 4 or any(v.startswith("--") for v in args[1:4])):
+        return dict(ok=False, status="usage")
+
     def read(k):
         return Path(args[k]).read_bytes()
 
@@ -200,6 +205,10 @@ def main(args):
 if __name__ == "__main__":
     try:
         response = main(sys.argv[1:])
+    except (RecursionError, MemoryError):
+        response = dict(ok=False, status="limit")
+    except ValueError:
+        response = dict(ok=False, status="usage")
     except OSError:
         response = {"ok": False, "status": "unavailable"}
     print(json.dumps(response, indent=2))

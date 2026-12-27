@@ -1,0 +1,34 @@
+{
+  "janus": "2.0-wd9",
+  "bookHash": "90dc1e33460a3bfac0f6a2f5dad8bd1cf1f8b36e4a58031a12f5bdeb59a10438",
+  "entries": [
+    {
+      "planHash": "b45196c189f3407f2151f10d1c590e58b1525e35c499efd10625ac63b7ac9ff8",
+      "resultHash": "a170d14be4696b7ded33fb63cef3d7964f75b8fc6bdf1f1492a50425f43dc32c",
+      "awarded": "2"
+    },
+    {
+      "planHash": "4932bab7f1723941d1f6c1887205d5ffbe75737578c53865693624eab334abd1",
+      "resultHash": "f75a958e45e6895cb721946d4a75e7f0d0507f6bb6eb600486b27b1f7e4f8a4a",
+      "awarded": "2"
+    },
+    {
+      "planHash": "5dde1ecf5c464157357ca37ec1c6e9bd502658108c1114732eb98dfca8ebe167",
+      "resultHash": "8add4244547d6eacae0bc128e096825be4631d173282e9b659c86e3f26e66f52",
+      "awarded": "2"
+    }
+  ],
+  "balances": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "right",
+        "id": "badge"
+      },
+      "capacity": "8",
+      "committed": "2",
+      "awarded": "6",
+      "remaining": "0"
+    }
+  ]
+}

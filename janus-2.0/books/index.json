@@ -266,5 +266,57 @@
   [
     "merge-awards",
     "OK"
+  ],
+  [
+    "late-independent",
+    "E_COMMITTED"
+  ],
+  [
+    "later-than-opening",
+    "E_COMMITTED"
+  ],
+  [
+    "active-before-opening",
+    "E_COMMITTED"
+  ],
+  [
+    "active-at-opening",
+    "E_COMMITTED"
+  ],
+  [
+    "evidence-at-opening",
+    "OK"
+  ],
+  [
+    "all-active-six",
+    "E_INVENTORY"
+  ],
+  [
+    "all-active-eight",
+    "OK"
+  ],
+  [
+    "opening-missing-index",
+    "E_SCHEMA"
+  ],
+  [
+    "no-active-position",
+    "E_COMMITTED"
+  ],
+  [
+    "opening-fixed",
+    "OK"
+  ],
+  [
+    "opening-backfill",
+    "OK"
+  ],
+  [
+    "opening-extra",
+    "OK"
+  ],
+  [
+    "cutoff-overflow",
+    "E_SCHEMA"
   ]
 ]

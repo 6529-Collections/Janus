@@ -1,16 +1,17 @@
 # Shared inventory
 
-Two valid distributions can spend the same inventory. The normative inventory profile in Janus 2.0 Working Draft 8 checks all the plans against one declared supply. It calculates entitlements. It never locks funds or moves an asset.
+Two valid distributions can spend the same inventory. The normative inventory profile in Janus 2.0 Working Draft 9 checks all the plans against one declared supply. It calculates entitlements. It never locks funds or moves an asset.
 
 ## 1. One inventory book per supply
 
-An issuer claiming shared coverage `MUST` identify one authoritative book and its accepted digest for the scope in question. Include every competing allocation in that scope or account for it in opening commitments. Use the [standard](STANDARD.md) for JSON encoding, exact integers, canonical digests, IDs, chain identifiers and units. All objects are closed. Names below are literal. Each field is required.
+An issuer claiming shared coverage `MUST` identify one authoritative book and its accepted digest for the scope in question. Include every competing allocation in that scope or account for it in opening commitments. Use the [standard](STANDARD.md) for JSON encoding, exact integers, canonical digests, IDs, chain identifiers and units. All objects are closed. Names below are literal. Each field is required except `opening`.
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd8"` |
+| `janus` | `"2.0-wd9"` |
 | `id` | Stable ID of this book |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
+| `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |
 | `inventory` | Nonempty array of stock rows in reporting order |
 | `evidence` | Array of earlier plans supplying record evidence. An empty array is valid. |
 | `plans` | Nonempty ordered array of active plans. Embed complete plans, including the ones accepted on earlier appends. |
@@ -49,9 +50,15 @@ Decimals are metadata. A scale change cannot create a second pool. The same cont
 
 1. Validate the book, stock rows and plans under the error order in [section 4](#4-receipt-and-failures). Use full canonical plan digests as identities. Require unique digests across both arrays. An ID label alone cannot establish equality. Changing the label on an otherwise identical payout cannot avoid charging it a second time.
 2. Replay every evidence plan, then every active plan, in array order. A rejected plan rejects the book. Every `record` `MUST` identify a plan in the book and match its entire computed result. Reject cycles. An evidence plan can cite only earlier evidence or an active plan. An active plan at position j can depend, directly or through any number of evidence edges, only on active plans at positions strictly below j. Evidence order never changes debit order. For example an appended evidence decision can cite active plan 1 if it supports only active plans after 1. This does not authorize a new debit as evidence. Every evidence plan must be used directly or transitively by an active plan. Follow every declared record edge recursively from each active plan, even for inputs unused by any step. A prior selection used by three prizes is included once.
-3. After checking snapshot bindings across the complete book and overlapping calendars across active plans, check consistency of repeated decisions across **all** evidence and active plans together using [historical attribution](IDENTITY.md#3-earlier-rounds-and-linked-awards). Compare the effective position and the subject of each entrant at the decision, including evidence-only branches. For active bindings use the calendar and mapping rules in [Identity section 4](IDENTITY.md#4-consistency-and-failure-order). Check each evidence unit against the asset family rules. For evidence with a key listed in inventory, require an exact unit match. Add its actual awards to the evidence subtotal for that key. The subtotal `MUST` fit in committed. In the same E_COMMITTED pass reject a positive award on a listed key from any evidence plan that depends directly or transitively on an active plan. Such awards must appear as active debits. Zero awards and unlisted evidence do not trigger this rule. Check all evidence metadata before this pass. These past awards consume no additional units. An evidence asset absent from inventory supplies history only. An issuer `MUST NOT` classify a new debit as evidence.
-4. For each active plan, check the asset family, declared key and exact unit. Debit the sum of positive amounts in its replayed allocation rows, across phases and all recipients. A plan that awards nothing still needs the stock declaration. Count each entitlement once, regardless of the grant ledger or delivery destination.
-5. For each stock row calculate `remaining = capacity − committed − sum(active debits)`. Use unbounded intermediates. If any result is negative, reject the entire book. An accepted book records every stock row, including unused inventory.
+3. Check snapshot bindings across the complete book and overlapping calendars across active plans. Then check repeated decisions across **all** evidence and active plans using [historical attribution](IDENTITY.md#3-earlier-rounds-and-linked-awards). Compare effective positions and entrant attribution even on evidence-only branches. Apply [Identity section 4](IDENTITY.md#4-consistency-and-failure-order) to active calendars.
+4. Check every evidence unit against the asset family rules. For a listed inventory key require exact unit equality. Complete these checks before testing commitments.
+5. **Charged evidence** means an evidence plan with a listed inventory key and a positive total award. Unlisted or zero awards do not count. Any charged evidence requires the book's `opening` field. Apply the following checks in the E_COMMITTED pass.
+   - For each key the sum of charged evidence awards must fit in committed. No charged evidence can depend directly or transitively on an active plan.
+   - With an opening, every charged evidence decision must be at or before the cutoff. Use its own decision position, or, for a plan without a decision, the position asserted by its incoming records. Evidence is always cited. Those positions must already agree under the graph checks.
+   - Whenever an opening is present, **every active plan** must declare its own decision strictly after the cutoff, even when the plan awards zero. Compare numeric Unix seconds, then numeric indices within the same second. Use the same event order across networks. Do not infer time from array order.
+   - Reject violations with `E_COMMITTED`. A malformed opening fails earlier at E_SCHEMA. A book without charged evidence can omit the opening. Other outstanding promises still count in committed and require evidence outside replay.
+6. For each active plan, check the asset family, declared key and exact unit. Debit the sum of positive amounts in its replayed allocation rows, across phases and all recipients. A plan that awards nothing still needs the stock declaration. Count each entitlement once, regardless of the grant ledger or delivery destination.
+7. For each stock row calculate `remaining = capacity − committed − sum(active debits)`. Use unbounded intermediates. If any result is negative, reject the entire book. An accepted book records every stock row, including unused inventory.
 
 - [Linked selection, coins and editions](books/coordinated.book.json)
 - [Past selection accounted for](books/parent-debited.book.json)
@@ -75,7 +82,7 @@ Return only an error object with the single field `error` on failure. Each table
 | Contradictory snapshot bindings anywhere or active calendars | `E_BINDING` |
 | Contradictory copies of an earlier decision anywhere in the book | `E_RECORD` |
 | Evidence family or metadata mismatch | `E_ASSET` |
-| Insufficient commitment or positive listed evidence depending on active plans | `E_COMMITTED` |
+| Insufficient commitment, missing required opening, invalid decision positions or active dependency under section 3 | `E_COMMITTED` |
 | Each active plan's family, presence and metadata | `E_ASSET`, `E_UNLISTED`, `E_ASSET` |
 | Negative remainder anywhere | `E_INVENTORY` |
 | Valid books fail the extension rules below | `E_PREFIX` |
@@ -86,7 +93,7 @@ For stock, check field names and variants, address and ID syntax and the standar
 
 ## 5. Accepting a new plan
 
-A standalone book check can only compare the plans it receives. For an extension, first validate the candidate and then the previously accepted book. Require the same ID, source and inventory, including opening commitments. The old evidence and active arrays `MUST` each remain exact prefixes of the corresponding new arrays. Compare canonical values. Require at least one new active plan. New evidence can be appended only under the same opening commitments.
+A standalone book check can only compare the plans it receives. For an extension, first validate the candidate and then the previously accepted book. Require the same ID, source, inventory and opening, including whether the opening field is present. The old evidence and active arrays `MUST` each remain exact prefixes of the corresponding new arrays. Compare canonical values. Require at least one new active plan. Appending any charged evidence as defined in section 3 gives E_PREFIX, even if it fits in the original commitment. A previously unlisted or zero award can be appended subject to the usual rules.
 
 The accepting system `MUST` compare the digest of the accepted predecessor with the current authoritative digest and commit the replacement as a single serialized decision. A competing proposal based on a stale predecessor must be checked again against the newer book. For example, if two proposals each ask for the last 30 units, both can pass against the same old book. Only one can advance it. The local `--extend` command checks document consistency. It cannot perform that external acceptance.
 

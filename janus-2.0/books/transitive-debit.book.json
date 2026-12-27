@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd8",
+  "janus": "2.0-wd9",
   "id": "book",
   "source": "Test",
   "evidence": [
     {
-      "janus": "2.0-wd8",
+      "janus": "2.0-wd9",
       "id": "saturday",
       "chain": "1",
       "unit": {
@@ -31,9 +31,9 @@
           ],
           "at": "100",
           "result": {
-            "janus": "2.0-wd8",
+            "janus": "2.0-wd9",
             "chain": "1",
-            "planHash": "711c1516221a426e7e4f9234317aa8da38762608a994ee22adc806d2db5980e3",
+            "planHash": "b45196c189f3407f2151f10d1c590e58b1525e35c499efd10625ac63b7ac9ff8",
             "allocations": [
               {
                 "phase": "doors",
@@ -63,7 +63,7 @@
               ]
             }
           },
-          "resultHash": "0b78555b455b68b099d57fccd1ee1d3e63aeb173194ff04f89588f5e064275d9"
+          "resultHash": "a170d14be4696b7ded33fb63cef3d7964f75b8fc6bdf1f1492a50425f43dc32c"
         },
         {
           "id": "signup",
@@ -116,7 +116,7 @@
       ]
     },
     {
-      "janus": "2.0-wd8",
+      "janus": "2.0-wd9",
       "id": "sunday",
       "chain": "1",
       "unit": {
@@ -136,9 +136,9 @@
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd8",
+            "janus": "2.0-wd9",
             "chain": "1",
-            "planHash": "2b5484641d4ea6cfc3871b969ee4ef85c09269466d06ed3628d38d5dc6b98f42",
+            "planHash": "207de1fd0f62bc031d3452b159a5c7d6746f88d9c722c7abd9263500f5eed4f3",
             "allocations": [
               {
                 "phase": "doors",
@@ -159,7 +159,7 @@
               }
             ]
           },
-          "resultHash": "9084a85533fc9bcc08c5c81fc4d60093b4a022622402fbfa2cc64265f84b9f06"
+          "resultHash": "a16e38c3bc8f658fa766d6d8c9c554af4277a2f0acf3bc1219b8a4ba79411008"
         },
         {
           "kind": "set",
@@ -195,7 +195,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd8",
+      "janus": "2.0-wd9",
       "id": "friday",
       "decision": {
         "at": "100",
@@ -238,7 +238,7 @@
       ]
     },
     {
-      "janus": "2.0-wd8",
+      "janus": "2.0-wd9",
       "id": "last",
       "chain": "1",
       "unit": {
@@ -256,9 +256,9 @@
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd8",
+            "janus": "2.0-wd9",
             "chain": "1",
-            "planHash": "aa4a1d4836d7694dc21694b686d3d1ce6d168e76642cf8a2d8775e09670363d2",
+            "planHash": "c6a8ea022c451481e826edeb9fb6ec676f077d5e0f0c55d2016f6332ef4c681c",
             "allocations": [
               {
                 "phase": "final",
@@ -274,7 +274,7 @@
               }
             ]
           },
-          "resultHash": "a4854c918b0d1465f825b0f289df7ff978c197c28cd82b61ec78a0065ac8a4b5"
+          "resultHash": "0e8feafc999ae2caf369bd5dde24a26e56994f7e9bbffd416ecd1dc10907f34b"
         },
         {
           "kind": "list",

@@ -7,6 +7,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -23,6 +24,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -39,6 +41,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -55,6 +58,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -71,6 +75,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -87,6 +92,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -103,6 +109,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -119,6 +126,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -135,6 +143,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -151,6 +160,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -167,6 +177,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -183,6 +194,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -199,6 +211,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -215,6 +228,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -231,6 +245,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -247,6 +262,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -263,6 +279,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -278,6 +295,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -295,6 +313,7 @@
     "clauses": [
       "6529CHAIN",
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -313,6 +332,7 @@
     "clauses": [
       "6529CHAIN",
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -331,6 +351,7 @@
     "clauses": [
       "6529CHAIN",
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -349,6 +370,8 @@
     "clauses": [
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -366,6 +389,8 @@
     "clauses": [
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -383,6 +408,8 @@
     "clauses": [
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -400,6 +427,8 @@
     "clauses": [
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -417,6 +446,8 @@
     "clauses": [
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -433,6 +464,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -451,6 +483,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -469,6 +503,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -486,6 +522,7 @@
     "clauses": [
       "6529CHAIN",
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -505,6 +542,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -521,6 +560,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -537,6 +577,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -553,6 +594,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -569,6 +611,7 @@
     ],
     "clauses": [
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -586,6 +629,8 @@
     "clauses": [
       "EXTERNAL",
       "INVENTORY 3",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -604,6 +649,8 @@
     "clauses": [
       "EXTERNAL",
       "INVENTORY 3",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -622,6 +669,7 @@
     "clauses": [
       "EXTERNAL",
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -640,6 +688,8 @@
     "clauses": [
       "EXTERNAL",
       "INVENTORY 3",
+      "OPERATIONS 4.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -659,6 +709,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -677,6 +729,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -696,6 +750,7 @@
       "6529CHAIN",
       "EXTERNAL",
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -715,6 +770,7 @@
       "6529CHAIN",
       "EXTERNAL",
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -733,6 +789,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -751,6 +809,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -769,6 +829,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -787,6 +849,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -805,6 +869,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -823,6 +889,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -841,6 +909,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -860,6 +930,7 @@
       "6529CHAIN",
       "EXTERNAL",
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -880,6 +951,7 @@
       "6529CHAIN",
       "EXTERNAL",
       "INVENTORY 3",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -899,6 +971,9 @@
       "EXTERNAL",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -918,6 +993,9 @@
       "EXTERNAL",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -937,6 +1015,9 @@
       "EXTERNAL",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -955,6 +1036,8 @@
     "clauses": [
       "EXTERNAL",
       "INVENTORY 3",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -974,6 +1057,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -992,6 +1077,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -1010,6 +1097,8 @@
       "6529CHAIN",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -1028,6 +1117,9 @@
       "EXTERNAL",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -1047,6 +1139,9 @@
       "EXTERNAL",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -1066,6 +1161,9 @@
       "EXTERNAL",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -1085,6 +1183,9 @@
       "EXTERNAL",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -1104,6 +1205,9 @@
       "EXTERNAL",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -1123,6 +1227,9 @@
       "EXTERNAL",
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -1140,6 +1247,8 @@
     "clauses": [
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -1157,6 +1266,8 @@
     "clauses": [
       "IDENTITY",
       "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
@@ -1165,5 +1276,287 @@
       "STANDARD 7"
     ],
     "expected": "OK"
+  },
+  "late-independent": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "later-than-opening": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "active-before-opening": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "active-at-opening": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "evidence-at-opening": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "all-active-six": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_INVENTORY"
+  },
+  "all-active-eight": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "opening-missing-index": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "no-active-position": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "opening-fixed": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "INVENTORY 3",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "opening-backfill": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "opening-extra": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "cutoff-overflow": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
   }
 }

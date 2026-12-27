@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD8. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD9. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -140,10 +140,17 @@ def joint_bindings(plans):
                 need(list(segment(row)) == list(segment(other)), "BINDING")
 
 
-def replay_book(book):
+def position(d):
+    return int(d["at"]), int(d.get("index", "0"))
+
+
+def replay_book(book, *, charged=None, unlisted=None):
     if isinstance(book, dict) and "janus" in book:
         need(book["janus"] == VERSION, "VERSION")
     need(BOOK.is_valid(book))
+    cutoff = position(book["opening"]) if "opening" in book else None
+    if cutoff is not None:
+        need(max(cutoff) <= MAX)
     for item in book["inventory"]:
         check_stock(item)
     stocks = {identity(v["chain"], v["unit"]): v for v in book["inventory"]}
@@ -180,18 +187,27 @@ def replay_book(book):
     check_views(documents)
     joint_bindings(book["plans"])
     check_decisions(documents)
+    citations = {x["result"]["planHash"]: position(x) for p in documents
+                 for x in p["inputs"] if x["kind"] == "record"}
     imported = defaultdict(int)
-    deferred = False
+    invalid = cutoff is not None and any(
+        "decision" not in p or position(p["decision"]) <= cutoff for p in book["plans"]
+    )
     for k, p in zip(hashes, book["evidence"]):
         check_unit_family(p["chain"], p["unit"], seen)
         key = identity(p["chain"], p["unit"])
+        amount = sum(int(a["amount"]) for a in known[k]["allocations"])
         if key in stocks:
             need(p["unit"] == stocks[key]["unit"], "ASSET")
-            amount = sum(int(a["amount"]) for a in known[k]["allocations"])
-            deferred |= amount > 0 and latest[k] >= 0
-            imported[key] += amount
+            if amount:
+                invalid |= cutoff is None or latest[k] >= 0 or citations[k] > cutoff
+                if charged is not None:
+                    charged.add(k)
+                imported[key] += amount
+        elif amount and unlisted is not None:
+            unlisted.append(dict(planHash=k, awarded=str(amount)))
     need(
-        not deferred and all(
+        not invalid and all(
             amount <= int(stocks[key]["committed"]) for key, amount in imported.items()
         ),
         "COMMITTED",
@@ -220,13 +236,16 @@ def replay_book(book):
     }
 
 
-def check(raw, previous=None):
+def check(raw, previous=None, *, unlisted=None):
     try:
         book = parse(raw)
-        result = replay_book(book)
+        charged = set()
+        result = replay_book(book, charged=charged, unlisted=unlisted)
         if previous is not None:
             old = parse(content(previous))
-            replay_book(old)
+            previous_charges = set()
+            replay_book(old, charged=previous_charges)
+            need(old.get("opening") == book.get("opening") and charged == previous_charges, "PREFIX")
             for key in ("id", "source", "inventory"):
                 need(book[key] == old[key], "PREFIX")
             for key in ("plans", "evidence"):
@@ -251,9 +270,12 @@ def verify_receipt(raw, receipt):
 
 def report_book(raw, receipt, *, book_hash=None, receipt_hash=None):
     try:
-        result = check(pinned(raw, book_hash))
-        fields = {} if "error" in result else {"bookHash": result["bookHash"]}
+        unlisted = []
+        result = check(pinned(raw, book_hash), unlisted=unlisted)
+        fields = {} if "error" in result else {"bookHash": result["bookHash"], "unlistedEvidence": unlisted}
         return compare_receipt(result, receipt, receipt_hash, **fields)
+    except (RecursionError, MemoryError):
+        return dict(ok=False, status="limit")
     except (Integrity, Reject):
         return dict(ok=False, status="integrity")
     except OSError:
@@ -261,6 +283,8 @@ def report_book(raw, receipt, *, book_hash=None, receipt_hash=None):
 
 
 def main(args):
+    if args[:1] == ["--verify"] and (len(args) < 3 or any(v.startswith("--") for v in args[1:3])):
+        raise ValueError("Missing document")
     if len(args) == 1:
         r = check(Path(args[0]).read_bytes())
     elif len(args) == 3 and args[0] == "--extend":
@@ -280,4 +304,14 @@ def main(args):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    try:
+        main(sys.argv[1:])
+    except (RecursionError, MemoryError):
+        print(json.dumps(dict(ok=False, status="limit")))
+        sys.exit(1)
+    except ValueError:
+        print(json.dumps(dict(ok=False, status="usage")))
+        sys.exit(2)
+    except OSError:
+        print(json.dumps(dict(ok=False, status="unavailable")))
+        sys.exit(1)

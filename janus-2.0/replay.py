@@ -19,7 +19,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd8"
+VERSION = "2.0-wd9"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -246,7 +246,6 @@ def check_shape(plan):
         if op["op"] == "match":
             need(all(int(g["seats"]) <= MAX for g in op["groups"]))
 
-
     if "decision" in plan:
         need(ordered(plan, plan["decision"]))
 
@@ -375,7 +374,7 @@ def observations(x):
     elif kind == "metric6529":
         key = kind, x["metric"], x.get("category")
         if "tdhDay" in x:
-            yield key, x["tdhDay"]
+            yield ("tdh-day",), x["tdhDay"]
     elif kind == "nft6529":
         key = kind, x["workId"], x["classIndex"]
         for r in rows:
@@ -907,12 +906,23 @@ def fair_rounds(people, demands, cap):
     return result
 
 
-def evaluate(raw):
+def evaluate(raw, *, diagnostics=None):
     try:
         plan = parse(raw)
-        check_shape(plan)
+        try:
+            check_shape(plan)
+        except Reject:
+            if (diagnostics is not None and PLAN.is_valid(plan) and "decision" in plan
+                    and not ordered(plan, plan["decision"])):
+                diagnostics["diagnostic"] = dict(pointer="/decision", reason="Decision precedes an input cutoff or does not follow a record.")
+            raise
         refs(plan)
         seq, num, pools, idx = tables(plan)
+        if diagnostics is not None and "successor" in plan:
+            sources = {r["address"] for r in idx[plan["successor"]]["rows"]}
+            current = {a for k, rows in seq.items() if idx[k]["kind"] != "record" for a in rows}
+            if sources & current:
+                diagnostics["successorSources"] = sorted(sources & current)
         total = 0
         ledger = defaultdict(int)
         previous = defaultdict(int)
@@ -1107,13 +1117,16 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
 
     leaf, _ = verified or checked(target)
     available = {}
+    limited = False
     for path in parents:
         try:
             raw = Path(path).read_bytes()
             p = parse(raw)
-        except (Reject,OSError,RecursionError):
+            available[digest(p)] = (p, raw)
+        except (RecursionError, MemoryError):
+            limited = True
+        except (Reject, OSError):
             continue
-        available[digest(p)] = (p, raw)
     by_digest = {}
     seen = set()
     active = set()
@@ -1134,6 +1147,8 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
         if key in active:
             raise ValueError("Circular ancestry")
         if key not in available:
+            if limited:
+                raise RecursionError("Incomplete candidate pool")
             raise ValueError(f"Missing source plan {key}")
         if key not in by_digest:
             parent, raw = available[key]
@@ -1240,7 +1255,7 @@ def pin_options(args, names):
     options = {}
     allowed = {"--" + name + "-hash" for name in names}
     for key, value in zip(args[::2], args[1::2], strict=True):
-        if key not in allowed:
+        if key not in allowed or value.startswith("--"):
             raise ValueError("Unknown or repeated pin")
         allowed.remove(key)
         options[key[2:].replace("-", "_")] = value
@@ -1271,13 +1286,16 @@ def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_has
             return dict(report, status="integrity")
         require_profiles(plan, profiles)
         report["stage"] = "execution"
-        result = evaluate(raw)
+        result = evaluate(raw, diagnostics=report)
         if "error" in result:
             report.update(status="rejected", error=result["error"])
         else:
             report.update(planHash=result["planHash"], resultHash=digest(result))
             report["sources"] = [dict(planHash=result["planHash"], id=i["id"], status="unchecked")
                                  for i in plan["inputs"]]
+        if supplied is None and result_hash is not None and "error" not in result:
+            if report["resultHash"] != result_hash:
+                return dict(report, status="integrity")
         if supplied is not None:
             report["stage"] = "result"
             expected = parse(Path(supplied).read_bytes())
@@ -1304,7 +1322,7 @@ def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_has
         return dict(report, status="unavailable")
     except Reject as exc:
         return dict(report, status="integrity", documentError=str(exc))
-    except RecursionError:
+    except (RecursionError, MemoryError):
         return dict(report, status="limit")
     except ValueError as exc:
         if str(exc).startswith("Contradictory decision"):
@@ -1329,25 +1347,46 @@ def check_vectors():
     print(f"{passed} cases agree with recorded results")
 
 
-if __name__ == "__main__":
+def verification(path, publication, options, *, links_only=False):
+    args = list(options)
+    parents = [] if links_only else None
+    try:
+        if str(path).startswith("--") or (publication is not None and str(publication).startswith("--")):
+            raise ValueError
+        if "--links" in args:
+            if links_only:
+                raise ValueError
+            cut = args.index("--links")
+            parents, args = args[cut+1:], args[:cut]
+            if any(v.startswith("--") for v in parents):
+                raise ValueError
+        if links_only:
+            while args and not args[0].startswith("--"):
+                parents.append(args.pop(0))
+        profiles = None
+        if "--core-only" in args:
+            args.remove("--core-only")
+            profiles = set()
+        pins = pin_options(args, ("plan", "result"))
+    except ValueError:
+        return dict(ok=False, status="usage")
+    return report_plan(path, publication, parents=parents, profiles=profiles, **pins)
+
+
+def main():
     if sys.argv[1:] == ["--check"]:
         check_vectors()
     elif sys.argv[1:2] in (["--verify"], ["--links"]):
-        import argparse
-        parser = argparse.ArgumentParser()
-        parser.add_argument("plan")
-        if sys.argv[1] == "--verify":
-            parser.add_argument("result")
-            parser.add_argument("--result-hash")
-            parser.add_argument("--links", nargs="*")
+        if sys.argv[2:] == ["--help"]:
+            print("--verify PLAN RESULT [pins] [--links PARENTS...] | --links PLAN [PARENTS...] [pins]")
+            return
+        links_only = sys.argv[1] == "--links"
+        start = 3 if links_only else 4
+        if len(sys.argv) < start:
+            r = dict(ok=False, status="usage")
         else:
-            parser.add_argument("links", nargs="*")
-        parser.add_argument("--plan-hash")
-        parser.add_argument("--core-only", action="store_true")
-        opt = parser.parse_args(sys.argv[2:])
-        r = report_plan(opt.plan, getattr(opt, "result", None), parents=opt.links,
-                        plan_hash=opt.plan_hash, result_hash=getattr(opt, "result_hash", None),
-                        profiles=set() if opt.core_only else None)
+            r = verification(sys.argv[2], None if links_only else sys.argv[3],
+                             sys.argv[start:], links_only=links_only)
         print(json.dumps(r, indent=2))
         sys.exit(int(not r["ok"]))
     elif len(sys.argv) == 2:
@@ -1359,3 +1398,11 @@ if __name__ == "__main__":
         sys.exit(int("error" in result))
     else:
         raise SystemExit("Usage: replay.py PLAN | --check | --verify PLAN RESULT | --links CHILD PARENTS...")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (RecursionError, MemoryError):
+        print(json.dumps(dict(ok=False, status="limit")))
+        sys.exit(1)
