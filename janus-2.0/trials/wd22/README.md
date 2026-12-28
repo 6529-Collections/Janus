@@ -17,7 +17,7 @@ The [reader in this directory](reader.cjs) uses `id` only for spots and rights. 
 
 ## Reproduce the comparisons
 
-Use Node.js 22.12.0 and [Python 3.12](../../README.md#check-a-sale-and-its-follow-up). Run these commands from `janus-2.0/`.
+Use revision `b9234cd262cb5c1bb7fe936d2f6d4d7a542fd5b1` with Node.js 22.12.0 and [Python 3.12](../../README.md#check-a-sale-and-its-follow-up). Run these commands from `janus-2.0/`.
 
 ```sh
 python tests/standard.py
