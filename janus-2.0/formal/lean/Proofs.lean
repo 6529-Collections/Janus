@@ -2,6 +2,7 @@ import Origin
 import Preparation
 import Inventory
 import Output
+import Coverage
 
 #print axioms Janus.execute
 #print axioms Janus.listed_split
@@ -122,3 +123,8 @@ private def singleCap := Lean.Json.mkObj [("cap", .str "1")]
 #print axioms Janus.ordered_rounds
 #print axioms Janus.ordered_split
 #print axioms Janus.match_rows
+#print axioms Janus.route_subjects
+#print axioms Janus.names_json
+#print axioms Janus.winner_member
+#print axioms Janus.fields_covered
+#print axioms Janus.execute_covered

@@ -94,7 +94,7 @@
   ],
   "steps": [
     {
-      "id": "losses",
+      "id": "wins",
       "op": "participation",
       "metric": "wins",
       "records": [
@@ -106,7 +106,7 @@
       "id": "give",
       "op": "grant",
       "phase": "next",
-      "quantities": "losses",
+      "quantities": "wins",
       "cap": "5",
       "from": "candidates"
     }

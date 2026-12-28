@@ -130,11 +130,21 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
     known = {}
     units = {}
     warnings = []
-    for p in documents:
+    n = len(book["evidence"])
+
+    def fail(code, pointer, reason, **extra):
+        if report is not None:
+            report["diagnostic"] = dict(pointer=pointer, reason=reason, **extra)
+        raise Reject("E_" + code)
+
+    for index, p in enumerate(documents):
         raw = json.dumps(p, ensure_ascii=False).encode("utf8")
         details = {}
         r = evaluate(raw) if report is None else evaluate(raw, diagnostics=details)
-        need("error" not in r, "PLAN")
+        if "error" in r:
+            pointer = f"/evidence/{index}" if index < n else f"/plans/{index - n}"
+            fail("PLAN", pointer, "plan rejected", error=r["error"],
+                 **{k: details[k] for k in ("diagnostic",) if k in details})
         k = r["planHash"]
         if row := warning_row(k, details):
             warnings.append(row)
@@ -143,7 +153,6 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
         units[k] = p["unit"]
     unique(hashes)
     # Each evidence node inherits the latest active position it depends on.
-    n=len(book["evidence"])
     active=hashes[n:]
     positions={key:i for i,key in enumerate(hashes)}
     latest={key:positions[key] for key in active}
@@ -165,19 +174,29 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
     check_decisions(documents, times)
     releasable = {}
     imported = defaultdict(int)
-    invalid = any(
-        "decision" not in p or (cutoff is not None and position(p["decision"]) <= cutoff)
-        for p in book["plans"]
-    )
-    for k, p in zip(hashes, book["evidence"]):
+    # Collect timing problems until asset checks have passed.
+    timing = []
+    for i, p in enumerate(book["plans"]):
+        pointer = f"/plans/{i}/decision"
+        if "decision" not in p:
+            timing.append((pointer, "missing active decision"))
+        elif cutoff is not None and position(p["decision"]) <= cutoff:
+            timing.append((pointer, "active decision must follow opening"))
+    for i, (k, p) in enumerate(zip(hashes, book["evidence"])):
         check_unit_family(p["chain"], p["unit"], seen)
         key = identity(p["chain"], p["unit"])
         amount = sum(int(a["amount"]) for a in known[k]["allocations"])
         if key in stocks:
             need(p["unit"] == stocks[key]["unit"], "ASSET")
             if amount:
-                invalid |= (cutoff is None or latest[k] >= 0 or "decision" not in p
-                            or position(p["decision"]) > cutoff)
+                if cutoff is None:
+                    timing.append(("/opening", "charged evidence needs an opening"))
+                elif latest[k] >= 0:
+                    timing.append((f"/evidence/{i}", "charged evidence depends on an active plan"))
+                elif "decision" not in p:
+                    timing.append((f"/evidence/{i}/decision", "missing charged decision"))
+                elif position(p["decision"]) > cutoff:
+                    timing.append((f"/evidence/{i}/decision", "charged decision after opening"))
                 for row in known[k]["allocations"]:
                     releasable[k, row["phase"], row["recipient"]] = key, int(row["amount"])
                 if charged is not None:
@@ -185,20 +204,21 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
                 imported[key] += amount
         elif amount and unlisted is not None:
             unlisted.append(dict(planHash=k, awarded=str(amount)))
+    if timing:
+        fail("COMMITTED", *timing[0])
     # Consume each historical row at most once. Authorization is checked separately.
-    for release in book.get("releases", []):
+    for i, release in enumerate(book.get("releases", [])):
         allocation = (release["planHash"], release["phase"], release["recipient"])
-        need(allocation in releasable, "COMMITTED")
+        if allocation not in releasable:
+            fail("COMMITTED", f"/releases/{i}", "unknown or repeated release")
         key, original = releasable.pop(allocation)
         released = int(release["amount"])
-        need(released <= original, "COMMITTED")
+        if released > original:
+            fail("COMMITTED", f"/releases/{i}/amount", "release exceeds award")
         imported[key] -= released
-    need(
-        not invalid and all(
-            amount <= int(stocks[key]["committed"]) for key, amount in imported.items()
-        ),
-        "COMMITTED",
-    )
+    for i, (key, stock) in enumerate(stocks.items()):
+        if imported[key] > int(stock["committed"]):
+            fail("COMMITTED", f"/inventory/{i}/committed", "insufficient opening commitment")
     entries = []
     totals = dict.fromkeys(stocks, 0)
     for k, p in zip(active, book["plans"]):
@@ -464,10 +484,10 @@ def main(args):
         sys.exit(int("error" in result or result.get("status") == "disagreement"))
     if args[:1] == ["--verify"] and (len(args) < 3 or any(v.startswith("--") for v in args[1:3])):
         raise Usage("Missing document")
+    details = {}
     if len(args) == 1 and not args[0].startswith("--"):
-        r = check(read_document(args[0]))
+        r = check(read_document(args[0]), report=details)
     elif len(args) == 3 and args[0] == "--extend" and not any(v.startswith("--") for v in args[1:]):
-        details = {}
         r = check(read_document(args[2]), lambda: read_document(args[1]), report=details)
         if "earlierDecisions" in details:
             print(json.dumps({"earlierDecisions": details["earlierDecisions"]}), file=sys.stderr)
@@ -478,6 +498,8 @@ def main(args):
         sys.exit(int(not r["ok"]))
     else:
         raise Usage("Invalid command")
+    if "error" in r and "diagnostic" in details:
+        print(json.dumps(details["diagnostic"]), file=sys.stderr)
     RECEIPT.validate(r)
     print(json.dumps(r, indent=2))
     sys.exit(int("error" in r))

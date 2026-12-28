@@ -2,9 +2,9 @@
 
 Independent readers can agree on every published example and still interpret an untested case differently. The proposed process pairs implementation comparisons with public review, explicit decisions on objections and a record of the evidence for each profile.
 
-Maintainers have yet to approve a release or governance process. The [draft decisions](#wd23-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
+Maintainers have yet to approve a release or governance process. The [draft decisions](#wd24-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
 
-**Working Draft 23** · `2.0-wd23` · Experimental
+**Working Draft 24** · `2.0-wd23` · Experimental
 
 ## Status and scope
 
@@ -41,7 +41,7 @@ A second wrapper around one interpreter does not count as an independent impleme
 
 ## Versions and registry
 
-Reserve wire versions for specific behavior. Readers reject unknown versions and fields. A new semantic rule, non-editorial correction, new operation or changed validity requires a new wire version after publication. Keep archived plans and their interpreter versions available. Never overwrite a previous normative release. Editorial errata preserve every previous result and rejection.
+Reserve wire versions for specific behavior. Readers reject unknown versions and fields. After publication, change the document version for any change to document validity, execution or digests. Change the report revision for incompatible verification fields or verdicts. Change the batch revision for incompatible transport rules. A change affecting several interfaces advances each affected identifier. Keep archived plans and their interpreter versions available. Never overwrite a previous normative release. Editorial errata preserve every previous result and rejection.
 
 The registry consists of the field names, operations and profile errors in the [six normative texts](README.md#specification). Later proposals must supply a unique name, responsible editor, status, version and test corpus. Do not silently assign meaning to arbitrary extra fields. Experiments use a separate declared version.
 
@@ -53,6 +53,12 @@ The registry consists of the field names, operations and profile errors in the [
 4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD24 review decisions
+
+The [version policy](STANDARD.md#profile-selection-and-version-policy) separates the text edition from document, report and batch compatibility. WD24 preserves every WD23 interface. Keep `parents` and `unused` as JSON integer counters. A report containing them is outside the Janus digest domain. Changing those counters to strings would require a report revision.
+
+The [cancellation procedure](../EXAMPLES.md#auditing-a-cancellation) preserves execution error precedence. The [issuer guide](ISSUER.md#a-winner-returns-after-a-correction) distinguishes closing evidence from current claims. The [regressions](tests/wd24.py) cover both distinctions, roster choices and nested book errors.
 
 ## WD23 review decisions
 

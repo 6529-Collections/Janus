@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD23.** Section 8 defines how to decode a batch line before checking the type of each argument. This distinction preserves the review fields on a recognizable verification request. Allocation rules remain unchanged.
+**New in WD24.** This edition explains how to check a cancelled draw and preserve evidence for later rounds. Plans, results, books and claims retain the `2.0-wd23` format. Existing commitments and approvals still cover the same bytes.
 
-**Working Draft 23** · `2.0-wd23` · 28 December 2026
+**Working Draft 24** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -66,6 +66,8 @@ Janus ends at the entitlement. An allocation of one mint spot means one use of a
 
 The address beginning `0x11` ranks first. Both `0x22` and `0x33` meet the threshold exactly. The lower address wins the tie for second, even though it appears later in the file. The fourth account misses by one atomic unit. The grant awards two spots and leaves zero unused.
 
+**Before approving a follow-up.** This example records the decision time and permits counting wins. A later count of entries or losses fails with `E_RECORD`. To count all qualifying holders as entrants, add `"population": "eligible"` to `decision` before the first approval. For an opt-in sale, name the actual signup table and select winners from it. Changing the roster changes the plan digest.
+
 To invite everyone meeting the threshold, grant directly from `eligible` with enough capacity. To give larger holders better odds instead of a guaranteed place, replace `leaders` and `invited` with a `draw` named `invited` from `eligible` with `weights` set to `coin`, a seed and a count of two. The first draw has relative weights 250, 100 and 100. Winners receive one spot each. For a native coin, change the input asset to `{"kind":"native","decimals":"18"}` and express balances and the threshold in that coin’s atomic units.
 
 ## 2. Scope and conformance
@@ -100,13 +102,15 @@ Profiles compose when a plan uses more than one. A checker must support all the 
 
 ### Profile selection and version policy
 
-WD23 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
+Janus 2.0 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Only WD23 documents can appear inside a WD23 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 and WD24 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD23 parent. An imported roster requires its own evidenced WD23 decision before it can support loss credit.
+**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD24 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
+
+Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import a decision from a different format, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified `2.0-wd23` parent. An imported roster requires its own evidenced `2.0-wd23` decision before it can support loss credit.
 
 **Profile requirements.** Core includes ordinary EVM wallet tables and calendars. A native destination, native state input, native calendar network or native stock requires the 6529chain profile. An EVM asset award or EVM asset stock requires asset output. The shared inventory profile governs books and their receipts. An external destination or stock, a right, any declared snapshot, CSV import or deferred claim requires the external profile. This includes checking the address syntax of **all** declared snapshot domains and claim targets. A native claim target or a native domain on a declared register alone does not require native state support.
 
@@ -118,7 +122,7 @@ Transport each document as `application/json`. Accept a single RFC 8259 JSON val
 
 Limit JSON documents to 128 simultaneously open arrays and objects. A root container counts as one. Scalars add no depth. Ignore delimiters inside strings. Exceeding the limit gives `E_JSON` at document parsing, including for an otherwise invalid shape. Apply the same bound to publications, parent candidates and journals with the usual contextual handling of parse errors. The batch transport array and non-JSON imports are outside this count.
 
-All objects are closed. Only fields specified for the chosen variant are permitted. Fields are required unless marked optional. Arrays are nonempty except input `rows`, `mapping` (empty permitted structurally, coverage checked at `E_MAP`) and result `allocations`. The operations annex also permits empty `delivery`, `deliveries`, `entered`, history and binding `changes`, inventory `evidence` and `closing`, replacement `awards` and matching `rows`. Claim journals and receipts also allow empty `claims`, `routes` and `unclaimed`. JSON numbers and `null` are forbidden in the documents used for allocation, inventory and claims. Section 8 specifies two integer counters in verification reports. Compare strings exactly after decoding, without case folding or Unicode normalization. All patterns below match the entire string with ASCII character classes.
+All objects are closed. Only fields specified for the chosen variant are permitted. Fields are required unless marked optional. Arrays are nonempty except input `rows`, `mapping` (empty permitted structurally, coverage checked at `E_MAP`) and result `allocations`. The operations annex also permits empty `delivery`, `deliveries`, `entered`, history and binding `changes`, inventory `evidence` and `closing`, replacement `awards` and matching `rows`. Claim journals and receipts also allow empty `claims`, `routes` and `unclaimed`. A carry report permits `outstanding: []` when no unclaimed rows remain. Section 8 defines the separate rules for verification report arrays. JSON numbers and `null` are forbidden in the documents used for allocation, inventory and claims. Section 8 specifies two integer counters in verification reports. Compare strings exactly after decoding, without case folding or Unicode normalization. All patterns below match the entire string with ASCII character classes.
 
 | Type | Rule |
 |---|---|
@@ -641,9 +645,11 @@ A seed lets a reader repeat a draw without proving how the issuer chose it. To c
 
 In a plan with at least one `draw.seed` or `rank.tieSeed`, replace every such field in the top-level `steps` array by 64 ASCII zero digits. Preserve field presence and every other value, including every step ID, input order, embedded result and evidence reference. The commitment is the canonical plan digest of this projection. Publish the projected document and digest before the randomness event. Do not execute the projection to compute the commitment. The placeholder draw can have a different outcome.
 
-Core readers `MUST` support `commit-seeds PLAN`. Apply all static checks in section 7 through grouped input overflow, in order, to the submitted plan. Propagate the first error. Do not run any steps or require a decision. If no seed fields exist, return `{"error":"E_SEED"}`. Otherwise return exactly `janus` (the draft version), `projection` (the complete projected plan above), `commitment` (the canonical digest of `projection`) and `steps` (the seeded step IDs in execution order). Publish the projection itself and its commitment. Running `digest` on the saved projection returns the same digest. A commitment says nothing about whether a particular draw outcome can execute successfully. Before the event, bind the projection digest, event identifier, conversion method and failure policy together in the same independently approved publication. Include the response to an outcome that causes a later step to fail. The plan digest alone covers none of those external procedures.
+Core readers `MUST` support `commit-seeds PLAN`. Apply all static checks in section 7 through grouped input overflow, in order, to the submitted plan. Propagate the first error. Do not run any steps or require a decision. If no seed fields exist, return `{"error":"E_SEED"}`. Otherwise return exactly `janus` (the document version), `projection` (the complete projected plan above), `commitment` (the canonical digest of `projection`) and `steps` (the seeded step IDs in execution order). Publish the projection itself and its commitment. Running `digest` on the saved projection returns the same digest. A commitment says nothing about whether a particular draw outcome can execute successfully. Before the event, bind the projection digest, event identifier, conversion method and failure policy together in the same independently approved publication. Include the response to an outcome that causes a later step to fail. The plan digest alone covers none of those external procedures.
 
 Core readers `MUST` support `check-seeds PLAN DIGEST [EVENT_AT]`. The optional final argument is a literal second, not a file. Execute the final plan first and propagate any error. Return `{"error":"E_SEED"}` if there are no seed fields or the literal DIGEST differs from the commitment. On success return exactly `janus`, `planHash` (final plan digest), `commitment` (projection digest) and `steps` (array of seeded step IDs in execution order). Zero is a valid final seed. Verify the commitment’s prior publication, the event, conversion rule, failure policy and resulting seeds separately. This check alone cannot show how the issuer chose them.
+
+**Cancelled draws.** A plan error from `check-seeds` gives no verdict on commitment or time. For a cancellation after seed substitution, run `commit-seeds` on the final plan and compare the projection and digest with the original publication. Check availability, order and conversion of each event against independent evidence. Run `plan` separately to reproduce the error. Preserve both outputs and the event record with the decision under the announced failure policy.
 
 ### Event time and delay
 

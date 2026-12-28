@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22.12.0"
-      - name: Compare the WD22 JavaScript implementation
+      - name: Compare the WD23 JavaScript implementation
         run: |
           node --version
           python tests/interop.py trials/wd23/reader.cjs

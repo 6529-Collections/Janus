@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 23** · `2.0-wd23`
+**Working Draft 24** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -257,6 +257,14 @@ Publish one approved notice before the event. Replace each value below with the 
 | Failure policy | Cancel if the output is late, unavailable, disputed or malformed, or if any later step fails. Do not retry with another seed. A new draw requires fresh approval and publication before a new event. |
 
 In the rehearsal, round 17 produced 32 copies of byte `0x22`. The conversion gives the [final seed](janus-2.0/vectors/dated-draw.plan.json). The matching projection confirms that the committed fields stayed fixed. The event record must establish the source, sequence and time.
+
+### Auditing a cancellation
+
+If the final plan fails, `check-seeds` returns the execution error first. A grant that exceeds its cap gives `E_CAP` even with a wrong commitment or a late event. To audit a cancellation after the event, use the [portable commands](janus-2.0/STANDARD.md#portable-command-interface) in this order.
+
+1. Run `commit-seeds FINAL_PLAN`. Compare both the projection and its digest with the original notice.
+2. Authenticate the event record. Check publication order, finality, availability time and the conversion of every seed. A matching digest leaves all seed values open.
+3. Run `plan FINAL_PLAN` to reproduce the failure. Publish both command outputs, the event evidence and the decision under the announced policy. If the event never arrived, document its absence. Never substitute a different event for the approved one.
 
 ## Combine three sources
 

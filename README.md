@@ -2,7 +2,7 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 23** · `2.0-wd23` · Experimental
+**Janus 2.0 · Working Draft 24** · `2.0-wd23` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
@@ -136,6 +136,7 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 For a successful execution, [execute_accounting](janus-2.0/formal/lean/Output.lean#L107) relates the amounts decoded from the Lean model’s result to the limits in the prepared plan. Let `A(p, r)` denote the award in phase `p` to recipient `r`.
 
 - **Recipients.** [Every award row](janus-2.0/formal/lean/Trace.lean#L221) in a successful model run belongs to the source table at that step. For [exact grants](janus-2.0/formal/lean/Trace.lean#L100), the model pays the quantities requested in that order.
+- **Coverage.** When the plan declares a population, the [coverage proof](janus-2.0/formal/lean/Coverage.lean) places each winner on the returned entrant roster. With a delivery list, the result has one delivery row per distinct winner.
 - **Accounting.** The sum of allocations equals the sum of grants. The [execution trace](janus-2.0/formal/lean/Trace.lean#L174) links each grant or split to its input ID, phase and cap in order. Its granted and unused amounts add up to that cap.
 - **Budget.** The sum of `A(p, r)` over all phases and recipients is at most the plan budget.
 - **Individual ceiling.** For every recipient `r`, the sum of `A(p, r)` across phases is at most the personal ceiling.
@@ -148,7 +149,7 @@ The proofs assume that the supplied observations have already passed preparation
 
 ### TLA+ model of concurrent claims
 
-Two requests can compete for the same last spot. The [lifecycle model](janus-2.0/formal/tla/Lifecycle.tla) checks acceptance against the current state and preserves the original claim window across corrections. The [handover model](janus-2.0/formal/tla/Handover.tla) checks cumulative releases and the cutoff for new routes. The [two-journal model](janus-2.0/formal/tla/Journals.tla) checks that a correction uses both current journal heads. The [joint model](janus-2.0/formal/tla/Joint.tla) checks two competing proposals against the current book and both journals. A pending claim must still name the current book and its target journal when the issuer accepts it. TLC explores finite configurations. An issuer must enforce these checks when committing a live decision.
+Two requests can compete for the same last spot. The [lifecycle model](janus-2.0/formal/tla/Lifecycle.tla) checks acceptance against the current state and preserves the original claim window across corrections. The [handover model](janus-2.0/formal/tla/Handover.tla) checks cumulative releases and the cutoff for new routes. The [two-journal model](janus-2.0/formal/tla/Journals.tla) checks that a correction uses both current journal heads. The [joint model](janus-2.0/formal/tla/Joint.tla) checks two competing proposals against the current book and both journals. The model prevents routing a released award and preserves releases across successive corrections. A pending claim must still name the current book and its target journal when the issuer accepts it. TLC explores finite configurations. An issuer must enforce these checks when committing a live decision.
 
 [Reproduce the Lean proofs](janus-2.0/formal/README.md#run-the-allocation-checks) · [Run the TLA+ checks](janus-2.0/formal/README.md#run-the-acceptance-checks)
 
@@ -159,7 +160,7 @@ Two requests can compete for the same last spot. The [lifecycle model](janus-2.0
 Anyone can create and verify a Janus plan without a 6529 account. You need access to the source data, a way to write JSON and an implementation of the profiles your plan uses.
 
 1. **Collect the inputs.** Query a node or indexer at a specified block, export a register or obtain the original records of earlier decisions. Preserve the source identifiers and the method used to derive each table.
-2. **Write the plan.** Generate JSON with a script or adapt the [complete holder plan](janus-2.0/STANDARD.md#1-a-holder-allowlist-in-one-file). Specify the destination, award unit, eligibility rules and allocation steps. For an independent draw, run `commit-seeds PLAN`. Publish the [dated plan with zero seeds and its digest](janus-2.0/STANDARD.md#checking-a-seed-commitment) and the [selection procedure](EXAMPLES.md#draw-announcement-template) before the outcome becomes knowable. If it arrives after the decision deadline, cancel or commit again to a future event.
+2. **Write the plan.** Generate JSON with a script or adapt the [complete holder plan](janus-2.0/STANDARD.md#1-a-holder-allowlist-in-one-file). Specify the destination, award unit, eligibility rules and allocation steps. The starter records winners. To count entries or losses later, declare the [entrant roster](janus-2.0/STANDARD.md#decision-time-and-entrant-roster) before approval. For an independent draw, run `commit-seeds PLAN`. Publish the [dated plan with zero seeds and its digest](janus-2.0/STANDARD.md#checking-a-seed-commitment) and the [selection procedure](EXAMPLES.md#draw-announcement-template) before the outcome becomes knowable. If it arrives after the decision deadline, cancel or commit again to a future event.
 3. **Execute and publish.** Run the [standalone reader](janus-2.0/independent/README.md) with Python 3.12 or use another conforming implementation. Use `digest PLAN` and `digest RESULT` to compute the two digests. Before publication, check whether combining tables can link people to wallets or disclose membership of a group. Omit confidential evidence. If a public plan would expose participants, publish a narrower declaration and identify what others can verify. Publish the approved plan, result and their digests with the [evidence required for review](janus-2.0/STANDARD.md#9-publishing-an-allocation).
 4. **Verify independently.** Obtain the approved digests and replay the published files, including any parent plans. Replay works offline. Checking the original observations can require historical chain data or access to the source register.
 
@@ -169,14 +170,16 @@ The [three-source example](EXAMPLES.md#combine-three-sources) combines ERC-20 ba
 
 Run the [standalone reader](janus-2.0/independent/README.md) or the [reference reader](janus-2.0/README.md) from `janus-2.0/`. Replace uppercase arguments with file paths, except for the digest and event second.
 
-| Task | `python independent/reader.py` | `python replay.py` |
+| Task | `python independent/reader.py` | Reference command |
 | --- | --- | --- |
-| Calculate awards | `plan PLAN` | `PLAN` |
-| Compute a canonical digest | `digest FILE` | `--digest FILE` |
-| Prepare a draw | `commit-seeds PLAN` | `--commit-seeds PLAN` |
-| Check the draw and its time | `check-seeds PLAN DIGEST EVENT_AT` | `--check-seeds PLAN DIGEST EVENT_AT` |
-| Compare awards | `verify PLAN RESULT` | `--verify PLAN RESULT` |
-| Check a pinned plan and its ancestry | `verify PLAN RESULT --plan-hash DIGEST --links PARENT` | `--verify PLAN RESULT --plan-hash DIGEST --links PARENT` |
+| Calculate awards | `plan PLAN` | `python replay.py PLAN` |
+| Compute a canonical digest | `digest FILE` | `python replay.py --digest FILE` |
+| Prepare a draw | `commit-seeds PLAN` | `python replay.py --commit-seeds PLAN` |
+| Check the draw and its time | `check-seeds PLAN DIGEST EVENT_AT` | `python replay.py --check-seeds PLAN DIGEST EVENT_AT` |
+| Compare awards | `verify PLAN RESULT` | `python replay.py --verify PLAN RESULT` |
+| Check a pinned plan and its ancestry | `verify PLAN RESULT --plan-hash DIGEST --links PARENT` | `python replay.py --verify PLAN RESULT --plan-hash DIGEST --links PARENT` |
+| Check shared supply | `book BOOK` | `python inventory.py BOOK` |
+| Route claims | `claims PLAN JOURNAL` | `python external.py claims PLAN JOURNAL` |
 
 The [portable reference interface](janus-2.0/portable.py) accepts the commands in the middle column. Both Python readers accept [batch requests](janus-2.0/STANDARD.md#portable-command-interface) for all profiles.
 

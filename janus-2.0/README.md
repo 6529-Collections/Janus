@@ -4,13 +4,13 @@ A plan records the inputs and rules of a distribution. Its result identifies the
 
 Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD23 trial](STRESS.md#wd23-independent-trial) compares their answers with a separate JavaScript reader. The [WD22 record](trials/wd22/README.md) distinguishes the original submission from the corrected reader.
 
-**Working Draft 23** · `2.0-wd23` · 28 December 2026 · Experimental
+**Working Draft 24** · `2.0-wd23` · 28 December 2026 · Experimental
 
 [Read the standard](STANDARD.md) · [Find a profile](#specification)
 
 [Check a publication](#check-a-publication) · [Run the full test suite](STRESS.md)
 
-[Migrate from WD22](#migrating-from-working-draft-22)
+[Use WD23 documents](#using-working-draft-23-documents) · [Migrate from WD22](#migrating-from-working-draft-22)
 
 ## Check a sale and its follow-up
 
@@ -49,7 +49,7 @@ A record can state `expectedUnit`. The [correct expectation](vectors/expected-un
 
 ## Specification
 
-Six normative texts define WD23. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
+Six normative texts define WD24. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
 
 | For this task | Read |
 | --- | --- |
@@ -68,6 +68,9 @@ Use this index when two plans cite the same evidence. Check every input in a pla
 | --- | --- | --- |
 | [Block hash or state root](STANDARD.md#52-snapshot-and-cross-chain-selection) | Network and block number or height | `E_BINDING` |
 | [Block time](STANDARD.md#consistency-across-observations) | Known timestamps for the same block and all affected decisions and claim openings | `E_BINDING` |
+| [Raw observations](STANDARD.md#consistency-across-observations) | Balances, owners, quantities and native metrics at the same network view, before account mapping or selection | `E_BINDING` |
+| [Account mappings](STANDARD.md#consistency-across-observations) | Same source account, view and destination, including the declaration key for a declared register | `E_BINDING` |
+| [Asset histories](OPERATIONS.md#asset-histories) | Values in overlapping intervals for the same asset and wallet. An ERC-721 token can have only one owner at a time. | `E_BINDING` |
 | [Currency scale](STANDARD.md#52-snapshot-and-cross-chain-selection) | Currency on its network, even across snapshots | `E_BINDING` |
 | [CSV rows in order](EXTERNAL.md#2-declared-sources-and-sso) | Evidence digest, table kind and snapshot chain | `E_BINDING` |
 | [Wallet attribution](IDENTITY.md#4-consistency-and-failure-order) | Destination, source network and wallet over the overlapping interval | `E_BINDING` |
@@ -183,6 +186,12 @@ For books, pass `--book-hash` and `--receipt-hash` to `inventory.py --verify`. F
 ## Using the migration notes
 
 The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD23 plan.
+
+## Using Working Draft 23 documents
+
+WD24 retains `2.0-wd23`. Keep existing documents, approvals, parent links and commitments. Report the [edition and interface revisions](STANDARD.md#profile-selection-and-version-policy) separately. A content change, including adding a roster or renaming a step, still changes the digest.
+
+The reference command `python inventory.py BOOK` writes local diagnostics to standard error. For `E_PLAN`, look for the plan pointer and inner code. For `E_COMMITTED`, check the decision, opening, release or commitment at the indicated location. The portable error stays the same.
 
 ## Migrating from Working Draft 22
 

@@ -1,0 +1,25 @@
+"""Finite TLC configurations and expected graph sizes. No Java dependency."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+BASE = (ROOT / "Lifecycle.cfg").read_text(encoding="utf8")
+CONFIGS = {
+    "joint": (ROOT / "Joint.cfg").read_text(encoding="utf8"),
+    "journals": (ROOT / "Journals.cfg").read_text(encoding="utf8"),
+    "combined": (ROOT / "Handover.cfg").read_text(encoding="utf8"),
+    "release": (ROOT / "Release.cfg").read_text(encoding="utf8"),
+    "two": BASE,
+    "three": BASE.replace("LastRevision = 2", "LastRevision = 3"),
+    "clock": BASE.replace('"fixed"', '"shared"'),
+    "generations": BASE.replace("{a, b, c}", "{a, b}").replace('"fixed"', '"generations"'),
+    "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
+}
+EXPECTED = {
+    "joint": (19118, 12),
+    "journals": (7062, 11),
+    "generations": (505262, 20),
+    "combined": (1049, 12),
+    "release": (54, 6),
+    "two": (112235, 15), "three": (433678, 19),
+    "clock": (595013, 18), "handover": (274797, 17),
+}

@@ -1,13 +1,36 @@
 """Check current texts and report differences from the original trial inputs."""
 from hashlib import sha256
 import json
+import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ("STANDARD", "OPERATIONS", "IDENTITY", "INVENTORY", "EXTERNAL", "6529CHAIN")
 
 
+def check_readme():
+    sys.path.insert(0, str(ROOT / "formal/tla"))
+    from configurations import CONFIGS, EXPECTED
+
+    text = (ROOT.parent / "README.md").read_text(encoding="utf8")
+    row = next(line for line in text.splitlines() if line.startswith("| Model-checked with TLC |"))
+    if CONFIGS.keys() != EXPECTED.keys() or re.findall(r"\b\d+\b", row.split("|")[3]) != [str(len(CONFIGS))]:
+        raise ValueError("Check the README count against the TLC configurations")
+    links = re.findall(r"\[([^\]]+)\]\(([^()]+\.lean)#L(\d+)\)", text)
+    targets = {"Every award row": "execute_eligible", "exact grants": "grant_exact",
+               "execution trace": "evaluation_trace", "execute_accounting": "execute_accounting"}
+    if not targets.keys() <= {label for label, _, _ in links}:
+        raise ValueError("Missing Lean theorem link")
+    for label, path, number in links:
+        lines = (ROOT.parent / path).read_text(encoding="utf8").splitlines()
+        name = targets.get(label, label)
+        if not re.search(r"\btheorem\s+" + re.escape(name) + r"\b", lines[int(number) - 1]):
+            raise ValueError(f"Expected theorem {name} at {path} line {number}")
+
+
 def check():
+    check_readme()
     manifest = json.loads((ROOT / "standard.json").read_bytes())
     actual = {name + ".md": sha256((ROOT / (name + ".md")).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
               for name in FILES}

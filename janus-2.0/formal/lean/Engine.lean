@@ -382,27 +382,33 @@ theorem limit_success {j : J} {k : String} {v : Fin (maxUint + 1)}
       rw [err] at ok
       contradiction
 
+def selectRoutes (routes : List J) : Names → List J → Option (List J)
+  | [], acc => some acc.reverse
+  | a :: rest, acc =>
+    match routes.find? (text · "subject" == a) with
+    | none => none
+    | some d => selectRoutes routes rest (d :: acc)
+
+def winnerNames (bs : List Batch) :=
+  byAddr (unique ((allocations bs).map (text · "recipient")))
+
 def resultFields {u c} (j : J) (m : Machine u c) : Run (List (String × J)) := do
-  let payouts := allocations m.batches
-  let winners := byAddr (unique (payouts.map (text · "recipient")))
-  let mut fields := [("janus",field j "janus"),("chain",field j "chain"),
+  let winners := winnerNames m.batches
+  let base := [("janus",field j "janus"),("chain",field j "chain"),
     ("planHash",field j "planHash")]
-  if !m.pairings.isEmpty then fields := ("matches",toJson m.pairings) :: fields
-  if has j "delivery" then
-    let routes := rows j "delivery"
-    let mut delivered : List J := []
-    for a in winners do
-      let some d := routes.find? (text · "subject" == a) | throw "E_DELIVERY"
-      delivered := d :: delivered
-    fields := ("deliveries",toJson delivered.reverse) :: fields
+  let common := if m.pairings.isEmpty then base else ("matches",toJson m.pairings) :: base
+  let routes := if has j "delivery" then selectRoutes (rows j "delivery") winners [] else some []
+  let some delivered := routes | throw "E_DELIVERY"
+  let fields := if has j "delivery" then ("deliveries",toJson delivered) :: common else common
   if has j "decision" then
     let d := field j "decision"
-    let mut decision := [("at",field d "at"),("index",field d "index")]
+    let time := [("at",field d "at"),("index",field d "index")]
     if has d "population" then
       let ns := byAddr (tab m.tables (text d "population")).members
-      ensure (winners.all (ns.contains ·)) "E_RECORD"
-      decision := ("entered",toJson ns) :: decision
-    fields := ("decision",Json.mkObj decision) :: fields
+      if winners.all (ns.contains ·) then
+        return ("decision",Json.mkObj (("entered",toJson ns) :: time)) :: fields
+      else throw "E_RECORD"
+    return ("decision",Json.mkObj time) :: fields
   return fields
 
 def serialize (bs : List Batch) (fields : List (String × J)) : J :=

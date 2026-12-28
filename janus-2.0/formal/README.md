@@ -6,17 +6,17 @@ Two issuers can each see one place left. The TLA+ model specifies how a single a
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 23** · `2.0-wd23`
+**Working Draft 24** · `2.0-wd23`
 
 ## Results
 
-The results cover revision `bc0730f063097841719801566648ed5fa5eef10f`. TLC completed nine state spaces, 50 negative controls and 32 witness checks. The [WD23 comparison](../trials/wd23/README.md) uses the same normative texts. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow or `formal/tla/` and on manual dispatch.
+TLC completed nine state spaces with 1,948,268 distinct states summed across configurations, 53 negative controls and 35 witness checks. The [WD23 reader](../trials/wd23/README.md) used the previous edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow or `formal/tla/` and on manual dispatch.
 
 The plan comparisons cover 361 examples, 122 distinct plans from books and 1,028 generated plans. Together they account for the 1,511 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
 | Check | Observed result |
 | --- | --- |
-| Lean | Compiled all modules and checked the axiom dependencies of 112 declarations. |
+| Lean | Compiled all modules and checked the axiom dependencies of 117 declarations. |
 | [Matching](lean/MatchingChecks.lean) | Lean certified all 149,926 small graphs and group variants. |
 | [Plan examples](../vectors/index.json) | All 361 matched. Both adapters rejected 123 during validation. Lean evaluated 238 covering all 17 operations. |
 | [Inventory books](../books/index.json) | All 104 receipts matched. Of 122 distinct embedded plan inputs, both adapters rejected four and Lean evaluated 118. |
@@ -26,7 +26,7 @@ The plan comparisons cover 361 examples, 122 distinct plans from books and 1,028
 | [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases, 54 amount and limit checks and 64 stock boundary pairs matched. |
 | [Opening releases](tla/Release.tla) | Five invariants held across 54 distinct states. Seven faulty variants failed and two examples reached reuse after a release. |
 | [Successive replacements](tla/Handover.tla) | Six invariants held across 1,049 states. Seven controls and four witness histories reached their targets. |
-| [Competing proposals](tla/Joint.tla) | Five invariants held across 4,010 states. Eight faulty variants failed and seven witness histories reached their targets. |
+| [Competing proposals](tla/Joint.tla) | Six invariants and a release preservation property held across 19,118 states. Eleven faulty variants failed and ten witness histories reached their targets. |
 | [Two journals](tla/Journals.tla) | Three invariants held across 7,062 states. Five controls and four witness histories reached their targets. |
 | [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in five bounded runs. All 23 negative controls detected their target violations across 20 distinct faults. The runner also reached all 15 witness histories. |
 
@@ -70,7 +70,7 @@ The [matching checks](lean/MatchingChecks.lean) enumerate every adjacency matrix
 
 The [inventory model](lean/Inventory.lean) receives rows grouped by stock key. Each historical allocation has a release amount, zero when absent. For every accepted key, committed units plus new debits plus the remaining balance equal capacity. The proof also relates gross awards to released and outstanding quantities. Python checks dependencies, recipients and unit identity before supplying these rows. The model cannot establish the issuer's authority to release them.
 
-Lean can ask for more draw samples. The runner starts at 128 per draw and doubles the stream up to 8,192. Exhaustion at that limit stops the test. It produces no WD23 verdict. The model favors readable lists and small inputs. Use the [scale checks](../STRESS.md) to assess the Python implementation.
+Lean can ask for more draw samples. The runner starts at 128 per draw and doubles the stream up to 8,192. Exhaustion at that limit stops the test. It produces no allocation verdict. The model favors readable lists and small inputs. Use the [scale checks](../STRESS.md) to assess the Python implementation.
 
 The Python book and claim readers use the model’s allocation results during receipt checks. Python still validates the documents and computes the receipts. Tests compare the full JSON objects. They cannot prove equivalence between the English rules, the adapter and the two implementations.
 
@@ -152,7 +152,9 @@ TLC reached 7,062 states to depth 11. It reached an accepted interleaving, a sta
 
 One pending claim can compete with either proposal or an immediate write. The pending claim records its target journal, the current head of that journal and the book revision. At commit, the issuer must still be taking claims and both recorded values must match. A write to the other journal alone leaves the request valid.
 
-TLC reached 4,010 states to depth 12. Five controls allowed a stale predecessor, either outdated journal, open intake during replacement or the wrong proposal. Three more permitted a pending claim against an obsolete book, a changed journal or closed intake. The seven witnesses exercise competing approvals, a journal change, two successive replacements, both forms of stale claim, an unrelated write and a fresh claim after two replacements.
+Each journal represents one award. A proposal can release any subset of awards that have no route and no earlier release. `NoReleasedRoute` keeps the routed and released sets disjoint. `KeepReleases` requires each step to retain all previous releases. The model abstracts amounts and partial releases.
+
+TLC reached 19,118 states to depth 12. Five controls allowed a stale predecessor, either outdated journal, open intake during replacement or the wrong proposal. Three more permitted a pending claim against an obsolete book, a changed journal or closed intake. Three controls allowed a released award to gain a route, a routed award to be released or a previous release to disappear. Three witnesses show a route alongside a release, a pending claim blocked after release and both awards released after two acceptances. The other seven witnesses exercise competing approvals, a journal change, two successive replacements, both forms of stale claim, an unrelated write and a fresh claim after two replacements.
 
 The model allows two book revisions after the initial state, one append per journal and one pending claim at a time. The separate journal model covers forks. Testing a live service would also require evidence that its commits implement these transitions.
 
