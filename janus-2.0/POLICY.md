@@ -79,6 +79,12 @@ Allow any resource. Method `hamilton` implements largest remainders. Methods `dh
 
 Give each row one decision. Use reason `ceiling` when its upper bound is zero, `unfunded` for any other zero award, `filled` for a positive award equal to its upper bound and `partial` otherwise. A ceiling can reflect a zero request.
 
+### Can adding a seat cost someone a place?
+
+**Informative example.** Hamilton lacks house monotonicity. With weights 5, 3 and 1 in listed order, set all minima to zero and all request and personal ceilings to nine seats. Increase both the cap and capacity from four seats to five. Hamilton changes the allocation from (2, 1, 1) to (3, 2, 0). The third applicant loses a seat. The `compare` report includes `{"person":"p2","resource":"unit","before":"1","after":"0"}` for that applicant.
+
+On the same inputs, both divisor methods move from (3, 1, 0) to (3, 2, 0). With fixed weights, priorities, minima and effective upper bounds, each extra unit continues the same sequence of quotient choices. Earlier awards in that step remain in place.
+
 ## 4. Funding proposals and bundles
 
 A step has `{id,op,resource,mode,order,rows,quotas}` with `op:"fund"`. Resource names the primary unit. Each distinct applicant has one row `{person,score,min,items}` with N score and P min. Items are a nonempty array of `{resource,amount}` with distinct resources and P amounts. Include the primary resource. The minimum cannot exceed the primary amount. Multiple items require the full primary amount as minimum. Award every item of a bundle together or none.

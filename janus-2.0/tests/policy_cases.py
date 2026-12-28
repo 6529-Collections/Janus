@@ -387,6 +387,25 @@ def bounds():
         yield ["run", p]
 
 
+def extra_seat():
+    for method in ("hamilton", "dhondt", "webster"):
+        plans = []
+        for cap in (4, 5):
+            p = share([5, 3, 1], [0]*3, [9]*3, cap, method, "seat")
+            p["resources"][0]["limit"] = "9"
+            plans.append(p)
+            awards = totals(policy.request(["run", p]), "unit")
+            first = [2, 1, 1] if method == "hamilton" else [3, 1, 0]
+            assert awards == (first if cap == 4 else [3, 2, 0])
+            yield ["run", p]
+        req = ["compare", *plans]
+        changes = policy.request(req)["changes"]
+        losses = [c for c in changes if int(c["before"]) > int(c["after"])]
+        expected = dict(person="p2", resource="unit", before="1", after="0")
+        assert losses == ([expected] if method == "hamilton" else [])
+        yield req
+
+
 def mixed():
     # First allocate time, then require time and a seat together. Admissions
     # must see the remaining seats as well as each applicant's personal ceiling.
@@ -517,6 +536,7 @@ def requests(count):
     yield from malformed()
     yield from bounds()
     yield from mixed()
+    yield from extra_seat()
     yield from json.loads((ROOT / "trials/wd42/policy-requests.json").read_bytes())
 
 
