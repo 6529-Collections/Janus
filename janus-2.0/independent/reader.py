@@ -1,4 +1,4 @@
-"""Janus 2.0 WD12 single-command and JSON Lines interfaces."""
+"""Janus 2.0 WD13 single-command and JSON Lines interfaces."""
 import json
 import sys
 
@@ -165,6 +165,8 @@ def verify(cmd, docs, pins, pool, report):
             plan = Allocation(load(docs[0], pins.get("plan")))
             expected = plan.result
             report.update(planHash=plan.hash, resultHash=plan.result_hash)
+            if plan.entrants:
+                report["ancestry"] = "unchecked"
             report["sources"] = sources([plan])
             if claim_mode:
                 check_pin(plan.result_hash, pins.get("result"))
@@ -172,9 +174,7 @@ def verify(cmd, docs, pins, pool, report):
                 expected = claims(plan, load(docs[1], pins.get("journal")))
                 report.update(journalHash=expected["journalHash"], receiptHash=digest(expected))
             else:
-                warning = sorted(plan.current.intersection(plan.successor))
-                if warning:
-                    report["successorSources"] = warning
+                report.update(plan.identity_warnings())
     except Reject as e:
         report["error"] = str(e)
         expected = {"error": str(e)}
@@ -194,7 +194,11 @@ def verify(cmd, docs, pins, pool, report):
     if links_only:
         check_pin(plan.result_hash, pins.get("result"))
     if pool is not None:
+        if plan.entrants:
+            report["ancestry"] = "incomplete"
         link_check(plan, pool, report)
+        if plan.entrants:
+            report["ancestry"] = "verified"
     if book_mode:
         report.update(book.details())
     return dict(report, ok=True, status="linked" if links_only else "matched")

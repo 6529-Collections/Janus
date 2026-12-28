@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md 6529CHAIN.md and EXTERNAL.md.",
-  "title": "Janus WD12 verification report",
+  "title": "Janus WD13 verification report",
   "$defs": {
     "id": {
       "type": "string",
@@ -480,6 +480,45 @@
         "additionalProperties": false
       }
     },
+    "ancestry": {
+      "enum": [
+        "unchecked",
+        "incomplete",
+        "verified"
+      ]
+    },
+    "planWarnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "planHash": {
+            "$ref": "#/$defs/digest"
+          },
+          "successorSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/address"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "unmergedSubjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/address"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "planHash"
+        ],
+        "additionalProperties": false,
+        "minProperties": 2
+      }
+    },
     "unmergedSubjects": {
       "type": "array",
       "items": {
@@ -735,9 +774,72 @@
     },
     {
       "if": {
+        "required": [
+          "ancestry"
+        ]
+      },
+      "then": {
+        "required": [
+          "planHash",
+          "resultHash"
+        ],
+        "not": {
+          "required": [
+            "bookHash"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "ancestry"
+        ],
+        "properties": {
+          "ancestry": {
+            "const": "verified"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "parentHashes",
+          "entry"
+        ],
+        "properties": {
+          "ok": {
+            "const": true
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "ancestry"
+        ],
+        "properties": {
+          "ancestry": {
+            "const": "incomplete"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "ok": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
         "properties": {
           "status": {
-            "const": "matched"
+            "enum": [
+              "matched",
+              "disagreement"
+            ]
           }
         }
       },
@@ -764,6 +866,21 @@
                   "required": [
                     "receiptHash"
                   ]
+                },
+                {
+                  "required": [
+                    "supplyEvidence"
+                  ]
+                },
+                {
+                  "required": [
+                    "authorization"
+                  ]
+                },
+                {
+                  "required": [
+                    "fulfillment"
+                  ]
                 }
               ]
             }
@@ -776,19 +893,24 @@
               "receiptHash"
             ],
             "not": {
-              "required": [
-                "bookHash"
+              "anyOf": [
+                {
+                  "required": [
+                    "bookHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "supplyEvidence"
+                  ]
+                }
               ]
             }
           },
           {
             "required": [
               "bookHash",
-              "receiptHash",
-              "unlistedEvidence",
-              "openingEvidence",
-              "sharedPositions",
-              "entry"
+              "receiptHash"
             ],
             "not": {
               "anyOf": [
@@ -806,10 +928,41 @@
                   "required": [
                     "journalHash"
                   ]
+                },
+                {
+                  "required": [
+                    "authorization"
+                  ]
+                },
+                {
+                  "required": [
+                    "fulfillment"
+                  ]
                 }
               ]
             }
           }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "matched"
+          }
+        },
+        "required": [
+          "bookHash"
+        ]
+      },
+      "then": {
+        "required": [
+          "unlistedEvidence",
+          "openingEvidence",
+          "sharedPositions",
+          "entry",
+          "planWarnings"
         ]
       }
     },

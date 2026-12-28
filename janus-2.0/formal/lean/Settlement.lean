@@ -109,4 +109,57 @@ theorem round_order (cap room xs bounded) :
     ∃ k, Band k (demands room xs) (roundPayment cap room xs bounded).rows :=
   ⟨rounds_fair _ _, rounds_band _ _⟩
 
+-- A row bound implies a recipient bound only if an address occurs at most once.
+theorem room_bound {room : Addr → Nat} {xs : List Row}
+    (nd : (xs.map Prod.fst).Nodup) (fits : ∀ r ∈ xs, r.2 ≤ room r.1) :
+    ∀ a, balance a xs ≤ room a := by
+  induction xs with
+  | nil => simp [balance]
+  | cons r rs ih =>
+    intro a
+    obtain ⟨fresh,rest⟩ := List.nodup_cons.mp nd
+    by_cases eq : r.1 = a
+    · subst a
+      simpa [balance,balance_nonmember _ _ fresh] using fits r (by simp)
+    · simpa [balance,eq] using ih rest (fun y hy => fits y (List.mem_cons_of_mem _ hy)) a
+
+-- Each saturation pass removes the addresses it pays from the recursive call.
+theorem redistribution_distinct (room : Addr → Nat) (fuel cap : Nat) (xs : List Row)
+    (nd : (xs.map Prod.fst).Nodup) :
+    ((redistribute room fuel cap xs).map Prod.fst).Nodup := by
+  induction fuel generalizing cap xs with
+  | zero => simp [redistribute]
+  | succ fuel ih =>
+    simp only [redistribute]
+    split
+    · exact (split_names _ _).nodup_iff.mpr nd
+    · let p := saturated room cap (total xs)
+      have parts := ((List.filter_append_perm p xs).map Prod.fst).nodup_iff.mpr nd
+      rw [List.map_append,List.nodup_append] at parts
+      rw [List.map_append,List.nodup_append]
+      simp only [seatsLeft,List.map_map,Function.comp_def]
+      refine ⟨parts.1, ih _ _ parts.2.1, ?_⟩
+      intro x hx y hy
+      exact parts.2.2 x hx y (redistribution_names _ _ _ _ hy)
+
+theorem fair_room {room : Addr → Nat} {xs ys : List Row}
+    (fair : Fair xs ys) (fits : ∀ r ∈ xs, r.2 ≤ room r.1) :
+    ys.map Prod.fst = xs.map Prod.fst ∧ ∀ r ∈ ys, r.2 ≤ room r.1 := by
+  induction xs generalizing ys with
+  | nil =>
+    cases ys
+    · simp
+    · contradiction
+  | cons x xs ih =>
+    cases ys with
+    | nil => contradiction
+    | cons y ys =>
+      obtain ⟨same,le,_,tail⟩ := fair
+      obtain ⟨order,rest⟩ := ih tail (fun r hr => fits r (List.mem_cons_of_mem _ hr))
+      refine ⟨by simp [same,order], ?_⟩
+      intro r hr
+      rcases List.mem_cons.mp hr with rfl|h
+      · exact Nat.le_trans le (by rw [← same]; exact fits x (by simp))
+      · exact rest r h
+
 end Janus

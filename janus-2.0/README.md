@@ -1,44 +1,70 @@
 # Janus 2.0
 
-Working Draft 12 proposes a format for replaying an allocation offline.
-A plan contains the inputs and the steps that select recipients. The result
-records how much each recipient earned in each phase. The examples use the
-proposed wire version `2.0-wd12` dated 28 December 2026.
+**Working Draft 13** proposes the wire version `2.0-wd13` as of 28 December 2026.
 
-> [!WARNING]
-> WD12 is experimental. Replay checks declared dates, overlapping observations
-> and inventory dependencies. Check the original evidence for missing awards,
-> omitted entrants and the dates of opening commitments. A matching result
-> cannot establish who approved a plan or whether anyone received an award.
+Janus lets a publisher describe an allocation in JSON and lets recipients check it offline. A plan specifies the inputs, the operations to run and the unit to award. A result names the plan by digest and lists the quantity each recipient earned in each phase.
 
-See the [formal checks](formal/README.md) for proofs of the allocation limits
-and examples of competing claims during a correction.
+[Read the standard](STANDARD.md) · [Run the full test suite](STRESS.md)
 
-## What changed in WD12
+## Check a sale and its follow-up
 
-A wallet represented one group on Friday and another on Saturday. A
-[follow-up plan](vectors/two-historical-groups.plan.json) can now give
-each group credit for its own round. Each record selects its own mapping.
-The original decision supplies the entrant roster.
+Four wallets hold a token. Three meet the threshold. Two win mint spots. The [follow-up](vectors/consolation.plan.json) gives the remaining eligible wallet one spot. See the [balances and tie](../EXAMPLES.md#who-gets-a-second-chance) before you run the example.
 
-Claims for a badge open at second 200. A later plan can place the original
-decision [at 200](books/claim-assertion-200.book.json). A decision
-[at 201](books/claim-assertion-201.book.json) fails the book check.
-Verifying the child alone cannot establish that upper bound.
+Use Python 3.12 from `janus-2.0/`. The first command needs a package source. The remaining commands run offline.
 
-Two tables citing the same CSV digest, table kind and source chain must
-agree on the [order and values](vectors/csv-rows-order.plan.json).
-Use the [CSV importer](EXTERNAL.md#3-csv-import-and-evidence-checks) to
-check the file itself.
+```sh
+python -m pip install jsonschema==4.25.1
+python replay.py vectors/holder-roster.plan.json
+python replay.py --verify vectors/consolation.plan.json vectors/consolation.result.json --links vectors/holder-roster.plan.json
+```
 
-The [independent reader](independent/README.md) implements WD12 using
-the Python standard library. [Compare both readers](STRESS.md) on the
-same documents.
+In the first result, find the three addresses under `decision.entered`. Compare them with the two addresses in `allocations`. The address ending in `33` appears only in the roster.
 
-### Which account gets credit?
+The final report gives `status` as `matched`, `ancestry` as `verified` and `parents` as 1. It leaves `authority` and `settlement` unchecked. Use the [second reader](independent/README.md) to repeat the check with only the Python standard library.
+
+## Read a verification report
+
+| Question | What to look for |
+| --- | --- |
+| Did the arithmetic reproduce the publication? | `comparison` records the outcome of the comparison. Check the final `status` too. A later parent check can still fail. |
+| Did the verifier replay earlier decisions? | For a plan that uses earlier records, `ancestry` distinguishes `unchecked`, `incomplete` and `verified`. |
+| Did anyone check the source data? | Review the `sources` rows and any evidence in `reviews`. A match alone leaves balances and identity claims unconfirmed. |
+| Did the issuer deliver the award? | Check `settlement` against separate evidence such as a transfer record. |
+
+The [extra entrant](vectors/extra-entrant.plan.json) gets a spot if you accept the supplied roster. The [missing entrant](vectors/missing-loser.plan.json) loses a spot. Both plans reproduce their published results in isolation. Supply the [original sale](vectors/holder-roster.plan.json) with `--links` and both reports give `disagreement`.
+
+## Specification
+
+The six normative texts define WD13. The [review proposal](PROCESS.md)
+describes the evidence needed for a release.
+
+| For this task | Read |
+| --- | --- |
+| Encode a plan and compare its result | [Standard](STANDARD.md) |
+| Calculate scores, draw winners or allocate limited supply | [Operations](OPERATIONS.md) |
+| Attribute past entries when a wallet changes hands | [Identity over time](IDENTITY.md) |
+| Reconcile several plans against the same supply | [Shared inventory](INVENTORY.md) |
+| Use native assets or standing | [6529chain](6529CHAIN.md) |
+| Import a register and handle claims | [External identities](EXTERNAL.md) |
+
+### Consistency across plans
+
+Use this index when two plans cite the same evidence. Check every input in a plan, every reachable parent in a link check and every evidence or active plan in an inventory book. The linked sections define the exact comparison keys and error order.
+
+| Compare | Match on | Conflict |
+| --- | --- | --- |
+| [Block hash or state root](STANDARD.md#52-snapshot-and-cross-chain-selection) | Network and block number or height | `E_BINDING` |
+| [Currency scale](STANDARD.md#52-snapshot-and-cross-chain-selection) | Currency on its network, even across snapshots | `E_BINDING` |
+| [CSV rows in order](EXTERNAL.md#2-declared-sources-and-sso) | Evidence digest, table kind and snapshot chain | `E_BINDING` |
+| [Wallet attribution](IDENTITY.md#4-consistency-and-failure-order) | Destination, source network and wallet over the overlapping interval | `E_BINDING` |
+| [Earlier decision](IDENTITY.md#one-account-of-a-decision) | Original plan digest, with subject comparisons per destination | `E_RECORD` |
+
+Check the [parent link](INVENTORY.md#3-replay-and-debit) before comparing facts across plans. A missing or mismatched parent in a book gives `E_LINK`. A standalone link check uses the [verification statuses](STANDARD.md#verification-reports).
+
+## Which account gets credit?
 
 A wallet won a place. A month later, two wallets join one account.
-Who gets credit for last month’s win? WD12 keeps the original
+Who gets credit for last month’s win? Janus keeps the original
 [award](vectors/wd11-current-only.plan.json) separate from a later merger.
 Use `groups` for current balances, `historicalGroups` for ordinary
 records at the original event and `successor` to move credit afterward.
@@ -50,7 +76,7 @@ event. The new owner cannot [receive it first](vectors/wd11-early-credit.plan.js
 while the seller still holds it. The same check applies across plans
 in a book or a verified chain of earlier awards.
 
-### Which entrants count?
+## Which entrants count?
 
 Two holders win a sale. Can the next round award a place to someone who
 entered and lost? A [dated award](vectors/sale-time-only.plan.json)
@@ -65,48 +91,6 @@ of each opening commitment the listed evidence accounts for. Review any
 [simultaneous awards](books/simultaneous-shows.book.json) before accepting
 the order. The reader also compares currency scales and
 [overlapping histories](vectors/history-overlap.plan.json).
-
-## Try a consolation round
-
-Four accounts hold tokens. Three qualify for a sale. Two earn spots.
-The [sale plan](vectors/holder-roster.plan.json) records everyone who
-qualified. A [second plan](vectors/consolation.plan.json) awards one spot
-to the only qualifying account that lost, the address ending in `33`.
-
-Use Python 3.12 with assertions enabled. Run commands in `janus-2.0/`.
-Only the installation needs a package source.
-
-1. Install the schema validator in your Python environment.
-
-   ```sh
-   python -m pip install jsonschema==4.25.1
-   ```
-
-2. Verify the [published example](vectors/consolation.result.json) and its parent.
-
-   ```sh
-   python replay.py --verify vectors/consolation.plan.json vectors/consolation.result.json --links vectors/holder-roster.plan.json
-   ```
-
-3. Look for `"ok": true` and `"stage": "complete"`. The report leaves
-   `authority` and `settlement` unchecked. A nonzero exit signals a failure.
-   Check the reported stage and confirm that you supplied the original files,
-   including every parent. See the [offline checks](STRESS.md) for two
-   attempts to claim a loss without qualifying.
-
-## Specification
-
-The six normative texts define WD12. The [review proposal](PROCESS.md)
-describes the evidence needed for a release.
-
-| For this task | Read |
-| --- | --- |
-| Encode a plan and compare its result | [Standard](STANDARD.md) |
-| Calculate scores, draw winners or allocate limited supply | [Operations](OPERATIONS.md) |
-| Attribute past entries when a wallet changes hands | [Identity over time](IDENTITY.md) |
-| Reconcile several plans against the same supply | [Shared inventory](INVENTORY.md) |
-| Use native assets or standing | [6529chain](6529CHAIN.md) |
-| Import a register and handle claims | [External identities](EXTERNAL.md) |
 
 ## A festival with no wallet requirement at entry
 
@@ -182,6 +166,7 @@ The [CSV importer](external.py) takes a kind string, a chain string and raw byte
 | [Book schema](schema/book.schema.json) | [Book receipt schema](schema/book-result.schema.json) |
 | [Claim journal schema](schema/journal.schema.json) | [Claim receipt schema](schema/claim-result.schema.json) |
 | [CSV import schema](schema/import.schema.json) | [Schema source](schema_source.py) |
+| [Verification report schema](schema/verification.schema.json) | [Report requirements](STANDARD.md#verification-reports) |
 | [Plan evaluator](replay.py) | [Plan cases](vectors/index.json) |
 | [Inventory checker](inventory.py) | [Book cases](books/index.json) |
 | [Claim and import tools](external.py) | [Issuer walkthrough](ISSUER.md) |
@@ -198,6 +183,17 @@ For claims, `external.py verify-claims` accepts `--plan-hash`, `--result-hash`,
 digest. The result digest identifies the allocation, even when a later
 claim fails. See the [report schema](schema/verification.schema.json)
 and [comparison order](STANDARD.md#verification-reports).
+
+## Migrating from Working Draft 12
+
+WD13 changes the verification reports and the version string. Preserve the original WD12 package and approvals. Recompute the parent plans first, then rebuild dependent results, books and journals. The version changes the digests even when every recipient earns the same amount. Obtain approval for the new documents.
+
+- Display `ancestry` when a plan or claim report relies on earlier records. Verify the allocation separately with links before relying on the history of a claim.
+- Surface `unmergedSubjects` when a past subject still appears under another current identity. Check the issuer’s intended treatment of prior winners.
+- Read `planWarnings` on matched books. Each row identifies a plan by digest and lists its identity warnings. An empty array means no plan raised either warning.
+- Keep the computed hashes when reporting a disagreement. Report consumers can use them to identify which calculation differed.
+
+The [review record](PROCESS.md#wd13-review-decisions) explains the changes to the examples and the proof boundaries.
 
 ## Migrating from Working Draft 11
 

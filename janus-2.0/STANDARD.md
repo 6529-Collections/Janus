@@ -1,6 +1,6 @@
 # Janus 2.0
 
-Working Draft 12 proposes the wire version `2.0-wd12` for reproducible allocations (28 December 2026).
+Working Draft 13 proposes the wire version `2.0-wd13` for reproducible allocations (28 December 2026).
 
 A Janus plan answers a question a recipient can check. **Given these inputs and these rules, who earned what, in which phase?** A reader can download the plan, disconnect from the network and calculate every award. The plan can describe a handful of invitations, a collector ranking or a lottery with thousands of participants.
 
@@ -10,7 +10,7 @@ The [6529chain profile](6529CHAIN.md) brings native NFTs, coins, TDH, NIC, reput
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD12.** Two rounds can use different historical groups. Each record names its own table. Only the original decision can supply entrants. A later plan cannot date that decision after claims opened. Readers compare declarations backed by the same CSV file, and book reports name the stock behind each opening commitment.
+**New in WD13.** A match can rely on an unchecked roster. [Verification reports](#verification-reports) now say whether the verifier replayed the earlier decisions. A book identifies the plans where an old identity still appears under a current grouping.
 
 ## 1. A holder allowlist in one file
 
@@ -18,7 +18,7 @@ Janus ends at the entitlement. An allocation of one mint spot means one use of a
 
 ```json
 {
-  "janus": "2.0-wd12",
+  "janus": "2.0-wd13",
   "id": "holder-sale",
   "chain": "1",
   "unit": {"kind": "spot", "id": "paid-mint"},
@@ -71,9 +71,9 @@ The optional **external profile** adds declared snapshots, external domains, rig
 
 ### Profile selection and version policy
 
-WD12 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules. For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
+WD13 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules. For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-Only WD12 documents can appear inside a WD12 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN. Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD12 parent. An imported roster requires its own evidenced WD12 decision before it can support loss credit.
+Only WD13 documents can appear inside a WD13 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN. Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD13 parent. An imported roster requires its own evidenced WD13 decision before it can support loss credit.
 
 
 Core includes ordinary EVM wallet tables and calendars. A native destination, native state input, native calendar network or native stock requires the 6529chain profile. An EVM asset award or EVM asset stock requires asset output. The shared inventory profile governs books and their receipts. An external destination or stock, a right, any declared snapshot, CSV import or deferred claim requires the external profile. This includes checking the address syntax of **all** declared snapshot domains and claim targets. A native claim target or a native domain on a declared register alone does not require native state support. Apply these rules to every plan supplied for replay, including parents. Reading the shape of an embedded result alone does not require replaying its parent.
@@ -105,7 +105,7 @@ All other parsed values have a digest even if validation later fails. Compute it
 
 | Field | Meaning |
 |---|---|
-| `janus` | Exact string `"2.0-wd12"` |
+| `janus` | Exact string `"2.0-wd13"` |
 | `id` | ID chosen by the author. Use the digest to distinguish revisions. |
 | `chain` | Output Chain, also the default domain for rows without a snapshot |
 | `unit` | One output unit object for the entire plan |
@@ -307,7 +307,7 @@ Only actual awards consume the plan budget. Empty capacity is neither reserved n
 
 ```json
 {
-  "janus": "2.0-wd12",
+  "janus": "2.0-wd13",
   "id": "pool",
   "chain": "1",
   "unit": {
@@ -339,7 +339,7 @@ A success object has five mandatory fields. The final three fields are condition
 
 | Field | Value |
 |---|---|
-| `janus` | `"2.0-wd12"` |
+| `janus` | `"2.0-wd13"` |
 | `chain` | The plan’s destination chain |
 | `planHash` | Digest of the entire plan |
 | `allocations` | Array of `{phase,recipient,amount}` sorted by phase ID then recipient Address, both ascending. One row per pair, positive Uint sum. |
@@ -355,7 +355,7 @@ A rejected plan returns only `{"error":"CODE"}` using the first applicable code.
 | Code | Condition |
 |---|---|
 | `E_JSON` | Transport or JSON parsing failure under [section 3](#3-encoding-and-identifiers), including duplicate member names |
-| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd12"` |
+| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd13"` |
 | `E_SCHEMA` | Any remaining shape, variant, syntax or scalar constraint failure, including missing version, forbidden mapping, invalid quantity or reversed filter bounds |
 | `E_ID` | Repeated input or step ID across the shared namespace |
 | `E_REF` | Unknown, forward or mistyped reference, no award operation, split on an incompatible unit or access to a required undeclared budget or ceiling |
@@ -420,6 +420,18 @@ In link mode use the supplied files as a pool indexed by computed digest. Index 
 
 After traversal include sorted `parentHashes` excluding root, their count `parents`, and `unused` equal to supplied path count minus distinct reached parents. Use nonnegative JSON integers for these two report counters, including zero. For example, two copies of one reached parent give `"parents":1` and `"unused":1`. Check graph snapshot bindings before decision consistency and chronology. A conflict gives inconsistent with `error` E_BINDING or E_RECORD respectively. Preserve the root comparison. On successfully linked graphs include `entry`. Use `none` for zero edges, `uncommitted` if no edge carries an embedded decision with `entered`, `committed` if every edge does, otherwise `partial`. This describes roster replay only. Verify the original evidence separately.
 
+### Ancestry status
+
+After successful execution of a root plan with at least one `record` input, a plan or claim verifier `MUST` include `ancestry` even if a later operation fails. Count unused records too. Omit this field for books, before successful root execution and for roots without records.
+
+| Value | Meaning |
+| --- | --- |
+| `unchecked` | The verifier did not start traversal. This includes every claim verification with such a root. |
+| `incomplete` | Traversal started but did not establish the entire graph. This includes a missing parent, a disagreement, a limit during traversal or a graph conflict. |
+| `verified` | Every parent replay and all graph consistency checks succeeded. |
+
+A verifier checks claims against the supplied allocation. To check the earlier decisions, verify that plan separately with links and compare its computed plan and result digests with the claim report. No ancestry value establishes the provenance or completeness of an input.
+
 ### Review scope
 
 Every verification response, including failure, `MUST` include `sources` (array), `authority` and `settlement`. Book verification also requires `supplyEvidence` and `concurrentAcceptance`. Claim verification also requires `authorization`, `fulfillment` and `concurrentAcceptance`. Use these exact top-level names. Each status uses the source review vocabulary above. Offline readers without separate evidence return `unchecked` for each. A syntax or execution rejection makes no positive review claim.
@@ -430,20 +442,21 @@ For each source with status `partial`, `matched within scope` or `contradicted`,
 
 Every matched book report `MUST` include `entry` using the link rule over all records in evidence and active plans. Every completed link traversal, including one with a graph conflict, `MUST` include `sharedPositions` as defined below over root and reached parents.
 
-A reader `MAY` retain the computed book details when publication comparison fails. Every matched book report `MUST` include three arrays. They belong only to the report.
+A reader `MAY` retain the computed book details when publication comparison fails. Every matched book report `MUST` include four arrays. They belong only to the report.
 
+- `planWarnings` covers evidence and active plans. Include one row for each plan with at least one of the identity warnings below, in ascending `planHash` order. Each row contains exactly `planHash` and the nonempty warning fields for that plan. Evaluate each plan using its own groups and successor policy.
 - `unlistedEvidence` lists each positive evidence award with no inventory key in evidence order. Each row contains `planHash` and `awarded` (total as Uint).
 - `openingEvidence` contains one row per inventory item in **inventory input order**. Copy `chain` and the entire `unit` object from that item. Give `committed`, `attributed` (sum of opening charges from evidence for this key) and `unattributed` (committed minus attributed), all Uint strings. Attribution records arithmetic only. Verify the underlying reservations separately.
 - `sharedPositions` lists explicit decision positions shared by two or more distinct plans among evidence and active plans. Each row contains `at`, `index` and `planHashes` in ascending digest order. Sort rows by numeric second then index. Omit inferred positions. A tie prompts review and does not invalidate independent decisions. Apply strict dependency order as usual.
 
 Use empty arrays when no rows qualify.
 
-Plan readers `MAY` include two additional review warnings on successful root execution. Omit each when it does not apply.
+After successful root execution, a plan verifier `MUST` report each applicable identity warning, including on a links-only request. Omit empty fields. A book verifier uses the same rules in each `planWarnings` row.
 
-- `unmergedSubjects` lists distinct record subjects that remain source keys of the current groups table after attribution and successor lookup. Compare the final credited subjects of every record, including committed losers. Use ascending address order.
-- `winnersOnly` is true when the root commits a nonempty roster equal to its distinct winners. A reviewer can check whether every entrant won.
+- `successorSources` lists successor source keys that remain among the current candidates. Apply the [candidate rules](IDENTITY.md#later-consolidation).
+- `unmergedSubjects` lists record subjects that remain source keys of the current groups table after historical attribution and successor lookup. Include committed entrants who lost. Inspect every record.
 
-Neither warning changes execution.
+Each list contains distinct addresses in ascending order. A plan verifier `MAY` also include `winnersOnly` equal to true when the root commits a nonempty roster equal to its distinct winners. Omit it otherwise. Warnings leave the result unchanged.
 
 A capability refusal or local limit gives no execution verdict. Where the input is well formed, check recognized profiles before running the affected plan. A malformed document outside the supported profiles need not receive a validation code from a partial reader.
 

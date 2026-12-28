@@ -1,6 +1,6 @@
 # Shared inventory
 
-Two valid distributions can spend the same inventory. The normative inventory profile in Janus 2.0 Working Draft 12 checks all the plans against one declared supply. It calculates entitlements. It never locks funds or moves an asset.
+Two valid distributions can spend the same inventory. The normative inventory profile in Janus 2.0 Working Draft 13 checks all the plans against one declared supply. It calculates entitlements. It never locks funds or moves an asset.
 
 ## 1. One inventory book per supply
 
@@ -8,7 +8,7 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd12"` |
+| `janus` | `"2.0-wd13"` |
 | `id` | Stable ID of this book |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |

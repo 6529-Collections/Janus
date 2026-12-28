@@ -1,29 +1,3 @@
 {
-  "janus": "2.0-wd12",
-  "bookHash": "b93ad6c0cd53b67202b89125828f40f877f98077165368f2adee7a96a8aeba5d",
-  "entries": [
-    {
-      "planHash": "f5014145ad6e2cefb56aadacccad68fb07c7f22b28ab42b752629d4996f302f3",
-      "resultHash": "9bbd77e3a99c795c207cd943c3fea04bc28fa0da13cc905b0bb1ebbf72e3bab3",
-      "awarded": "1"
-    },
-    {
-      "planHash": "deadf164a93ad6aa87ef59ced93d1ba84aabaab4480fd7dccfcbda437ceb89eb",
-      "resultHash": "276c25a5be87572cca59cce8543bb1f95b003312fb5d1dac9293e33c81e39f33",
-      "awarded": "1"
-    }
-  ],
-  "balances": [
-    {
-      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "unit": {
-        "kind": "spot",
-        "id": "invite"
-      },
-      "capacity": "2",
-      "committed": "0",
-      "awarded": "2",
-      "remaining": "0"
-    }
-  ]
+  "error": "E_LINK"
 }

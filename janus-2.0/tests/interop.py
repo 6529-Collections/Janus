@@ -1,4 +1,4 @@
-"""Compare a separate JSONL reader against WD12 documents and required report fields."""
+"""Compare a separate JSONL reader against WD13 documents and required report fields."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -61,28 +61,50 @@ def canonical(x):
 def difference(mode, expected, got):
     if not mode.startswith("verify"):
         return None if canonical(expected) == canonical(got) else "document"
-    if not replay.valid_source_reviews(got):
+    if not replay.valid_source_reviews(expected) or not replay.valid_source_reviews(got):
         return "report schema"
-    # Compare standard fields. Readers may supply different local diagnostics.
+    # Compare both the presence and the value of each standard field. Local
+    # diagnostics are outside the protocol, and winnersOnly is optional.
     fields = {"ok", "status", "authority", "settlement", "supplyEvidence",
               "authorization", "fulfillment", "concurrentAcceptance", "error",
               "planHash", "resultHash", "bookHash", "receiptHash", "journalHash",
               "suppliedHash", "comparison", "entry", "parentHashes", "parents",
-              "unused", "successorSources", "sharedPositions"}
-    if expected["ok"] or "parentHashes" in expected or (
-            "comparison" in expected and expected["status"] != "rejected"):
-        fields.add("sources")
-    elif got["sources"] and expected["sources"]:
-        fields.add("sources")
-    if mode == "verify-book":
+              "unused", "successorSources", "unmergedSubjects", "ancestry",
+              "sharedPositions", "openingEvidence", "unlistedEvidence", "planWarnings"}
+    # Before comparison or traversal readers may leave the source rows empty.
+    def needs_rows(report):
+        return (report["ok"] or "parentHashes" in report or report.get("ancestry") == "incomplete"
+                or ("comparison" in report and report["status"] != "rejected"))
+
+    if needs_rows(expected) or needs_rows(got) or (got["sources"] and expected["sources"]):
+        fields.update(("sources", "reviews"))
+    if mode == "verify-book" and not expected["ok"] and not got["ok"]:
         # Section 8 allows a reader to omit book details on a failed comparison.
-        details = {"openingEvidence", "unlistedEvidence", "sharedPositions", "entry"}
-        fields -= details
-        fields.update(details if expected["ok"] else details.intersection(got))
+        details = {"openingEvidence", "unlistedEvidence", "sharedPositions", "entry", "planWarnings"}
+        fields -= details - details.intersection(expected, got)
     for key in sorted(fields):
-        if key in expected and canonical(expected[key]) != canonical(got.get(key)):
+        if (key in expected) != (key in got):
+            return key
+        if key in expected and canonical(expected[key]) != canonical(got[key]):
             return key
     return None
+
+
+def check_comparator():
+    plan = ROOT / "vectors" / "holder-roster.plan.json"
+    result = plan.with_name("holder-roster.result.json")
+    clean = reference(["verify", str(plan), str(result)])
+    assert clean["ok"] and "ancestry" not in clean
+    for key in ("successorSources", "unmergedSubjects"):
+        changed = dict(clean, **{key: ["0x" + "1" * 40]})
+        assert difference("verify", clean, changed) == key
+        assert difference("verify", changed, clean) == key
+    assert difference("verify", clean, dict(clean, winnersOnly=True)) is None
+    partial = dict(clean, status="unavailable", ok=False, ancestry="incomplete")
+    del partial["comparison"]
+    missing = dict(partial, sources=[])
+    assert difference("verify", partial, missing) == "sources"
+    assert difference("verify", missing, partial) == "sources"
 
 
 def requests(directory):
@@ -121,6 +143,7 @@ def requests(directory):
 
 
 def compare(reader, cases):
+    check_comparator()
     results = batch(reader, [cmd for _, cmd, _ in cases])
     counts = Counter()
     mismatches = []

@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd12",
+  "janus": "2.0-wd13",
   "id": "invite",
   "chain": "1",
   "unit": {
@@ -15,9 +15,9 @@
       "method": "Synthetic entrants. Any positive award is a win.",
       "at": "10",
       "result": {
-        "janus": "2.0-wd12",
+        "janus": "2.0-wd13",
         "chain": "1",
-        "planHash": "11c3915439b50fea7f54010c2660cacabbfd91403276f24c5c885424edeb5880",
+        "planHash": "ffe9a8e181ded1d6365bf092e21a91f58d8ac33593abfb66930d094197d9a099",
         "allocations": [
           {
             "phase": "draw",
@@ -48,7 +48,7 @@
           }
         ]
       },
-      "resultHash": "7dc780e8abfe9d70977f2ca0d1ef1fc797732007c0dcc5137419f287a8c021d6"
+      "resultHash": "f814599d9f0e672ebb8e6685fb6c163b57aedd822ffb72642ab8dff09dac0cf3"
     }
   ],
   "steps": [

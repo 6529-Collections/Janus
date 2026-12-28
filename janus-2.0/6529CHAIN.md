@@ -1,6 +1,6 @@
 # 6529chain
 
-The normative 6529chain profile in Janus 2.0 Working Draft 12 lets a project use 6529chain holdings and standing in the same calculation. A project can award mint rights, units of a native coin or copies of a native NFT. An Ethereum mint can also use 6529chain inputs. No Janus plan authorizes a transfer.
+The normative 6529chain profile in Janus 2.0 Working Draft 13 lets a project use 6529chain holdings and standing in the same calculation. A project can award mint rights, units of a native coin or copies of a native NFT. An Ethereum mint can also use 6529chain inputs. No Janus plan authorizes a transfer.
 
 ## 1. Identity and state
 

@@ -146,7 +146,12 @@ class Book:
             amount = self.attributed[key(row)]
             opening.append({"chain": row["chain"], "unit": row["unit"], "committed": row["committed"],
                             "attributed": str(amount), "unattributed": str(int(row["committed"]) - amount)})
-        return {"entry": entry_status(self.contexts), "openingEvidence": opening,
+        warnings = []
+        for ctx in sorted(self.contexts, key=lambda c: c.hash):
+            row = ctx.identity_warnings()
+            if row:
+                warnings.append(dict(planHash=ctx.hash, **row))
+        return {"entry": entry_status(self.contexts), "openingEvidence": opening, "planWarnings": warnings,
                 "unlistedEvidence": self.unlisted, "sharedPositions": shared(self.contexts)}
 
     def extend(self, old):

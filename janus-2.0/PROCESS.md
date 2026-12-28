@@ -4,7 +4,7 @@ Janus 2.0 is a working draft. The criteria below are proposals. Maintainers have
 
 ## Status and scope
 
-The wire value `2.0-wd12` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd13` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -42,6 +42,18 @@ The registry consists of the field names, operations and profile errors in the [
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
 
+## WD13 review decisions
+
+A child can incorrectly award a spot to an [extra entrant](vectors/extra-entrant.plan.json) and still reproduce the published result. Link verification detects that the original roster excludes that entrant. The report now distinguishes the two checks. Publishers can review old subjects that still appear under current groups, including in individual plans inside a book.
+
+The [catalogue](tests/catalogue.py) checks distinct input digests for 347 plans and 90 books. The corrected examples cover reversed rosters, omitted entrants and conflicting copies. Independent events with the same rules and population now use distinct IDs in the sale and attribution examples.
+
+We adapted both WD12 readers for WD13. The [comparison](tests/interop.py) found no differences in required behavior across 1,329 requests. It checks for unexpected fields as well as missing ones, with explicit exceptions for optional details. This run reused the second implementation. A fresh implementation from the WD13 texts would supply additional evidence.
+
+The [proofs](formal/PROPERTIES.md) now cover successful settlement under stated conditions and count accepted samples by weight. The lifecycle model includes a closing time and a way to reopen intake without approving a correction. Calendar projection still uses the Python adapter.
+
+**Open question.** A record can contribute numeric weights. The result identifies its plan by digest. Reviewers need that plan to recover the unit. Before adding a unit to every result, decide how a child would declare which units it accepts and how to handle intentional conversions. WD13 keeps the existing allocation format.
+
 ## WD12 review decisions
 
 The same wallet can represent different groups in [two rounds](books/two-historical-groups.book.json).
@@ -69,10 +81,10 @@ comparisons omitted optional details. Three rejected claims listed source
 rows that the reference report omitted. The reference reader now includes
 the source rows once the underlying claim plan succeeds.
 
-The [comparison suite](tests/interop.py) checks 1,323 requests, including
-examples from both implementations. It checks required report fields
-and compares optional book details when both readers supply them. The
-[formal run](formal/README.md) separately checks the 1,467 plan results
+The WD12 [comparison suite](tests/interop.py) checked 1,323 requests, including
+examples from both implementations. It checked required report fields
+and compared optional book details when both readers supply them. The
+[formal run](formal/README.md) separately checked the 1,467 plan results
 against the second reader. The suites overlap.
 
 ## WD11 review decisions
@@ -152,7 +164,7 @@ The [regression checks](tests/revision.py) exercise both distinctions.
 
 ## WD7 review decisions
 
-The review of WD6 reproduced a consolation award for someone absent from the original sale. A decision now names the sequence that counts as entry. The [eligible roster](vectors/holder-roster.plan.json) qualifies one losing applicant for the [consolation award](vectors/consolation.plan.json). Adding an [ineligible holder](vectors/unearned-loss.plan.json) or an [absent account](vectors/absent-player.plan.json) fails.
+The review of WD6 reproduced a consolation award for someone absent from the original sale. A decision now names the sequence that counts as entry. The [eligible roster](vectors/holder-roster.plan.json) qualifies one losing applicant for the [consolation award](vectors/consolation.plan.json). The [missing roster](vectors/unearned-loss.plan.json) and [omitted winner](vectors/absent-player.plan.json) both fail with `E_RECORD`.
 
 WD7 added a successor lookup for later consolidation, indices without calendars, explicit history networks, snapshot consistency across evidence, cutoff checks and verification reports for published errors. Evidence can depend on an earlier active debit when all active descendants follow that debit. Opening commitments and prior book prefixes remain fixed. The core retains history to keep a single interpretation of past awards.
 

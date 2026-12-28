@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD12. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD13. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -122,10 +122,16 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
     for x in book["inventory"]:
         check_unit_family(x["chain"], x["unit"], seen)
     known = {}
+    warnings = []
     for p in documents:
-        r = evaluate(json.dumps(p, ensure_ascii=False).encode("utf8"))
+        raw = json.dumps(p, ensure_ascii=False).encode("utf8")
+        details = {}
+        r = evaluate(raw) if report is None else evaluate(raw, diagnostics=details)
         need("error" not in r, "PLAN")
         k = r["planHash"]
+        row = {name: details[name] for name in ("successorSources", "unmergedSubjects") if name in details}
+        if row:
+            warnings.append(dict(planHash=k, **row))
         hashes.append(k)
         known[k] = r
     unique(hashes)
@@ -184,6 +190,7 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
         totals[key] += amount
         entries.append({"planHash": k, "resultHash": digest(r), "awarded": str(amount)})
     if report is not None:
+        report["planWarnings"] = sorted(warnings, key=lambda row: row["planHash"])
         report["sources"] = source_rows(documents)
         report["openingEvidence"] = [
             dict(chain=s["chain"], unit=s["unit"], committed=s["committed"], attributed=str(imported[key]),

@@ -817,7 +817,7 @@
       "STANDARD 6",
       "STANDARD 7"
     ],
-    "expected": "OK"
+    "expected": "E_LINK"
   },
   "binding-before-decision": {
     "profiles": [

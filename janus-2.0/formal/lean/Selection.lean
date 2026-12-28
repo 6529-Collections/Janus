@@ -78,6 +78,45 @@ theorem draw_valid {samples n xs winners} (ok : draw samples n xs = some winners
             · obtain ⟨r,hr,eq⟩ := List.mem_map.mp (sub h)
               exact List.mem_map.mpr ⟨r,(List.mem_filter.mp hr).1,eq⟩
 
+-- A full interval of residues gives each address its total weight.
+theorem pick_weight (xs : List Row) (a : Addr) :
+    (List.range (total xs)).countP (fun i => pick xs i == some a) = balance a xs := by
+  induction xs with
+  | nil => simp [total,balance]
+  | cons r rs ih =>
+    rw [total,List.range_add,List.countP_append,List.countP_map,balance]
+    congr 1
+    · by_cases eq : r.1 = a
+      · rw [if_pos eq]
+        refine Eq.trans ?_ (List.length_range (n := r.2))
+        apply List.countP_eq_length.mpr
+        intro i hi
+        simp [pick,List.mem_range.mp hi,eq]
+      · rw [if_neg eq,List.countP_eq_zero]
+        intro i hi
+        simp [pick,List.mem_range.mp hi,eq]
+    · simpa [Function.comp_def,pick,Nat.not_lt_of_ge (Nat.le_add_right _ _)] using ih
+
+-- Count accepted values for one selection, independently of the sample source.
+theorem pick_blocks (xs : List Row) (a : Addr) (blocks : Nat) :
+    (List.range (blocks * total xs)).countP
+        (fun i => pick xs (i % total xs) == some a) = blocks * balance a xs := by
+  induction blocks with
+  | zero => simp
+  | succ n ih =>
+    rw [Nat.succ_mul,Nat.succ_mul,List.range_add,List.countP_append,ih,List.countP_map]
+    congr 1
+    rw [← pick_weight,List.countP_eq_length_filter,List.countP_eq_length_filter]
+    apply congrArg List.length
+    apply List.filter_congr
+    intro i hi
+    simp [Nat.mod_eq_of_lt (List.mem_range.mp hi)]
+
+theorem draw_weight (xs : List Row) (a : Addr) :
+    (List.range ((2^256 / total xs) * total xs)).countP
+        (fun i => pick xs (i % total xs) == some a) = (2^256 / total xs) * balance a xs :=
+  pick_blocks _ _ _
+
 structure Table where
   key : String
   members : Names

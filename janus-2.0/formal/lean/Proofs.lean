@@ -4,6 +4,8 @@ import Engine
 #print axioms Janus.listed_split
 #print axioms Janus.round_order
 #print axioms Janus.paid_exact
+#print axioms Janus.rounds_settle
+#print axioms Janus.capped_split_settles
 #print axioms Janus.table_unique
 #print axioms Janus.ranked_sorted
 #print axioms Janus.filter_exact
@@ -36,3 +38,4 @@ import Engine
 #print axioms Janus.maximum
 #print axioms Janus.certified
 #print axioms Janus.draw_valid
+#print axioms Janus.draw_weight

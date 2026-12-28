@@ -1,4 +1,4 @@
-"""Check WD12 verification order, pin roles, attribution and overlapping observations."""
+"""Check WD13 verification order, pin roles, attribution and overlapping observations."""
 
 import json
 import sys
@@ -86,13 +86,14 @@ def run(directory, exchange=None):
     zero = "0" * 64
     first, second, third = [read("badge-" + day) for day in ("first", "second", "third")]
     win = result("badge-third")
-    check("mixed", "verify", dict(status="matched", entry="partial", parents=2, unused=2),
+    check("mixed", "verify", dict(status="matched", ancestry="verified", entry="partial", parents=2, unused=2),
           third, win, "--links", second, first, first, None)
     check("no-rosters", "verify", dict(entry="uncommitted", status="matched"),
           read("one-winner"), result("one-winner"), "--links", read("prior-1"))
-    check("no-links", "verify", dict(entry="none", status="matched"),
-          first, result("badge-first"), "--links")
-    check("missing", "verify", dict(status="unavailable", sources=replay.source_rows([third])),
+    simple = check("no-links", "verify", dict(entry="none", status="matched"),
+                   first, result("badge-first"), "--links")
+    assert "ancestry" not in simple
+    check("missing", "verify", dict(status="unavailable", ancestry="incomplete", sources=replay.source_rows([third])),
           third, win, "--links", second)
     changed = deepcopy(third)
     record = changed["inputs"][0]
@@ -100,8 +101,9 @@ def run(directory, exchange=None):
     record["resultHash"] = replay.digest(record["result"])
     different = replay.evaluate(json.dumps(changed).encode())
     assert "error" not in different
+    check("standalone", "verify", dict(status="matched", ancestry="unchecked"), changed, different)
     check("wrong-before-missing", "verify",
-          dict(status="disagreement", comparison="matched", sources=replay.source_rows([changed])),
+          dict(status="disagreement", comparison="matched", ancestry="incomplete", sources=replay.source_rows([changed])),
           changed, different, "--links", second)
     for at in ("189", "190"):
         child = book("asserted-position-" + at)["plans"][0]
@@ -122,22 +124,36 @@ def run(directory, exchange=None):
         check(f"invalid-pin-{i}", "verify", dict(status="integrity"), first, raw,
               "--result-hash", replay.sha256(raw).hexdigest())
     check("absent-and-bad", "verify", dict(status="unavailable"), None, b"{")
-    check("wrong-result", "verify",
-          dict(status="disagreement", resultHash=replay.digest(win), suppliedHash=replay.digest({})),
-          third, {})
+    mismatch = check("wrong-result", "verify",
+                     dict(status="disagreement", ancestry="unchecked",
+                          resultHash=replay.digest(win), suppliedHash=replay.digest({})),
+                     third, {}, "--links", first, second)
     check("pin-primary", "verify", dict(status="integrity"), b"{", None, "--plan-hash", zero)
     check("malformed", "verify", dict(status="rejected", comparison="matched", error="E_JSON"),
           b"{", {"error": "E_JSON"})
     check("book-primary", "verify-book", dict(status="integrity"),
           book("later-debit"), None, "--book-hash", zero)
-    check("book-wrong", "verify-book", dict(status="disagreement", suppliedHash=replay.digest({})),
-          book("merge-awards"), {})
+    book_mismatch = check("book-wrong", "verify-book", dict(status="disagreement", suppliedHash=replay.digest({})),
+                          book("merge-awards"), {})
     check("rejected-book", "verify-book", dict(status="rejected", comparison="matched"),
           book("later-debit"), {"error": "E_COMMITTED"})
     check("missing-csv", "check-csv", dict(error="E_REF"), read("external-no-route"), "absent", None)
     check("missing-policy", "verify-claims", dict(status="rejected", error="E_REF"),
           read("external-no-route"), None, {"error": "E_REF"})
-    check("missing-journal", "verify-claims", dict(status="unavailable"), second, None, {})
+    check("missing-journal", "verify-claims", dict(status="unavailable", ancestry="unchecked"), second, None, {})
+    empty_log = dict(janus=replay.VERSION, planHash=replay.digest(second),
+                     resultHash=replay.digest(result("badge-second")), claims=[])
+    empty_receipt = external.claims(json.dumps(second).encode(), json.dumps(empty_log).encode())
+    check("claim-history", "verify-claims", dict(status="matched", ancestry="unchecked"),
+          second, empty_log, empty_receipt)
+    claim_mismatch = check("claim-history-wrong", "verify-claims",
+                           dict(status="disagreement", ancestry="unchecked"), second, empty_log, {})
+    assert not schema.is_valid(replay.review_scope(ok=False, status="disagreement"))
+    for response, hashes in [(mismatch, ("planHash", "resultHash")),
+                             (book_mismatch, ("bookHash", "receiptHash")),
+                             (claim_mismatch, ("planHash", "resultHash", "journalHash", "receiptHash"))]:
+        for key in hashes:
+            assert not schema.is_valid({k: v for k, v in response.items() if k != key})
     journal = read("festival-1", "external", "journal")
     p = read("festival")
     receipt = read("festival-1", "external", "receipt")
@@ -285,8 +301,22 @@ def run(directory, exchange=None):
         response = check("scope-" + label, "verify-book", dict(openingEvidence=totals, sharedPositions=[]),
                          b, read(label, "books", "receipt"))
         assert response["sources"] == replay.source_rows(b["evidence"] + b["plans"])
-        for key in ("sources", "supplyEvidence", "concurrentAcceptance", "sharedPositions", "openingEvidence"):
+        assert response["planWarnings"] == []
+        for key in ("sources", "supplyEvidence", "concurrentAcceptance", "sharedPositions", "openingEvidence", "planWarnings"):
             assert not schema.is_valid({k: v for k, v in response.items() if k != key})
+    merged = book("merge-awards")
+    x, y = merged["plans"]
+    mapping = y["inputs"][-1]
+    source = mapping["rows"][0]["address"]
+    x["inputs"].append(deepcopy(mapping))
+    x["successor"] = y.pop("successor")
+    rows = [dict(planHash=replay.digest(x), successorSources=[source]),
+            dict(planHash=replay.digest(y), unmergedSubjects=[source])]
+    warnings = check("book-warnings", "verify-book",
+                     dict(status="matched", planWarnings=sorted(rows, key=lambda r: r["planHash"])),
+                     merged, inventory.check(json.dumps(merged).encode()))
+    for row in (dict(planHash=zero), dict(planHash=zero, successorSources=[])):
+        assert not schema.is_valid(dict(warnings, planWarnings=[row]))
     shows = book("simultaneous-shows")
     tied = [dict(at="100", index="3", planHashes=sorted(map(replay.digest, shows["plans"])))]
     check("tie-report", "verify-book", dict(sharedPositions=tied), shows,
@@ -402,7 +432,7 @@ def run(directory, exchange=None):
     assert not schema.is_valid(dict(counts, parents="1", unused="1"))
 
     for name, status in [("badge-third", "matched"), ("badge-after-opening", "inconsistent")]:
-        expected = dict(status=status)
+        expected = dict(status=status, ancestry="verified" if status == "matched" else "incomplete")
         if status == "inconsistent":
             expected.update(error="E_RECORD")
         check(name + "-links", "verify", expected, read(name), result(name), "--links",
@@ -500,4 +530,4 @@ def check_commands():
 if __name__ == "__main__":
     print(check_commands(), "invalid commands rejected")
     with TemporaryDirectory() as temp:
-        print(run(Path(temp)), "WD12 checks passed")
+        print(run(Path(temp)), "WD13 checks passed")

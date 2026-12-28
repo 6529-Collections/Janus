@@ -714,7 +714,6 @@
     ],
     "clauses": [
       "STANDARD 3",
-      "STANDARD 4",
       "STANDARD 7"
     ],
     "expected": "E_JSON"
@@ -3296,11 +3295,9 @@
   },
   "entrants-reordered": {
     "profiles": [
-      "6529chain",
       "core"
     ],
     "clauses": [
-      "6529CHAIN",
       "IDENTITY",
       "OPERATIONS 3.2",
       "OPERATIONS 4.3",
@@ -3310,15 +3307,13 @@
       "STANDARD 6",
       "STANDARD 7"
     ],
-    "expected": "OK"
+    "expected": "E_RECORD"
   },
   "missing-loser": {
     "profiles": [
-      "6529chain",
       "core"
     ],
     "clauses": [
-      "6529CHAIN",
       "IDENTITY",
       "OPERATIONS 3.2",
       "OPERATIONS 4.3",
@@ -5712,5 +5707,21 @@
       "STANDARD 7"
     ],
     "expected": "E_RECORD"
+  },
+  "extra-entrant": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
   }
 }

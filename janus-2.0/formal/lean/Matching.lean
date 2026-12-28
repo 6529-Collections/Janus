@@ -65,7 +65,7 @@ theorem maximum {edges m : List Edge} {cover} (hc : Covers edges cover)
   simpa [tight] using bound
 
 -- The queue stores the reverse alternating path. Discovery order implements
--- the WD11 tie rule and every seat is enqueued at most once.
+-- the specified tie rule and every seat is enqueued at most once.
 def augment (ss : Seats) (m : List Edge) (root : Nat) : Option (List Edge) := Id.run do
   let mut queue : Array (Nat × List Edge) := #[(root, [])]
   let mut seen := [root]

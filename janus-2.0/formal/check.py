@@ -1,4 +1,4 @@
-"""Compile the model in isolation, audit dependencies and compare WD12 fixtures."""
+"""Compile the model in isolation, audit dependencies and compare WD13 fixtures."""
 import argparse
 import json
 import os
@@ -107,7 +107,7 @@ def fixtures(d, reader):
     for f in sorted((ROOT / "vectors").glob("*.plan.json")):
         plans[f.name] = f.read_bytes()
         expected[f.name] = json.loads(f.with_name(f.name.replace(".plan.", ".result.")).read_bytes())
-    equal("plan count", len(plans), 346)
+    equal("plan count", len(plans), 347)
     actual = run(d, plans)
     for key, raw in plans.items():
         equal(key, actual[key], expected[key])

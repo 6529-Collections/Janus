@@ -1,4 +1,4 @@
-"""Janus WD12 declared source, CSV and deferred routing tools. Offline only."""
+"""Janus WD13 declared source, CSV and deferred routing tools. Offline only."""
 
 import csv
 import io
@@ -164,7 +164,10 @@ def _verified(raw, data, supplied, plan_hash, result_hash, journal_hash, receipt
     def note(result):
         actual = digest(result)
         fields.update(planHash=result["planHash"], resultHash=actual)
-        fields["sources"] = source_rows([parse(body)])
+        plan = parse(body)
+        if any(x["kind"] == "record" for x in plan["inputs"]):
+            fields["ancestry"] = "unchecked"
+        fields["sources"] = source_rows([plan])
         if result_hash is not None and actual != result_hash:
             raise Integrity
 

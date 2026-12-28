@@ -7,6 +7,29 @@ if not __debug__:
     raise SystemExit("Enable assertions")
 
 D = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(D))
+import replay
+
+
+def check_rosters():
+    """A replayable claim about entrants may contradict its parent."""
+    folder = D / "vectors"
+    parent = folder / "holder-roster.plan.json"
+    for name, recipients in (("consolation", ["3"]), ("extra-entrant", ["3", "4"]),
+                             ("missing-loser", [])):
+        plan = folder / f"{name}.plan.json"
+        publication = folder / f"{name}.result.json"
+        awards = json.loads(publication.read_bytes())["allocations"]
+        assert awards == [dict(phase="next", recipient="0x" + c * 40, amount="1") for c in recipients]
+        assert replay.report_plan(plan, publication)["ok"], name
+        linked = replay.report_plan(plan, publication, parents=[parent])
+        assert linked["comparison"] == "matched", name
+        assert linked["status"] == ("matched" if name == "consolation" else "disagreement"), name
+    reversed_plan = json.loads((folder / "entrants-reordered.plan.json").read_bytes())
+    record = reversed_plan["inputs"][0]
+    entered = record["result"]["decision"]["entered"]
+    assert entered != sorted(entered) and record["resultHash"] == replay.digest(record["result"])
+    assert replay.evaluate(json.dumps(reversed_plan).encode()) == {"error": "E_RECORD"}
 
 
 def tags(document, book):
@@ -83,6 +106,7 @@ def tags(document, book):
 
 
 def catalogue():
+    check_rosters()
     register = {"chain": "1", "inputs": [{"kind": "scores", "snapshot": {
         "kind": "register", "chain": "6529:" + "1" * 64}}]}
     assert tags(register, False)[0] == ["core", "external"]
@@ -90,12 +114,17 @@ def catalogue():
     for directory, kind in (("vectors", "plan"), ("books", "book")):
         folder = D / directory
         rows = {}
+        seen = {}
         for name, outcome, *counts in json.loads((folder / "index.json").read_bytes()):
             path = folder / f"{name}.{kind}.json"
+            raw = path.read_bytes()
             try:
-                doc = json.loads(path.read_bytes())
-            except ValueError:
+                doc = replay.parse(raw)
+            except replay.Reject:
                 doc = None
+            key = replay.document_hash(doc) or raw
+            assert key not in seen, f"Duplicate {kind} inputs: {seen[key]} and {name}"
+            seen[key] = name
             if kind == "plan":
                 result = json.loads((folder / f"{name}.result.json").read_bytes())
                 assert outcome == result.get("error", "OK"), name

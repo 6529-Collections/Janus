@@ -1,4 +1,4 @@
-"""Additional WD12 checks. Run python tests/stress.py from any directory (no network)."""
+"""Additional WD13 checks. Run python tests/stress.py from any directory (no network)."""
 
 import json
 import random
@@ -44,7 +44,6 @@ def amounts(result):
 
 
 def check_assignment(members, seats):
-    {v for values in members for v in values}
     groups = {str(j): row for j, row in enumerate(members)}
     step = {"groups": [{"input": k, "seats": str(seats[int(k)])} for k in groups]}
     rows = match(step, groups)

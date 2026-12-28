@@ -1,4 +1,4 @@
-"""Pure offline allocation engine for Janus 2.0 WD12."""
+"""Pure offline allocation engine for Janus 2.0 WD13."""
 from collections import Counter, defaultdict, deque
 from hashlib import sha256
 from math import isqrt, prod
@@ -173,6 +173,16 @@ class Allocation(Context):
             self.evaluate(s)
         self.result = self.finish()
         self.result_hash = digest(self.result)
+
+    def identity_warnings(self):
+        warnings = {}
+        current = self.current.intersection(self.successor)
+        if current:
+            warnings["successorSources"] = sorted(current)
+        unmerged = {a for entrants in self.entrants.values() for a in entrants if a in self.group}
+        if unmerged:
+            warnings["unmergedSubjects"] = sorted(unmerged)
+        return warnings
 
     def numbers(self, name, values, ordered=False):
         require(all(abs(v) <= MAX for v in values.values()), "E_OVERFLOW")

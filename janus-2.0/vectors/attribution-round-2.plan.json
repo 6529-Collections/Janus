@@ -1,6 +1,6 @@
 {
-  "janus": "2.0-wd12",
-  "id": "show",
+  "janus": "2.0-wd13",
+  "id": "show-2",
   "chain": "1",
   "unit": {
     "kind": "spot",

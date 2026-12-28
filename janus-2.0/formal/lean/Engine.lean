@@ -93,6 +93,79 @@ theorem paid_exact {u c expected} (m next : Machine u c) (s : J) (p : Payment ex
       rw [total_append,p.exactCost]
     · contradiction
 
+-- A legal payment passes both the batch check and the new membership check.
+theorem payment_settles {u c expected} (m : Machine u c) (s : J) (p : Payment expected)
+    (width : u ≤ maxUint)
+    (cap : expected ≤ num s "cap")
+    (funded : expected ≤ u - total (flatten m.batches))
+    (nd : (p.rows.map Prod.fst).Nodup)
+    (fits : ∀ a, balance a p.rows ≤ c - balance a (flatten m.batches)) :
+    ∃ next, pay m s p = .ok next := by
+  have safe := accepted_safe m.valid
+  have avail := safe.budgetOk
+  have spend : total (p.rows ++ flatten m.batches) ≤ u := by
+    rw [total_append,p.exactCost]; omega
+  have limits : ¬p.rows.any (fun r => balance r.1 (p.rows ++ flatten m.batches) > c) := by
+    intro bad
+    obtain ⟨r,_,high⟩ := List.any_eq_true.mp bad
+    have := of_decide_eq_true high
+    rw [balance_append] at this
+    have := safe.limitOk r.1
+    have := fits r.1
+    omega
+  have cost : total p.rows ≤ num s "cap" := by rw [p.exactCost]; exact cap
+  have ok : post u c m.batches ⟨text s "id",text s "phase",num s "cap",p.rows⟩ =
+      .ok (⟨text s "id",text s "phase",num s "cap",p.rows⟩ :: m.batches) := by
+    simp only [post,if_neg (Nat.not_lt_of_ge (Nat.le_trans spend width)),
+      if_neg (Nat.not_lt_of_ge cost),
+      if_neg (Nat.not_lt_of_ge spend),if_neg limits]
+  unfold pay settle
+  split
+  next h => rw [ok] at h; contradiction
+  next =>
+    unfold put
+    split
+    · exact ⟨_, rfl⟩
+    next h => exact False.elim (h (nd.sublist (List.filter_sublist.map _)))
+
+-- Rounds cap each request at its remaining room and the batch at available funds.
+theorem rounds_settle {u c} (m : Machine u c) (s : J) (xs : List Row)
+    (width : u ≤ maxUint) (bound : c ≤ maxUint) (nd : (xs.map Prod.fst).Nodup) :
+    let room := fun a => c - balance a (flatten m.batches)
+    let cap := min (num s "cap") (u - total (flatten m.batches))
+    ∃ next, pay m s (roundPayment cap room xs
+      (fun _ => Nat.le_trans (Nat.sub_le _ _) bound)) = .ok next := by
+  intro room cap
+  have fits : ∀ r ∈ demands room xs, r.2 ≤ room r.1 := by
+    intro r hr
+    obtain ⟨y,_,rfl⟩ := List.mem_map.mp hr
+    exact Nat.min_le_right _ _
+  obtain ⟨names,limited⟩ := fair_room (rounds_fair _ cap) fits
+  have distinct : ((rounds (demands room xs) cap).map Prod.fst).Nodup := by
+    rw [names]
+    simpa [demands,Function.comp_def] using nd
+  exact payment_settles _ _ _ width
+    (Nat.le_trans (Nat.min_le_left _ _) (Nat.min_le_left _ _))
+    (Nat.le_trans (Nat.min_le_left _ _) (Nat.min_le_right _ _))
+    distinct (room_bound distinct limited)
+
+-- The capped split need only fund the smaller of the cap and available room.
+theorem capped_split_settles {u c} (m : Machine u c) (s : J) (xs : List Row)
+    (width : u ≤ maxUint) (nd : (xs.map Prod.fst).Nodup) (pos : ∀ r ∈ xs, 0 < r.2)
+    (funded : min (num s "cap") (total (seatsLeft
+      (fun a => c - balance a (flatten m.batches)) xs)) ≤ u - total (flatten m.batches)) :
+    ∃ next, pay m s (splitPayment true (num s "cap")
+      (fun a => c - balance a (flatten m.batches)) xs nd pos) = .ok next := by
+  let room := fun a => c - balance a (flatten m.batches)
+  apply payment_settles _ _ _ width (Nat.min_le_left _ _) funded
+  · simpa [splitPayment,sums,Function.comp_def] using nd
+  · intro a
+    change balance a (sums (xs.map Prod.fst) (constrained (num s "cap") room xs)) ≤ room a
+    rw [sums_balance _ _ _ nd]
+    split
+    · exact room_bound (redistribution_distinct _ _ _ _ nd) (redistribute_bound _ _ _ _) a
+    · exact Nat.zero_le _
+
 def quantity (s : J) (n remaining : Nat) :=
   if has s "remaining" then min remaining n
   else if has s "count" then min n (num s "count") else n * num s "bps" / 10000

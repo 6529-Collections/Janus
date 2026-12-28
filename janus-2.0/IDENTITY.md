@@ -2,7 +2,7 @@
 
 A wallet's balance belongs to the subject bound to it at each event. A new binding moves the current balance for future calculations. It gives the new subject no earlier holding time, entries or wins.
 
-These rules supplement [Operations](OPERATIONS.md) and are normative for Janus 2.0 Working Draft 12.
+These rules supplement [Operations](OPERATIONS.md) and are normative for Janus 2.0 Working Draft 13.
 
 **Example.** A wallet holds 100 coins for 90 days. It joins a 6529 principal exactly 45 days into the period. That principal receives 45 qualifying days. It [misses the 90-day requirement](vectors/new-day-45.plan.json) and [meets a 45-day requirement](vectors/new-day-45-exact.plan.json). A delivery authorization has no effect on these numbers.
 
@@ -52,8 +52,7 @@ Sum winning amounts for each resolved subject. Count at most one entry and one w
 Use the embedded result's `planHash` as the decision key. Inspect every record, including unused inputs. For each key require all of the following.
 
 1. The same `resultHash`, second and **effective index**. A record without an index asserts zero. Never infer another position from a different copy.
-2. The same attribution set before any transformation. Use the embedded decision roster when present, otherwise only distinct winners.
-3. Within each destination chain or external domain, the same resolved subject for **every address in that set**, including committed entrants who lost. For each ordinary record apply its optional `historicalGroups` lookup once, retaining each address absent from that table. If omitted, keep every original address. Neither `groups` nor `successor` changes this check. Resolve a calendar record at its event by the named calendar. Compare the resulting address for each entrant, even if the resulting set of winners would be unchanged.
+2. Derive the attribution set from the common result. Use the embedded decision roster when present, otherwise only distinct winners. Within each destination chain or external domain, the same resolved subject for **every address in that set**, including committed entrants who lost. For each ordinary record apply its optional `historicalGroups` lookup once, retaining each address absent from that table. If omitted, keep every original address. Neither `groups` nor `successor` changes this check. Resolve a calendar record at its event by the named calendar. Compare the resulting address for each entrant, even if the resulting set of winners would be unchanged.
 
 Return `E_RECORD` on conflict. Apply this check within one plan, across all evidence and active plans in a [book](INVENTORY.md) and across the root and every reachable parent when [verifying ancestry](OPERATIONS.md). Compare calendars over their full overlap before checking attribution at the cited event. Different local input names, methods, calendar names and later ownership changes are permitted. A single participation step still forbids repeated plan hashes, even for consistent records.
 

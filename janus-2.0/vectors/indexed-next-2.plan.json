@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd12",
+  "janus": "2.0-wd13",
   "id": "saturday",
   "chain": "1",
   "unit": {
@@ -21,9 +21,9 @@
       "source": "Synthetic",
       "method": "Test",
       "result": {
-        "janus": "2.0-wd12",
+        "janus": "2.0-wd13",
         "chain": "1",
-        "planHash": "891cc49910f5e6a60540d185502ca558ec465ca20a77ba38773b0dee08d5d275",
+        "planHash": "81af28c41e787aed3770871906f915eedb40b514dd606b6111fd5b6393082696",
         "allocations": [
           {
             "phase": "doors",
@@ -53,7 +53,7 @@
           ]
         }
       },
-      "resultHash": "258120bc31772aa1148ff990de8fd444d8ac7d0e37b7c68157fa0b8e1cca8dc6",
+      "resultHash": "1a0b440a3017f521da7fcb9607f0256fd7d24bd8387bc5eb4d09a742f7819a7e",
       "index": "1"
     },
     {

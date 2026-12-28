@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md 6529CHAIN.md and EXTERNAL.md.",
-  "title": "Janus WD12 plan",
+  "title": "Janus WD13 plan",
   "$defs": {
     "id": {
       "type": "string",
@@ -1276,7 +1276,7 @@
           "additionalProperties": false
         },
         "janus": {
-          "const": "2.0-wd12"
+          "const": "2.0-wd13"
         },
         "chain": {
           "$ref": "#/$defs/chain"
@@ -2138,7 +2138,7 @@
       "$ref": "#/$defs/id"
     },
     "janus": {
-      "const": "2.0-wd12"
+      "const": "2.0-wd13"
     },
     "id": {
       "$ref": "#/$defs/id"

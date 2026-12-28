@@ -1,0 +1,151 @@
+# Janus 2.0 examples
+
+Run these examples offline with Python 3.12. The [standalone reader](janus-2.0/independent/README.md) uses only the standard library. All balances, accounts and events are fictional.
+
+Start at the repository root. Run this command once and stay in that directory for every example.
+
+```sh
+cd janus-2.0/vectors
+```
+
+## Who gets a second chance?
+
+An artist offers two paid mint spots. The two largest holders with at least 100 tokens each win one. In the next round, the artist invites everyone who qualified but lost.
+
+| Wallet | Balance | Sale | Next round |
+| :--- | ---: | :--- | :--- |
+| `0x11…` | 250 | First place | Already won |
+| `0x22…` | 100 | Won the tie | Already won |
+| **`0x33…`** | **100** | **Lost the tie** | **One spot** |
+| `0x44…` | 99.999999 | Below minimum | Ineligible |
+
+### 1. Reproduce the sale
+
+```sh
+python ../independent/reader.py plan holder-roster.plan.json
+```
+
+The [sale plan](janus-2.0/vectors/holder-roster.plan.json) lists `0x33…` before `0x22…`. The lower address wins the tie. The token has six decimal places, so `0x44…` misses the threshold by one atomic unit.
+
+In the [sale result](janus-2.0/vectors/holder-roster.result.json), compare these two fields.
+
+| Field | Addresses | Meaning |
+| --- | --- | --- |
+| `decision.entered` | `11`, `22`, `33` | Passed the balance filter |
+| `allocations` | `11`, `22` | Won mint spots |
+
+### 2. Calculate the follow-up
+
+```sh
+python ../independent/reader.py plan consolation.plan.json
+```
+
+The [second plan](janus-2.0/vectors/consolation.plan.json) calls the first result `past`. It counts a loss only for a candidate who entered and received no award.
+
+```json
+{
+  "id": "losses",
+  "op": "participation",
+  "metric": "losses",
+  "records": ["past"],
+  "from": "candidates"
+}
+```
+
+The next step grants one spot per loss. The [published result](janus-2.0/vectors/consolation.result.json) contains exactly one allocation.
+
+```json
+{
+  "phase": "next",
+  "recipient": "0x3333333333333333333333333333333333333333",
+  "amount": "1"
+}
+```
+
+Across several events, [a win resets the loss count](janus-2.0/OPERATIONS.md#3-time-and-prior-participation). Skipping a round leaves it unchanged.
+
+### 3. Verify the original roster
+
+Use `--links` to check the follow-up against the first sale. In PowerShell, join the lines of each command and remove the trailing backslashes.
+
+```sh
+python ../independent/reader.py verify \
+  consolation.plan.json consolation.result.json \
+  --plan-hash efd53d83a57eb28f436be9095815c98219d0a07de23e2ecd42489d4740049287 \
+  --links holder-roster.plan.json
+```
+
+The `--plan-hash` value pins the follow-up plan to this example. For a real sale, obtain the digest from an independent record of the approved plan.
+
+Expect `status` to be `matched` and `ancestry` to be `verified`. The verifier reproduced both rounds.
+
+### 4. Find an extra entrant
+
+The [disputed plan](janus-2.0/vectors/extra-entrant.plan.json) adds `0x44…` to the earlier roster. Its [result](janus-2.0/vectors/extra-entrant.result.json) awards two spots. Check the published result on its own first.
+
+```sh
+python ../independent/reader.py verify \
+  extra-entrant.plan.json extra-entrant.result.json
+```
+
+Now supply the original sale.
+
+```sh
+python ../independent/reader.py verify \
+  extra-entrant.plan.json extra-entrant.result.json \
+  --links holder-roster.plan.json
+```
+
+| Evidence supplied | `status` | `ancestry` |
+| --- | --- | --- |
+| Disputed plan and result | `matched` | `unchecked` |
+| Same files plus the original sale | `disagreement` | `incomplete` |
+
+**The last command exits with an error by design.** The arithmetic agrees with the altered roster. Replaying the original sale exposes the extra name.
+
+## Split ten units among three finalists
+
+```sh
+python ../independent/reader.py plan equal-split.plan.json
+```
+
+The [plan](janus-2.0/vectors/equal-split.plan.json) assigns equal weights. Each finalist gets three atomic units of an ERC-20 token. The first address gets the remaining unit. The [final amounts](janus-2.0/vectors/equal-split.result.json) are **4, 3 and 3**.
+
+## Seat four overlapping communities
+
+```sh
+python ../independent/reader.py plan four-communities.plan.json
+```
+
+The [seating plan](janus-2.0/vectors/four-communities.plan.json) reserves 50 places each for NFT owners, members, visitors and a newsletter draw. Inspect `matches` in the [result](janus-2.0/vectors/four-communities.result.json) to see which group supplied each seat. All **200 places** go to distinct recipients.
+
+## Combine two wallets under one principal
+
+```sh
+python ../independent/reader.py plan 6529-rollup.plan.json
+```
+
+Two wallets hold 600 and 400 coins. In the [6529chain plan](janus-2.0/vectors/6529-rollup.plan.json), the same principal controls both. Their combined balance meets the 1,000-coin threshold. The principal also meets the NIC requirement and earns [one spot](janus-2.0/vectors/6529-rollup.result.json).
+
+A [second native plan](janus-2.0/vectors/6529-all.plan.json) adds NFT holdings and several measures of standing. Check the [ranking result](janus-2.0/vectors/6529-all.result.json) after applying the reputation and level filters.
+
+## Route two ticket claims to one wallet
+
+```sh
+python ../independent/reader.py claims \
+  festival.plan.json ../external/festival-2.journal.json
+```
+
+The [festival plan](janus-2.0/vectors/festival.plan.json) ranks students by [attendance](janus-2.0/external/attendance.csv). Two students earn two tickets each. Both later choose the same destination wallet. The [receipt](janus-2.0/external/festival-2.receipt.json) records **two routes and four tickets**, with none left unclaimed.
+
+## Reconcile two plans against one supply
+
+```sh
+python ../independent/reader.py book ../books/full.book.json
+```
+
+The [inventory book](janus-2.0/books/full.book.json) starts with 100 units. Earlier commitments account for 10. The plans award 60 and 30. The [closing balance](janus-2.0/books/full.receipt.json) is **zero**.
+
+For a real distribution, use the [publication checklist](janus-2.0/STANDARD.md#9-publishing-an-allocation) and [issuer walkthrough](janus-2.0/ISSUER.md). Keep personal details out of public plans.
+
+[Back to Janus](README.md)

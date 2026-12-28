@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd12",
+  "janus": "2.0-wd13",
   "id": "invite",
   "chain": "1",
   "unit": {
@@ -14,9 +14,9 @@
       "method": "No signup record. Only awards are authoritative.",
       "at": "5",
       "result": {
-        "janus": "2.0-wd12",
+        "janus": "2.0-wd13",
         "chain": "1",
-        "planHash": "c50916759064a98454d1f9a3b9d6dbe83e7ad4f6a5981ef74d8b88f7a3f7defa",
+        "planHash": "2c6007da5f50db62523b696ad7bd210560651183f929e28e1a29c6f5b9f92933",
         "allocations": [
           {
             "phase": "early",
@@ -41,7 +41,7 @@
           "index": "0"
         }
       },
-      "resultHash": "34315adf9bccd0a0ae6c380f65710ba48686814d591e4ed2b0e57cd6a72844d2",
+      "resultHash": "0a4bf6d1365b15d779bf67c66b135f360ab6563febb5e99a624170b1ea7dd073",
       "index": "1"
     },
     {

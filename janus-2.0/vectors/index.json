@@ -1011,13 +1011,13 @@
   ],
   [
     "entrants-reordered",
-    "OK",
-    1
+    "E_RECORD",
+    0
   ],
   [
     "missing-loser",
     "OK",
-    1
+    0
   ],
   [
     "other-second",
@@ -1728,5 +1728,10 @@
     "conflicting-representative",
     "E_RECORD",
     0
+  ],
+  [
+    "extra-entrant",
+    "OK",
+    2
   ]
 ]

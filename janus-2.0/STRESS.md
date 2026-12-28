@@ -1,4 +1,4 @@
-# Check Working Draft 12 offline
+# Check Working Draft 13 offline
 
 The Python reader compares each plan with its recorded result or expected
 error. The tests also check how awards change when a wallet changes hands,
@@ -6,7 +6,7 @@ two claims compete or a later plan cites an earlier winner.
 
 ## Run the checks
 
-Follow the [Python setup](README.md#try-a-consolation-round) and run these
+Follow the [Python setup](README.md#check-a-sale-and-its-follow-up) and run these
 commands from `janus-2.0/`. Keep assertions enabled. Running Python with
 `-O` or setting `PYTHONOPTIMIZE` can disable test assertions.
 
@@ -29,14 +29,14 @@ input and expected value at the reported line before editing either one.
 
 | Check | Expected result on the supplied data |
 | --- | --- |
-| [Plan replay](replay.py) | `346 cases agree with recorded results` |
+| [Plan replay](replay.py) | `347 cases agree with recorded results` |
 | [Stress cases](tests/stress.py) | `Passed 6735 checks`, including comparisons with separate calculations for splits, fair rounds, history and matching |
 | [Scale](tests/scale.py) | 10,000 direct grants, one chain of 100 plans and examples with 204, 900 and 250 winners. Timings vary. |
 | [Inventory and bindings](tests/extensions.py) | 1,661 checks including 90 books, followed by simultaneous wallet changes and a 100-plan book |
 | [External sources](tests/external_cases.py) | 314 checks on imports, evidence and claims |
 | [Closeout](tests/closeout.py) | 12 serialized histories and two admissible successor books |
-| [WD12 comparisons](tests/revision.py) | 135 checks on decisions, histories, review fields, digests and error order, plus six invalid commands |
-| [Profile catalogue](tests/catalogue.py) | 346 plans and 90 books |
+| [WD13 comparisons](tests/revision.py) | 139 checks on decisions, histories, review fields, digests and error order, plus six invalid commands |
+| [Profile catalogue](tests/catalogue.py) | 347 plans and 90 books |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json)
 list the capabilities and applicable sections for each example. Tags on
@@ -61,7 +61,7 @@ python formal/check.py --reader independent/reader.py
 python formal/tla/check.py
 ```
 
-The comparison suite checks 1,323 requests for results, errors and required report
+The comparison suite checks 1,329 requests for results, errors and required report
 fields. Readers can differ on local diagnostics and optional details of
 failed comparisons. Both readers accept a line containing `["plan","path"]`
 in batch mode. Use `python replay.py batch` for allocation requests alone.
@@ -112,6 +112,7 @@ python replay.py vectors/absent-player.plan.json
 ```
 
 The first plan lacks a committed roster. The second omits a winner.
+The [reversed roster](vectors/entrants-reordered.plan.json) has a matching digest but fails the ordering rule. The [catalogue](tests/catalogue.py) rejects duplicate plan and book inputs. It also checks the extra and missing entrants with and without the original sale.
 The suite counts each expected rejection as a pass.
 
 A child can change an embedded result and recalculate its digest.
@@ -121,4 +122,4 @@ independently before relying on an ancestry check.
 
 These examples use synthetic data. They do not test a live issuer, network
 finality, control of an account or settlement. See the
-[known limits](README.md) before using a replay report.
+[verification limits](../README.md#how-verification-works) before using a replay report.

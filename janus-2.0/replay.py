@@ -21,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd12"
+VERSION = "2.0-wd13"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -1489,6 +1489,8 @@ def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_has
             report.update(status="rejected", error=result["error"])
         else:
             report.update(planHash=result["planHash"], resultHash=digest(result))
+            if any(x["kind"] == "record" for x in plan["inputs"]):
+                report["ancestry"] = "unchecked"
             report["sources"] = source_rows([plan])
         if supplied is None and result_hash is not None and "error" not in result:
             if report["resultHash"] != result_hash:
@@ -1511,7 +1513,11 @@ def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_has
             return report
         if parents is not None:
             report["stage"] = "ancestry"
+            if "ancestry" in report:
+                report["ancestry"] = "incomplete"
             verify_links(path, parents, report=report, verified=(plan, result), profiles=profiles)
+            if "ancestry" in report:
+                report["ancestry"] = "verified"
         return dict(report, ok=True, stage="complete", status="matched" if supplied is not None else "linked")
     except Unsupported as exc:
         return dict(report, status="unsupported", profiles=exc.args[0])

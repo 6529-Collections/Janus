@@ -1,6 +1,6 @@
-# Janus 2.0 WD12 offline reader
+# Janus 2.0 WD13 offline reader
 
-This Python 3.12 implementation executes and verifies `2.0-wd12` plans. It supports core, asset output, 6529chain, external identities and claims, and shared inventory. It uses only the standard library. It never follows references from document text, signs requests or submits transactions.
+This Python 3.12 implementation executes and verifies `2.0-wd13` plans. It supports core, asset output, 6529chain, external identities and claims, and shared inventory. It uses only the standard library. It never follows references from document text, signs requests or submits transactions.
 
 ## Try the synthetic ticket queue
 
