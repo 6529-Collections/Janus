@@ -10,7 +10,7 @@ The [property register](PROPERTIES.md) links each claim to its assumptions and e
 
 ## Results
 
-TLC completed seven state spaces, 37 negative controls and 21 witness checks. The [WD19 comparison](../trials/wd19/README.md) uses the same normative texts. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. Manual dispatch adds TLC.
+The results cover revision `1ffdbacac351634753e27928d037a3bd99e6364f`. TLC completed seven state spaces, 37 negative controls and 21 witness checks. The [WD19 comparison](../trials/wd19/README.md) uses the same normative texts. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. Manual dispatch adds TLC.
 
 The plan comparisons cover 359 examples, 106 distinct plans from books and 1,028 generated plans. Together they account for the 1,493 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 

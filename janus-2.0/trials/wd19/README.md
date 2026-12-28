@@ -4,7 +4,7 @@ A fresh GPT-6.3 Astra agent at high reasoning effort wrote a JavaScript reader f
 
 ## Reproduction
 
-Use Node.js 22.12.0 and the [Python setup](../../README.md#check-a-sale-and-its-follow-up). Run these commands from `janus-2.0/`.
+Use revision `1ffdbacac351634753e27928d037a3bd99e6364f` with Node.js 22.12.0 and the [Python setup](../../README.md#check-a-sale-and-its-follow-up). Run these commands from `janus-2.0/`.
 
 ```sh
 python tests/interop.py trials/wd19/reader.cjs
@@ -27,6 +27,8 @@ The last command requires the [Lean setup](../../formal/README.md#run-the-alloca
 | JavaScript cases replayed in Python | 288 | 0 |
 
 The first four sets overlap. The 7,436 adapted cases and 304 unit checks came from local review runs. The repository includes the other suites. A separate [formal comparison](../../formal/README.md#results) counts the generated plans again.
+
+A separate local run changed 240 published results and receipts in 3,726 ways. It omitted fields, substituted nulls, changed shapes, duplicated rows, reversed arrays and added fields. All three readers reported disagreement in every case.
 
 The JavaScript tests supplied `book` without a path. The Python comparison harness tried to read a missing argument. The harness now returns `usage` and checks missing and extra arguments before file access. The reader submission required no changes to its logic.
 
