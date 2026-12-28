@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd16",
+  "janus": "2.0-wd17",
   "id": "ticket-release",
-  "source": "Synthetic closeout of e3d45a7d8e0ac89845e4127ff311026d775e408e52d13c685a4b54ba8973135c after explicit release of two units. Retain two.",
+  "source": "Synthetic closeout of 1b2233ed3ed06d2d85f7359c72d0559615228530dfc52fd5fc6881edab259128 after explicit release of two units. Retain two.",
   "plans": [
     {
-      "janus": "2.0-wd16",
+      "janus": "2.0-wd17",
       "id": "waitlist",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -70,9 +70,9 @@
           "source": "Festival",
           "method": "First round participants",
           "result": {
-            "janus": "2.0-wd16",
+            "janus": "2.0-wd17",
             "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "planHash": "11651533160d17eec07465b701f03eaa46bf96b7ed9205d926d0c2389f22a817",
+            "planHash": "5d7900e90ceb73dfc30fa39af74fac2348e59b83af99fa84e604d159a46d89e8",
             "allocations": [
               {
                 "phase": "early",
@@ -93,7 +93,7 @@
               }
             ]
           },
-          "resultHash": "c6a79383ce6db9ec27a22d136a11fd9f7826fe1b59d6aa9fc9a09584b5b6308a",
+          "resultHash": "3dfa6d15255e00f21ebb6fb398ffdf980e7a496af17d09ab9191d4962d2deecd",
           "expectedUnit": {
             "kind": "right",
             "id": "ticket"
@@ -137,7 +137,7 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd16",
+      "janus": "2.0-wd17",
       "id": "without-date",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -243,7 +243,7 @@
   },
   "releases": [
     {
-      "planHash": "11651533160d17eec07465b701f03eaa46bf96b7ed9205d926d0c2389f22a817",
+      "planHash": "5d7900e90ceb73dfc30fa39af74fac2348e59b83af99fa84e604d159a46d89e8",
       "phase": "early",
       "recipient": "x:0000000000000000000000000000000000000000000000000000000000000003",
       "amount": "2",

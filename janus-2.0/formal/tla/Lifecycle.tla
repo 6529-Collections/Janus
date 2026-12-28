@@ -18,20 +18,23 @@ Until(r) == Window(r)[2]
 ASSUME Schedule = "handover" => LastRevision = 1
 
 VARIABLES rev, book, journal, released, closing, offered, captured, pending,
-          disputed, stale, approvals, lost, approved, everHeld, tick
+          disputed, stale, approvals, lost, approved, everHeld, carried, tick
 
 registers == <<rev, book, journal, released, closing, offered, captured, pending,
                disputed, stale, approvals, lost, approved, everHeld>>
-vars == <<registers,tick>>
+vars == <<registers,carried,tick>>
 now == Times[tick]
 Members(s) == {s[i] : i \in 1..Len(s)}
 Reserved == Members(book) \ released
 Claimed == {journal[i][1] : i \in 1..Len(journal)}
 InWindow(t,r) == Opens(r) <= t /\ t < Until(r)
+Eligible(k,t,r) ==
+    IF r > 0 /\ k \in carried[1] THEN InWindow(t,0) /\ t > carried[2]
+    ELSE InWindow(t,r)
 CurrentHead == <<rev,Len(book),Len(journal)>>
 None == <<>>
 Init ==
-    /\ tick = 1
+    /\ carried = <<{},0>> /\ tick = 1
     /\ rev = 0 /\ book = None /\ journal = None /\ released = {}
     /\ closing = FALSE /\ offered = None /\ approved = None /\ everHeld = {} /\ captured = None /\ pending = None
     /\ disputed = {} /\ stale = FALSE /\ approvals = 0 /\ lost = FALSE
@@ -44,7 +47,10 @@ Allowed(kind,k) ==
     /\ CASE kind = "append" -> (k \notin Members(book) \/ Fault = "duplicate") /\ Cardinality(Reserved) < Capacity
          [] kind = "claim" -> /\ k \in Reserved \ Claimed
                               /\ (k \notin disputed \/ Fault = "claimDisputed")
-                              /\ (InWindow(now,rev)
+                              /\ (Eligible(k,now,rev)
+                                  \/ (Fault = "cutoff" /\ rev = 1 /\ k \in carried[1]
+                                      /\ now = carried[2] /\ InWindow(now,0))
+                                  \/ (Fault = "reset" /\ InWindow(now,rev))
                                   \/ (Fault = "early" /\ now < Opens(rev))
                                   \/ (Fault = "gap" /\ rev = 1 /\ now = 100)
                                   \/ (Fault = "priorWindow" /\ rev = 1 /\ InWindow(now,0)))
@@ -73,7 +79,7 @@ Finish ==
                        /\ (Schedule # "handover" \/ (pending[3][1] = 1 /\ now = 101)))
                    \/ (Fault = "double" /\ kind = "claim" /\ ~closing /\ k \in Claimed)
                    \/ (Fault = "old" /\ rev # pending[3][1] /\ Allowed(kind,k)
-                       /\ (Schedule # "handover" \/ (kind = "claim" /\ now = 101)))
+                       /\ (Schedule # "handover" \/ (kind = "claim" /\ now = 99)))
                    \/ (Fault = "close" /\ closing /\ kind = "claim")
                    \/ (Fault = "late" /\ kind = "claim" /\ ~closing
                        /\ CurrentHead = pending[3] /\ now >= Until(rev))
@@ -143,8 +149,12 @@ Decide == Publish \/ Freeze \/ Withdraw \/ Reopen \/ Approve \/ Correct \/ Finis
        \/ \E k \in Keys, kind \in {"append","claim"} : Prepare(kind,k) \/ Accept(kind,k)
 
 \* Expiry alone changes no obligation.
-Tick == tick < Len(Times) /\ tick' = tick + 1 /\ UNCHANGED registers
-Next == (Decide /\ UNCHANGED tick) \/ Tick
+Tick == tick < Len(Times) /\ tick' = tick + 1 /\ UNCHANGED <<registers,carried>>
+\* The disjoint schedule distinguishes original awards from new ones.
+Step == /\ Decide /\ UNCHANGED tick
+        /\ carried' = IF Schedule = "handover" /\ closing /\ rev' > rev
+                       THEN <<Reserved \ approved[2], now>> ELSE carried
+Next == Step \/ Tick
 
 Spec == Init /\ [][Next]_vars
 Supply == Cardinality(Reserved) <= Capacity
@@ -153,7 +163,7 @@ Timely == \A i \in 1..Len(journal) :
             LET at == journal[i][2]
                 r == journal[i][3]
             IN /\ r \in 0..rev
-               /\ at \in Opens(r)..(Until(r) - 1)
+               /\ Eligible(journal[i][1],at,r)
                /\ IF i = 1 THEN TRUE
                   ELSE journal[i-1][2] <= at /\ journal[i-1][3] <= r
 Current == ~stale
@@ -195,6 +205,6 @@ NoLateRefusal == [][~RefuseAtExpiry]_vars
 NoGapRefusal == [][~(now = 100 /\ rev = 0 /\ RefuseAtExpiry)]_vars
 NoStaleRefusal == [][~(IF pending = None THEN FALSE
                         ELSE /\ pending[1] = "claim" /\ pending[3][1] = 0
-                             /\ rev = 1 /\ now = 101 /\ Allowed("claim",pending[2])
+                             /\ rev = 1 /\ now = 99 /\ Allowed("claim",pending[2])
                              /\ pending' = None /\ UNCHANGED journal)]_vars
 =============================================================================

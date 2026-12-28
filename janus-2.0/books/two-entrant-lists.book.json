@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd16",
+  "janus": "2.0-wd17",
   "id": "identity",
   "source": "Synthetic prior decision",
   "inventory": [
@@ -15,7 +15,7 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd16",
+      "janus": "2.0-wd17",
       "id": "sale-1",
       "chain": "1",
       "unit": {
@@ -59,7 +59,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd16",
+      "janus": "2.0-wd17",
       "id": "invite",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -107,9 +107,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd16",
+            "janus": "2.0-wd17",
             "chain": "1",
-            "planHash": "bd040fdd573cd1f6c28ed622d5b993d20a066cf69a38d67caeae32fe4e6c35af",
+            "planHash": "b9fb42e7dd48302ddf06fd2268032270bf27d09bef8cd1f812769f1c9783129e",
             "allocations": [
               {
                 "phase": "early",
@@ -134,7 +134,7 @@
               ]
             }
           },
-          "resultHash": "0616e4bdbf8ab7d5d2ddaf5ada27dcef3b219edaf29c4a95d5eefa504a8b206d",
+          "resultHash": "d16792a94f711b257f982f14661fc2f239574008cc7985d5653912302a538267",
           "bindings": "owners",
           "index": "1"
         }
@@ -151,7 +151,7 @@
       ]
     },
     {
-      "janus": "2.0-wd16",
+      "janus": "2.0-wd17",
       "id": "second-prize",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -199,9 +199,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd16",
+            "janus": "2.0-wd17",
             "chain": "1",
-            "planHash": "bd040fdd573cd1f6c28ed622d5b993d20a066cf69a38d67caeae32fe4e6c35af",
+            "planHash": "b9fb42e7dd48302ddf06fd2268032270bf27d09bef8cd1f812769f1c9783129e",
             "allocations": [
               {
                 "phase": "early",
@@ -225,7 +225,7 @@
               ]
             }
           },
-          "resultHash": "9f368d40afe2c09bdeb038000cc36b15f18849c8ccf03fedb4fbd52c3f34f957",
+          "resultHash": "edce0c80aabd99c91a18350b5c2000a22179d05ef4e4fb3a59789b07217d2861",
           "bindings": "owners",
           "index": "1"
         }

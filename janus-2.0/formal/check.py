@@ -1,4 +1,4 @@
-"""Compile the model in isolation, audit dependencies and compare WD16 fixtures."""
+"""Compile the model in isolation, audit dependencies and compare WD17 fixtures."""
 import argparse
 import json
 import os
@@ -42,6 +42,7 @@ def build(d):
     print(version, flush=True)
     for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory"):
         lean(d, "-o", name + ".olean", name + ".lean")
+    print(lean(d, "--run", "MatchingChecks.lean").strip(), flush=True)
     report = lean(d, "Proofs.lean")
     names = re.findall(r"\bJanus\.\w+", (d / "Proofs.lean").read_text(encoding="utf8"))
     if not names or len(names) != len(set(names)):
@@ -188,6 +189,16 @@ def stock_checks(d):
                             expected = str(cap - opening - debit)
                         probe(cap, opening, [(gross, released)], [debit], expected)
 
+    for bad in ("", "01", "unreadable", "2.3", 7, "-1", str(2**256), None):
+        for key in ("capacity", "committed", "award", "released", "awarded"):
+            data = dict(capacity="5", committed="0", evidence=[dict(award="0", released="0")],
+                        entries=[dict(awarded="3")])
+            row = data if key in data else data["entries" if key == "awarded" else "evidence"][0]
+            if bad is None and key != "capacity":
+                del row[key]
+            else:
+                row[key] = bad
+            probes.append((data, {"error": "E_SCHEMA"}))
     for field in ("budget", "perRecipient"):
         for malformed in ("", "01", "unreadable", "2.3", 7, "-1", str(2**256)):
             probes.append(({field: malformed}, {"error": "E_SCHEMA"}))

@@ -2,7 +2,7 @@
 
 This history tracks the [JavaScript operation reference](janus-1.0/README.md)
 and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md).
-Working Draft 16 remains experimental. Publishing a draft leaves existing
+Working Draft 17 remains experimental. Publishing a draft leaves existing
 distributions and their approvals unchanged.
 
 For a historical check, use the revision in force at the time. Links to
@@ -16,6 +16,12 @@ The [operation reference](janus-1.0/README.md) groups the 26 operations
 from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md)
 by task. It retains the parameter names and the historical TDH reference.
 Consult the original engine when checking the result of an earlier plan.
+
+## Janus 2.0 · Working Draft 17 · 28 December 2026
+
+- Preserve the [closing history](janus-2.0/INVENTORY.md#7-claiming-a-carried-award) when a winner claims an intact award after a correction. Keep the original deadline.
+- Add checks for replacement reports and precommitted draw rules. Specify the JSON depth limit and the treatment of unreadable journals.
+- Date the follow-up sale. Extend the [formal checks](janus-2.0/formal/README.md) to the returned allocation field, malformed stock amounts and claims across revisions.
 
 ## Janus 2.0 · Working Draft 16 · 28 December 2026
 

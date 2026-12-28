@@ -6,26 +6,27 @@ Two issuers can each see one place left. The TLA+ model specifies how a single a
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 16** · `2.0-wd16`
+**Working Draft 17** · `2.0-wd17`
 
 ## Results
 
-The manual checks cover revision `025636b45c7200c6b18e5cc0d6d1159f1dd08ac5`. The [WD16 comparison](../trials/wd16/README.md) uses the same normative texts. Lean and TLC run on manual dispatch. The pull request workflow checks the readers, published schemas and inventory matrix.
+The [WD17 comparison](../trials/wd17/README.md) uses the same normative texts. Lean and TLC run on manual dispatch. The pull request workflow checks the readers, published schemas and inventory matrix.
 
 The plan comparisons cover 358 examples, 106 distinct plans from books and 1,028 generated plans. Together they account for the 1,492 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
 | Check | Observed result |
 | --- | --- |
-| Lean | Compiled all modules and checked the axiom dependencies of 56 declarations. |
+| Lean | Compiled all modules and checked the axiom dependencies of 63 declarations. |
+| [Matching](lean/MatchingChecks.lean) | Lean certified all 1,378 small graphs and group variants. |
 | [Plan examples](../vectors/index.json) | All 358 matched. Both adapters rejected 123 during validation. Lean evaluated 235 covering all 17 operations. |
 | [Inventory books](../books/index.json) | All 104 receipts matched. Of 106 distinct embedded plan inputs, both adapters rejected four and Lean evaluated 102. |
 | [Claim journals](../external/) | All 14 receipts matched. |
 | [Generated plans](cases.py) | All 1,028 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,016 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
 | Second reader | Both the second Python reader and the independent JavaScript reader agreed on all 1,492 plan comparisons, including embedded and generated cases. |
-| [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases and 14 malformed limit checks matched. |
+| [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases and 54 malformed amount and limit checks matched. |
 | [Opening releases](tla/Release.tla) | Five invariants held across 54 distinct states. Seven faulty variants failed and two examples reached reuse after a release. |
-| [Successive replacements](tla/Handover.tla) | Five invariants held across 315 states. Five controls and three witness histories reached their targets. |
-| [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in four bounded runs. All 18 negative controls detected their target violations across 15 distinct faults. The runner also reached all 11 witness histories. |
+| [Successive replacements](tla/Handover.tla) | Six invariants held across 1,049 states. Seven controls and four witness histories reached their targets. |
+| [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in four bounded runs. All 20 negative controls detected their target violations across 17 distinct faults. The runner also reached all 11 witness histories. |
 
 ## Run the allocation checks
 
@@ -56,11 +57,15 @@ Across these cases, 139 plans failed during preparation. The [Lean evaluator](le
 
 The [limit parser](lean/Engine.lean#L314) distinguishes absence from malformed input. An omitted budget or ceiling defaults to the maximum unsigned 256-bit integer. A noncanonical, unreadable or out-of-range value gives `E_SCHEMA`. Step caps still apply. Other input fields still require preparation by the adapters.
 
+The [allocation theorem](lean/Engine.lean#L430) relates the returned `allocations` field to the bounded ledger and the parsed limits. It stops at the Lean JSON value. Serialization to bytes and parsing by the readers still require comparison.
+
+The [matching checks](lean/MatchingChecks.lean) enumerate every adjacency matrix with zero to three seats and zero to three people. Each runs once with separate groups and once with identical rows grouped. Each search returned a maximum matching certified by an equal-size vertex cover. A proof that search always produces such a certificate for arbitrary graphs remains open.
+
 The [inventory model](lean/Inventory.lean) receives rows grouped by stock key. Each historical allocation has a release amount, zero when absent. For every accepted key, committed units plus new debits plus the remaining balance equal capacity. The proof also relates gross awards to released and outstanding quantities. Python checks dependencies, recipients and unit identity before supplying these rows. The model cannot establish the issuer's authority to release them.
 
 Lean can ask for more draw samples. The runner starts at 128 per draw and
 doubles the stream up to 8,192. Exhaustion at that limit stops the test.
-It produces no WD16 verdict. The model favors readable lists and small inputs.
+It produces no WD17 verdict. The model favors readable lists and small inputs.
 Use the [scale checks](../STRESS.md) to assess the Python implementation.
 
 The Python book and claim readers use the model’s allocation results during
@@ -99,9 +104,9 @@ Each lifecycle configuration has capacity two. A claim records the time and the 
 | Fixed at 0 | 3 | 2 | 112,235 | 15 |
 | Fixed at 0 | 3 | 3 | 433,678 | 19 |
 | Shared window [1, 3) | 3 | 2 | 595,013 | 18 |
-| First [50, 100), then [101, 200) | 3 | 1 | 177,156 | 17 |
+| First [50, 100), then [101, 200) | 3 | 1 | 274,797 | 17 |
 
-The shared window tests decisions at times 0 through 3. The [issuer handover](../ISSUER.md) uses times 49, 50, 99, 100, 101, 199 and 200. It combines competition for a final place with a change of windows. A request prepared during the old window must pass the current checks at the time of acceptance.
+The shared window tests decisions at times 0 through 3. The [issuer handover](../ISSUER.md) uses times 49, 50, 99, 100, 101, 199 and 200. It combines competition for a final place with a change of windows. A carried award keeps the window of its original grant. A request prepared under an earlier revision fails even within that window. The disjoint schedule also records the cutoff second. Claims on carried awards must come strictly later. The fixed and shared schedules abstract that cutoff.
 
 [The runner](tla/check.py) checks the jar digest, state counts and depths.
 Separate runs confirm that 11 histories are reachable.
@@ -120,7 +125,7 @@ Separate runs confirm that 11 histories are reachable.
 - A claim succeeds at the opening time.
 - A pending claim expires while its predecessor stays current.
 - Intake refuses a claim at time 100 without changing the old head.
-- A pending claim from the earlier revision fails at 101 even though a new submission would qualify.
+- A pending claim from the earlier revision fails at 99 even though a new submission would qualify.
 - One claim succeeds at 99. The authority releases a different obligation and accepts its replacement at 101.
 
 ### Partial and full releases
@@ -133,7 +138,7 @@ The model varies the presence of a decision and the number of units authorized f
 
 [Handover](tla/Handover.tla) combines two replacements, a queued request, the window [1, 3) and an original two-unit award. One branch closes intake while a route is pending. Another records a route before closure. Authorized releases are cumulative. At each revision the number of new units issued must fit within the latest cumulative total.
 
-TLC reached 315 states to depth 12. Five mutations admit a stale request, an out-of-window route, release of routed units, a decrease in the released quantity or double counting across revisions. Three witnesses reach a second reuse, a pending stale request and a carried route. The model abstracts journal contents and signatures. Parsing and validating the replacement documents remain outside this model.
+TLC reached 1,049 states to depth 12. Seven mutations allow stale intake, a route outside the original window, a route at the cutoff, a claim after a release, a release after a claim, a decrease in the cumulative amount or double counting. Four witnesses reach a second reuse, a stale pending request, a carried route and a fresh claim between corrections. In the last history the first correction closes at 1. The winner claims at 2 and the next correction retains that route. The model abstracts journal contents and signatures. Parsing and validating the replacement documents remain outside this model.
 
 ### Assumptions about the issuer
 

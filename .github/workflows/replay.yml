@@ -34,10 +34,13 @@ jobs:
       - run: python tests/interop.py independent/reader.py
       - run: python tests/stock_matrix.py independent/reader.py
       - run: python schema_source.py --check
-      - name: Compare the WD16 JavaScript implementation
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22.12.0"
+      - name: Compare the WD17 JavaScript implementation
         run: |
           node --version
-          python tests/interop.py trials/wd16/reader.cjs
+          python tests/interop.py trials/wd17/reader.cjs
           python tests/reciprocal.py
 
   formal:

@@ -59,10 +59,30 @@ theorem book_capacity {stocks : List Stock}
   obtain ⟨totalEq, _, _, valid⟩ := stock_conservation hn
   exact ⟨by omega, releases_exact _ valid⟩
 
+def stockAmount (j : J) (key : String) : Run Nat := do
+  ensure (has j key) "E_SCHEMA"
+  return (← limitField j key).val
+
+theorem stock_missing {j : J} {k : String} (absent : has j k = false) :
+    stockAmount j k = .error "E_SCHEMA" := by
+  simp [stockAmount, absent, ensure]
+  <;> rfl
+
+theorem stock_malformed {j : J} {k : String} (present : has j k = true)
+    (bad : (text j k).toNat? = none) :
+    stockAmount j k = .error "E_SCHEMA" := by
+  simp [stockAmount, present, ensure, limit_malformed present bad]
+  <;> rfl
+
 def accountStock (j : J) : Run J := do
-  let s : Stock := ⟨num j "capacity", num j "committed",
-    (rows j "evidence").map fun r => (num r "award", num r "released"),
-    (rows j "entries").map fun r => num r "awarded"⟩
+  let capacity ← stockAmount j "capacity"
+  let committed ← stockAmount j "committed"
+  let .arr evidence := field j "evidence" | throw "E_SCHEMA"
+  let .arr entries := field j "entries" | throw "E_SCHEMA"
+  let awards ← evidence.toList.mapM fun r => do
+    return (← stockAmount r "award", ← stockAmount r "released")
+  let debits ← entries.toList.mapM fun r => stockAmount r "awarded"
+  let s : Stock := ⟨capacity, committed, awards, debits⟩
   return .str (toString (← s.reconcile))
 
 end Janus

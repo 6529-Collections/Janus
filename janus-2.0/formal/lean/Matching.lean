@@ -120,4 +120,16 @@ def certified (ss : Seats) : Option (Optimum ss) :=
     else none
   else none
 
+theorem certified_of_tight (ss : Seats)
+    (valid : Valid (graph ss) (search ss))
+    (covers : Covers (graph ss) (coverOf ss (search ss)))
+    (tight : (coverOf ss (search ss)).length = (search ss).length) :
+    ∃ result, certified ss = some result ∧ result.rows = search ss := by
+  unfold certified
+  dsimp only
+  unfold Valid at valid
+  unfold Covers at covers
+  rw [dif_pos valid, dif_pos covers, dif_pos tight]
+  exact ⟨_, rfl, rfl⟩
+
 end Janus

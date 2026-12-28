@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd16",
+  "janus": "2.0-wd17",
   "id": "waitlist",
   "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "unit": {
@@ -65,9 +65,9 @@
       "source": "Festival",
       "method": "First round participants",
       "result": {
-        "janus": "2.0-wd16",
+        "janus": "2.0-wd17",
         "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "planHash": "e7d42ef55e7c4c4bcdd0dc54adec483d40f03dca72ac19227e1a93515147465f",
+        "planHash": "3e03e7b603e64d557029f4229ee16e975926ed19054ea81c99fecada1839702b",
         "allocations": [
           {
             "phase": "early",
@@ -92,7 +92,7 @@
           "index": "0"
         }
       },
-      "resultHash": "ef1f20905259e51e9f69c970f681c1748c3c49d9404edf22c18b8483e457205e"
+      "resultHash": "1fa5257c403becc974cff583c74eeff6f34c096e72922c2ac2f1d492a2fb382b"
     }
   ],
   "steps": [

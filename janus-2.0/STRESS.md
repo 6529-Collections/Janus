@@ -2,11 +2,11 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 16** · `2.0-wd16`
+**Working Draft 17** · `2.0-wd17`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
-[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd16-independent-trial)
+[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd17-independent-trial)
 
 ## Run the checks
 
@@ -28,7 +28,7 @@ python independent/test_reader.py
 python tests/interop.py independent/reader.py
 python tests/stock_matrix.py independent/reader.py
 python schema_source.py --check
-python tests/interop.py trials/wd16/reader.cjs
+python tests/interop.py trials/wd17/reader.cjs
 python tests/reciprocal.py
 ```
 
@@ -50,9 +50,9 @@ input and expected value at the reported line before editing either one.
 | [Profile catalogue](tests/catalogue.py) | 358 plans and 104 books |
 | [Error precedence](tests/precedence.py) | 261 generated requests with individual and combined faults |
 | [Second reader](independent/test_reader.py) | 25 reader tests |
-| [Schema generation](schema_source.py) | All nine files match the generator |
+| [Schema generation](schema_source.py) | All 11 files match the generator |
 | [Inventory matrix](tests/stock_matrix.py) | 768 release cases and 25 timestamp pairs |
-| [Interoperability](tests/interop.py) | 1,819 requests with no required differences |
+| [Interoperability](tests/interop.py) | 1,937 requests with no required differences |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json)
 list the capabilities and applicable sections for each example. Tags on
@@ -77,9 +77,9 @@ python formal/tla/check.py
 
 ### Comparing rejection codes and reports
 
-The precedence generator applies 17 individual faults, then every pair of those faults. It reverses the input tables when the change produces a distinct document. It expects the first applicable error in [section 7](STANDARD.md#7-results-and-failures). The matrix covers every static pass, three exact grant errors and incomplete delivery. The [WD15 checks](tests/wd15.py) add 25 requests for five runtime errors in both step orders and 45 requests for nine book errors alone and in pairs.
+The precedence generator applies 17 individual faults, then every pair of those faults. It reverses the input tables when the change produces a distinct document. It expects the first applicable error in [section 7](STANDARD.md#7-results-and-failures). The matrix covers every static pass, three exact grant errors and incomplete delivery. The [WD15 checks](tests/wd15.py) add 25 requests for five runtime errors in both step orders and 91 requests for 13 book faults alone and in pairs. The latter distinguish duplicate stock keys from repeated plan digests. The [WD17 cases](tests/wd17.py) add 72 checks of cutoffs, claim windows, replacement reports, seed commitments and document depth.
 
-The comparison suite includes these cases in its 1,819 requests for results, errors and required report
+The comparison suite includes these cases in its 1,937 requests for results, errors and required report
 fields. Readers can differ on local diagnostics and optional details of
 failed comparisons. Both readers accept a line containing `["plan","path"]`
 in batch mode. Use `python replay.py batch` for allocation requests alone.
@@ -144,6 +144,12 @@ These examples use synthetic data. They do not test a live issuer, network
 finality, control of an account or settlement. See the
 [verification limits](../README.md#how-verification-works) before using a replay report.
 
+## WD17 independent trial
+
+The [trial record](trials/wd17/README.md) describes the separate JavaScript implementation and the frozen texts. The first JavaScript submission and both maintained Python readers agreed on 1,937 portable requests, 1,028 generated plans, 7,436 earlier cases adapted to WD17 and 304 unit checks. These 10,705 requests include overlaps. The stock matrix adds 793 separate comparisons. The [reverse trial](trials/wd17/README.md#reverse-comparison) records five file size refusals and agreement on the other 966 requests. The five controls at the reader’s size limit also agreed.
+
+The repository includes the portable suite, the generated plans and the stock matrix. The 7,436 adapted cases and 304 unit checks came from separate local review runs.
+
 ## WD16 independent trial
 
 The [JavaScript reader](trials/wd16/README.md) matched all 10,587 forward requests after a correction to the fields returned on invalid commands. A request can occur in more than one set. The last two sets record local review runs outside the portable suite.
@@ -155,7 +161,7 @@ The [JavaScript reader](trials/wd16/README.md) matched all 10,587 forward reques
 | Earlier cases adapted to WD16 | 7,436 | 9 | 0 |
 | Parent unit checks across eight kinds | 304 | 0 | 0 |
 
-Both Python implementations agreed on 337 of 340 reverse requests. The [depth controls](trials/wd16/README.md#differences-at-the-depth-limit) distinguish a resource refusal from an execution verdict. For the separate formal comparison, run `python formal/check.py --reader trials/wd16/reader.cjs` with the [formal tools](formal/README.md).
+Both Python implementations agreed on 337 of 340 reverse requests. The [depth controls](trials/wd16/README.md#differences-at-the-depth-limit) distinguish a resource refusal from an execution verdict. Use the WD16 checkout at `97bc4feb77f2` to repeat that trial.
 
 The [handover checks](tests/handover.py) add 49 replacements and twelve controls to the portable suite. They compare complete reports and cover the order of closing heads, competing claims, disappearing awards, reuse of evidence and successive releases. The [stock matrix](tests/stock_matrix.py) computes expected balances separately.
 

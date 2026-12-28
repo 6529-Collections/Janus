@@ -1,5 +1,7 @@
 # Janus WD16 cross-language trial
 
+This historical record covers WD16. Use revision `97bc4feb77f2` for its commands, tests and normative texts.
+
 A separate coding agent implemented WD16 in JavaScript from the six normative texts and a command interface. It had no access to the maintained readers, earlier trials, fixtures, schemas or conformance tests. The [manifest](standard.json) gives the SHA-256 digest of each input text with LF line endings.
 
 ## First submission

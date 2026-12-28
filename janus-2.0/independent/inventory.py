@@ -5,7 +5,7 @@ from external import claims
 
 from engine import Allocation, plan_warnings
 from identity import bindings, decisions, entry_status, shared
-from wire import (Stop, read, parse, VERSION, address, b32, Reject, array, asset_key, digest, fields, ident,
+from wire import (read, parse, VERSION, address, b32, Reject, array, asset_key, digest, fields, ident,
                   position, records, require, text, uint, unique, unit,
                   unsigned, version)
 
@@ -190,6 +190,25 @@ class Book:
         require(len(self.doc["plans"]) > len(old.doc["plans"]) and self.charged == old.charged, "E_PREFIX")
         return self.receipt
 
+    def prefix(self, journal):
+        rows = journal["claims"]
+        second = int(self.doc["opening"]["at"])
+        n = next((i for i, row in enumerate(rows) if int(row["at"]) > second), len(rows))
+        return digest({**journal, "claims": rows[:n]})
+
+    def carry(self, plan, path):
+        keys = [c.hash for c in self.contexts if c.hash in self.charged and "claim" in c.p]
+        require("closing" in self.doc and "opening" in self.doc and plan.hash in keys, "E_REF")
+        journal = parse(read(path))
+        receipt = claims(plan, journal)
+        pins = self.doc["closing"]
+        require(len(pins) == len(keys) and pins[keys.index(plan.hash)] == self.prefix(journal), "E_CLOSING")
+        used = {(r["phase"], r["subject"]) for r in receipt["routes"]}
+        for r in self.doc.get("releases", []):
+            if r["planHash"] == plan.hash:
+                require((r["phase"], r["recipient"]) not in used, "E_RELEASED")
+        return receipt
+
     def replace(self, old, paths):
         prior = old.receipt["bookHash"]
         require(self.doc.get("supersedes") == prior and "opening" in self.doc, "E_REPLACE")
@@ -205,7 +224,6 @@ class Book:
             if int(p["committed"]) - old.attributed[key(p)] > int(s["committed"]) - self.attributed[key(s)]:
                 reserves = False
 
-        # The previous opening's journal pins must remain final in every successor.
         history = [ctx for i, ctx in enumerate(old.contexts)
                    if ctx.hash in old.charged or (i >= len(old.doc["evidence"]) and ctx.total)]
         attached = [ctx.hash for ctx in self.contexts if ctx.hash in self.charged]
@@ -213,21 +231,24 @@ class Book:
         closing = self.doc["closing"]
         owners = [ctx for ctx in history if "claim" in ctx.p]
         require(len(owners) == len(closing) == len(paths), "E_CLOSING")
-        if "closing" in old.doc:
-            start = sum(ctx.hash in old.charged for ctx in owners)
-            require(old.doc["closing"] == closing[:start], "E_CLOSING")
+        retained = []
         routes = set()
         for ctx, path, pin in zip(owners, paths, closing):
             try:
-                receipt = claims(ctx, parse(read(path)))
-            except (Reject, Stop) as exc:
-                if str(exc) == "limit":
-                    raise
+                journal = parse(read(path))
+                receipt = claims(ctx, journal)
+                if ctx.hash in old.charged:
+                    retained.append(journal)
+            except Reject:
                 raise Reject("E_CLOSING") from None
             require(receipt["journalHash"] == pin, "E_CLOSING")
             for item in receipt["routes"]:
                 require(int(item["at"]) <= at[0], "E_CLOSING")
                 routes.add((ctx.hash, item["phase"], item["subject"]))
+
+        if "closing" in old.doc:
+            require("opening" in old.doc and old.doc["closing"] == [old.prefix(j) for j in retained],
+                    "E_CLOSING")
 
         def revisions(book):
             return {(r["planHash"], r["phase"], r["recipient"]): r for r in book.doc.get("releases", [])}

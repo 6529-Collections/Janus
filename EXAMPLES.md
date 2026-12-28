@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 16** · `2.0-wd16`
+**Working Draft 17** · `2.0-wd17`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -50,7 +50,7 @@ The sale records the `eligible` sequence as its `decision.population`. At that p
 python ../independent/reader.py plan consolation.plan.json
 ```
 
-The [second plan](janus-2.0/vectors/consolation.plan.json) calls the first result `past`. It counts a loss only for a candidate who entered and received no award.
+The [second plan](janus-2.0/vectors/consolation.plan.json) records its decision at second 6, after the sale at second 5. It calls the first result `past`. It counts a loss only for a candidate who entered and received no award.
 
 ```json
 {
@@ -83,7 +83,7 @@ Use `--links` to check the follow-up against the first sale. In PowerShell, join
 ```sh
 python ../independent/reader.py verify \
   consolation.plan.json consolation.result.json \
-  --plan-hash b1314d1955a36b0c2983292f61e447b06786d5a33e2aaddc42169c778e925783 \
+  --plan-hash 03f6b22665e4b5cccf2eb8063054d103fdb1a11fd2763ee5a0b8a23a554a5444 \
   --links holder-roster.plan.json
 ```
 
@@ -212,6 +212,30 @@ python ../independent/reader.py replace ../books/festival.book.json ../books/lin
 ```
 
 The [handover report](janus-2.0/books/linked-release.replacement.json) gives `reconciled`. Alias 1 routed both tickets. The registrar carried them forward. Alias 3 had no route when intake closed. The registrar released both of those tickets. Substituting the journal with two routes changes the closing digest and fails with `E_CLOSING`. A verifier still needs independent evidence of the final journal head and release authority.
+
+Compare the published report with the calculation. The report covers two books and the original journal. It leaves authorization and fulfillment unchecked.
+
+```sh
+python ../independent/reader.py verify-replacement ../books/festival.book.json ../books/linked-release.book.json ../books/linked-release.replacement.json ../external/festival-1.journal.json
+```
+
+The old journal still accounts for the first pair of tickets. Check that the replacement preserves that history.
+
+```sh
+python ../independent/reader.py carry ../books/linked-release.book.json festival.plan.json ../external/festival-1.journal.json
+```
+
+The receipt lists the second pair as `unclaimed` in the original plan. The replacement released it. Anyone deciding whether to accept a new route needs both records.
+
+## Check a draw against an earlier commitment
+
+The [weighted draw](janus-2.0/vectors/computed-weight.plan.json) uses the step `pick`. Replace its seed with 64 zeros and hash the canonical plan to obtain the digest below. The verifier repeats that calculation on the final plan.
+
+```sh
+python ../independent/reader.py check-seeds computed-weight.plan.json 3b832dc29010af865e76275eab9e9bbf50b5d89cb528f5d6f2f9c54131d30eb6
+```
+
+The response names `pick` and returns both digests. This synthetic example demonstrates the calculation. A real draw also requires evidence that the issuer published the commitment before the event and derived the seed as promised.
 
 For a real distribution, use the [publication checklist](janus-2.0/STANDARD.md#9-publishing-an-allocation) and [issuer walkthrough](janus-2.0/ISSUER.md). Keep personal details out of public plans.
 

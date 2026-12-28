@@ -56,3 +56,10 @@ import Inventory
 #print axioms Janus.ledger_phase_balance
 #print axioms Janus.ledger_phase_unique
 #print axioms Janus.limit_success
+#print axioms Janus.stock_missing
+#print axioms Janus.stock_malformed
+#print axioms Janus.serialized_allocations
+#print axioms Janus.limit_reads
+#print axioms Janus.limits_read
+#print axioms Janus.execute_bounds
+#print axioms Janus.certified_of_tight

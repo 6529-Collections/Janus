@@ -2,11 +2,11 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 16** · `2.0-wd16` · Experimental
+**Janus 2.0 · Working Draft 17** · `2.0-wd17` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
-The Janus 2.0 allocation model has [formally verified bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s share across all phases.
+Lean [proves bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s share across all phases in a model of Janus 2.0. The test suite compares the Python and JavaScript readers with that model.
 
 Janus separates agreement on the inputs from agreement on the computation. Consider a distribution that depends on an Ethereum balance at a given block, a reputation score on 6529chain, the native network of the 6529 community, and an entry in a traditional banking system. Each system has its own rules for establishing a fact. Given those observations, a verifier can compute the allocation without access to any of the three systems.
 
@@ -30,7 +30,18 @@ An allowlist gives the gatekeeper a list of names. A Janus plan gives everyone t
 
 ## Replay a distribution
 
-The [sale plan](janus-2.0/vectors/holder-roster.plan.json) awards two spots. The [next plan](janus-2.0/vectors/consolation.plan.json) gives a spot to each qualified entrant who lost. Its [result](janus-2.0/vectors/consolation.result.json) contains a single allocation.
+The [sale plan](janus-2.0/vectors/holder-roster.plan.json) awards two spots. Its `steps` array selects holders with at least 100 million base units, ranks them by balance and awards one spot to each of the first two.
+
+```json
+[
+  {"id":"eligible","op":"filter","from":"coin","input":"coin","min":"100000000"},
+  {"id":"leaders","op":"rank","from":"eligible","by":[{"input":"coin","direction":"desc"}]},
+  {"id":"invited","op":"take","from":"leaders","count":"2"},
+  {"id":"places","op":"grant","from":"invited","phase":"early","amount":"1","cap":"2"}
+]
+```
+
+The [next plan](janus-2.0/vectors/consolation.plan.json) gives a spot to each qualified entrant who lost. Its [result](janus-2.0/vectors/consolation.result.json) contains a single allocation.
 
 | Phase | Recipient | Amount |
 | --- | --- | ---: |
@@ -107,32 +118,18 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 
 ## Formal verification
 
-Lean and TLC passed on revision `025636b45c72`. Both run on manual dispatch. The [validation record](janus-2.0/formal/README.md) lists the models, assumptions and checks.
-
 ### Lean proofs of allocation properties
 
-The [Lean model](janus-2.0/formal/lean/Engine.lean) defines a ledger of awards. For any accepted ledger with budget `B` and per-recipient ceiling `C`, let `A(p, r)` be the amount awarded in phase `p` to recipient `r`. Lean checks two bounds across the entire allocation.
+For a successful execution, [execute_bounds](janus-2.0/formal/lean/Engine.lean#L430) connects the limits in the prepared plan to the ledger rendered in the `allocations` field. Let `A(p, r)` denote the award in phase `p` to recipient `r`.
 
-- **Budget.** The sum of `A(p, r)` over all phases and recipients is at most `B`. See [ledger_budget](janus-2.0/formal/lean/Engine.lean#L295).
-- **Individual ceiling.** For every recipient `r`, the sum of `A(p, r)` over all phases is at most `C`. See [ledger_ceiling](janus-2.0/formal/lean/Engine.lean#L300).
+- **Budget.** The sum of `A(p, r)` over all phases and recipients is at most the plan budget.
+- **Individual ceiling.** For every recipient `r`, the sum of `A(p, r)` across phases is at most the personal ceiling.
 
-The [phase ledger](janus-2.0/formal/lean/Ledger.lean) contains at most one row for each phase and recipient. Its amount equals the sum of that recipient’s awards in that phase. The [limit parser](janus-2.0/formal/lean/Engine.lean#L336) preserves each accepted explicit limit.
-
-For an omitted budget or personal ceiling, the corresponding bound is the maximum unsigned 256-bit integer. Step caps still apply.
-
-Those bounds alone would hold even if the executor rejected every award. Separate proofs establish when [fair rounds](janus-2.0/formal/lean/Engine.lean#L132) and [capped splits](janus-2.0/formal/lean/Engine.lean#L153) succeed. A [third proof](janus-2.0/formal/lean/Engine.lean#L176) covers funded splits without a personal ceiling.
-
-For a weighted draw, [draw_count](janus-2.0/formal/lean/Selection.lean#L134) counts the accepted sample values that select each recipient for one seat. The proof covers the sampler’s acceptance and rejection rules. The [history bounds](janus-2.0/formal/lean/Selection.lean#L396) relate continuous and cumulative holding time to the observation window.
-
-The [inventory proof](janus-2.0/formal/lean/Inventory.lean) covers each stock key after validation. Opening commitments, active awards and the remaining balance sum to capacity. A release reduces the historical amount the issuer has to carry forward. It leaves the original winner in the record.
-
-The [property register](janus-2.0/formal/PROPERTIES.md) maps each claim to its proof and assumptions. The proofs start from prepared observations. Two Python adapters prepare the observations independently. The test suite compares their outputs before Lean runs. Input preparation remains outside the proofs.
+The proofs start with prepared observations. Tests compare two independent preparations and the readers’ outputs. The [property register](janus-2.0/formal/PROPERTIES.md) identifies the assumptions behind each theorem.
 
 ### TLA+ model of concurrent claims
 
-Two issuers can independently see the same last available spot. The [TLA+ model](janus-2.0/formal/tla/Lifecycle.tla) specifies how one authority serializes competing requests, freezes intake and applies corrections. It also models a claim submitted before a deadline but decided after it.
-
-TLC checked [eight invariants](janus-2.0/formal/tla/Lifecycle.tla#L150) over all reachable states in four finite configurations. One configuration combines three competing obligations, two places and a change in claim windows. It tests refusal during the gap between windows and reassignment under the new rules. A separate [release model](janus-2.0/formal/tla/Release.tla) checks partial and full releases against a three-unit supply. The [handover model](janus-2.0/formal/tla/Handover.tla) checks claims racing with two successive releases. A deployed issuer still has to implement the same checks at commit time.
+Two requests can compete for the same last spot. The [lifecycle model](janus-2.0/formal/tla/Lifecycle.tla) checks acceptance against the current state. The [handover model](janus-2.0/formal/tla/Handover.tla) checks that a correction preserves the original deadline for an intact award. TLC explores finite configurations. An issuer must enforce these checks when committing a live decision.
 
 [Reproduce the Lean proofs](janus-2.0/formal/README.md#run-the-allocation-checks) · [Run the TLA+ checks](janus-2.0/formal/README.md#run-the-acceptance-checks)
 
@@ -165,7 +162,7 @@ The [operations](janus-2.0/OPERATIONS.md) and [identity](janus-2.0/IDENTITY.md) 
 
 - Compare the [reference reader](janus-2.0/replay.py) and [second Python implementation](janus-2.0/independent/README.md). Use the [JSON schemas](janus-2.0/schema) to check document structure. Test behavior against the [plan examples](janus-2.0/vectors/index.json) and [inventory examples](janus-2.0/books/index.json).
 - Run the [interoperability suite](janus-2.0/STRESS.md#independent-and-formal-checks). Compare successful results, rejection codes, digests and required report fields.
-- Review the [cross-language evidence](janus-2.0/STRESS.md#wd16-independent-trial). A separate coding agent wrote the JavaScript reader from the normative texts alone.
+- Review the [cross-language evidence](janus-2.0/STRESS.md#wd17-independent-trial). A separate coding agent wrote the JavaScript reader from the normative texts alone.
 
 For each comparison, record the exact revision of both readers and the profiles under test. The [review record](janus-2.0/PROCESS.md) distinguishes independent implementations from revisions of an earlier reader.
 

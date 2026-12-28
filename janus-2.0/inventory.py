@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD16. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD17. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -291,7 +291,37 @@ def release_index(book):
             for r in book.get("releases", [])}
 
 
-def reconcile(previous, candidate, journals):
+def opening_head(journal, opening):
+    cutoff = int(opening["at"])
+    return digest(dict(journal, claims=[r for r in journal["claims"] if int(r["at"]) <= cutoff]))
+
+
+def carry(book_source, plan_source, journal_source):
+    from external import route
+
+    try:
+        book, _, charged, _ = handover(book_source)
+        raw = content(plan_source)
+        result = evaluate(raw)
+        if "error" in result:
+            return result
+        plan = parse(raw)
+        owners = [h for h, p in charged if "claim" in p]
+        h = result["planHash"]
+        need("opening" in book and "supersedes" in book and h in owners, "REF")
+        journal = parse(content(journal_source))
+        receipt = route(plan, result, journal)
+        need(len(book["closing"]) == len(owners)
+             and opening_head(journal, book["opening"]) == book["closing"][owners.index(h)], "CLOSING")
+        released = release_index(book)
+        for row in receipt["routes"]:
+            need((h, row["phase"], row["subject"]) not in released, "RELEASED")
+        return receipt
+    except Reject as exc:
+        return {"error": str(exc)}
+
+
+def reconcile(previous, candidate, journals, *, sources=None):
     """Check one transition against the supplied closing heads, without accepting it."""
     from external import route
 
@@ -310,8 +340,7 @@ def reconcile(previous, candidate, journals):
         history = earlier + active
         required = sum("claim" in p for _, p in history)
         need(len(journals) == len(new["closing"]) == required, "CLOSING")
-        if "supersedes" in old:
-            need(old["closing"] == new["closing"][:retained], "CLOSING")
+        heads = []
 
         before, after = release_index(old), release_index(new)
         pins = iter(zip(journals, new["closing"], strict=True))
@@ -325,9 +354,10 @@ def reconcile(previous, candidate, journals):
                 try:
                     journal = parse(content(raw))
                     routes = route(plan, result, journal)
-                except (Reject, OSError):
+                except Reject:
                     raise Reject("E_CLOSING") from None
                 need(routes["journalHash"] == pin, "CLOSING")
+                heads.append(journal)
                 for row in routes["routes"]:
                     need(int(row["at"]) <= cutoff[0], "CLOSING")
                     routed.add((row["phase"], row["subject"]))
@@ -348,6 +378,13 @@ def reconcile(previous, candidate, journals):
                 carried = int(row["amount"]) - b if h in present else 0
                 awards.append(dict(row, planHash=h, before=str(a), after=str(b),
                                    routed=sent, carried=str(carried), state=state))
+        if "supersedes" in old:
+            need("opening" in old and len(old["closing"]) == retained, "CLOSING")
+            for head, pin in zip(heads[:retained], old["closing"], strict=True):
+                need(opening_head(head, old["opening"]) == pin, "CLOSING")
+        if sources is not None:
+            plans = {digest(p): p for b in (old, new) for p in b["evidence"] + b["plans"]}
+            sources.extend(source_rows(plans.values()))
         lineage = [k for k, _ in attached] == [k for k, _ in history]
         reserves = all(x >= y for x, y in zip(remaining, reserved, strict=True))
         ok = lineage and reserves and all(r["state"] in ("carried", "released") for r in awards)
@@ -358,18 +395,54 @@ def reconcile(previous, candidate, journals):
         return {"error": str(exc)}
 
 
+def document(path):
+    return lambda: read_document(path)
+
+
 def replace(old, new, *journals):
-    def document(path):
-        return lambda: read_document(path)
     return reconcile(document(old), document(new), [document(p) for p in journals])
 
 
+def verify_replacement(args):
+    fields = review_scope("replacement")
+    try:
+        split = next((i for i, s in enumerate(args) if s.startswith("--")), len(args))
+        if split < 3:
+            raise ValueError("Missing document")
+        pins = pin_options(args[split:], ("previous", "book", "receipt"))
+        old, new, published, *journals = map(document, args[:split])
+        result = reconcile(lambda: pinned(old, pins.get("previous_hash")),
+                           lambda: pinned(new, pins.get("book_hash")), journals,
+                           sources=fields["sources"])
+        if "error" not in result:
+            fields.update(previousHash=result["previousHash"], bookHash=result["bookHash"])
+        report = compare_receipt(result, published, pins.get("receipt_hash"), **fields)
+        if report["ok"] and result["status"] == "disagreement":
+            report.update(ok=False, status="disagreement")
+        return report
+    except (ValueError, Integrity, OSError, RecursionError, MemoryError) as exc:
+        status = ("usage" if isinstance(exc, ValueError) else "integrity" if isinstance(exc, Integrity)
+                  else "unavailable" if isinstance(exc, OSError) else "limit")
+        return dict(fields, status=status, ok=False)
+
+
 def main(args):
-    if len(args) >= 3 and args[0] == "--replace" and not any(v.startswith("--") for v in args[1:]):
-        result = replace(*args[1:])
-        validator("replacement").validate(result)
+    if args[:1] == ["--verify-replacement"]:
+        result = verify_replacement(args[1:])
+        print(json.dumps(result))
+        sys.exit(int(not result["ok"]))
+    if args and args[0] in ("--carry", "--replace"):
+        count_ok = len(args) == 4 if args[0] == "--carry" else len(args) >= 3
+        if not count_ok or any(v.startswith("--") for v in args[1:]):
+            print(json.dumps(dict(ok=False, status="usage")))
+            sys.exit(2)
+        if args[0] == "--carry":
+            result = carry(*map(document, args[1:]))
+        else:
+            result = replace(*args[1:])
+            validator("replacement").validate(result)
         print(json.dumps(result, indent=2))
-        sys.exit(int(result.get("status") != "reconciled"))
+        sys.exit(int("error" in result or result.get("status") == "disagreement"))
     if args[:1] == ["--verify"] and (len(args) < 3 or any(v.startswith("--") for v in args[1:3])):
         raise ValueError("Missing document")
     if len(args) == 1 and not args[0].startswith("--"):

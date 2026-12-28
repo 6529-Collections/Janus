@@ -23,14 +23,14 @@
             "unused": "115792089237316195423570985008687907853269984665640564039457584007913129639936"
           }
         ],
-        "janus": "2.0-wd16",
+        "janus": "2.0-wd17",
         "planHash": "d2bf473e6a25749e36af5376f3bcadd7bfb78fe8a4d806bfce7955c74bd45276"
       },
-      "resultHash": "ccce4a2a446ceaa1c48fd8814f63c6a439e6185a5a0ac2a0477568f43dcd28c6",
+      "resultHash": "2be401a8d138ff78ab9bb859c3bb31cde5d0bcb7ed25f2bc73dc7dfe8034fc25",
       "source": "synthetic"
     }
   ],
-  "janus": "2.0-wd16",
+  "janus": "2.0-wd17",
   "steps": [
     {
       "amount": "1",

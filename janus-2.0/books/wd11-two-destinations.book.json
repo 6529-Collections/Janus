@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd16",
+  "janus": "2.0-wd17",
   "id": "two",
   "source": "Synthetic",
   "inventory": [
@@ -24,7 +24,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd16",
+      "janus": "2.0-wd17",
       "id": "native-mint",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -88,7 +88,7 @@
       ]
     },
     {
-      "janus": "2.0-wd16",
+      "janus": "2.0-wd17",
       "id": "other",
       "chain": "1",
       "unit": {

@@ -21,10 +21,10 @@ CONFIGS = {
     "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
 }
 EXPECTED = {
-    "combined": (315, 12),
+    "combined": (1049, 12),
     "release": (54, 6),
     "two": (112235, 15), "three": (433678, 19),
-    "clock": (595013, 18), "handover": (177156, 17),
+    "clock": (595013, 18), "handover": (274797, 17),
 }
 CONTROLS = {
     "duplicate": "Shape", "wrongHead": "Authorized", "terms": "Carry",
@@ -48,6 +48,7 @@ def cases():
         yield profile, "none", ""
     yield "clock", "stock", "Supply"
     for fault, check in (("stale", "CurrentHead"), ("window", "Window"), ("routed", "Binding"),
+                         ("prefix", "Prefix"), ("partial", "Binding"), ("none", "NoFresh"),
                          ("rollback", "Cumulative"), ("sum", "Capacity"),
                          ("none", "NoSecond"), ("none", "NoRace"), ("none", "NoCarry")):
         yield "combined", fault, check
@@ -61,6 +62,8 @@ def cases():
     # Exercise paused writes at the handover as well as with a fixed clock.
     yield "handover", "stock", "Supply"
     yield "handover", "old", "Current"
+    yield "handover", "cutoff", "Timely"
+    yield "handover", "reset", "Timely"
     yield "handover", "gap", "Timely"
     yield "handover", "priorWindow", "Timely"
     for check, profile in {**STATES, **ACTIONS}.items():

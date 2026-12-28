@@ -1,4 +1,4 @@
-"""WD16 cross-reader cases. Expected failure labels are independent of reader output."""
+"""WD17 cross-reader cases. Expected failure labels are independent of reader output."""
 from copy import deepcopy
 from itertools import combinations, permutations
 import json
@@ -44,19 +44,29 @@ def runtime_errors():
 
 def book_errors():
     # One mutation per pass. Later mutations use disjoint fields.
-    order = "VERSION SCHEMA STOCK DUPLICATE PLAN LINK COMMITTED UNLISTED INVENTORY".split()
+    order = "VERSION SCHEMA STOCK DUPLICATE ASSET PLAN REPEAT LINK BINDING RECORD COMMITTED UNLISTED INVENTORY".split()
     for faults in [*((f,) for f in order), *combinations(order, 2)]:
         b = load("books/linked-release.book.json")
         stock = b["inventory"][0]
         child = b["plans"][0]
         if "VERSION" in faults:
-            b["janus"] = "2.0-wd15"
+            b["janus"] = "2.0-wd16"
         if "SCHEMA" in faults:
             b["surplus"] = True
         if "STOCK" in faults:
             stock["committed"] = "9"
         if "DUPLICATE" in faults:
             b["inventory"].append(deepcopy(stock))
+        if "ASSET" in faults:
+            b["inventory"].extend(load("books/mixed-contract.book.json")["inventory"])
+        if "REPEAT" in faults:
+            b["plans"].append(deepcopy(b["evidence"][0]))
+        if "BINDING" in faults:
+            b["plans"].extend(load("books/same-view-membership.book.json")["plans"])
+        if "RECORD" in faults:
+            conflict = load("books/one-round-two-owners.book.json")
+            b["evidence"].extend(conflict["evidence"])
+            b["plans"].extend(conflict["plans"])
         if "PLAN" in faults:
             child["surplus"] = True
         if "LINK" in faults:
@@ -67,7 +77,7 @@ def book_errors():
             child["unit"]["id"] = "other"
         if "INVENTORY" in faults:
             stock["capacity"] = "3"
-        yield "book-" + "-".join(faults), b, faults[0]
+        yield "book-" + "-".join(faults), b, "DUPLICATE" if faults[0] == "REPEAT" else faults[0]
 
 
 def requests(directory):

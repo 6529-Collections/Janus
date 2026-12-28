@@ -2,15 +2,15 @@
 
 A plan records the inputs and rules of a distribution. Its result identifies the plan by digest and states who earned what in each phase. A verification report tells you which parts of that decision a reader reproduced and which still need evidence.
 
-Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD16 JavaScript trial](STRESS.md#wd16-independent-trial) compares their answers with a reader written from the standard alone.
+Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD17 JavaScript trial](STRESS.md#wd17-independent-trial) compares their answers with a reader written from the standard alone.
 
-**Working Draft 16** · `2.0-wd16` · 28 December 2026 · Experimental
+**Working Draft 17** · `2.0-wd17` · 28 December 2026 · Experimental
 
 [Read the standard](STANDARD.md) · [Find a profile](#specification)
 
 [Check a publication](#check-a-publication) · [Run the full test suite](STRESS.md)
 
-[Migrate from WD14](#migrating-from-working-draft-14)
+[Migrate from WD16](#migrating-from-working-draft-16)
 
 ## Check a sale and its follow-up
 
@@ -49,7 +49,7 @@ A record can state `expectedUnit`. The [correct expectation](vectors/expected-un
 
 ## Specification
 
-Six normative texts define WD16. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
+Six normative texts define WD17. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
 
 | For this task | Read |
 | --- | --- |
@@ -184,6 +184,8 @@ On failure, the reference reader’s `stage` field identifies where processing s
 | [Plan schema](schema/plan.schema.json) | [Result schema](schema/result.schema.json) |
 | [Book schema](schema/book.schema.json) | [Book receipt schema](schema/book-result.schema.json) |
 | [Claim journal schema](schema/journal.schema.json) | [Claim receipt schema](schema/claim-result.schema.json) |
+| [Replacement report](schema/replacement.schema.json) | [Carried claim receipt](schema/carry.schema.json) |
+| [Seed commitment](schema/seeds.schema.json) | [Seed projection](STANDARD.md#checking-a-seed-commitment) |
 | [CSV import schema](schema/import.schema.json) | [Schema source](schema_source.py) |
 | [Verification report schema](schema/verification.schema.json) | [Report requirements](STANDARD.md#verification-reports) |
 | [Plan evaluator](replay.py) | [Plan cases](vectors/index.json) |
@@ -207,7 +209,22 @@ and [comparison order](STANDARD.md#verification-reports).
 
 ## Using the migration notes
 
-The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD16 plan.
+The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD17 plan.
+
+## Migrating from Working Draft 16
+
+Keep the original documents, reader and approvals. A WD17 plan has a different digest even if the allocation stays the same. Regenerate dependent documents in order. Obtain new approval before accepting a replacement.
+
+1. **Retain claim history.** Keep each original journal through the opening second. Accept a fresh request against the current revision only within the original window. A partial release requires separate arrangements for the remainder. See [carried claims](INVENTORY.md#7-claiming-a-carried-award).
+2. **Verify both heads.** Compare the published handover report with both books and the closing journals. An unreadable journal gives `unavailable`. An incorrect supplied head gives `E_CLOSING`.
+3. **Commit before a draw.** Use the [zero-seed projection](STANDARD.md#checking-a-seed-commitment). A new version requires a new commitment.
+4. **Check nesting.** A document with more than 128 open containers gives `E_JSON`. Earlier implementations differed on deep invalid documents.
+
+```sh
+python inventory.py --verify-replacement books/festival.book.json books/linked-release.book.json books/linked-release.replacement.json external/festival-1.journal.json
+python inventory.py --carry books/linked-release.book.json vectors/festival.plan.json external/festival-1.journal.json
+python replay.py --check-seeds vectors/computed-weight.plan.json 3b832dc29010af865e76275eab9e9bbf50b5d89cb528f5d6f2f9c54131d30eb6
+```
 
 ## Migrating from Working Draft 15
 

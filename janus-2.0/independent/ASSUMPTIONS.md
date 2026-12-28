@@ -1,11 +1,12 @@
 # Standalone reader assumptions
 
-The [standalone reader](README.md) implements Janus 2.0 Working Draft 15. These notes explain how to interpret its reports and reproduce its behavior at the command line. The [standard](../STANDARD.md) governs conformance.
+The [standalone reader](README.md) implements Janus 2.0 Working Draft 17. These notes explain how to interpret its reports and reproduce its behavior at the command line. The [standard](../STANDARD.md) governs conformance.
 
 ## Files and commands
 
 - CLI option tokens start with two hyphens. A malformed batch line is a usage error. Every path is interpreted relative to the caller's working directory unless absolute.
 - Optional file pins are literal strings. Operational failures return an object with `ok` set to false and a status. The same convention applies to unavailable files outside verification.
+- A wire document can contain up to 128 nested objects and arrays. A parse failure gives `E_JSON`. An unreadable journal gives `unavailable`. A readable journal that fails the replacement checks gives `E_CLOSING`.
 
 ## Interpreting evidence
 

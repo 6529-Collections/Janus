@@ -1,4 +1,4 @@
-"""Janus 2.0 WD16 single-command and JSON Lines interfaces."""
+"""Janus 2.0 WD17 single-command and JSON Lines interfaces."""
 import json
 import sys
 
@@ -8,9 +8,10 @@ from identity import bindings, decisions, entry_status, shared
 from inventory import Book
 from wire import Reject, Stop, digest, parse, read, records, require
 
-COMMANDS = {"plan": 1, "book": 1, "extend": 2, "csv": 3, "check-csv": 3,
+COMMANDS = {"carry": 3, "check-seeds": 2, "verify-replacement": 3, "plan": 1, "book": 1, "extend": 2, "csv": 3, "check-csv": 3,
             "claims": 2, "extend-claims": 3, "verify": 2, "verify-book": 2, "verify-claims": 3}
-PINS = {"verify": ("plan", "result"), "verify-book": ("book", "receipt"),
+PINS = {"verify-replacement": ("previous", "book", "receipt"),
+        "verify": ("plan", "result"), "verify-book": ("book", "receipt"),
         "verify-claims": ("plan", "result", "journal", "receipt")}
 LIMIT_ERRORS = (RecursionError, OverflowError, MemoryError)
 
@@ -32,7 +33,7 @@ def options(cmd, args):
         args, pool = args[:i], args[i+1:]
         check_usage(all(not p.startswith("--") for p in pool))
     i = next((i for i, v in enumerate(args) if v.startswith("--")), len(args))
-    check_usage(i == COMMANDS[cmd] or (i == 1 and pool is not None))
+    check_usage((cmd == "verify-replacement" and i >= 3) or i == COMMANDS[cmd] or (i == 1 and pool is not None))
     docs = args[:i]
     pins = {}
     allowed = {"--" + key + "-hash": key for key in PINS.get(cmd, ())}
@@ -66,6 +67,9 @@ def execute(cmd, docs):
         return import_csv(*docs)
     if cmd == "book":
         return Book(load(docs[0])).receipt
+    if cmd == "carry":
+        current = Book(load(docs[0]))
+        return current.carry(Allocation(load(docs[1])), docs[2])
     if cmd == "replace":
         candidate = Book(load(docs[1]))
         return candidate.replace(Book(load(docs[0])), docs[2:])
@@ -73,6 +77,18 @@ def execute(cmd, docs):
         candidate = Book(load(docs[1]))
         return candidate.extend(Book(load(docs[0])))
     plan = Allocation(load(docs[0]))
+    if cmd == "check-seeds":
+        ids = []
+        projected = []
+        for operation in plan.p["steps"]:
+            item = operation.copy()
+            seed = "seed" if item["op"] == "draw" else "tieSeed"
+            if seed in item:
+                ids.append(item["id"])
+                item[seed] = "0" * 64
+            projected.append(item)
+        require(ids and digest(dict(plan.p, steps=projected)) == docs[1], "E_SEED")
+        return dict(janus=plan.p["janus"], planHash=plan.hash, commitment=docs[1], steps=ids)
     if cmd == "plan":
         return plan.result
     if cmd == "check-csv":
@@ -87,9 +103,9 @@ def execute(cmd, docs):
 
 def scope(cmd):
     report = {"sources": [], "authority": "unchecked", "settlement": "unchecked"}
-    if cmd == "verify-book":
+    if cmd in ("verify-book", "verify-replacement"):
         report.update(supplyEvidence="unchecked", concurrentAcceptance="unchecked")
-    if cmd == "verify-claims":
+    if cmd in ("verify-claims", "verify-replacement"):
         report.update(authorization="unchecked", fulfillment="unchecked", concurrentAcceptance="unchecked")
     return report
 
@@ -171,7 +187,14 @@ def verify(cmd, docs, pins, pool, report):
     book_mode = cmd == "verify-book"
     claim_mode = cmd == "verify-claims"
     try:
-        if book_mode:
+        if cmd == "verify-replacement":
+            new = Book(load(docs[1], pins.get("book")))
+            old = Book(load(docs[0], pins.get("previous")))
+            expected = new.replace(old, docs[3:])
+            all_plans = {p.hash: p for p in old.contexts + new.contexts}
+            report.update(previousHash=expected["previousHash"], bookHash=expected["bookHash"],
+                          receiptHash=digest(expected), sources=sources(all_plans.values()))
+        elif book_mode:
             book = Book(load(docs[0], pins.get("book")))
             expected = book.receipt
             report.update(bookHash=expected["bookHash"], receiptHash=digest(expected))
@@ -194,7 +217,7 @@ def verify(cmd, docs, pins, pool, report):
         report["error"] = str(e)
         expected = {"error": str(e)}
     if not links_only:
-        supplied = load(docs[-1], pins.get("result" if cmd == "verify" else "receipt"), True)
+        supplied = load(docs[2 if cmd == "verify-replacement" else -1], pins.get("result" if cmd == "verify" else "receipt"), True)
         if expected == supplied:
             report["comparison"] = "matched"
         else:
@@ -204,7 +227,7 @@ def verify(cmd, docs, pins, pool, report):
                 report["suppliedHash"] = h
     if "error" in report:
         raise Stop("rejected")
-    if report.get("comparison") == "disagreement":
+    if report.get("comparison") == "disagreement" or expected.get("status") == "disagreement":
         raise Stop("disagreement")
     if links_only:
         check_pin(plan.result_hash, pins.get("result"))

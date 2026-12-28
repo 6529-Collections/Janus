@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 16** · Normative profile · `2.0-wd16`
+**Janus 2.0 · Working Draft 17** · Normative profile · `2.0-wd17`
 
 ## 1. One inventory book per supply
 
@@ -12,15 +12,15 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd16"` |
-| `id` | Stable ID of this book |
+| `janus` | `"2.0-wd17"` |
+| `id` | ID preserved on append. A replacement can keep or change it. The predecessor digest establishes continuity. |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |
 | `inventory` | Nonempty array of stock rows in reporting order |
 | `evidence` | Array of earlier plans supplying record evidence. An empty array is valid. |
 | `releases` | Optional nonempty array of released quantities under [section 3](#opening-releases) |
 | `supersedes` | Optional Digest of the predecessor book |
-| `closing` | Array of final journal Digests in [replacement order](#6-reconciling-a-replacement). It can be empty. |
+| `closing` | Array of journal head Digests in [replacement order](#6-reconciling-a-replacement). It can be empty. |
 | `plans` | Nonempty ordered array of active plans. Embed complete plans, including the ones accepted on earlier appends. |
 
 A stock row has `chain`, `unit`, `capacity` and `committed`. The `capacity` field gives the total authorized supply in this book. The `committed` field counts obligations outside the active plan list at the opening cutoff. Both are Uints, with `committed` at most `capacity`. Do not include any active debit in committed. Publishers `MUST` explain the opening amount, including commitments without attached plans.
@@ -154,8 +154,8 @@ A book receipt establishes the balance within one book. The separate `replace OL
 
 1. Replay NEW, then OLD. Return the first book error unchanged.
 2. Require NEW to name OLD’s exact digest in `supersedes`. Require NEW to contain `opening`. If OLD has an opening, require NEW’s to be strictly later. Compare positions as in section 3. Preserve OLD’s inventory keys and complete units in the same order, with no extra keys. Capacity can change with separate authority. A violation gives `{"error":"E_REPLACE"}`.
-3. Form the prior list from OLD’s charged evidence followed by its positive active plans, in array order. Include fully released evidence. For every plan on that list having a `claim` policy require one final journal, even if empty. Supply the files and NEW’s `closing` digests in that filtered order. Require both counts to match. For each file check the [journal](EXTERNAL.md#4-deferred-claims) against the exact prior plan and result. Require its digest in the corresponding slot and every route second at or before NEW’s opening second. A count, file, digest, route time or journal failure gives `{"error":"E_CLOSING"}`.
-4. When OLD itself has `supersedes`, OLD’s `closing` is ordered by its **own predecessor’s** prior list. To preserve this order, require NEW’s charged evidence digests to equal the prior list in order for a successful handover. Thus OLD’s `closing` must exactly equal the prefix of NEW’s `closing` corresponding to OLD’s charged evidence with claim policies. Otherwise give `E_CLOSING`. Intake for such evidence is closed. Check each handover in sequence from the approved initial book.
+3. Form the prior list from OLD’s charged evidence followed by its positive active plans, in array order. Include fully released evidence. For every plan on that list having a `claim` policy require one journal as of NEW’s opening, even if empty. Supply the files and NEW’s `closing` digests in that filtered order. Require both counts to match. For each file check the [journal](EXTERNAL.md#4-deferred-claims) against the exact prior plan and result. Require its digest in the corresponding slot and every route second at or before NEW’s opening second. Check both counts before opening journal files. A count mismatch gives `E_CLOSING`. In file order, an unreadable journal gives `{"ok":false,"status":"unavailable"}`. A parse, journal, digest or route time failure gives `{"error":"E_CLOSING"}`.
+4. If OLD has `supersedes`, require OLD’s `opening`. Require one OLD `closing` digest for each of OLD’s charged evidence plans with a claim policy, in evidence order. Apply the [prefix rule](#7-claiming-a-carried-award) to their supplied journals. Perform this pass only after all journal checks in step 3. A violation gives `E_CLOSING`. An award with any release and a route still gives `routedConflict` in the report below. Check every transition in order from the approved initial book.
 
 ### Award report
 
@@ -176,6 +176,32 @@ Choose the first applicable state for each row.
 | Positive `after`, including a partial release | `released` |
 | Otherwise | `carried` |
 
-For example, releasing one of three units and later another gives `before` of `"1"`, `after` of `"2"` and `carried` of `"1"` at the second handover. A claim routes the entire original row. A partial release therefore precludes routing that original award.
+For example, releasing one of three units and later another gives `before` of `"1"`, `after` of `"2"` and `carried` of `"1"` at the second handover. A claim routes the entire original row. A partial release therefore precludes routing that original award. Follow section 7 for the remaining quantity.
 
-Reconciliation assumes the supplied journals are final and complete. The issuer must authenticate the closing heads, approvals, supply changes and cumulative release evidence independently. Retain disputed and exercised obligations. Serialize acceptance against the current digest. If an earlier award lacks a decision or the supply boundary changes, publish a separate reconciliation and disclose the gap in checked continuity.
+Reconciliation assumes the supplied journals are complete at the stated cutoff. The issuer must authenticate the closing heads, approvals, supply changes and cumulative release evidence independently. Retain disputed and exercised obligations. Serialize acceptance against the current digest. If an earlier award lacks a decision or the supply boundary changes, publish a separate reconciliation and disclose the gap in checked continuity.
+
+## 7. Claiming a carried award
+
+A handover closes the old revision to writes. It preserves the original plan, result, authorization policy and claim window for an intact carried award. A fresh request against the current revision can route that award within the original window. The successor’s own window applies only to its new grants. Reject a pending request against a superseded head. Authenticate any fresh submission again.
+
+**Prefix rule.** For a journal bound to charged evidence, take the longest initial sequence of claims whose `at` is at most the current book’s `opening.at`. Keep the other journal fields unchanged. The canonical digest of that journal prefix must equal the corresponding `closing` digest. Thus the opening includes the whole cutoff second. New rows must be strictly later, even if the book uses a nonzero opening index. An unchanged journal is valid. A later correction commits to the resulting longer journal. Never edit an earlier book or journal.
+
+**Carried claim check.** Implementations supporting inventory and claims `MUST` support `carry BOOK PLAN JOURNAL`. This command checks the candidate head against the current opening.
+
+1. Replay BOOK, then PLAN, returning the first execution error unchanged. Require a book with `supersedes` and `opening` and require the exact plan digest among its charged evidence. The plan must have a claim policy. Otherwise return `E_REF`.
+2. Check JOURNAL against that original plan under [External section 4](EXTERNAL.md#4-deferred-claims). Propagate journal errors unchanged. An unreadable required input gives `{"ok":false,"status":"unavailable"}`.
+3. Require one `closing` digest per charged evidence plan having a claim policy, in evidence order. Apply the prefix rule to JOURNAL at its corresponding slot. A count or prefix mismatch gives `E_CLOSING`.
+4. Any route for a phase and subject with a release against this plan gives `E_RELEASED`, including a partial release. Otherwise return the original journal receipt unchanged. Its `unclaimed` rows describe original unrouted awards. Consult the book for releases before treating any row as available.
+
+For live admission also check the current accepted journal. Require a strict [journal extension](EXTERNAL.md#extending-a-journal) and accept atomically against both current heads. A prefix check against the opening alone cannot detect competing branches after that cutoff. Verify the whole replacement chain before relying on the book.
+
+A partial release preserves the remaining obligation but prevents a full-row claim. Before accepting one on an unrouted claimable award, the issuer `MUST` specify how to fulfill the remainder. To keep it claimable through Janus, explicitly release the original row in full and reissue the retained quantity under a new plan in the same correction. Obtain fresh authorization. Never reuse the original claim for the new plan.
+
+## 8. Verifying a replacement report
+
+Support `verify-replacement OLD NEW REPORT [JOURNAL ...] [PINS]`. Apply [standard verification options](STANDARD.md#verification-options). Allow only `--previous-hash` for OLD, `--book-hash` for NEW and `--receipt-hash` for the published REPORT. Check pins as each file is consumed. Use the following specialization of [verification order](STANDARD.md#verification-reports).
+
+1. Check usage, then run `replace` in section 6 order, opening NEW before OLD. An unreadable required file gives `unavailable`. A wrong or uncomputable document pin gives `integrity`. Stop on either without opening REPORT. An execution error object instead proceeds to comparison.
+2. When execution yields an award report, include `previousHash`, `bookHash` and `receiptHash` (digest of the entire computed report), even on disagreement or later publication failure. Include `sources` for each distinct plan across both books, deduplicated by plan digest and sorted as in the standard. Omit all three hashes and use empty sources before an award report exists.
+3. Compare REPORT to the full computed report or error under standard steps 4 and 5. Keep any execution `error`. Apply publication failures first, then `rejected` for an execution error. Otherwise give `disagreement` if either the comparison differs or the computed report has status `disagreement`. Only an equal, reconciled report gives `matched` with `ok` true. Comparing an accurately published conflict gives `comparison` of `matched` and `status` of `disagreement`.
+4. Every response, including usage failures, includes `ok`, `status`, `sources`, `authority`, `settlement`, `supplyEvidence`, `concurrentAcceptance`, `authorization` and `fulfillment`. Use `unchecked` for the six review statuses in offline replay. Omit ancestry, entry, plan warnings and book detail arrays. This check cannot authenticate the current heads or grant permission to route an award.

@@ -4,7 +4,7 @@ A festival offers two tickets each to the two members with the most visits. Supp
 
 The [plan](vectors/festival.plan.json) identifies members by alias. The [result](vectors/festival.result.json) records the awards. The [inventory book](books/festival.book.json) accounts for supply. In the [claim journal](external/festival-2.journal.json), both winners direct their tickets to the same wallet. The registrar keeps evidence of identity, appeals and release authority separately. All participants are fictional and times use seconds on a synthetic clock.
 
-**Janus 2.0 · Working Draft 16** · Issuer walkthrough
+**Janus 2.0 · Working Draft 17** · Issuer walkthrough
 
 [Check attendance](#what-a-recipient-can-check) · [Review disclosure](#what-applicants-disclose)
 
@@ -67,6 +67,12 @@ Require `reconciled` and verify each row of the [report](books/linked-release.re
 If closure takes precedence and the registrar has authority to release the pair, the [successor book](books/linked-release.book.json) carries two binding obligations at opening and allocates the remaining two to alias 2. The new window opens at second 101. Its last valid second is 199.
 
 In the issuer’s separate acceptance record, keep the prior approval, the dispute decision, the disposition of each old award, evidence of released quantities and the closing journal. At final close reconcile each of the four ticket units as exercised, still binding or explicitly released. Archive failed attempts and the consent for any authorized reassignment. Never credit a ticket solely because the payment or admission system has no record of it.
+
+## A winner returns after a correction
+
+Suppose a winner keeps both tickets at second 60 and requests delivery at 70. The original deadline is 100. Authenticate a new request against the current revision. Verify the [opening prefix](INVENTORY.md#7-claiming-a-carried-award), extend the latest accepted journal and commit against the current book and journal together. A request still pending at 100 fails. A new sale window cannot reopen this award.
+
+If the issuer releases one ticket, the original claim for two can no longer route. Agree on fulfillment of the remaining ticket before approving the release. To offer a new one-ticket claim, release both original tickets and reissue one under fresh authorization in the same correction.
 
 ## Why the waiting list uses a declaration
 

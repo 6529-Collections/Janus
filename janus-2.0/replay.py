@@ -21,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd16"
+VERSION = "2.0-wd17"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -53,9 +53,16 @@ def parse(data):
             parse_constant=invalid,
             parse_int=lambda s: 0,
         )
+        pending = [(plan, 0)]
+        while pending:
+            item, level = pending.pop()
+            if isinstance(item, (dict, list)):
+                need(level < 128, "JSON")
+                values = item.values() if isinstance(item, dict) else item
+                pending.extend((v, level + 1) for v in values if isinstance(v, (dict, list)))
         json.dumps(plan, ensure_ascii=False).encode("utf8")
         return plan
-    except (UnicodeError, json.JSONDecodeError):
+    except (UnicodeError, json.JSONDecodeError, RecursionError):
         raise Reject("E_JSON")
 
 
@@ -1504,7 +1511,8 @@ def pin_options(args, names):
 
 
 def review_scope(kind="plan", **fields):
-    extra = {"book": ("supplyEvidence", "concurrentAcceptance"),
+    extra = {"replacement": ("authorization", "fulfillment", "supplyEvidence", "concurrentAcceptance"),
+             "book": ("supplyEvidence", "concurrentAcceptance"),
              "claims": ("authorization", "fulfillment", "concurrentAcceptance")}
     return {"authority": "unchecked", "settlement": "unchecked", "sources": [],
             **dict.fromkeys(extra.get(kind, ()), "unchecked"), **fields}
@@ -1684,7 +1692,33 @@ def plan_batch():
         print(json.dumps(result), flush=True)
 
 
+def check_seeds(raw, commitment):
+    result = evaluate(raw)
+    if "error" in result:
+        return result
+    projection = parse(raw)
+    ids = []
+    for step in projection["steps"]:
+        for field in ("seed", "tieSeed"):
+            if field in step:
+                ids.append(step["id"])
+                step[field] = "0" * 64
+    if not ids or digest(projection) != commitment:
+        return {"error": "E_SEED"}
+    return dict(janus=VERSION, planHash=result["planHash"], commitment=commitment, steps=ids)
+
+
 def main():
+    if sys.argv[1:2] == ["--check-seeds"]:
+        try:
+            if len(sys.argv) != 4 or any(x.startswith("--") for x in sys.argv[2:]):
+                result = dict(ok=False, status="usage")
+            else:
+                result = check_seeds(read_document(sys.argv[2]), sys.argv[3])
+        except OSError:
+            result = dict(ok=False, status="unavailable")
+        print(json.dumps(result))
+        sys.exit(int("steps" not in result))
     if sys.argv[1:] == ["batch"]:
         plan_batch()
     elif sys.argv[1:] == ["--check"]:

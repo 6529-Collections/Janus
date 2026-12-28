@@ -2,13 +2,13 @@
 
 The [standard](../STANDARD.md) defines conformance. This register distinguishes three kinds of evidence.
 
-- **Allocation and inventory proofs `A1`–`A19`** apply to the Lean functions under the hypotheses of each theorem. The proofs begin with [prepared inputs](README.md#where-the-proof-begins).
+- **Allocation and inventory proofs `A1`–`A24`** apply to the Lean functions under the hypotheses of each theorem. The proofs begin with [prepared inputs](README.md#where-the-proof-begins).
 - **Acceptance invariants `P1`–`P7` and `Shape`** hold over the reachable states of the [four checked configurations](README.md#state-space). Each deliberate change in the table below gives the model checker a way to detect a violation.
 - **Checks `C1` and `C2`** identify what still depends on implementation comparisons and the issuer’s evidence.
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 16** · `2.0-wd16`
+**Working Draft 17** · `2.0-wd17`
 
 ## Allocation proofs
 
@@ -26,7 +26,7 @@ their hypotheses. The test runner inspects the axiom dependencies of each declar
 | A7 | Fair rounds spend the smaller of the cap and bounded demand. Nobody exceeds demand. | [rounds_exact, rounds_band and rounds_fair](lean/Distribution.lean) establish a common level. Unfilled demands receive that level or one more. A later award cannot exceed an earlier unsatisfied award. |
 | A8 | A certified match uses eligible recipients and seats at most once and fills the maximum possible number of seats. | [certified and maximum](lean/Matching.lean) require a covering set of people and seats as small as the assignment. The search can report certificate failure. The proof covers accepted answers on the expanded graph. Tests check search order. |
 | A9 | A successful draw returns the requested number of distinct candidates from the input. | [draw_valid](lean/Selection.lean) assumes a supplied list of samples. It makes no distributional claim. |
-| A10 | The Lean functions terminate for finite inputs and a finite stream. | Lean checks recursive definitions. [draw](lean/Selection.lean) can request more samples. No bound on WD16 rejection sampling or host resources follows. |
+| A10 | The Lean functions terminate for finite inputs and a finite stream. | Lean checks recursive definitions. [draw](lean/Selection.lean) can request more samples. No bound on WD17 rejection sampling or host resources follows. |
 | A11 | Every stored member sequence has distinct addresses. Reordering split results preserves their total. | [table_unique](lean/Engine.lean) checks the table invariant. [listed_split](lean/Settlement.lean) proves coverage and conservation after reordering. |
 | A12 | Successful settlement of a split or round payment adds its certified total. | [paid_exact](lean/Engine.lean) transfers [splitPayment and roundPayment](lean/Settlement.lean) to the accepted ledger. |
 | A13 | Ranking preserves the input multiset and orders every pair by the specified keys, digest and address. Filtering uses inclusive bounds. | [ranked_sorted and filter_exact](lean/Order.lean) operate on supplied scores and digests. |
@@ -38,8 +38,11 @@ their hypotheses. The test runner inspects the axiom dependencies of each declar
 | A19 | For each accepted stock key, opening commitments and new debits fit in capacity. Outstanding units plus releases equal the original awards. | [stock_conservation, releases_exact and book_capacity](lean/Inventory.lean) apply to prepared stock rows. The proof assumes correct grouping and one release amount per award. |
 | A20 | For any phase and recipient the final ledger amount equals the sum of that recipient’s awards in that phase. Each key occurs at most once. | [ledger_phase_rows](lean/Ledger.lean#L165) projects one phase. [ledger_phase_balance](lean/Ledger.lean#L197) and [ledger_phase_unique](lean/Ledger.lean#L201) prove the amount and uniqueness. |
 | A21 | When the limit parser accepts a present field, its numeric value and canonical decimal representation agree with the input text. | [limit_success](lean/Engine.lean#L336) starts with a field in the prepared document. |
+| A22 | Every successful Lean execution returns the allocations of a ledger bounded by the input budget and personal ceiling. | [execute_bounds](lean/Engine.lean#L430) identifies the field in the Lean JSON value. Byte encoding and the other fields remain outside this proof. |
+| A23 | A missing stock quantity or one that fails numeric parsing gives `E_SCHEMA`. | [stock_missing and stock_malformed](lean/Inventory.lean) apply to each required amount after grouping. |
+| A24 | When search gives a valid matching and an equal-size vertex cover, the checker returns that matching with its maximum-size proof. | [certified_of_tight](lean/Matching.lean) assumes both witnesses. [Finite checks](lean/MatchingChecks.lean) test those assumptions on small graphs. |
 
-Allocation proofs end at the numeric ledger. The two [adapters](README.md#where-the-proof-begins) check input preparation by comparison. Tests compare the rendered JSON,
+The proofs cover the numeric ledger and its allocation field in Lean. The two [adapters](README.md#where-the-proof-begins) check input preparation by comparison. Tests compare the rendered JSON,
 the error codes and the order in which the reader applies the rules.
 
 The [settlement theorems](lean/Engine.lean#L132) apply to payment within an award step. They leave open whether the enclosing step or the complete plan succeeds.
@@ -61,7 +64,7 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 | `P4` | `Serialized` keeps both captured heads stable during closure. | Commit a claim while intake is closed. |
 | `P5` | `Carry` preserves obligations through a correction except for explicit releases. Claimed and disputed keys stay charged. | Drop the old book, ignore approved releases, accept a disputed claim or release a claimed key. |
 | `P6` | `Authorized` requires one approval for each new revision. | Advance on publication alone or approve a stale predecessor. |
-| `P7` | `Timely` keeps claim decisions in order and within each accepting revision’s window, including its opening and excluding its end. | Accept early, finish at expiry, accept in the gap or use the previous window after correction. |
+| `P7` | `Timely` keeps claim decisions in order and within the original award window, including its opening and excluding its end. | Accept early, finish at expiry, accept in the gap, backdate to the cutoff, apply an old window to a new award or restart a carried window. |
 
 `Shape` also checks that the book has distinct known keys, that released keys
 occur in the book and that revisions stay in range. Its control appends a
@@ -83,11 +86,11 @@ The [release model](tla/Release.tla) checks a replacement with one two-unit hist
 
 ### Replacement model
 
-The [combined model](tla/Handover.tla) keeps one issued quantity across two handovers. `CurrentHead` and `Window` restrict a pending claim to the current open revision and the acceptance interval. `Binding` forbids releasing a routed award. `Cumulative` prevents a lower release total on the next revision. `Capacity` counts unreleased and reissued units against two places.
+The [combined model](tla/Handover.tla) keeps one issued quantity across two handovers. `CurrentHead` and `Window` restrict a pending claim to the current open revision and the acceptance interval. `Prefix` puts a new route strictly after the opening second. `Binding` forbids both a release after a route and a route after any release. `Cumulative` prevents a lower release total on the next revision. `Capacity` counts unreleased and reissued units against two places.
 
 ## Evidence outside the proofs
 
-- **C1.** [Replay](check.py) compares complete results with WD16 examples and
+- **C1.** [Replay](check.py) compares complete results with WD17 examples and
   the reference reader. The optional second reader exercises a separate
   implementation. Finite agreement leaves other inputs open.
 - **C2.** Issuers must establish balances, participation, identity, approval,

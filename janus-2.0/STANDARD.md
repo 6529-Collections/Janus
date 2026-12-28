@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD16.** A [replacement check](INVENTORY.md#6-reconciling-a-replacement) accounts for prior awards and closing claims. Reports flag awards without decision times. A known block timestamp constrains every plan using that block.
+**New in WD17.** [Carried claims](INVENTORY.md#7-claiming-a-carried-award) can continue under the original terms. Verifiers can check [replacement reports](INVENTORY.md#8-verifying-a-replacement-report) and [draw commitments](#checking-a-seed-commitment).
 
-**Working Draft 16** · `2.0-wd16` · 28 December 2026
+**Working Draft 17** · `2.0-wd17` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -24,7 +24,7 @@ Janus ends at the entitlement. An allocation of one mint spot means one use of a
 
 ```json
 {
-  "janus": "2.0-wd16",
+  "janus": "2.0-wd17",
   "id": "holder-sale",
   "chain": "1",
   "unit": {"kind": "spot", "id": "paid-mint"},
@@ -99,13 +99,13 @@ Profiles compose when a plan uses more than one. A checker must support all the 
 
 ### Profile selection and version policy
 
-WD16 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
+WD17 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Only WD16 documents can appear inside a WD16 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Only WD17 documents can appear inside a WD17 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD16 parent. An imported roster requires its own evidenced WD16 decision before it can support loss credit.
+Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD17 parent. An imported roster requires its own evidenced WD17 decision before it can support loss credit.
 
 **Profile requirements.** Core includes ordinary EVM wallet tables and calendars. A native destination, native state input, native calendar network or native stock requires the 6529chain profile. An EVM asset award or EVM asset stock requires asset output. The shared inventory profile governs books and their receipts. An external destination or stock, a right, any declared snapshot, CSV import or deferred claim requires the external profile. This includes checking the address syntax of **all** declared snapshot domains and claim targets. A native claim target or a native domain on a declared register alone does not require native state support.
 
@@ -115,7 +115,9 @@ Apply these rules to every plan supplied for replay, including parents. Checking
 
 Transport each document as `application/json`. Accept a single RFC 8259 JSON value in UTF-8 without a byte order mark. Reject duplicate member names after escape decoding, invalid UTF-8, unpaired surrogates and trailing non-whitespace data. Detect duplicates before creating an object map. For instance, `"id"` and `"\u0069d"` are the same name.
 
-All objects are closed. Only fields specified for the chosen variant are permitted. Fields are required unless marked optional. Arrays are nonempty except input `rows`, `mapping` (empty permitted structurally, coverage checked at `E_MAP`) and result `allocations`. The operations annex also permits empty `delivery`, `deliveries`, `entered`, history and binding `changes`, inventory `evidence` and matching `rows`. Claim journals and receipts also allow empty `claims`, `routes` and `unclaimed`. JSON numbers and `null` are forbidden in the documents used for allocation, inventory and claims. Section 8 specifies two integer counters in verification reports. Compare strings exactly after decoding, without case folding or Unicode normalization. All patterns below match the entire string with ASCII character classes.
+Limit JSON documents to 128 simultaneously open arrays and objects. A root container counts as one. Scalars add no depth. Ignore delimiters inside strings. Exceeding the limit gives `E_JSON` at document parsing, including for an otherwise invalid shape. Apply the same bound to publications, parent candidates and journals with the usual contextual handling of parse errors. The batch transport array and non-JSON imports are outside this count.
+
+All objects are closed. Only fields specified for the chosen variant are permitted. Fields are required unless marked optional. Arrays are nonempty except input `rows`, `mapping` (empty permitted structurally, coverage checked at `E_MAP`) and result `allocations`. The operations annex also permits empty `delivery`, `deliveries`, `entered`, history and binding `changes`, inventory `evidence` and `closing`, replacement `awards` and matching `rows`. Claim journals and receipts also allow empty `claims`, `routes` and `unclaimed`. JSON numbers and `null` are forbidden in the documents used for allocation, inventory and claims. Section 8 specifies two integer counters in verification reports. Compare strings exactly after decoding, without case folding or Unicode normalization. All patterns below match the entire string with ASCII character classes.
 
 | Type | Rule |
 |---|---|
@@ -138,7 +140,7 @@ All other parsed values have a digest even if validation later fails. Compute it
 
 | Field | Meaning |
 |---|---|
-| `janus` | Exact string `"2.0-wd16"` |
+| `janus` | Exact string `"2.0-wd17"` |
 | `id` | ID chosen by the author. Use the digest to distinguish revisions. |
 | `chain` | Output Chain, also the default domain for rows without a snapshot |
 | `unit` | One output unit object for the entire plan |
@@ -351,7 +353,7 @@ Only actual awards consume the plan budget. Empty capacity is neither reserved n
 
 ```json
 {
-  "janus": "2.0-wd16",
+  "janus": "2.0-wd17",
   "id": "pool",
   "chain": "1",
   "unit": {
@@ -385,7 +387,7 @@ A success object has five mandatory fields. The final three fields are condition
 
 | Field | Value |
 |---|---|
-| `janus` | `"2.0-wd16"` |
+| `janus` | `"2.0-wd17"` |
 | `chain` | The plan’s destination chain |
 | `planHash` | Digest of the entire plan |
 | `allocations` | Array of `{phase,recipient,amount}` sorted by phase ID then recipient Address, both ascending. One row per pair, positive Uint sum. |
@@ -403,7 +405,7 @@ A rejected plan returns only `{"error":"CODE"}` using the first applicable code.
 | Code | Condition |
 |---|---|
 | `E_JSON` | Transport or JSON parsing failure under [section 3](#3-encoding-and-identifiers), including duplicate member names |
-| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd16"` |
+| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd17"` |
 | `E_SCHEMA` | Any remaining shape, variant, syntax or scalar constraint failure, including missing version, forbidden mapping, invalid quantity or reversed filter bounds |
 | `E_ID` | Repeated input or step ID across the shared namespace |
 | `E_REF` | Unknown, forward or mistyped reference, no award operation, split on an incompatible unit or access to a required undeclared budget or ceiling |
@@ -442,9 +444,9 @@ Report execution separately from comparison and historical verification. A rejec
 
 Readers `MUST NOT` silently ignore a requested digest. Check argument count, option names, multiplicity and applicability before opening files, including ordinary execution and import commands. Reject options outside verification and extra or missing arguments. An option token cannot serve as a value. A reader-specific flag cannot interrupt an option and its value. An unsupported option, missing option value, repeated option (even if identical) or incompatible mode gives `usage` with `ok` false. Treat supplied pin values as literal strings. A wrong value gives integrity when its check is reached.
 
-For the command-line interface, use `--plan-hash` and `--result-hash` for plan comparisons and links-only checks, `--book-hash` and `--receipt-hash` for books, and `--plan-hash`, `--result-hash`, `--journal-hash` and `--receipt-hash` for claims. Use each option at most once, after the documents and before any `--links`. Only plan verification accepts `--links` followed by zero or more parent paths. Treat any option token beginning with two hyphens in the path list as usage. A result path can be omitted only for a links-only check. CLI adapters can name the commands differently.
+For the command-line interface, use `--plan-hash` and `--result-hash` for plan comparisons and links-only checks, `--book-hash` and `--receipt-hash` for books, and `--plan-hash`, `--result-hash`, `--journal-hash` and `--receipt-hash` for claims. Use each option at most once, after the documents and before any `--links`. For replacement pins see [Inventory section 8](INVENTORY.md#8-verifying-a-replacement-report). Only plan verification accepts `--links` followed by zero or more parent paths. Treat any option token beginning with two hyphens in the path list as usage. A result path can be omitted only for a links-only check. CLI adapters can name the commands differently.
 
-For single commands exit zero only for successful execution or verification. Emit one JSON response per batch request. A rejected request or usage error must not interrupt subsequent batch requests. A batch can exit zero after emitting all responses.
+For single commands exit zero only for successful execution or verification. Emit one JSON response per batch request. A rejected request or usage error must not interrupt subsequent batch requests. A batch can exit zero after emitting all responses. An unexpected implementation exception gives no verdict. Report it separately as a reader failure or stop the process with a nonzero exit. Reserve `limit` for an actual resource limit.
 
 ### Verification reports
 
@@ -586,6 +588,12 @@ Publishers `SHOULD` minimize linked accounts and omit confidential credentials a
 Explain predictable advantages such as low addresses winning complete ties unless the plan supplies a tie seed. Splitting holdings across accounts can change odds. Largest remainder can reduce someone’s award when a budget increases. For weights 5, 3, 1 a budget of four yields 2, 1, 1 while five yields 3, 2, 0.
 
 A seed lets a reader repeat a draw without proving how the issuer chose it. To claim independent seed selection, publish the exact plan with placeholder seeds including any `tieSeed`, a future randomness source, event, conversion rule and failure policy before the event. Publish the observed evidence and final plan. Verifiers `MUST` check that only the committed seed substitutions occurred before endorsing that claim.
+
+### Checking a seed commitment
+
+In a plan with at least one `draw.seed` or `rank.tieSeed`, replace every such field in the top-level `steps` array by 64 ASCII zero digits. Preserve field presence and every other value, including every step ID, input order, embedded result and evidence reference. The commitment is the canonical plan digest of this projection. Publish the projected document and digest before the randomness event. Do not execute the projection to compute the commitment. The placeholder draw can have a different outcome.
+
+Core readers `MUST` support `check-seeds PLAN DIGEST`. Execute the final plan first and propagate any error. Return `{"error":"E_SEED"}` if there are no seed fields or the literal DIGEST differs from the commitment. On success return exactly `janus`, `planHash` (final plan digest), `commitment` (projection digest) and `steps` (array of seeded step IDs in execution order). Zero is a valid final seed. Verify the commitment’s prior publication, the event, conversion rule, failure policy and resulting seeds separately. This check alone cannot show how the issuer chose them.
 
 Extensions affecting execution require a new version with defined fields, semantics, errors and vectors. Keep optional receipts and presentation data outside plans. Never silently reinterpret a released version.
 

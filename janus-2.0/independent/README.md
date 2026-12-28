@@ -2,9 +2,9 @@
 
 Use this reader to calculate an allocation from a local plan or compare a publication with an independent replay. Supply the parent plans to check earlier decisions. The reader never follows references from document text, signs requests or submits transactions.
 
-This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD16 reconciles predecessor books and closing journals. It reports undated awards and checks inherited block times. See the [standard](../STANDARD.md) for conformance. See the [WD16](../STRESS.md#wd16-independent-trial) and [WD15](../trials/wd15/README.md) trials for independent JavaScript implementations.
+This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD17 checks carried awards, replacement reports and the rules committed before a draw. See the [standard](../STANDARD.md) for conformance. See the [WD17](../STRESS.md#wd17-independent-trial) and [WD15](../trials/wd15/README.md) trials for independent JavaScript implementations.
 
-**Working Draft 16** · `2.0-wd16` · Python 3.12 · Standard library only
+**Working Draft 17** · `2.0-wd17` · Python 3.12 · Standard library only
 
 ## Try the synthetic ticket queue
 
@@ -45,6 +45,9 @@ plan PLAN
 book BOOK
 extend OLD_BOOK NEW_BOOK
 replace OLD_BOOK NEW_BOOK [JOURNAL ...]
+carry BOOK PLAN JOURNAL
+verify-replacement OLD_BOOK NEW_BOOK REPORT [JOURNAL ...] [PINS]
+check-seeds PLAN DIGEST
 csv KIND CHAIN CSV
 check-csv PLAN ID CSV
 claims PLAN JOURNAL
@@ -63,6 +66,7 @@ Obtain the expected digests independently. Place the optional pins after documen
 | Verification command | Accepted options |
 | --- | --- |
 | `verify` | `--plan-hash`, `--result-hash` |
+| `verify-replacement` | `--previous-hash`, `--book-hash`, `--receipt-hash` |
 | `verify-book` | `--book-hash`, `--receipt-hash` |
 | `verify-claims` | `--plan-hash`, `--result-hash`, `--journal-hash`, `--receipt-hash` |
 

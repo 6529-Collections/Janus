@@ -4,7 +4,7 @@ A festival can reserve tickets for members before anyone connects a wallet. The 
 
 A creator can also combine that audience with NFT holders. An offline executor never signs in, calls an issuer or treats a downloaded contact list as verified.
 
-**Janus 2.0 · Working Draft 16** · Normative profile · `2.0-wd16`
+**Janus 2.0 · Working Draft 17** · Normative profile · `2.0-wd17`
 
 ## 1. Identity scope and rights
 
@@ -73,7 +73,7 @@ A claim routes **all** units of one awarded phase and subject. The target can be
 
 ### Claim journal and receipt
 
-Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd16`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
+Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd17`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
 
 | Field | Rule |
 |---|---|
@@ -109,4 +109,4 @@ These are duties of the live issuer. They add no fields to the offline documents
 1. Publish the decision clock, acceptance window, queue policy and any separate exercise deadline. Accept only after approval and eligibility freeze and within the declared window, using the decision time. A timely application alone does not reserve a late acceptance. `unclaimed` means unrouted, including after expiry. Publish whether a cap follows the award subject or requires an additional check on the target. The plan ceiling follows the subject.
 2. Authenticate the claimant and the chosen target in its own domain. Check wallet control for EVM, current principal policy for a native target and issuer-confirmed account authority for an external alias. At acceptance check the current event revision, approved plan and result, active entitlement, any applicable book revision and authoritative journal head together. Check and commit once as one serialized decision. A new digest alone cannot authorize an already carried award.
 3. For a correction, stop affected intake, capture the final accepted heads and resolve any concurrent decision in one order. If a claim won that race, include it in the closing record. If the replacement won, refuse the stale claim. Reconcile each old phase and subject by quantity to exercised, retained, disputed, replaced or explicitly released units. Count each binding obligation once, preserve previous routes and document any authorized supersession separately. Never copy authorization to a new plan. Failed delivery, an unanswered claim or time passing cannot release stock by itself.
-4. Bind the successor approval to the prior revision, closeout, new terms and new digests. Retire the old intake before opening the successor. Provide a dispute path and explain the decision to affected participants. A local book or journal replay alone cannot verify that this happened.
+4. Bind the successor approval to the prior revision, closeout, new terms and new digests. Retire the old intake before opening the successor. For a fresh claim on an unreleased award use the [carried claim check](INVENTORY.md#7-claiming-a-carried-award) with the original claim window and the current revision. Provide a dispute path and explain the decision to affected participants. A local book or journal replay alone cannot verify that this happened.

@@ -1,4 +1,4 @@
-"""Compare a separate JSONL reader against WD16 documents and required report fields."""
+"""Compare a separate JSONL reader against WD17 documents and required report fields."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -16,15 +16,30 @@ import revision
 import precedence
 import wd15
 import handover
+import wd17
 
 
 def reference(argv):
     mode, *args = argv
     try:
+        if mode == "verify" and (len(args) < 2 or args[0].startswith("--")):
+            return replay.review_scope(ok=False, status="usage")
         if mode == "plan":
+            if len(args) != 1 or args[0].startswith("--"):
+                return {"ok": False, "status": "usage"}
             return replay.evaluate(replay.read_document(args[0]))
         if mode == "book":
             return inventory.check(replay.read_document(args[0]))
+        if mode in ("carry", "replace", "check-seeds"):
+            n = {"carry": 3, "check-seeds": 2}.get(mode)
+            if (len(args) < 2 or (n and len(args) != n) or any(v.startswith("--") for v in args)):
+                return {"ok": False, "status": "usage"}
+        if mode == "verify-replacement":
+            return inventory.verify_replacement(args)
+        if mode == "carry":
+            return inventory.carry(*map(inventory.document, args))
+        if mode == "check-seeds":
+            return replay.check_seeds(replay.read_document(args[0]), args[1])
         if mode == "replace":
             return inventory.replace(*args)
         if mode == "extend":
@@ -73,7 +88,7 @@ def difference(mode, expected, got):
     # diagnostics are outside the protocol.
     fields = {"ok", "status", "authority", "settlement", "supplyEvidence",
               "authorization", "fulfillment", "concurrentAcceptance", "error",
-              "planHash", "resultHash", "bookHash", "receiptHash", "journalHash",
+              "planHash", "resultHash", "previousHash", "bookHash", "receiptHash", "journalHash",
               "suppliedHash", "comparison", "entry", "parentHashes", "parents",
               "unused", "successorSources", "unmergedSubjects", "winnersOnly", "undated", "uncheckedUnits", "failedLink", "ancestry",
               "sharedPositions", "openingEvidence", "unlistedEvidence", "planWarnings"}
@@ -82,7 +97,7 @@ def difference(mode, expected, got):
         return (report["ok"] or "parentHashes" in report or report.get("ancestry") == "incomplete"
                 or ("comparison" in report and report["status"] != "rejected"))
 
-    if needs_rows(expected) or needs_rows(got) or (got["sources"] and expected["sources"]):
+    if mode == "verify-replacement" or needs_rows(expected) or needs_rows(got) or (got["sources"] and expected["sources"]):
         fields.update(("sources", "reviews"))
     if mode == "verify-book" and not expected["ok"] and not got["ok"]:
         # Section 8 allows a reader to omit book details on a failed comparison.
@@ -131,6 +146,7 @@ def requests(directory):
     yield from published_reports()
     yield from wd15.requests(directory)
     yield from handover.requests(directory)
+    yield from wd17.requests(directory, reference)
     bad = "bad\0path"
     plan = str(ROOT / "vectors" / "consolation.plan.json")
     for cmd in (["verify", bad, "--links"], ["verify", plan, bad], ["verify", plan, "--links", bad],

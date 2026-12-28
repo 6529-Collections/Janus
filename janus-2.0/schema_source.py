@@ -235,7 +235,7 @@ for mode in ["take", "draw"]:
                 **({"seed": h, "weights": i} if mode == "draw" else {}),
             )
         )
-version = const("2.0-wd16")
+version = const("2.0-wd17")
 matchlog = obj(id=i, rows=arr(obj(group=i, recipient=a), True))
 success = obj(
     ["matches", "deliveries", "decision"],
@@ -348,7 +348,7 @@ defs["step"] = anyof(*ops)
 write(
     "plan",
     doc(
-        "Janus WD16 plan",
+        "Janus WD17 plan",
         defs,
         obj(
             ["groups", "budget", "perRecipient", "delivery", "claim","decision","successor"],
@@ -393,7 +393,7 @@ res = anyof(ref("success"), obj(error=enum(*["E_" + x for x in codes])))
 write(
     "result",
     doc(
-        "Janus WD16 result",
+        "Janus WD17 result",
         {
             k: defs[k]
             for k in [
@@ -433,7 +433,7 @@ book["dependentRequired"] = {"closing": ["supersedes"], "supersedes": ["closing"
 write(
     "book",
     doc(
-        "Janus WD16 book envelope",
+        "Janus WD17 book envelope",
         {
             k: stock_defs[k]
             for k in (
@@ -475,7 +475,7 @@ book_result = anyof(
 write(
     "book-result",
     doc(
-        "Janus WD16 inventory receipt",
+        "Janus WD17 inventory receipt",
         {
             k: defs[k]
             for k in (
@@ -511,11 +511,11 @@ replacement = anyof(
         status=enum("reconciled", "disagreement")),
     obj(error=enum(*["E_" + k for k in book_codes + ["REPLACE", "CLOSING"]])),
 )
-write("replacement", doc("Janus WD16 replacement report", common, replacement))
+write("replacement", doc("Janus WD17 replacement report", common, replacement))
 write(
     "journal",
     doc(
-        "Janus WD16 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
+        "Janus WD17 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
     ),
 )
 
@@ -528,7 +528,7 @@ claim_codes = ["LINK", "CLAIM", "PREFIX"]
 write(
     "claim-result",
     doc(
-        "Janus WD16 claim receipt",
+        "Janus WD17 claim receipt",
         common,
         anyof(
             obj(
@@ -541,10 +541,16 @@ write(
         ),
     ),
 )
+write("seeds", doc("Janus WD17 seed commitment", common, anyof(
+    obj(janus=version, planHash=h, commitment=h, steps=arr(i)), err("SEED"))))
+write("carry", doc("Janus WD17 carried claim", common, anyof(
+    obj(**pins, journalHash=h, routes=arr(obj(**claim_fields, amount=p), True),
+        unclaimed=arr(obj(phase=i, recipient=a, amount=p), True)),
+    err(*sorted(set(claim_codes + book_codes + ["CLOSING", "RELEASED"]) - set(codes))))))
 write(
     "import",
     doc(
-        "Janus WD16 CSV import",
+        "Janus WD17 CSV import",
         common,
         anyof(
             obj(
@@ -674,7 +680,36 @@ report["allOf"].extend([
     {"if": {"properties": {"status": const("matched")}, "required": ["parentHashes"]},
      "then": {"required": ["parents", "unused", "entry"]}}
 ])
-write("verification", doc("Janus WD16 verification report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, report))
+# Replacement verification reports the joint scope of books and claims.
+joint = ["authority", "settlement", "supplyEvidence", "concurrentAcceptance", "authorization", "fulfillment"]
+hashes = ["previousHash", "bookHash", "receiptHash"]
+joint_report = {
+    "type": "object", "required": ["ok", "status", "sources", *joint],
+    "properties": {
+        **{k: report["properties"][k] for k in ["ok", "sources", "comparison", "suppliedHash", "reviews", *joint]},
+        **dict.fromkeys(hashes, h),
+        "status": enum("usage", "unavailable", "integrity", "limit", "unsupported", "rejected", "matched", "disagreement"),
+        "error": enum(*["E_" + k for k in book_codes + ["REPLACE", "CLOSING"]]),
+    },
+    "allOf": [
+        *report["allOf"][:3],
+        {"if": {"anyOf": [{"required": [k]} for k in hashes] +
+                [{"properties": {"status": enum("matched", "disagreement")}}]},
+         "then": {"required": hashes, "not": {"required": ["error"]}},
+         "else": {"properties": {"sources": {"maxItems": 0}}}},
+        {"if": {"properties": {"status": enum("matched", "disagreement", "rejected")}},
+         "then": {"required": ["comparison"]}, "else": {"not": {"required": ["comparison"]}}},
+        {"if": {"required": ["suppliedHash"]},
+         "then": {"required": ["comparison"], "properties": {"comparison": const("disagreement")}}},
+    ],
+}
+# A reader can add local diagnostics. Keep fields defined for other
+# commands out of the replacement response, including ancestry and entry.
+joint_report["not"] = {"anyOf": [{"required": [k]} for k in sorted(
+    report["properties"].keys() - joint_report["properties"].keys())]}
+report["not"] = {"required": ["previousHash"]}
+report = anyof(report, joint_report)
+write("verification", doc("Janus WD17 verification report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, report))
 
 if checking:
     stale = set(base.glob("*.schema.json")) - generated

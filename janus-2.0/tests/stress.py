@@ -1,4 +1,4 @@
-"""Additional WD16 checks. Run python tests/stress.py from any directory (no network)."""
+"""Additional WD17 checks. Run python tests/stress.py from any directory (no network)."""
 
 import json
 import random

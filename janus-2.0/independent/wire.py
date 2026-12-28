@@ -1,9 +1,9 @@
-"""WD16 transport, common scalar rules and inventory identities."""
+"""WD17 transport, common scalar rules and inventory identities."""
 import hashlib
 import json
 import re
 
-VERSION = "2.0-wd16"
+VERSION = "2.0-wd17"
 MAX = (1 << 256) - 1
 U64 = (1 << 64) - 1
 U128 = (1 << 128) - 1
@@ -44,16 +44,18 @@ def pairs(items):
     return dict(items)
 
 
-def validate_unicode(obj):
+def validate_unicode(obj, depth=0):
+    if isinstance(obj, (list, dict)):
+        require(depth < 128, "E_JSON")
     if isinstance(obj, str):
         obj.encode("utf-8")
     elif isinstance(obj, dict):
         for k, v in obj.items():
             validate_unicode(k)
-            validate_unicode(v)
+            validate_unicode(v, depth + 1)
     elif isinstance(obj, list):
         for v in obj:
-            validate_unicode(v)
+            validate_unicode(v, depth + 1)
 
 
 def invalid_constant(_):
@@ -67,7 +69,7 @@ def parse(data):
                          parse_int=lambda _: INVALID_NUMBER)
         validate_unicode(doc)
         return doc
-    except ValueError:
+    except (ValueError, RecursionError):
         raise Reject("E_JSON") from None
 
 

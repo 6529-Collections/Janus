@@ -358,16 +358,14 @@ theorem limit_success {j : J} {k : String} {v : Fin (maxUint + 1)}
       rw [err] at ok
       contradiction
 
-def execute (j : J) : Run J := do
-  let limits ← readLimits j
-  let m ← evaluate j limits.budget.val limits.ceiling.val
+def resultFields {u c} (j : J) (m : Machine u c) : Run (List (String × J)) := do
   let grants := m.batches.reverse.map fun b =>
     Json.mkObj [("id",.str b.name),("awarded",.str (toString (total b.rows))),
       ("unused",.str (toString (b.cap - total b.rows)))]
   let payouts := allocations m.batches
   let winners := byAddr (unique (payouts.map (text · "recipient")))
   let mut fields := [("janus",field j "janus"),("chain",field j "chain"),
-    ("planHash",field j "planHash"),("allocations",toJson payouts),("grants",toJson grants)]
+    ("planHash",field j "planHash"),("grants",toJson grants)]
   if !m.pairings.isEmpty then fields := ("matches",toJson m.pairings) :: fields
   if has j "delivery" then
     let routes := rows j "delivery"
@@ -384,7 +382,69 @@ def execute (j : J) : Run J := do
       ensure (winners.all (ns.contains ·)) "E_RECORD"
       decision := ("entered",toJson ns) :: decision
     fields := ("decision",Json.mkObj decision) :: fields
-  return Json.mkObj fields
+  return fields
+
+def serialize (bs : List Batch) (fields : List (String × J)) : J :=
+  .obj ((Std.TreeMap.Raw.ofList fields).insert "allocations" (toJson (allocations bs)))
+
+theorem serialized_allocations (bs fields) :
+    field (serialize bs fields) "allocations" = toJson (allocations bs) := by
+  have h : ((Std.TreeMap.Raw.ofList fields (cmp := compare)).insert
+      "allocations" (toJson (allocations bs)))["allocations"]? =
+        some (toJson (allocations bs)) :=
+    Std.TreeMap.Raw.getElem?_insert_self Std.TreeMap.Raw.WF.ofList
+  simp [field, serialize, Json.getObjValD, Json.getObjVal?, h]
+  <;> rfl
+
+def execute (j : J) : Run J :=
+  match readLimits j with
+  | .error e => .error e
+  | .ok l =>
+    match evaluate j l.budget.val l.ceiling.val with
+    | .error e => .error e
+    | .ok m =>
+      match resultFields j m with
+      | .error e => .error e
+      | .ok fields => .ok (serialize m.batches fields)
+
+def readsAs (j : J) (key : String) (n : Nat) : Prop :=
+  if has j key then text j key = toString n else n = maxUint
+
+theorem limit_reads {j k v} (ok : limitField j k = .ok v) : readsAs j k v.val := by
+  unfold readsAs
+  cases present : has j k with
+  | true => exact (limit_success present ok).2.symm
+  | false =>
+    rw [limit_omitted present] at ok
+    cases ok
+    rfl
+
+theorem limits_read {j l} (ok : readLimits j = .ok l) :
+    readsAs j "budget" l.budget.val ∧ readsAs j "perRecipient" l.ceiling.val := by
+  cases b : limitField j "budget" <;> cases c : limitField j "perRecipient" <;>
+    simp [readLimits, b, c, bind, Except.bind, pure, Except.pure] at ok
+  subst l
+  exact ⟨limit_reads b, limit_reads c⟩
+
+/-- Successful execution exposes the bounded ledger in the returned JSON value. -/
+theorem execute_bounds {j out} (ok : execute j = .ok out) :
+    ∃ bs u c, field out "allocations" = toJson (allocations bs) ∧
+      readsAs j "budget" u ∧ readsAs j "perRecipient" c ∧
+      total ((ledger bs).map Prod.snd) ≤ u ∧
+      ∀ a, balance a ((ledger bs).map Prod.snd) ≤ c := by
+  unfold execute at ok
+  split at ok
+  · contradiction
+  next l hl =>
+    split at ok
+    · contradiction
+    next m _ =>
+      split at ok
+      · contradiction
+      next fields _ =>
+        cases ok
+        exact ⟨m.batches, _, _, serialized_allocations _ _, (limits_read hl).1,
+          (limits_read hl).2, ledger_budget m, ledger_ceiling m⟩
 
 theorem deterministic {j a b} (ha : execute j = .ok a) (hb : execute j = .ok b) :
     a = b := by rw [ha] at hb; exact Except.ok.inj hb
