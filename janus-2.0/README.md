@@ -11,6 +11,9 @@ proposed wire version `2.0-wd11` dated 28 December 2026.
 > omitted entrants and the dates of opening commitments. A matching result
 > cannot establish who approved a plan or whether anyone received an award.
 
+See the [formal checks](formal/README.md) for proofs of the allocation limits
+and examples of competing claims during a correction.
+
 ## What changed in WD11
 
 A wallet won a place. A month later, two wallets join one account.

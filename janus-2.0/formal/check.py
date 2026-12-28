@@ -1,0 +1,170 @@
+"""Compile the model in isolation, audit dependencies and compare WD11 fixtures."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(ROOT))
+import external
+import inventory
+import replay
+from bridge import prepare
+from cases import generate
+
+
+def lean(folder, *args, data=""):
+    result = subprocess.run(["lean", "-DwarningAsError=true", *args], cwd=folder,
+                            env=dict(os.environ, LEAN_PATH=str(folder)), input=data,
+                            encoding="utf8", stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            timeout=240)
+    if result.returncode:
+        raise RuntimeError(result.stdout[-2500:])
+    return result.stdout
+
+
+def build(d):
+    for src in (HERE / "lean").glob("*.lean"):
+        shutil.copy(src, d)
+    shutil.copy(HERE / "lean-toolchain", d)
+    pin = (d / "lean-toolchain").read_text().strip().split(":v")[1]
+    version = lean(d, "--version").strip()
+    if f"version {pin}," not in version:
+        raise RuntimeError(version)
+    print(version, flush=True)
+    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Engine"):
+        lean(d, "-o", name + ".olean", name + ".lean")
+    report = lean(d, "Proofs.lean")
+    names = re.findall(r"\bJanus\.\w+", (d / "Proofs.lean").read_text(encoding="utf8"))
+    if not names or len(names) != len(set(names)):
+        raise ValueError("Missing or repeated declarations in Proofs.lean")
+    for name in names:
+        if f"'{name}'" not in report:
+            raise ValueError(report)
+    for line in re.findall(r"\[([^\]]+)\]", report):
+        if set(line.split(", ")) - {"propext", "Classical.choice", "Quot.sound"}:
+            raise ValueError(report)
+    print(len(names), "declarations audited", flush=True)
+
+
+def run(d, plans):
+    actual, pending, ops = {}, {}, set()
+    for name, raw in plans.items():
+        try:
+            pending[name] = prepare(raw)
+            ops.update(s["op"] for s in pending[name]["steps"])
+        except replay.Reject as e:
+            actual[name] = {"error": str(e)}
+    print(len(actual), "preflight errors,", len(pending), "Lean inputs,", len(ops), "operations", flush=True)
+    count = 128
+    while pending:
+        lines = "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in pending.values())
+        answers = lean(d, "--run", "Main.lean", data=lines).splitlines()
+        retry = {}
+        count *= 2
+        for name, line in zip(pending, answers, strict=True):
+            result = json.loads(line)
+            if result == {"error": "more samples required"}:
+                if count > 8192:
+                    raise RuntimeError(f"Sample limit reached in {name!r}")
+                retry[name] = prepare(plans[name], count)
+            else:
+                actual[name] = result
+        pending = retry
+    return actual
+
+
+def equal(name, got, expected):
+    if got != expected:
+        raise ValueError((name, str(got)[:400], str(expected)[:400]))
+
+
+def compare(d, reader, plans, actual):
+    if not reader:
+        return
+    with tempfile.TemporaryDirectory(dir=d) as tmp:
+        lines = []
+        for i, raw in enumerate(plans.values()):
+            path = Path(tmp) / f"{i}.json"
+            path.write_bytes(raw)
+            lines.append(json.dumps(["plan", str(path)]) + "\n")
+        child = subprocess.run([sys.executable, "-B", reader, "batch"], input="".join(lines),
+                               encoding="utf8", stdout=subprocess.PIPE, check=True, timeout=240)
+    for k, line in zip(plans, child.stdout.splitlines(), strict=True):
+        equal(k, actual[k], json.loads(line))
+    print(len(plans), "additional reader comparisons passed", flush=True)
+
+
+def fixtures(d, reader):
+    plans, expected = {}, {}
+    for f in sorted((ROOT / "vectors").glob("*.plan.json")):
+        plans[f.name] = f.read_bytes()
+        expected[f.name] = json.loads(f.with_name(f.name.replace(".plan.", ".result.")).read_bytes())
+    equal("plan count", len(plans), 330)
+    actual = run(d, plans)
+    for key, raw in plans.items():
+        equal(key, actual[key], expected[key])
+        equal(key, actual[key], replay.evaluate(raw))
+    print(len(plans), "plan fixtures matched", flush=True)
+    compare(d, reader, plans, actual)
+    hashes = {v["planHash"]: k for k, v in actual.items() if "planHash" in v}
+    journals = sorted((ROOT / "external").glob("*.journal.json"))
+    equal("journal count", len(journals), 14)
+    for f in journals:
+        raw = f.read_bytes()
+        key = hashes[json.loads(raw)["planHash"]]
+        with patch.object(external, "evaluate", return_value=actual[key]):
+            receipt = external.claims(plans[key], raw)
+        equal(f.name, receipt, json.loads(f.with_name(f.name.replace(".journal.", ".receipt.")).read_bytes()))
+    print(len(journals), "claim receipts matched")
+    books = sorted((ROOT / "books").glob("*.book.json"))
+    equal("book count", len(books), 85)
+    embedded = {}
+    for f in books:
+        try:
+            book = replay.parse(f.read_bytes())
+        except replay.Reject:
+            continue
+        for k in ("plans", "evidence"):
+            for p in book.get(k, []):
+                raw = json.dumps(p, ensure_ascii=False).encode()
+                embedded[raw] = raw
+    results = run(d, embedded)
+    for raw in embedded:
+        equal("embedded plan", results[raw], replay.evaluate(raw))
+    compare(d, reader, embedded, results)
+    with patch.object(inventory, "evaluate", side_effect=results.__getitem__):
+        for f in books:
+            receipt = inventory.check(f.read_bytes())
+            equal(f.name, receipt, json.loads(f.with_name(f.name.replace(".book.", ".receipt.")).read_bytes()))
+    print(len(books), "book receipts matched")
+
+
+def stress(d, reader):
+    plans = {k: json.dumps(p).encode() for k, p in generate()}
+    equal("stress count", len(plans), 839)
+    actual = run(d, plans)
+    for k, raw in plans.items():
+        if "error" in actual[k]:
+            raise ValueError((k, actual[k]))
+        equal(k, actual[k], replay.evaluate(raw))
+    print(len(plans), "generated plans matched", flush=True)
+    compare(d, reader, plans, actual)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reader", type=Path, help="additional Python reader with batch plan support")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        build(folder)
+        fixtures(folder, args.reader)
+        stress(folder, args.reader)
