@@ -167,6 +167,8 @@ The cooperative maps each source account to a common recipient before awarding c
 
 Suppose ten students receive 100 credits each. If both proportional pools spend their full amounts, developers can receive **5,000** credits. A student already at 100 cannot receive more as a funder, researcher or developer. If too few developers have room, some credits remain unused.
 
+**How many credits remain?** Give the last [grant in rounds](janus-2.0/OPERATIONS.md#grants-in-rounds) a cap of 10,000 and request 100 credits per developer. The plan budget limits the step to the remaining 5,000. If developers receive all 5,000, their step reports `awarded: "5000"` and `unused: "5000"`. The latter measures room under that step's cap. The plan has **zero** credits left because `10,000 − 1,000 − 2,000 − 2,000 − 5,000 = 0`.
+
 The unit determines which operations the issuer can use. Janus supports [proportional splits](janus-2.0/OPERATIONS.md#43-budget-per-person-limits-and-variable-awards) for fungible assets such as a [native coin](janus-2.0/6529CHAIN.md#5-output-units-and-validation) with zero decimals. A cooperative that records ordinary hours as a named `right` can use `grant` with whole-hour requests and rounds. Applying `split` directly to that right gives `E_REF`. Changing the distribution rule can change the recipients' shares.
 
 Universities verify enrollment and repository maintainers decide which contributions to merge. A verifier with the frozen observations can reproduce the awards offline. Establishing that every eligible student or contributor appears in the data requires separate evidence. The operator still has to redeem the credits and schedule the machines.
