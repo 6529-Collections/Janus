@@ -4,7 +4,7 @@ A festival can reserve tickets for members before anyone connects a wallet. The 
 
 A creator can also combine that audience with NFT holders. An offline executor never signs in, calls an issuer or treats a downloaded contact list as verified.
 
-**Janus 2.0 · Working Draft 14** · Normative profile · `2.0-wd14`
+**Janus 2.0 · Working Draft 15** · Normative profile · `2.0-wd15`
 
 ## 1. Identity scope and rights
 
@@ -67,13 +67,13 @@ For physical attendance define the treatment of re-entry, duplicate scans, repla
 
 ## 4. Deferred claims
 
-A plan `MAY` include `claim` only for `spot` or `right` and only without `delivery`. The object contains `chain` (any single target Chain), `opens` (Uint Unix second, inclusive), `until` (positive Uint Unix second, exclusive) and `method` (Text describing authorization, cutoff, routing and fulfillment). Require `opens` strictly below `until` and at least every declared `snapshot.at` second from [section 2](#2-declared-sources-and-sso), every history `end`, every record `at` and the optional decision `at` in this plan, even for unused inputs. Missing, reversed or earlier openings give `E_SCHEMA`. No timestamp is inferred from a block number.
+A plan `MAY` include `claim` only for `spot` or `right` and only without `delivery`. The object contains `chain` (any single target Chain), `opens` (Uint Unix second, inclusive), `until` (positive Uint Unix second, exclusive) and `method` (Text describing authorization, cutoff, routing and fulfillment). Require `opens` strictly below `until` and at least every supplied `blockTime`, every declared `snapshot.at` second from [section 2](#2-declared-sources-and-sso), every history `end`, every record `at` and the optional decision `at` in this plan, even for unused inputs. Missing, reversed or earlier openings give `E_SCHEMA`. No timestamp is inferred from a block number.
 
 A claim routes **all** units of one awarded phase and subject. The target can be a wallet on an EVM chain, a 6529chain principal or an external alias. Several subjects can choose one target. An issuer delivering to a native wallet must separately establish the correct wallet and permission at fulfillment.
 
 ### Claim journal and receipt
 
-Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd14`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
+Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd15`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
 
 | Field | Rule |
 |---|---|

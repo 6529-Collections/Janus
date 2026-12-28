@@ -1,4 +1,4 @@
-"""Pure offline allocation engine for Janus 2.0 WD14."""
+"""Pure offline allocation engine for Janus 2.0 WD15."""
 from collections import Counter, defaultdict, deque
 from hashlib import sha256
 from math import isqrt, prod
@@ -234,6 +234,9 @@ class Allocation(Inputs):
 
     def warnings(self):
         warnings = {}
+        ids = [t["id"] for t in self.p["inputs"] if t["kind"] == "record" and "expectedUnit" not in t]
+        if ids:
+            warnings["uncheckedUnits"] = sorted(ids)
         entered = self.result.get("decision", {}).get("entered")
         if entered and set(entered) == self.totals.keys():
             warnings["winnersOnly"] = True

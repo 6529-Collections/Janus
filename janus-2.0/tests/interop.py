@@ -1,4 +1,4 @@
-"""Compare a separate JSONL reader against WD14 documents and required report fields."""
+"""Compare a separate JSONL reader against WD15 documents and required report fields."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -14,25 +14,26 @@ import replay
 import external_cases
 import revision
 import precedence
+import wd15
 
 
 def reference(argv):
     mode, *args = argv
     try:
         if mode == "plan":
-            return replay.evaluate(Path(args[0]).read_bytes())
+            return replay.evaluate(replay.read_document(args[0]))
         if mode == "book":
-            return inventory.check(Path(args[0]).read_bytes())
+            return inventory.check(replay.read_document(args[0]))
         if mode == "extend":
-            return inventory.check(Path(args[1]).read_bytes(), lambda: Path(args[0]).read_bytes())
+            return inventory.check(replay.read_document(args[1]), lambda: replay.read_document(args[0]))
         if mode == "verify":
             only = args[1].startswith("--")
             return replay.verification(args[0], None if only else args[1],
                                        args[1:] if only else args[2:])
         if mode == "verify-book":
             pins = replay.pin_options(args[2:], ("book", "receipt"))
-            return inventory.report_book(lambda: Path(args[0]).read_bytes(),
-                                         lambda: Path(args[1]).read_bytes(), **pins)
+            return inventory.report_book(lambda: replay.read_document(args[0]),
+                                         lambda: replay.read_document(args[1]), **pins)
         return external.main(argv)
     except ValueError:
         if mode == "verify-book":
@@ -50,7 +51,8 @@ def unique(pairs):
 
 def batch(reader, commands):
     data = "".join(json.dumps(cmd) + "\n" for cmd in commands)
-    result = subprocess.run([sys.executable, "-B", str(reader), "batch"], input=data,
+    runtime = ["node"] if reader.suffix in (".js", ".cjs", ".mjs") else [sys.executable, "-B"]
+    result = subprocess.run([*runtime, str(reader), "batch"], input=data,
                             encoding="utf8", stdout=subprocess.PIPE, check=True, timeout=300)
     return [json.loads(line, object_pairs_hook=unique) for line in result.stdout.splitlines()]
 
@@ -70,7 +72,7 @@ def difference(mode, expected, got):
               "authorization", "fulfillment", "concurrentAcceptance", "error",
               "planHash", "resultHash", "bookHash", "receiptHash", "journalHash",
               "suppliedHash", "comparison", "entry", "parentHashes", "parents",
-              "unused", "successorSources", "unmergedSubjects", "winnersOnly", "ancestry",
+              "unused", "successorSources", "unmergedSubjects", "winnersOnly", "uncheckedUnits", "failedLink", "ancestry",
               "sharedPositions", "openingEvidence", "unlistedEvidence", "planWarnings"}
     # Before comparison or traversal readers may leave the source rows empty.
     def needs_rows(report):
@@ -102,14 +104,35 @@ def check_comparator():
         assert difference("verify", changed, clean) == key
     assert difference("verify", clean, dict(clean, winnersOnly=True)) == "winnersOnly"
     assert difference("verify", dict(clean, winnersOnly=True), clean) == "winnersOnly"
-    partial = dict(clean, status="unavailable", ok=False, ancestry="incomplete")
+    partial = dict(clean, ok=False, status="unavailable", ancestry="incomplete",
+                   failedLink=dict(id="past", planHash=clean["planHash"], parentHash="0"*64, reason="missing"))
     del partial["comparison"]
     missing = dict(partial, sources=[])
     assert difference("verify", partial, missing) == "sources"
     assert difference("verify", missing, partial) == "sources"
 
 
+def published_reports():
+    rows = (ROOT / "vectors" / "verification.jsonl").read_text(encoding="utf8").splitlines()
+    assert len(rows) == 28
+    for line, raw in enumerate(rows, 1):
+        row = json.loads(raw, object_pairs_hook=unique)
+        cmd = [str(ROOT / a) if a.endswith(".json") else a for a in row["argv"]]
+        expected = row["expected"]
+        assert not difference(cmd[0], expected, reference(cmd)), line
+        yield f"report-{line}", cmd, expected
+
+
 def requests(directory):
+    yield from published_reports()
+    yield from wd15.requests(directory)
+    bad = "bad\0path"
+    plan = str(ROOT / "vectors" / "consolation.plan.json")
+    for cmd in (["verify", bad, "--links"], ["verify", plan, bad], ["verify", plan, "--links", bad],
+                ["verify-book", bad, bad], ["verify-claims", bad, bad, bad]):
+        expected = reference(cmd)
+        assert expected["status"] == "unavailable" and replay.valid_source_reviews(expected)
+        yield "unusable-path", cmd, expected
     for area, kind, out in (("vectors", "plan", "result"), ("books", "book", "receipt")):
         for f in sorted((ROOT / area).glob(f"*.{kind}.json")):
             supplied = f.with_name(f.name.replace(f".{kind}.", f".{out}."))

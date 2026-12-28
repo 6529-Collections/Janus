@@ -2,11 +2,11 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 14** · `2.0-wd14`
+**Working Draft 15** · `2.0-wd15`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
-[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd14-independent-trial)
+[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd15-independent-trial)
 
 ## Run the checks
 
@@ -36,17 +36,17 @@ input and expected value at the reported line before editing either one.
 
 | Check | Expected result on the supplied data |
 | --- | --- |
-| [Plan replay](replay.py) | `351 cases agree with recorded results` |
+| [Plan replay](replay.py) | `358 cases agree with recorded results` |
 | [Stress cases](tests/stress.py) | `Passed 6735 checks`, including comparisons with separate calculations for splits, fair rounds, history and matching |
 | [Scale](tests/scale.py) | 10,000 direct grants, one chain of 100 plans and examples with 204, 900 and 250 winners. Timings vary. |
-| [Inventory and bindings](tests/extensions.py) | 1,662 checks including 91 books, followed by simultaneous wallet changes and a 100-plan book |
+| [Inventory and bindings](tests/extensions.py) | 1,675 checks including 104 books, followed by simultaneous wallet changes and a 100-plan book |
 | [External sources](tests/external_cases.py) | 314 checks on imports, evidence and claims |
 | [Closeout](tests/closeout.py) | 12 serialized histories and two admissible successor books |
-| [WD14 comparisons](tests/revision.py) | 149 checks on decisions, histories, review fields, digests and error order, plus six invalid commands |
-| [Profile catalogue](tests/catalogue.py) | 351 plans and 91 books |
+| [Revision checks](tests/revision.py) | 149 checks on decisions, histories, review fields, digests and error order, plus six invalid commands |
+| [Profile catalogue](tests/catalogue.py) | 358 plans and 104 books |
 | [Error precedence](tests/precedence.py) | 261 generated requests with individual and combined faults |
 | [Second reader](independent/test_reader.py) | 25 reader tests |
-| [Interoperability](tests/interop.py) | 1,610 requests with no required differences |
+| [Interoperability](tests/interop.py) | 1,758 requests with no required differences |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json)
 list the capabilities and applicable sections for each example. Tags on
@@ -73,7 +73,7 @@ python formal/tla/check.py
 
 The precedence generator applies 17 individual faults, then every pair of those faults. It reverses the input tables when the change produces a distinct document. It expects the first applicable error in [section 7](STANDARD.md#7-results-and-failures). The matrix covers every static pass, three exact grant errors and incomplete delivery.
 
-The comparison suite includes these cases in its 1,610 requests for results, errors and required report
+The comparison suite includes these cases in its 1,758 requests for results, errors and required report
 fields. Readers can differ on local diagnostics and optional details of
 failed comparisons. Both readers accept a line containing `["plan","path"]`
 in batch mode. Use `python replay.py batch` for allocation requests alone.
@@ -138,6 +138,23 @@ These examples use synthetic data. They do not test a live issuer, network
 finality, control of an account or settlement. See the
 [verification limits](../README.md#how-verification-works) before using a replay report.
 
+## WD15 independent trial
+
+The [JavaScript trial](trials/wd15/README.md) tests whether an implementer can reproduce the same answers from the six normative texts alone. The first submission agreed with the reference reader on all 10,526 forward requests. The sets overlap. A single plan can appear in several requests.
+
+| Input set | Requests | Required differences |
+| --- | ---: | ---: |
+| [Portable comparison](tests/interop.py) | 1,758 | 0 |
+| [Generated plans](formal/cases.py) | 1,028 | 0 |
+| Earlier trial cases adapted to WD15 | 7,436 | 0 |
+| Parent unit checks across eight unit kinds | 304 | 0 |
+
+The last two rows record additional review runs outside the portable suite. For an independent check of report fields, use the [28 published reports](vectors/verification.jsonl). Each line contains an `argv` array with paths relative to `janus-2.0/` and an `expected` response. Compare required fields and omit local diagnostics.
+
+In the reverse direction, both Python readers matched 542 of 545 requests. The [remaining three](trials/wd15/README.md#where-the-readers-differ) exercise a local depth limit. The trial also covers 793 inventory and timestamp cases. Follow the [trial instructions](trials/wd15/README.md#reproduce-the-trial) to run both directions.
+
+With the [formal tools](formal/README.md) installed, run `python formal/check.py --reader trials/wd15/reader.cjs`. This comparison covered 1,494 plan inputs, including the 1,028 generated plans. The adapter rejected 140 before Lean execution.
+
 ## WD14 independent trial
 
 The third implementer used the six normative texts at revision `0c0a2e112f94f1e31b348b79cf03067fadd04538`. The comparison predates the editorial revisions to those texts. The commands above reproduce comparisons between the two maintained readers.
@@ -154,4 +171,4 @@ A separate implementer wrote a third Python reader from the six normative texts 
 
 The last three rows describe additional review runs outside the repository suite. The historical cases use WD14 documents and updated digests. They test agreement on this draft. A reader can still reject earlier wire versions. The unit checks cover absent, matching, reordered, different and malformed declarations, with entrant and winner rosters. Counts can overlap between suites.
 
-The [formal comparison](formal/README.md#where-the-proof-begins) also matched the third reader on 1,478 plan inputs, including the 1,028 generated plans. All three readers use Python. Agreement leaves open the possibility of a shared interpretation error.
+The [formal comparison](formal/README.md#where-the-proof-begins) also matched the third reader on 1,478 plan inputs, including the 1,028 generated plans. All three WD14 readers used Python. Agreement leaves open the possibility of a shared interpretation error.

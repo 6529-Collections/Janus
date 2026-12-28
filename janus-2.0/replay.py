@@ -1,4 +1,4 @@
-"""Janus 2.0 working draft. Offline example evaluator, Python 3.11+, jsonschema 4.x."""
+"""Janus 2.0 working draft. Offline example evaluator, Python 3.12, jsonschema 4.x."""
 
 import json
 import sys
@@ -21,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd14"
+VERSION = "2.0-wd15"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -137,6 +137,7 @@ def check_shape(plan):
             if item["kind"] in ("history","record"):
                 need(opening >= int(item.get("at",item.get("end"))))
             snapshot = item.get("snapshot", {})
+            need(opening >= int(item.get("state", snapshot).get("blockTime", "0")))
             if "at" in snapshot:
                 need(opening >= int(snapshot["at"]))
     for dest in plan.get("delivery", []):
@@ -147,6 +148,7 @@ def check_shape(plan):
         records.extend(r for r in x.get("rows", []) if isinstance(r, dict))
     for row in records:
         for k in (
+            "blockTime",
             "number",
             "walletMin",
             "start",
@@ -278,6 +280,9 @@ def ordered(plan, decision):
     at = int(decision["at"])
     position = at, int(decision.get("index", "0"))
     for x in plan["inputs"]:
+        view = x.get("state", x.get("snapshot", {}))
+        if at < int(view.get("blockTime", "0")):
+            return False
         if at < int(x.get("snapshot", {}).get("at", "0")):
             return False
         if x["kind"] == "history" and at < int(x["end"]):
@@ -563,7 +568,8 @@ def check_views(plans):
                 need(csv_rows.setdefault(key, x["rows"]) == x["rows"], "BINDING")
             v=view_key(at)
             if v[0]!="declared":
-                need(views.setdefault(v[:-1],v[-1])==v[-1],"BINDING")
+                stamp = (v[-1], at.get("blockTime"))
+                need(views.setdefault(v[:-1], stamp) == stamp, "BINDING")
             for fact, value in observations(x):
                 need(facts.setdefault((v, fact), value) == value, "BINDING")
             for m in x.get("mapping",[]):
@@ -1293,6 +1299,10 @@ def evaluate(raw, *, diagnostics=None):
                 if diagnostics is not None and entered and set(entered) == set(previous):
                     warnings["winnersOnly"] = True
         if diagnostics is not None:
+            unchecked = sorted(t["id"] for t in plan["inputs"]
+                               if t["kind"] == "record" and "expectedUnit" not in t)
+            if unchecked:
+                warnings["uncheckedUnits"] = unchecked
             diagnostics.update(warnings)
         return result
     except Reject as e:
@@ -1300,16 +1310,41 @@ def evaluate(raw, *, diagnostics=None):
 
 
 def warning_row(key, diagnostics):
-    fields = ("successorSources", "unmergedSubjects", "winnersOnly")
+    fields = ("successorSources", "unmergedSubjects", "winnersOnly", "uncheckedUnits")
     warnings = {name: diagnostics[name] for name in fields if name in diagnostics}
     return dict(planHash=key, **warnings) if warnings else None
+
+
+def read_document(path):
+    try:
+        return Path(path).read_bytes()
+    except ValueError as exc:
+        raise OSError("Unusable document path") from exc
+
+
+class LinkFailure(ValueError):
+    descriptions = {"cycle": "Circular ancestry", "missing": "Missing source plan",
+                    "rejected": "Rejected parent", "result": "Linked result mismatch",
+                    "unit": "Linked unit mismatch"}
+
+    def __init__(self, plan, record, reason):
+        parent = record["result"]["planHash"]
+        self.edge = dict(planHash=digest(plan), id=record["id"], parentHash=parent, reason=reason)
+        self.status = "unavailable" if reason == "missing" else "disagreement"
+        super().__init__(f"{self.descriptions[reason]} {parent}")
+
+
+class GraphConflict(ValueError):
+    def __init__(self, error):
+        self.error = error
+        super().__init__(f"Contradictory decision: {error}")
 
 
 def verify_links(target, parents, *, report=None, verified=None, profiles=None):
     """Replay every referenced parent from explicit local files. No issuer authentication."""
 
     def checked(path):
-        raw = Path(path).read_bytes()
+        raw = read_document(path)
         r = evaluate(raw, diagnostics=report)
         if "error" in r:
             raise ValueError(f"Rejected plan {Path(path).name}: {r['error']}")
@@ -1323,7 +1358,7 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
     limited = False
     for path in parents:
         try:
-            raw = Path(path).read_bytes()
+            raw = read_document(path)
             p = parse(raw)
             if isinstance(p, dict) and (key := document_hash(p)) is not None:
                 available[key] = (p, raw)
@@ -1349,11 +1384,11 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
             continue
         key=x["result"]["planHash"]
         if key in active:
-            raise ValueError("Circular ancestry")
+            raise LinkFailure(current, x, "cycle")
         if key not in available:
             if limited:
                 raise RecursionError("Incomplete candidate pool")
-            raise ValueError(f"Missing source plan {key}")
+            raise LinkFailure(current, x, "missing")
         if key not in by_digest:
             parent, raw = available[key]
             require_profiles(parent,profiles)
@@ -1362,10 +1397,12 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
             if details and (row := warning_row(key, details)):
                 warnings.append(row)
         parent, actual=by_digest[key]
-        if x["result"]!=actual:
-            raise ValueError(f"Linked result mismatch {key}")
+        if "error" in actual:
+            raise LinkFailure(current, x, "rejected")
+        if x["result"] != actual:
+            raise LinkFailure(current, x, "result")
         if "expectedUnit" in x and x["expectedUnit"] != parent["unit"]:
-            raise ValueError(f"Linked unit mismatch {key}")
+            raise LinkFailure(current, x, "unit")
         if key not in seen:
             active.add(key)
             todo.append((parent,iter(parent["inputs"])))
@@ -1379,7 +1416,7 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
         check_views(reached)
         check_decisions(reached)
     except Reject as exc:
-        raise ValueError("Contradictory decision: " + str(exc)) from None
+        raise GraphConflict(str(exc)) from None
     if report is not None:
         report["entry"] = entry_status(reached)
     return len(seen)
@@ -1503,7 +1540,7 @@ def compare_receipt(result, supplied, receipt_hash, **fields):
 def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_hash=None, profiles=None):
     report = dict(ok=False, stage="plan", authority="unchecked", settlement="unchecked", sources=[])
     try:
-        raw = Path(path).read_bytes()
+        raw = read_document(path)
         try:
             plan = parse(raw)
         except Reject:
@@ -1525,7 +1562,7 @@ def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_has
                 return dict(report, status="integrity")
         if supplied is not None:
             report["stage"] = "result"
-            expected = parse(Path(supplied).read_bytes())
+            expected = parse(read_document(supplied))
             if result_hash is not None and document_hash(expected) != result_hash:
                 return dict(report, status="integrity")
             equal = RESULT.is_valid(expected) and expected == result
@@ -1555,10 +1592,10 @@ def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_has
         return dict(report, status="integrity", documentError=str(exc))
     except (RecursionError, MemoryError):
         return dict(report, status="limit")
-    except ValueError as exc:
-        if str(exc).startswith("Contradictory decision"):
-            return dict(report, status="inconsistent", error="E_BINDING" if str(exc).endswith("E_BINDING") else "E_RECORD")
-        return dict(report, status="unavailable" if str(exc).startswith("Missing source") else "disagreement")
+    except GraphConflict as exc:
+        return dict(report, status="inconsistent", error=exc.error)
+    except LinkFailure as exc:
+        return dict(report, status=exc.status, failedLink=exc.edge)
 
 
 def check_vectors():
@@ -1625,7 +1662,7 @@ def plan_batch():
             if not (isinstance(request, list) and len(request) == 2 and
                     request[0] == "plan" and isinstance(request[1], str)):
                 raise ValueError
-            result = evaluate(Path(request[1]).read_bytes())
+            result = evaluate(read_document(request[1]))
         except ValueError:
             result = {"ok": False, "status": "usage"}
         except OSError:
@@ -1656,7 +1693,7 @@ def main():
         sys.exit(int(not r["ok"]))
     elif len(sys.argv) == 2 and not sys.argv[1].startswith("--"):
         try:
-            result = evaluate(Path(sys.argv[1]).read_bytes())
+            result = evaluate(read_document(sys.argv[1]))
         except OSError:
             print(json.dumps(dict(ok=False, status="unavailable")))
             sys.exit(1)

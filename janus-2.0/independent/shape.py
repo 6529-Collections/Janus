@@ -129,7 +129,8 @@ def table(t, dest):
     if k.endswith("6529"):
         req += "state method "
         state = t.get("state")
-        fields(state, "chain height root at rules")
+        fields(state, "chain height root at rules", "blockTime")
+        uint(state.get("blockTime", "0"))
         src = state["chain"]
         require(domain(src) == "native" and state["at"] == "finalized")
         uint(state["height"], 0, U64)
@@ -171,7 +172,8 @@ def table(t, dest):
                 b32(snap["evidence"])
                 uint(snap["at"])
             else:
-                fields(snap, "chain number hash")
+                fields(snap, "chain number hash", "blockTime")
+                uint(snap.get("blockTime", "0"))
                 require(d == "evm" and matches(snap["hash"], "0x[a-f0-9]{64}"))
                 uint(snap["number"])
         if k == "groups":
@@ -357,6 +359,8 @@ def step(s):
 def chronology(p, pos):
     for t in p["inputs"]:
         if t["kind"] == "history" and int(t["end"]) > pos[0]:
+            return False
+        if int(t.get("state", t.get("snapshot", {})).get("blockTime", "0")) > pos[0]:
             return False
         if "at" in t.get("snapshot", {}) and int(t["snapshot"]["at"]) > pos[0]:
             return False

@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd14",
+  "janus": "2.0-wd15",
   "id": "history",
   "source": "Synthetic decisions",
   "evidence": [
     {
-      "janus": "2.0-wd14",
+      "janus": "2.0-wd15",
       "id": "sale-1",
       "chain": "1",
       "unit": {
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "janus": "2.0-wd14",
+      "janus": "2.0-wd15",
       "id": "first-followup",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -89,9 +89,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd14",
+            "janus": "2.0-wd15",
             "chain": "1",
-            "planHash": "91c45162dddbeb860b1a62ee08eab66a25035f57a7e557c0629baa23cbf2635e",
+            "planHash": "ad5d281ca2ef976f9a76d3fbd370c22960368f4d2009a7d244ef6694cc194019",
             "allocations": [
               {
                 "phase": "early",
@@ -107,7 +107,7 @@
               }
             ]
           },
-          "resultHash": "74f0cbcbe355aea316558e2c8adef40170a163a92bfa7ece234aa7adf493bbcf",
+          "resultHash": "04b4ba8349dbc63ac73164954c805cffcecec5819accc034797052cf0385e992",
           "bindings": "owners",
           "index": "0"
         }
@@ -121,10 +121,14 @@
           "cap": "50",
           "amount": "1"
         }
-      ]
+      ],
+      "decision": {
+        "at": "55",
+        "index": "0"
+      }
     },
     {
-      "janus": "2.0-wd14",
+      "janus": "2.0-wd15",
       "id": "second-followup",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -172,9 +176,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd14",
+            "janus": "2.0-wd15",
             "chain": "1",
-            "planHash": "91c45162dddbeb860b1a62ee08eab66a25035f57a7e557c0629baa23cbf2635e",
+            "planHash": "ad5d281ca2ef976f9a76d3fbd370c22960368f4d2009a7d244ef6694cc194019",
             "allocations": [
               {
                 "phase": "early",
@@ -190,7 +194,7 @@
               }
             ]
           },
-          "resultHash": "74f0cbcbe355aea316558e2c8adef40170a163a92bfa7ece234aa7adf493bbcf",
+          "resultHash": "04b4ba8349dbc63ac73164954c805cffcecec5819accc034797052cf0385e992",
           "bindings": "owners",
           "index": "0"
         }
@@ -204,12 +208,16 @@
           "cap": "50",
           "amount": "1"
         }
-      ]
+      ],
+      "decision": {
+        "at": "55",
+        "index": "0"
+      }
     }
   ],
   "plans": [
     {
-      "janus": "2.0-wd14",
+      "janus": "2.0-wd15",
       "id": "award",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -224,9 +232,9 @@
           "method": "Prior recipients",
           "at": "55",
           "result": {
-            "janus": "2.0-wd14",
+            "janus": "2.0-wd15",
             "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "planHash": "513c923c236355c000d0d21ce8815cbb42207aafad1f63a56fcfedf2582fbeb1",
+            "planHash": "587250ee22a1ac59bae571cbce2a14912131c6cf32c710acfe63db05ef016a4b",
             "allocations": [
               {
                 "phase": "early",
@@ -240,9 +248,13 @@
                 "awarded": "1",
                 "unused": "49"
               }
-            ]
+            ],
+            "decision": {
+              "at": "55",
+              "index": "0"
+            }
           },
-          "resultHash": "cb79f1025d4b4a06974c639cec947a8e5b8b22fa8df157ae97f0b745e774b912"
+          "resultHash": "6e94414a93e3e57491f3fb268083012aded52c9b1aaf2f624ccf57739048f6d6"
         },
         {
           "kind": "record",
@@ -251,9 +263,9 @@
           "method": "Prior recipients",
           "at": "55",
           "result": {
-            "janus": "2.0-wd14",
+            "janus": "2.0-wd15",
             "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "planHash": "725a8a54595f40294a86cdaaf6f14aa31e94e826603369b41624e7a314237bd8",
+            "planHash": "f67a72bc2607d22bd8ae371c3a0b060d0fe1db2f73a9c5267126f53065c900a9",
             "allocations": [
               {
                 "phase": "early",
@@ -267,9 +279,13 @@
                 "awarded": "1",
                 "unused": "49"
               }
-            ]
+            ],
+            "decision": {
+              "at": "55",
+              "index": "0"
+            }
           },
-          "resultHash": "9604b8590f2393cad18775c20d2a344f5851f36c472dce33ab58efddcf66cdeb"
+          "resultHash": "b8fa355f180ca99ac6dad976d019fc5d2e11871db8cc0c835bb0c60bc8824390"
         }
       ],
       "steps": [

@@ -2,9 +2,9 @@
 
 Use this reader to calculate an allocation from a local plan or compare a publication with an independent replay. Supply the parent plans to check earlier decisions. The reader never follows references from document text, signs requests or submits transactions.
 
-This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD14 adds unit checks on parent links and reports warnings across completed ancestry graphs. See the [standard](../STANDARD.md) for conformance and the [trial record](../STRESS.md#wd14-independent-trial) for the separate third implementation.
+This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD15 identifies failed links, reports missing unit declarations and reconciles authorized releases at opening. See the [standard](../STANDARD.md) for conformance and the [trial record](../STRESS.md#wd14-independent-trial) for the separate third implementation.
 
-**Working Draft 14** · `2.0-wd14` · Python 3.12 · Standard library only
+**Working Draft 15** · `2.0-wd15` · Python 3.12 · Standard library only
 
 ## Try the synthetic ticket queue
 

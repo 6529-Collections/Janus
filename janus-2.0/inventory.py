@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD14. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD15. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -6,6 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from replay import (
+    read_document,
     MAX, review_scope, source_rows,
     Integrity, compare_receipt, content, pin_options, pinned,
     VERSION,
@@ -115,6 +116,8 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
     cutoff = position(book["opening"]) if "opening" in book else None
     if cutoff is not None:
         need(max(cutoff) <= MAX)
+    for release in book.get("releases", []):
+        need(int(release["amount"]) <= MAX)
     for item in book["inventory"]:
         check_stock(item)
     stocks = {identity(v["chain"], v["unit"]): v for v in book["inventory"]}
@@ -157,8 +160,7 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
     need(set(hashes[:n])<=used,"LINK")
     check_views(documents)
     check_decisions(documents)
-    citations = {x["result"]["planHash"]: position(x) for p in documents
-                 for x in p["inputs"] if x["kind"] == "record"}
+    releasable = {}
     imported = defaultdict(int)
     invalid = cutoff is not None and any(
         "decision" not in p or position(p["decision"]) <= cutoff for p in book["plans"]
@@ -170,12 +172,23 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
         if key in stocks:
             need(p["unit"] == stocks[key]["unit"], "ASSET")
             if amount:
-                invalid |= cutoff is None or latest[k] >= 0 or citations[k] > cutoff
+                invalid |= (cutoff is None or latest[k] >= 0 or "decision" not in p
+                            or position(p["decision"]) > cutoff)
+                for row in known[k]["allocations"]:
+                    releasable[k, row["phase"], row["recipient"]] = key, int(row["amount"])
                 if charged is not None:
                     charged.add(k)
                 imported[key] += amount
         elif amount and unlisted is not None:
             unlisted.append(dict(planHash=k, awarded=str(amount)))
+    # Consume each historical row at most once. Authorization is checked separately.
+    for release in book.get("releases", []):
+        allocation = (release["planHash"], release["phase"], release["recipient"])
+        need(allocation in releasable, "COMMITTED")
+        key, original = releasable.pop(allocation)
+        released = int(release["amount"])
+        need(released <= original, "COMMITTED")
+        imported[key] -= released
     need(
         not invalid and all(
             amount <= int(stocks[key]["committed"]) for key, amount in imported.items()
@@ -225,6 +238,7 @@ def check(raw, previous=None, *, unlisted=None, report=None):
             old = parse(content(previous))
             previous_charges = set()
             replay_book(old, charged=previous_charges)
+            need(old.get("releases") == book.get("releases"), "PREFIX")
             need(old.get("opening") == book.get("opening") and charged == previous_charges, "PREFIX")
             for key in ("id", "source", "inventory"):
                 need(book[key] == old[key], "PREFIX")
@@ -262,12 +276,12 @@ def main(args):
     if args[:1] == ["--verify"] and (len(args) < 3 or any(v.startswith("--") for v in args[1:3])):
         raise ValueError("Missing document")
     if len(args) == 1 and not args[0].startswith("--"):
-        r = check(Path(args[0]).read_bytes())
+        r = check(read_document(args[0]))
     elif len(args) == 3 and args[0] == "--extend" and not any(v.startswith("--") for v in args[1:]):
-        r = check(Path(args[2]).read_bytes(), Path(args[1]).read_bytes)
+        r = check(read_document(args[2]), lambda: read_document(args[1]))
     elif len(args) >= 3 and args[0] == "--verify":
         pins = pin_options(args[3:], ("book", "receipt"))
-        r = report_book(Path(args[1]).read_bytes, Path(args[2]).read_bytes, **pins)
+        r = report_book(lambda: read_document(args[1]), lambda: read_document(args[2]), **pins)
         print(json.dumps(r))
         sys.exit(int(not r["ok"]))
     else:

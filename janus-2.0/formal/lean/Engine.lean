@@ -306,8 +306,36 @@ def allocations (bs : List Batch) : List J :=
   (ledger bs).map fun (phase,a,n) =>
     Json.mkObj [("recipient",.str a),("phase",.str phase),("amount",.str (toString n))]
 
+/-- Limits are optional. A supplied but unreadable limit is never an omitted one. -/
+structure Limits where
+  budget : Fin (maxUint + 1)
+  ceiling : Fin (maxUint + 1)
+
+def limitField (j : J) (key : String) : Run (Fin (maxUint + 1)) := do
+  if !has j key then return ⟨maxUint, Nat.lt_succ_self _⟩
+  let s := text j key
+  let some n := s.toNat? | throw "E_SCHEMA"
+  if h : n < maxUint + 1 then
+    if toString n == s then return ⟨n, h⟩
+  throw "E_SCHEMA"
+
+def readLimits (j : J) : Run Limits := do
+  return ⟨← limitField j "budget", ← limitField j "perRecipient"⟩
+
+theorem limit_malformed {j : J} {k : String} (present : has j k = true)
+    (bad : (text j k).toNat? = none) :
+    limitField j k = .error "E_SCHEMA" := by
+  simp [limitField, present, bad]
+  <;> rfl
+
+theorem limit_omitted {j : J} {k : String} (absent : has j k = false) :
+    limitField j k = .ok ⟨maxUint, Nat.lt_succ_self _⟩ := by
+  simp [limitField, absent]
+  <;> rfl
+
 def execute (j : J) : Run J := do
-  let m ← evaluate j (num j "budget" maxUint) (num j "perRecipient" maxUint)
+  let limits ← readLimits j
+  let m ← evaluate j limits.budget.val limits.ceiling.val
   let grants := m.batches.reverse.map fun b =>
     Json.mkObj [("id",.str b.name),("awarded",.str (toString (total b.rows))),
       ("unused",.str (toString (b.cap - total b.rows)))]

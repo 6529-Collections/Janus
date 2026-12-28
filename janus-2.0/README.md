@@ -2,15 +2,15 @@
 
 A plan records the inputs and rules of a distribution. Its result identifies the plan by digest and states who earned what in each phase. A verification report tells you which parts of that decision a reader reproduced and which still need evidence.
 
-Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup.
+Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD15 JavaScript trial](trials/wd15/README.md) compares their answers with a reader written from the standard alone.
 
-**Working Draft 14** · `2.0-wd14` · 28 December 2026 · Experimental
+**Working Draft 15** · `2.0-wd15` · 28 December 2026 · Experimental
 
 [Read the standard](STANDARD.md) · [Find a profile](#specification)
 
 [Check a publication](#check-a-publication) · [Run the full test suite](STRESS.md)
 
-[Migrate from WD13](#migrating-from-working-draft-13)
+[Migrate from WD14](#migrating-from-working-draft-14)
 
 ## Check a sale and its follow-up
 
@@ -49,7 +49,7 @@ A record can state `expectedUnit`. The [correct expectation](vectors/expected-un
 
 ## Specification
 
-Six normative texts define WD14. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
+Six normative texts define WD15. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
 
 | For this task | Read |
 | --- | --- |
@@ -206,7 +206,16 @@ and [comparison order](STANDARD.md#verification-reports).
 
 ## Using the migration notes
 
-The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD14 plan.
+The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD15 plan.
+
+## Migrating from Working Draft 14
+
+Keep the original files and evidence. Regenerate WD15 documents in dependency order. Even a version-only change alters the plan hash.
+
+1. **Check the time.** For an EVM block or native height, supply `blockTime` only when you can establish its Unix second. Keep it consistent across all copies. Check the decision and claim window against that time.
+2. **Check units and links.** Review every ID in `uncheckedUnits`. Add `expectedUnit` where the original denomination matters. On a failed edge, `failedLink` identifies the citing plan, input, intended parent and reason.
+3. **Rebuild opening commitments.** Each charged evidence plan needs its own decision. A later assertion cannot supply the missing time. Recover the original evidence and seek a new approval before changing a plan.
+4. **Reconcile releases.** Keep obligations charged until the issuer authorizes a release. Record it in a [replacement book](INVENTORY.md#opening-releases) and check both the authorization and the arithmetic.
 
 ## Migrating from Working Draft 13
 

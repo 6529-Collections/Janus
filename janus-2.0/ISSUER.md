@@ -4,7 +4,7 @@ A festival offers two tickets each to the two members with the most visits. Supp
 
 The [plan](vectors/festival.plan.json) identifies members by alias. The [result](vectors/festival.result.json) records the awards. The [inventory book](books/festival.book.json) accounts for supply. In the [claim journal](external/festival-2.journal.json), both winners direct their tickets to the same wallet. The registrar keeps evidence of identity, appeals and release authority separately. All participants are fictional and times use seconds on a synthetic clock.
 
-**Janus 2.0 · Working Draft 14** · Issuer walkthrough
+**Janus 2.0 · Working Draft 15** · Issuer walkthrough
 
 [Check attendance](#what-a-recipient-can-check) · [Review disclosure](#what-applicants-disclose)
 
@@ -62,13 +62,16 @@ In the issuer’s separate acceptance record, keep the prior approval, the dispu
 
 ## Why the waiting list uses a declaration
 
-The [linked calculation](vectors/waitlist-linked.plan.json) can identify the next student. Its parent awarded four tickets. A replacement book with only two committed cannot count all four as evidence for the same supply.
+The [replacement with a release](books/linked-release.book.json) preserves the original ranking and the link. Its opening cutoff is second 60. The release names the earlier plan, phase and alias 3 and records the two units and a digest of the authorization. The [receipt](books/linked-release.receipt.json) leaves zero tickets available after the replacement at second 61.
+
+An issuer without a verifiable parent can instead use a separate declaration of excluded winners. The [linked calculation](vectors/waitlist-linked.plan.json) can identify the next student. Its parent awarded four tickets. Without a recorded release those four tickets still count against the opening commitment.
 
 | Proposal | Replay |
 |---|---|
 | [Retain the link but omit its parent](books/waitlist-unlinked.book.json) | `E_LINK` |
 | [Attach four original tickets against two committed](books/waitlist-gross.book.json) | `E_COMMITTED` |
 | [Commit four and award two more](books/waitlist-full.book.json) | `E_INVENTORY` |
+| [Attach the original award and its authorized release](books/linked-release.book.json) | 4 original − 2 released = 2 committed. Two new tickets fit. |
 | [Document exclusions independently](books/waitlist-approved.book.json) | 2 committed + 2 new = 4 |
 
 In the final case, the registrar must support the exclusions outside the book. A reader can check the new arithmetic. The book cannot certify release authority or the earlier ranking. Keep those limits visible.

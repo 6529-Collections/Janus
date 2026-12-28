@@ -1,4 +1,4 @@
-"""Compile the model in isolation, audit dependencies and compare WD14 fixtures."""
+"""Compile the model in isolation, audit dependencies and compare WD15 fixtures."""
 import argparse
 import json
 import os
@@ -40,7 +40,7 @@ def build(d):
     if f"version {pin}," not in version:
         raise RuntimeError(version)
     print(version, flush=True)
-    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine"):
+    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory"):
         lean(d, "-o", name + ".olean", name + ".lean")
     report = lean(d, "Proofs.lean")
     names = re.findall(r"\bJanus\.\w+", (d / "Proofs.lean").read_text(encoding="utf8"))
@@ -134,11 +134,68 @@ def compare(d, reader, plans, actual):
             path = Path(tmp) / f"{i}.json"
             path.write_bytes(raw)
             lines.append(json.dumps(["plan", str(path)]) + "\n")
-        child = subprocess.run([sys.executable, "-B", reader, "batch"], input="".join(lines),
+        runtime = ["node"] if reader.suffix in (".js", ".cjs", ".mjs") else [sys.executable, "-B"]
+        child = subprocess.run([*runtime, reader, "batch"], input="".join(lines),
                                encoding="utf8", stdout=subprocess.PIPE, check=True, timeout=240)
     for k, line in zip(plans, child.stdout.splitlines(), strict=True):
         equal(k, actual[k], json.loads(line))
     print(len(plans), "additional reader comparisons passed", flush=True)
+
+
+def stock_checks(d):
+    """Reconcile prepared rows with Lean and exercise amounts around each cutoff."""
+    probes = []
+
+    def probe(cap, committed, awards, debits, expected):
+        doc = dict(capacity=str(cap), committed=str(committed),
+                   evidence=[dict(award=str(a), released=str(b)) for a, b in awards],
+                   entries=[dict(awarded=str(n)) for n in debits])
+        probes.append((doc, expected))
+
+    for path in sorted((ROOT / "books").glob("*.book.json")):
+        receipt = json.loads(path.with_name(path.name.replace(".book.", ".receipt.")).read_bytes())
+        if "error" in receipt:
+            continue
+        book = json.loads(path.read_bytes())
+        released = {(r["planHash"], r["phase"], r["recipient"]): int(r["amount"])
+                    for r in book.get("releases", [])}
+        for stock in receipt["balances"]:
+            def same(p):
+                return p["chain"] == stock["chain"] and p["unit"] == stock["unit"]
+
+            awards = []
+            for p in filter(same, book["evidence"]):
+                output = replay.evaluate(json.dumps(p).encode())
+                for row in output["allocations"]:
+                    k = output["planHash"], row["phase"], row["recipient"]
+                    awards.append((int(row["amount"]), released.get(k, 0)))
+            debits = [int(r["awarded"]) for p, r in zip(book["plans"], receipt["entries"], strict=True) if same(p)]
+            probe(stock["capacity"], stock["committed"], awards, debits, stock["remaining"])
+    print(len(probes), "fixture stock rows", flush=True)
+
+    for gross in range(4):
+        for released in range(5):
+            for opening in range(5):
+                for cap in range(6):
+                    for debit in range(4):
+                        if opening > cap:
+                            expected = {"error": "E_STOCK"}
+                        elif released > gross or gross - released > opening:
+                            expected = {"error": "E_COMMITTED"}
+                        elif debit + opening > cap:
+                            expected = {"error": "E_INVENTORY"}
+                        else:
+                            expected = str(cap - opening - debit)
+                        probe(cap, opening, [(gross, released)], [debit], expected)
+
+    for field in ("budget", "perRecipient"):
+        for malformed in ("", "01", "unreadable", "2.3", 7, "-1", str(2**256)):
+            probes.append(({field: malformed}, {"error": "E_SCHEMA"}))
+    lines = "".join(json.dumps(doc) + "\n" for doc, _ in probes)
+    results = lean(d, "--run", "Main.lean", data=lines).splitlines()
+    for (doc, expected), line in zip(probes, results, strict=True):
+        equal(doc, json.loads(line), expected)
+    print(len(probes), "stock and limit comparisons passed", flush=True)
 
 
 def fixtures(d, reader):
@@ -146,7 +203,7 @@ def fixtures(d, reader):
     for f in sorted((ROOT / "vectors").glob("*.plan.json")):
         plans[f.name] = f.read_bytes()
         expected[f.name] = json.loads(f.with_name(f.name.replace(".plan.", ".result.")).read_bytes())
-    equal("plan count", len(plans), 351)
+    equal("plan count", len(plans), 358)
     actual = run(d, plans)
     for key, raw in plans.items():
         equal(key, actual[key], expected[key])
@@ -164,7 +221,7 @@ def fixtures(d, reader):
         equal(f.name, receipt, json.loads(f.with_name(f.name.replace(".journal.", ".receipt.")).read_bytes()))
     print(len(journals), "claim receipts matched")
     books = sorted((ROOT / "books").glob("*.book.json"))
-    equal("book count", len(books), 91)
+    equal("book count", len(books), 104)
     embedded = {}
     for f in books:
         try:
@@ -204,11 +261,12 @@ def stress(d, reader):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--reader", type=Path, help="additional Python reader with batch plan support")
+    parser.add_argument("--reader", type=Path, help="additional Python or Node.js reader with batch plan support")
     args = parser.parse_args()
     check_adapters()
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         build(folder)
+        stock_checks(folder)
         fixtures(folder, args.reader)
         stress(folder, args.reader)

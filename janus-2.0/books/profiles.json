@@ -1771,5 +1771,291 @@
       "STANDARD 7"
     ],
     "expected": "E_LINK"
+  },
+  "linked-release": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "release-amount-3": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "release-phase-un": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "release-recipient-0x": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "release-planhash-00": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "release-amount-1": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "release-amount-0": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "release-evidence-sh": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "release-repeated": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "release-empty": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "partial-release": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "undated-release": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
+  },
+  "undated-opening": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_COMMITTED"
   }
 }

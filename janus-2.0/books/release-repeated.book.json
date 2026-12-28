@@ -1,0 +1,268 @@
+{
+  "janus": "2.0-wd15",
+  "id": "ticket-release",
+  "source": "Synthetic closeout of 650b2ee3ec3c68c411ac431da799fb3429917f15875d3edc1ca1f1c2e6978a26 after explicit release of two units. Retain two.",
+  "plans": [
+    {
+      "janus": "2.0-wd15",
+      "id": "waitlist",
+      "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "right",
+        "id": "ticket"
+      },
+      "budget": "2",
+      "perRecipient": "2",
+      "claim": {
+        "chain": "1",
+        "opens": "101",
+        "until": "200",
+        "method": "Confirm member login and separately verify wallet control."
+      },
+      "inputs": [
+        {
+          "id": "attendance",
+          "kind": "scores",
+          "source": "Festival register",
+          "method": "Visits at cutoff",
+          "snapshot": {
+            "kind": "csv",
+            "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "at": "42",
+            "evidence": "21661c677532b52d3cc5cf3972654f597eb4c517517812eaf5ee6307d3135fb6"
+          },
+          "rows": [
+            {
+              "address": "x:0000000000000000000000000000000000000000000000000000000000000002",
+              "value": "10"
+            },
+            {
+              "address": "x:0000000000000000000000000000000000000000000000000000000000000001",
+              "value": "30"
+            },
+            {
+              "address": "x:0000000000000000000000000000000000000000000000000000000000000003",
+              "value": "20"
+            }
+          ]
+        },
+        {
+          "id": "students",
+          "kind": "set",
+          "source": "University membership export",
+          "method": "Enrollment verified at cutoff. Synthetic scoped aliases.",
+          "snapshot": {
+            "kind": "sso",
+            "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "at": "42",
+            "evidence": "0045c9a96f835f0d907ee9109a5fa28b652895354b2a4ba8e5a977d30ac4d8b9"
+          },
+          "rows": [
+            "x:0000000000000000000000000000000000000000000000000000000000000002",
+            "x:0000000000000000000000000000000000000000000000000000000000000003",
+            "x:0000000000000000000000000000000000000000000000000000000000000001"
+          ]
+        },
+        {
+          "id": "earlier",
+          "kind": "record",
+          "at": "45",
+          "source": "Festival",
+          "method": "First round participants",
+          "result": {
+            "janus": "2.0-wd15",
+            "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "planHash": "4a9d67febca7dd4ee41dd146774f309477c80381cca8ef2c10e94540b4e21366",
+            "allocations": [
+              {
+                "phase": "early",
+                "recipient": "x:0000000000000000000000000000000000000000000000000000000000000001",
+                "amount": "2"
+              },
+              {
+                "phase": "early",
+                "recipient": "x:0000000000000000000000000000000000000000000000000000000000000003",
+                "amount": "2"
+              }
+            ],
+            "grants": [
+              {
+                "id": "award",
+                "awarded": "4",
+                "unused": "0"
+              }
+            ],
+            "decision": {
+              "at": "45",
+              "index": "0"
+            }
+          },
+          "resultHash": "af71d67a882c9656c6b9b2fd561c7c0ee925edeaa8043ed09f48bb6e9bca1811",
+          "expectedUnit": {
+            "kind": "right",
+            "id": "ticket"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "ranked",
+          "op": "rank",
+          "from": "students",
+          "by": [
+            {
+              "input": "attendance",
+              "direction": "desc"
+            }
+          ]
+        },
+        {
+          "id": "pair",
+          "op": "exclude",
+          "remove": [
+            "earlier"
+          ],
+          "from": "ranked"
+        },
+        {
+          "id": "award",
+          "op": "grant",
+          "from": "pair",
+          "amount": "2",
+          "cap": "2",
+          "phase": "early"
+        }
+      ],
+      "decision": {
+        "at": "61",
+        "index": "0"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "janus": "2.0-wd15",
+      "id": "festival",
+      "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "right",
+        "id": "ticket"
+      },
+      "budget": "4",
+      "perRecipient": "2",
+      "claim": {
+        "chain": "1",
+        "opens": "50",
+        "until": "100",
+        "method": "Confirm member login and separately verify wallet control."
+      },
+      "inputs": [
+        {
+          "id": "attendance",
+          "kind": "scores",
+          "source": "Festival register",
+          "method": "Visits at cutoff",
+          "snapshot": {
+            "kind": "csv",
+            "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "at": "42",
+            "evidence": "21661c677532b52d3cc5cf3972654f597eb4c517517812eaf5ee6307d3135fb6"
+          },
+          "rows": [
+            {
+              "address": "x:0000000000000000000000000000000000000000000000000000000000000002",
+              "value": "10"
+            },
+            {
+              "address": "x:0000000000000000000000000000000000000000000000000000000000000001",
+              "value": "30"
+            },
+            {
+              "address": "x:0000000000000000000000000000000000000000000000000000000000000003",
+              "value": "20"
+            }
+          ]
+        },
+        {
+          "id": "students",
+          "kind": "set",
+          "source": "University membership export",
+          "method": "Enrollment verified at cutoff. Synthetic scoped aliases.",
+          "snapshot": {
+            "kind": "sso",
+            "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "at": "42",
+            "evidence": "0045c9a96f835f0d907ee9109a5fa28b652895354b2a4ba8e5a977d30ac4d8b9"
+          },
+          "rows": [
+            "x:0000000000000000000000000000000000000000000000000000000000000002",
+            "x:0000000000000000000000000000000000000000000000000000000000000003",
+            "x:0000000000000000000000000000000000000000000000000000000000000001"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "ranked",
+          "op": "rank",
+          "from": "students",
+          "by": [
+            {
+              "input": "attendance",
+              "direction": "desc"
+            }
+          ]
+        },
+        {
+          "id": "pair",
+          "op": "take",
+          "from": "ranked",
+          "count": "2"
+        },
+        {
+          "id": "award",
+          "op": "grant",
+          "from": "pair",
+          "amount": "2",
+          "cap": "4",
+          "phase": "early"
+        }
+      ],
+      "decision": {
+        "at": "45",
+        "index": "0"
+      }
+    }
+  ],
+  "inventory": [
+    {
+      "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "right",
+        "id": "ticket"
+      },
+      "capacity": "4",
+      "committed": "2"
+    }
+  ],
+  "opening": {
+    "at": "60",
+    "index": "0"
+  },
+  "releases": [
+    {
+      "planHash": "4a9d67febca7dd4ee41dd146774f309477c80381cca8ef2c10e94540b4e21366",
+      "phase": "early",
+      "recipient": "x:0000000000000000000000000000000000000000000000000000000000000003",
+      "amount": "1",
+      "evidence": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "planHash": "4a9d67febca7dd4ee41dd146774f309477c80381cca8ef2c10e94540b4e21366",
+      "phase": "early",
+      "recipient": "x:0000000000000000000000000000000000000000000000000000000000000003",
+      "amount": "1",
+      "evidence": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

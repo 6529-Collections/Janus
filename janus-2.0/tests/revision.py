@@ -1,4 +1,4 @@
-"""Check WD14 verification order, pin roles, attribution and overlapping observations."""
+"""Check WD15 verification order, pin roles, attribution and overlapping observations."""
 
 import json
 import sys
@@ -311,7 +311,8 @@ def run(directory, exchange=None):
         response = check("scope-" + label, "verify-book", dict(openingEvidence=totals, sharedPositions=[]),
                          b, read(label, "books", "receipt"))
         assert response["sources"] == replay.source_rows(b["evidence"] + b["plans"])
-        assert response["planWarnings"] == []
+        assert response["planWarnings"] == (
+            [dict(planHash=replay.digest(b["plans"][0]), uncheckedUnits=["early"])] if amount else [])
         for key in ("sources", "supplyEvidence", "concurrentAcceptance", "sharedPositions", "openingEvidence", "planWarnings"):
             assert not schema.is_valid({k: v for k, v in response.items() if k != key})
     merged = book("merge-awards")
@@ -320,8 +321,8 @@ def run(directory, exchange=None):
     source = mapping["rows"][0]["address"]
     x["inputs"].append(deepcopy(mapping))
     x["successor"] = y.pop("successor")
-    rows = [dict(planHash=replay.digest(x), successorSources=[source]),
-            dict(planHash=replay.digest(y), unmergedSubjects=[source])]
+    rows = [dict(planHash=replay.digest(x), successorSources=[source], uncheckedUnits=["past"]),
+            dict(planHash=replay.digest(y), unmergedSubjects=[source], uncheckedUnits=["past"])]
     warnings = check("book-warnings", "verify-book",
                      dict(status="matched", planWarnings=sorted(rows, key=lambda r: r["planHash"])),
                      merged, inventory.check(json.dumps(merged).encode()))
@@ -581,4 +582,4 @@ def check_commands():
 if __name__ == "__main__":
     print(check_commands(), "invalid commands rejected")
     with TemporaryDirectory() as temp:
-        print(run(Path(temp)), "WD14 checks passed")
+        print(run(Path(temp)), "WD15 checks passed")

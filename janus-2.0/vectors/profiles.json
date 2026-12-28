@@ -5787,5 +5787,121 @@
       "STANDARD 7"
     ],
     "expected": "OK"
+  },
+  "time-equal": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "time-future": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "time-over": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "native-clock": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "native-clock-omitted": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "native-clock-conflict": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "native-clock-future": {
+    "profiles": [
+      "6529chain",
+      "core"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
   }
 }

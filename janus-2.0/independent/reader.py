@@ -1,4 +1,4 @@
-"""Janus 2.0 WD14 single-command and JSON Lines interfaces."""
+"""Janus 2.0 WD15 single-command and JSON Lines interfaces."""
 import json
 import sys
 
@@ -110,6 +110,10 @@ def link_check(root, paths, report):
         except Reject:
             pass
 
+    def fail(reason):
+        report["failedLink"] = {"id": t["id"], "planHash": current, "parentHash": h, "reason": reason}
+        raise Stop("unavailable" if reason == "missing" else "disagreement")
+
     reached = {root.hash: root}
     stack = [(root.hash, records(root.p))]
     visiting = {root.hash}
@@ -122,17 +126,21 @@ def link_check(root, paths, report):
             continue
         h = t["result"]["planHash"]
         if h in visiting:
-            raise Stop("disagreement")
+            fail("cycle")
         if h not in candidates:
-            raise Stop("limit" if incomplete else "unavailable")
+            if incomplete:
+                raise Stop("limit")
+            fail("missing")
         parent = reached.get(h)
         if parent is None:
             try:
                 parent = Allocation(candidates[h])
             except Reject:
-                raise Stop("disagreement") from None
-        if not parent.matches_record(t):
-            raise Stop("disagreement")
+                fail("rejected")
+        if t["result"] != parent.result:
+            fail("result")
+        if t.get("expectedUnit", parent.p["unit"]) != parent.p["unit"]:
+            fail("unit")
         if h not in reached:
             reached[h] = parent
             visiting.add(h)

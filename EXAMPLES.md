@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 14** · `2.0-wd14`
+**Working Draft 15** · `2.0-wd15`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -83,7 +83,7 @@ Use `--links` to check the follow-up against the first sale. In PowerShell, join
 ```sh
 python ../independent/reader.py verify \
   consolation.plan.json consolation.result.json \
-  --plan-hash 372dcf6adfddde1f79b751f2c9b1b4d705ad6884cab8d3794e697ef71eedd293 \
+  --plan-hash 0ee4c7fd62639eacd0b6b4e66a427c4a6bfa02ab941f4c5de98f95daa5ca0aa3 \
   --links holder-roster.plan.json
 ```
 
@@ -148,7 +148,7 @@ python ../independent/reader.py verify \
 | [`spot`, `paid-mint`](janus-2.0/vectors/expected-unit.plan.json) | `matched` | `matched` | `verified` |
 | [`spot`, `guest-mint`](janus-2.0/vectors/wrong-unit.plan.json) | `matched` | `disagreement` | `incomplete` |
 
-The second command exits with an error. Both plans award the same consolation spot. Only the first correctly identifies the original award. To diagnose the disagreement, compare the record’s `expectedUnit` with the original plan’s `unit`. Omitting the expectation lets a link pass without checking which unit the follow-up intended.
+The second command exits with an error. Inspect `failedLink`. The field `id` identifies the record `past`, `reason` is `unit` and the two digests identify the child and its parent. Both plans award the same consolation spot. Only the first correctly identifies the original award. To diagnose the disagreement, compare the record’s `expectedUnit` with the original plan’s `unit`. Omitting the expectation lets a link pass without checking which unit the follow-up intended.
 
 ## Split ten units among three finalists
 
@@ -196,6 +196,16 @@ python ../independent/reader.py book ../books/full.book.json
 The [inventory book](janus-2.0/books/full.book.json) starts with 100 units. Earlier commitments account for 10. The plans award 60 and 30. In the [receipt](janus-2.0/books/full.receipt.json), `entries` gives each plan’s debit and `balances` reconciles the supply. The closing balance is **100 − 10 − 60 − 30 = 0**.
 
 The [book that awards one extra unit](janus-2.0/books/over-by-one.book.json) fails with `E_INVENTORY`. The issuer must check the entire proposed book before accepting another allocation.
+
+### When the issuer releases two tickets
+
+Consider the [alternative festival history](janus-2.0/ISSUER.md#if-the-ranking-changes) in which the registrar closes intake before the second claim. The registrar authorizes release of two tickets and carries the other two into the replacement book.
+
+```sh
+python ../independent/reader.py verify-book ../books/linked-release.book.json ../books/linked-release.receipt.json
+```
+
+The [replacement](janus-2.0/books/linked-release.book.json) retains the original plan and its four awards. The report attributes two outstanding tickets to the opening commitment. The new plan awards the two released tickets to the next applicant. Verify the release authorization against the closing journal separately.
 
 For a real distribution, use the [publication checklist](janus-2.0/STANDARD.md#9-publishing-an-allocation) and [issuer walkthrough](janus-2.0/ISSUER.md). Keep personal details out of public plans.
 

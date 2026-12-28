@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd14",
+  "janus": "2.0-wd15",
   "id": "supply",
-  "source": "Synthetic closeout of 066181a227eda04a61a6ad662c16a6b6f83cf9a800a26f518404afb316cfe118 after explicit release of two units. Retain two.",
+  "source": "Synthetic closeout of 650b2ee3ec3c68c411ac431da799fb3429917f15875d3edc1ca1f1c2e6978a26 after explicit release of two units. Retain two.",
   "plans": [
     {
-      "janus": "2.0-wd14",
+      "janus": "2.0-wd15",
       "id": "waitlist",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -70,9 +70,9 @@
           "source": "Festival",
           "method": "First round participants",
           "result": {
-            "janus": "2.0-wd14",
+            "janus": "2.0-wd15",
             "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "planHash": "d79af6c30fb269a5e85674cf9bcd648ac7905d51208b60a962509b53b9e35d19",
+            "planHash": "4a9d67febca7dd4ee41dd146774f309477c80381cca8ef2c10e94540b4e21366",
             "allocations": [
               {
                 "phase": "early",
@@ -91,9 +91,13 @@
                 "awarded": "4",
                 "unused": "0"
               }
-            ]
+            ],
+            "decision": {
+              "at": "45",
+              "index": "0"
+            }
           },
-          "resultHash": "108eb7d2dcac509ed4a3ba7e50f10a03e6bf91598fd448aee3d7d0cdc98f2556"
+          "resultHash": "af71d67a882c9656c6b9b2fd561c7c0ee925edeaa8043ed09f48bb6e9bca1811"
         }
       ],
       "steps": [
@@ -133,7 +137,7 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd14",
+      "janus": "2.0-wd15",
       "id": "festival",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -219,7 +223,11 @@
           "cap": "4",
           "phase": "early"
         }
-      ]
+      ],
+      "decision": {
+        "at": "45",
+        "index": "0"
+      }
     }
   ],
   "inventory": [

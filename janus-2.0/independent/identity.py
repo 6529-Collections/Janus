@@ -84,7 +84,7 @@ def bindings(plans):
                     assert_fact(facts, ("csv", view["evidence"], k, src), t["rows"])
             else:
                 v = ("block", src, view.get("number", view.get("height")))
-                assert_fact(facts, v, view.get("hash", view.get("root")))
+                assert_fact(facts, v, (view.get("hash", view.get("root")), view.get("blockTime")))
             for pair in t.get("mapping", []):
                 assert_fact(facts, ("map", v, dest, pair["address"]), pair["recipient"])
 

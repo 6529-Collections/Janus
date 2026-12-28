@@ -362,5 +362,57 @@
   [
     "wrong-unit",
     "E_LINK"
+  ],
+  [
+    "linked-release",
+    "OK"
+  ],
+  [
+    "release-amount-3",
+    "E_COMMITTED"
+  ],
+  [
+    "release-phase-un",
+    "E_COMMITTED"
+  ],
+  [
+    "release-recipient-0x",
+    "E_COMMITTED"
+  ],
+  [
+    "release-planhash-00",
+    "E_COMMITTED"
+  ],
+  [
+    "release-amount-1",
+    "E_COMMITTED"
+  ],
+  [
+    "release-amount-0",
+    "E_SCHEMA"
+  ],
+  [
+    "release-evidence-sh",
+    "E_SCHEMA"
+  ],
+  [
+    "release-repeated",
+    "E_COMMITTED"
+  ],
+  [
+    "release-empty",
+    "E_SCHEMA"
+  ],
+  [
+    "partial-release",
+    "OK"
+  ],
+  [
+    "undated-release",
+    "E_COMMITTED"
+  ],
+  [
+    "undated-opening",
+    "E_COMMITTED"
   ]
 ]

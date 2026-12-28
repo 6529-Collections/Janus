@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd14",
+  "janus": "2.0-wd15",
   "id": "invite",
   "chain": "1",
   "unit": {
@@ -14,9 +14,9 @@
       "method": "Eligible before ranking",
       "at": "5",
       "result": {
-        "janus": "2.0-wd14",
+        "janus": "2.0-wd15",
         "chain": "1",
-        "planHash": "0c04351260494ad49e0010788bcecdf7bdabc2cc1e7bb2b9414770ce56f66200",
+        "planHash": "ba057891125dec44b096ee6be82fbc42ccc2219343bd06546cfe7cb1615b7169",
         "allocations": [
           {
             "phase": "early",
@@ -47,7 +47,7 @@
           ]
         }
       },
-      "resultHash": "8526bb89b73ccf408f97bdda409bb5db19cd07800e43afcc2d3b9ccfa9d698c0"
+      "resultHash": "f6fa015832cdbb78169573d003b1139023942368740c4997f0fc98029ac7af07"
     },
     {
       "id": "candidates",

@@ -13,12 +13,14 @@ if hashlib.sha256(JAR.read_bytes()).hexdigest() != "660e7b331afbf57249801377f835
     raise ValueError("Expected tla2tools.jar from TLA+ tools 1.8.0")
 BASE = (ROOT / "Lifecycle.cfg").read_text(encoding="utf8")
 CONFIGS = {
+    "release": (ROOT / "Release.cfg").read_text(encoding="utf8"),
     "two": BASE,
     "three": BASE.replace("LastRevision = 2", "LastRevision = 3"),
     "clock": BASE.replace("{a, b, c}", "{a, b}").replace('"fixed"', '"shared"'),
     "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
 }
 EXPECTED = {
+    "release": (54, 6),
     "two": (112235, 15), "three": (433678, 19),
     "clock": (79988, 17), "handover": (177156, 17),
 }
@@ -42,6 +44,11 @@ ACTIONS = {
 def cases():
     for profile in CONFIGS:
         yield profile, "none", ""
+    for fault, check in (("undated", "Dated"), ("twice", "Single"), ("unsigned", "Authorized"),
+                         ("claimed", "Authorized"), ("disputed", "Authorized"),
+                         ("excess", "Quantity"), ("excessDebit", "Conserved"),
+                         ("none", "NoPartialReuse"), ("none", "NoFullReuse")):
+        yield "release", fault, check
     for fault, check in CONTROLS.items():
         yield "clock" if check == "Timely" else "two", fault, check
     # Exercise paused writes at the handover as well as with a fixed clock.
@@ -55,16 +62,17 @@ def cases():
 
 def run(case):
     profile, fault, check = case
+    module = "Release" if profile == "release" else "Lifecycle"
     config = CONFIGS[profile].replace('"none"', f'"{fault}"')
     if check:
         kind = "PROPERTY" if check in ACTIONS else "INVARIANT"
         config = re.sub(r"INVARIANTS .*", f"{kind} {check}", config)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        (d / "Lifecycle.cfg").write_text(config, encoding="utf8")
-        (d / "Lifecycle.tla").write_bytes((ROOT / "Lifecycle.tla").read_bytes())
+        (d / f"{module}.cfg").write_text(config, encoding="utf8")
+        (d / f"{module}.tla").write_bytes((ROOT / f"{module}.tla").read_bytes())
         p = subprocess.run(["java", "-Xmx1g", "-cp", str(JAR), "tlc2.TLC", "-workers", "1",
-                            "-seed", "6529", "-config", "Lifecycle.cfg", "Lifecycle.tla"],
+                            "-seed", "6529", "-config", f"{module}.cfg", f"{module}.tla"],
                            cwd=d, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, timeout=240)
         log = p.stdout.decode("utf8", "replace")

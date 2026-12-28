@@ -1,4 +1,4 @@
-"""Janus WD14 declared source, CSV and deferred routing tools. Offline only."""
+"""Janus WD15 declared source, CSV and deferred routing tools. Offline only."""
 
 import csv
 import io
@@ -9,6 +9,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from replay import (
+    read_document,
     MAX, source_rows, review_scope,
     Integrity, compare_receipt, content, pin_options, pinned,
     VERSION,
@@ -202,7 +203,7 @@ def _main(args):
         return dict(ok=False, status="usage")
 
     def read(k):
-        return Path(args[k]).read_bytes()
+        return read_document(args[k])
 
     match args:
         case ["csv", kind, chain, _]:

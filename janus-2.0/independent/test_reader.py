@@ -1,4 +1,4 @@
-"""Synthetic WD14 checks. Run from the parent directory and use a private scratch directory."""
+"""Synthetic WD15 checks. Run from the parent directory and use a private scratch directory."""
 import io
 import json
 import tempfile
@@ -209,7 +209,7 @@ class Tests(unittest.TestCase):
         report = request(["verify", cp, "--links", pp, pp, self.save(b"{")])
         self.assertEqual((report["status"], report["parents"], report["unused"], report["entry"]),
                          ("linked", 1, 2, "committed"))
-        self.assertEqual(report["planWarnings"], [])
+        self.assertEqual(report["planWarnings"], [dict(planHash=digest(child), uncheckedUnits=["previous"])])
         self.assertEqual(request(["verify", cp, "--links"])["status"], "unavailable")
         self.assertEqual(request(["verify", cp, self.save(ctx.result), "--links", pp])["comparison"], "matched")
 
@@ -221,7 +221,9 @@ class Tests(unittest.TestCase):
         child = fixture(B, label="later")
         child["inputs"].append(rec(p, 7))
         child["decision"] = dict(at="8", index="0", population="people")
-        expected = [dict(planHash=h, winnersOnly=True) for h in sorted([digest(p), digest(child)])]
+        expected = sorted([dict(planHash=digest(p), winnersOnly=True),
+                           dict(planHash=digest(child), winnersOnly=True, uncheckedUnits=["previous"])],
+                          key=lambda row: row["planHash"])
         cp, pp = self.save(child), self.save(p)
         linked = request(["verify", cp, "--links", pp, pp])
         self.assertTrue(linked["winnersOnly"])
@@ -288,7 +290,7 @@ class Tests(unittest.TestCase):
         self.assertEqual((report["status"], report["error"]), ("inconsistent", "E_RECORD"))
         self.assertEqual(len(report["sources"]), 3)
         self.assertEqual(report["sharedPositions"], [])
-        self.assertEqual(report["planWarnings"], [dict(planHash=digest(child), winnersOnly=True)])
+        self.assertEqual(report["planWarnings"], [dict(planHash=digest(child), winnersOnly=True, uncheckedUnits=["previous"])])
 
     def test_successor(self):
         earlier = fixture(A)
@@ -308,6 +310,9 @@ class Tests(unittest.TestCase):
         b = book([child], [p], 1, 2)
         self.reject(b, "E_COMMITTED", Book)
         b["opening"] = dict(at="9", index="0")
+        self.reject(b, "E_COMMITTED", Book)
+        p["decision"] = dict(at="9", index="0")
+        child["inputs"][-1] = rec(p, 9)
         receipt = Book(b).receipt
         report = request(["verify-book", self.save(b), self.save(receipt)])
         self.assertEqual(report["openingEvidence"][0]["attributed"], "1")

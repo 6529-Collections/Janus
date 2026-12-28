@@ -2,3 +2,5 @@
 janus-2.0/**/*.csv -text
 janus-2.0/**/*.json -text
 janus-2.0/**/*.py text eol=lf
+janus-2.0/**/*.cjs text eol=lf
+janus-2.0/**/*.jsonl text eol=lf

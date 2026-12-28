@@ -3,20 +3,28 @@ from collections import Counter
 
 from engine import Allocation, plan_warnings
 from identity import bindings, decisions, entry_status, shared
-from wire import (VERSION, Reject, array, asset_key, digest, fields, ident,
+from wire import (VERSION, address, b32, Reject, array, asset_key, digest, fields, ident,
                   position, records, require, text, uint, unique, unit,
                   unsigned, version)
 
 
 def envelope(b):
     version(b)
-    fields(b, "janus id source inventory evidence plans", "opening")
+    fields(b, "janus id source inventory evidence plans", "opening releases")
     ident(b["id"])
     text(b["source"])
     if "opening" in b:
         fields(b["opening"], "at index")
         uint(b["opening"]["at"])
         uint(b["opening"]["index"])
+    if "releases" in b:
+        for item in array(b["releases"]):
+            fields(item, "planHash phase recipient amount evidence")
+            b32(item["planHash"])
+            ident(item["phase"])
+            address(item["recipient"], None)
+            uint(item["amount"], 1)
+            b32(item["evidence"])
     for stock in array(b["inventory"]):
         fields(stock, "chain unit capacity committed")
         unit(stock["unit"], stock["chain"], envelope=True)
@@ -97,7 +105,7 @@ class Book:
         unique(ctx.hash for ctx in contexts)
         latest = dependencies(evidence, active)
         bindings([ctx.p for ctx in contexts])
-        positions = decisions(contexts, linked=True)
+        decisions(contexts, linked=True)
 
         self.unlisted = []
         self.charged = set()
@@ -113,11 +121,27 @@ class Book:
             elif ctx.total:
                 self.unlisted.append({"planHash": ctx.hash, "awarded": str(ctx.total)})
 
+        releases = {}
+        for row in b.get("releases", []):
+            ref = row["planHash"], row["phase"], row["recipient"]
+            require(ref not in releases, "E_COMMITTED")
+            releases[ref] = int(row["amount"])
+        for ctx in evidence:
+            if ctx.hash not in self.charged:
+                continue
+            require("decision" in ctx.p, "E_COMMITTED")
+            for award in ctx.result["allocations"]:
+                ref = ctx.hash, award["phase"], award["recipient"]
+                amount = releases.pop(ref, 0)
+                require(amount <= int(award["amount"]), "E_COMMITTED")
+                self.attributed[key(ctx.p)] -= amount
+        require(not releases, "E_COMMITTED")
         require(not self.charged or "opening" in b, "E_COMMITTED")
         if "opening" in b:
             cutoff = position(b["opening"])
-            for h in self.charged:
-                require(latest[h] == -1 and positions[h] <= cutoff, "E_COMMITTED")
+            for ctx in evidence:
+                if ctx.hash in self.charged:
+                    require(latest[ctx.hash] == -1 and position(ctx.p["decision"]) <= cutoff, "E_COMMITTED")
             for row in stocks:
                 require(self.attributed[key(row)] <= int(row["committed"]), "E_COMMITTED")
             for ctx in active:
@@ -151,7 +175,7 @@ class Book:
                 "unlistedEvidence": self.unlisted, "sharedPositions": shared(self.contexts)}
 
     def extend(self, old):
-        for k in ("id", "source", "inventory", "opening"):
+        for k in ("id", "source", "inventory", "opening", "releases"):
             require(old.doc.get(k) == self.doc.get(k), "E_PREFIX")
         for k in ("evidence", "plans"):
             prefix = old.doc[k]

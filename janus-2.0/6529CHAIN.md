@@ -4,7 +4,7 @@ On 6529chain, wallets hold assets and principals carry standing. An issuer can c
 
 A project can award mint rights, units of a native coin or copies of a native NFT. An Ethereum mint can also use 6529chain inputs. No Janus plan authorizes a transfer.
 
-**Janus 2.0 · Working Draft 14** · Normative profile · `2.0-wd14`
+**Janus 2.0 · Working Draft 15** · Normative profile · `2.0-wd15`
 
 ## 1. Identity and state
 
@@ -34,6 +34,7 @@ The following fields completely define `state`.
 | `height` | Uint below 2⁶⁴, the finalized height read |
 | `root` | Bytes32 state root from that view |
 | `at` | Literal string `finalized` |
+| `blockTime` | Optional Uint Unix second. Apply the [snapshot and decision rules](STANDARD.md#consistency-across-observations). |
 | `rules` | Text identifying the exact source rule version or immutable release used to interpret this view |
 
 Matching a height alone is insufficient. Check the network, height, root and finality stamp for every page, including the records used to bind wallets to principals. Record any distinct cutoffs in the publication. Do not replace a missing historical view with the current head. A publisher claiming a common cutoff `MUST` establish that every relevant read shares the same view. Input methods `MUST` identify population, omissions, source units and how to reproduce each mapping.

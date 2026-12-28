@@ -1,4 +1,4 @@
-import Engine
+import Inventory
 
 #print axioms Janus.execute
 #print axioms Janus.listed_split
@@ -47,3 +47,8 @@ import Engine
 #print axioms Janus.draw_accepted
 #print axioms Janus.draw_rejected
 #print axioms Janus.draw_count
+#print axioms Janus.limit_malformed
+#print axioms Janus.limit_omitted
+#print axioms Janus.stock_conservation
+#print axioms Janus.releases_exact
+#print axioms Janus.book_capacity

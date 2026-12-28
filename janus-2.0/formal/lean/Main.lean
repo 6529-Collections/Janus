@@ -1,4 +1,4 @@
-import Engine
+import Inventory
 
 def main : IO Unit := do
   let input ← IO.getStdin
@@ -6,7 +6,8 @@ def main : IO Unit := do
   repeat
     let line ← input.getLine
     if line.isEmpty then break
-    let response := match Lean.Json.parse line >>= Janus.execute with
+    let response := match Lean.Json.parse line >>= (fun j =>
+        if Janus.has j "capacity" then Janus.accountStock j else Janus.execute j) with
       | .ok j => j
       | .error e => Lean.Json.mkObj [("error", .str e)]
     output.putStrLn response.compress

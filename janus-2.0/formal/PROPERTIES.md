@@ -2,13 +2,13 @@
 
 The [standard](../STANDARD.md) defines conformance. This register distinguishes three kinds of evidence.
 
-- **Allocation proofs `A1`–`A17`** apply to the Lean functions under the hypotheses of each theorem. The proofs begin with [prepared inputs](README.md#where-the-proof-begins).
+- **Allocation and inventory proofs `A1`–`A19`** apply to the Lean functions under the hypotheses of each theorem. The proofs begin with [prepared inputs](README.md#where-the-proof-begins).
 - **Acceptance invariants `P1`–`P7` and `Shape`** hold over the reachable states of the [four checked configurations](README.md#state-space). Each deliberate change in the table below gives the model checker a way to detect a violation.
 - **Checks `C1` and `C2`** identify what still depends on implementation comparisons and the issuer’s evidence.
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 14** · `2.0-wd14`
+**Working Draft 15** · `2.0-wd15`
 
 ## Allocation proofs
 
@@ -26,7 +26,7 @@ their hypotheses. The test runner inspects the axiom dependencies of each declar
 | A7 | Fair rounds spend the smaller of the cap and bounded demand. Nobody exceeds demand. | [rounds_exact, rounds_band and rounds_fair](lean/Distribution.lean) establish a common level. Unfilled demands receive that level or one more. A later award cannot exceed an earlier unsatisfied award. |
 | A8 | A certified match uses eligible recipients and seats at most once and fills the maximum possible number of seats. | [certified and maximum](lean/Matching.lean) require a covering set of people and seats as small as the assignment. The search can report certificate failure. The proof covers accepted answers on the expanded graph. Tests check search order. |
 | A9 | A successful draw returns the requested number of distinct candidates from the input. | [draw_valid](lean/Selection.lean) assumes a supplied list of samples. It makes no distributional claim. |
-| A10 | The Lean functions terminate for finite inputs and a finite stream. | Lean checks recursive definitions. [draw](lean/Selection.lean) can request more samples. No bound on WD14 rejection sampling or host resources follows. |
+| A10 | The Lean functions terminate for finite inputs and a finite stream. | Lean checks recursive definitions. [draw](lean/Selection.lean) can request more samples. No bound on WD15 rejection sampling or host resources follows. |
 | A11 | Every stored member sequence has distinct addresses. Reordering split results preserves their total. | [table_unique](lean/Engine.lean) checks the table invariant. [listed_split](lean/Settlement.lean) proves coverage and conservation after reordering. |
 | A12 | Successful settlement of a split or round payment adds its certified total. | [paid_exact](lean/Engine.lean) transfers [splitPayment and roundPayment](lean/Settlement.lean) to the accepted ledger. |
 | A13 | Ranking preserves the input multiset and orders every pair by the specified keys, digest and address. Filtering uses inclusive bounds. | [ranked_sorted and filter_exact](lean/Order.lean) operate on supplied scores and digests. |
@@ -34,6 +34,8 @@ their hypotheses. The test runner inspects the axiom dependencies of each declar
 | A15 | Wins plus consecutive losses never exceed entries. A win resets the streak. Absence changes no counters. | [participation_bound, streak_reset and absent_unchanged](lean/Engine.lean) apply to the supplied event sequence. |
 | A16 | For fair rounds and funded splits, `pay` succeeds under the stated bounds. | [Settlement proofs](lean/Engine.lean) require distinct recipients, a bounded budget, a bounded ceiling for rounds and positive split weights. For a nonempty split, fund the cap or the smaller total available room. |
 | A17 | For one seat the number of accepted samples electing a recipient equals the recipient’s weight times the number of full blocks of total weight. | [draw_count](lean/Selection.lean) counts actual calls to `draw`. The `draw_rejected` and `draw_accepted` lemmas describe sample consumption and winner removal. These statements leave seed selection to the issuer. |
+| A18 | An absent limit defaults to the Uint maximum. A present field that fails numeric parsing gives `E_SCHEMA`. | [limit_malformed and limit_omitted](lean/Engine.lean#L325) check the two cases. The parser returns a bounded natural number on success. |
+| A19 | For each accepted stock key, opening commitments and new debits fit in capacity. Outstanding units plus releases equal the original awards. | [stock_conservation, releases_exact and book_capacity](lean/Inventory.lean) apply to prepared stock rows. The proof assumes correct grouping and one release amount per award. |
 
 Allocation proofs end at the numeric ledger. The two [adapters](README.md#where-the-proof-begins) check input preparation by comparison. Tests compare the rendered JSON,
 the error codes and the order in which the reader applies the rules.
@@ -65,9 +67,21 @@ duplicate key. The model assumes a serialized authority. Approval and
 application are separate steps. It cannot establish that a
 real operator followed those rules.
 
+### Opening release model
+
+The [release model](tla/Release.tla) checks a replacement with one two-unit historical award and a separate one-unit commitment.
+
+| Invariant | Condition |
+| --- | --- |
+| `Dated` | A replacement uses evidence with a recorded decision. |
+| `Authorized` | The quantity agrees with approval and the award remains unclaimed and undisputed. |
+| `Single` | One historical row has at most one release. |
+| `Quantity` | A release cannot exceed the original two units. |
+| `Conserved` | The replacement carries all outstanding units and cannot overdraw supply. |
+
 ## Evidence outside the proofs
 
-- **C1.** [Replay](check.py) compares complete results with WD14 examples and
+- **C1.** [Replay](check.py) compares complete results with WD15 examples and
   the reference reader. The optional second reader exercises a separate
   implementation. Finite agreement leaves other inputs open.
 - **C2.** Issuers must establish balances, participation, identity, approval,

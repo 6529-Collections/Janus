@@ -1753,5 +1753,40 @@
     "winners-consolation",
     "OK",
     0
+  ],
+  [
+    "time-equal",
+    "OK",
+    2
+  ],
+  [
+    "time-future",
+    "E_SCHEMA",
+    0
+  ],
+  [
+    "time-over",
+    "E_SCHEMA",
+    0
+  ],
+  [
+    "native-clock",
+    "OK",
+    1
+  ],
+  [
+    "native-clock-omitted",
+    "E_BINDING",
+    0
+  ],
+  [
+    "native-clock-conflict",
+    "E_BINDING",
+    0
+  ],
+  [
+    "native-clock-future",
+    "E_SCHEMA",
+    0
   ]
 ]

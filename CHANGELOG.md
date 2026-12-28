@@ -2,7 +2,7 @@
 
 This history tracks the [JavaScript operation reference](janus-1.0/README.md)
 and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md).
-Working Draft 14 remains experimental. Publishing a draft leaves existing
+Working Draft 15 remains experimental. Publishing a draft leaves existing
 distributions and their approvals unchanged.
 
 For a historical check, use the revision in force at the time. Links to
@@ -16,6 +16,14 @@ The [operation reference](janus-1.0/README.md) groups the 26 operations
 from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md)
 by task. It retains the parameter names and the historical TDH reference.
 Consult the original engine when checking the result of an earlier plan.
+
+## Janus 2.0 · Working Draft 15 · 28 December 2026
+
+Verification reports identify the first failed parent link. Readers flag records without a unit expectation. An unusable document path now gives `unavailable` in both readers.
+
+A plan can record a block timestamp. Opening charges require a decision in the original evidence. A replacement book can preserve earlier allocations while recording [authorized releases](janus-2.0/INVENTORY.md#opening-releases).
+
+Lean checks the budget and personal ceiling before evaluation and proves conservation of prepared inventory rows. TLA+ models partial releases. The [migration guide](janus-2.0/README.md#migrating-from-working-draft-14) describes the effects on existing books.
 
 ## Janus 2.0 · Working Draft 14 · 28 December 2026
 

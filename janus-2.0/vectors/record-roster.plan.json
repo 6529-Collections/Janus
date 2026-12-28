@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd14",
+  "janus": "2.0-wd15",
   "id": "follow",
   "chain": "1",
   "unit": {
@@ -14,9 +14,9 @@
       "source": "Synthetic",
       "at": "10",
       "result": {
-        "janus": "2.0-wd14",
+        "janus": "2.0-wd15",
         "chain": "1",
-        "planHash": "2b63d37b0c0fb230319c96f7a3cfa624ff3b3f9280688c9f69abc974cec0ad78",
+        "planHash": "d7a239d2ffaf1731ad9ccceca41e035da96ffee2963f0927767d8688f5899b7e",
         "allocations": [
           {
             "phase": "early",
@@ -40,7 +40,7 @@
           ]
         }
       },
-      "resultHash": "ad549044168ce3ebc4c00c316f846af904fde4b6708d483c08d1f3933612b4e1",
+      "resultHash": "eecd67426d13609f089e107aee9b4f9ca615cdbd4517e48bdbc9a69b405eb0a1",
       "historicalGroups": "map0",
       "entered": []
     },
@@ -51,9 +51,9 @@
       "source": "Synthetic",
       "at": "11",
       "result": {
-        "janus": "2.0-wd14",
+        "janus": "2.0-wd15",
         "chain": "1",
-        "planHash": "f3dfb39de14d6acb7787a744a7b239112c028ade11292ed0c05f8bc4a101cb2b",
+        "planHash": "6ba3e05750811180388993dcae1f900e8836c3bd1c90bf2e518586ed091903f9",
         "allocations": [
           {
             "phase": "early",
@@ -77,7 +77,7 @@
           ]
         }
       },
-      "resultHash": "ef81810f26192c4519fe030106b834dace8efa58a5b36d39a6964c5fc790f78e",
+      "resultHash": "18459530e46039bbd7dfffd1f68956647db64756cff80298e597515e6b60f649",
       "historicalGroups": "map1"
     },
     {

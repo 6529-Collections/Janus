@@ -39,7 +39,9 @@ def check_rosters():
     linked = replay.report_plan(child, result, parents=[sale])
     assert linked["ok"] and linked["ancestry"] == "verified" and linked["entry"] == "committed"
     parent_hash = replay.digest(json.loads(sale.read_bytes()))
-    assert linked["planWarnings"] == [dict(planHash=parent_hash, winnersOnly=True)]
+    child_hash = replay.digest(json.loads(child.read_bytes()))
+    expected = [dict(planHash=parent_hash, winnersOnly=True), dict(planHash=child_hash, uncheckedUnits=["past"])]
+    assert linked["planWarnings"] == sorted(expected, key=lambda row: row["planHash"])
 
 
 def check_record_units():
