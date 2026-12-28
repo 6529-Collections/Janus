@@ -42,6 +42,16 @@ def checks(reference):
         assert replay.valid_source_reviews(reviewed)
         assert not schema.is_valid(dict(matched, reviews=reviewed["reviews"]))
 
+    plan = ROOT / "vectors/badge-third.plan.json"
+    result = ROOT / "vectors/badge-third.result.json"
+    parents = [ROOT / ("vectors/badge-" + suffix + ".plan.json") for suffix in ("second", "first")]
+    limited = replay.report_plan(plan, result, parents=parents, profiles=set())
+    assert (limited["comparison"], limited["status"], limited["ancestry"]) == ("matched", "unsupported", "incomplete")
+    schema.validate(limited)
+    assert not schema.is_valid(dict(limited, ancestry="verified"))
+    assert not schema.is_valid(dict(limited, comparison="disagreement"))
+    schema.validate(replay.report_plan(plan, parents=parents, profiles=set()))
+
     with patch.object(replay, "parse", side_effect=MemoryError), patch("sys.stdin") as stream, \
             patch("sys.stdout", new_callable=io.StringIO) as output:
         stream.buffer = [b"[]\n"]

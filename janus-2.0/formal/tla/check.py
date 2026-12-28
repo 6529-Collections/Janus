@@ -53,6 +53,8 @@ def cases():
     for fault, check in (("unfixed", "Fixed"), ("known", "Future"), ("known", "Fresh"),
                          ("substitute", "Bound"), ("retry", "NoRetry"),
                          ("afterReport", "NoRetry"), ("afterLapse", "NoRetry"),
+                         ("early", "Timely"), ("freeEarly", "Held"), ("afterGap", "NoRetry"),
+                         ("none", "NoGap"), ("none", "NoMixedGap"),
                          ("sameDecision", "Advance"), ("noEvidence", "Cancellation"), ("lateCancel", "Cancellation"), ("none", "NoDeferred"),
                          ("unobserved", "Published"), ("none", "NoSecondFailure"),
                          ("none", "NoInvalidRecovery"), ("misreport", "Published"), ("none", "NoLateReport"), ("none", "NoInvalid"),

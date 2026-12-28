@@ -21,9 +21,11 @@ def compare(first, second):
     old, new = plans
 
     delta = int(new["decision"]["at"]) - int(old["decision"]["at"])
-    if delta <= 0:
-        return {"difference": "Replacement requires a later decision second"}
+    if delta < 2:
+        return {"difference": "Replacement must follow the full evidence cutoff second"}
     if "claim" in old and "claim" in new:
+        if any(int(p["claim"]["opens"]) - int(p["decision"]["at"]) < 3 for p in plans):
+            return {"difference": "Claim window leaves no time for evidence and publication"}
         for field in ("opens", "until"):
             if int(new["claim"][field]) - int(old["claim"][field]) != delta:
                 return {"difference": "Incorrect shift of claim." + field}

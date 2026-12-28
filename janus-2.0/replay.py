@@ -1995,6 +1995,8 @@ def time_notices(plan, event=None):
     seeds = [s["id"] for s in plan["steps"] if "seed" in s or "tieSeed" in s]
     if event is not None and "decision" in plan and event == int(plan["decision"]["at"]):
         notices["eventSharesDecisionSecond"] = True
+    if "claim" in plan and "decision" in plan and int(plan["claim"]["opens"]) < int(plan["decision"]["at"]) + 3:
+        notices["claimOpensTooEarly"] = True
     if len(seeds) > 1:
         notices["classifySeeds"] = seeds
     reachable = set()

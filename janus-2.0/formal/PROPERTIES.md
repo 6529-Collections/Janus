@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 34** · `2.0-wd23`
+**Working Draft 35** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -83,7 +83,7 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 
 ### Draw timing and finality
 
-In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks the interval from the decision second through the reporting deadline. `Cancellation` checks timing, including the cutoff to restart. It requires a late event or observation of the malformed event. `Bound` limits observations to the approved events, `Fresh` separates successive commitments and `NoRetry` prevents restarting after a decision, lapse, final closure or publication. `Policy` requires prior permission for a second attempt. `Advance` checks that the replacement decision second increases. `Determined` fixes the verdict for each event pair. `NoDiscard` forbids returning to readiness or closing a pending attempt when both events were timely and valid. `Published` requires observation of both events and a report that reflects the fixed verdict. A successful `check-seeds` alone establishes none of the actual event times.
+In the [draw model](tla/Draw.tla), `Fixed` and `Future` order inputs, publication and events. `Bound` and `Fresh` constrain observations and separate attempts. `Timely` checks the decision transition after the evidence cutoff. `Cancellation` requires failure evidence, excludes gaps and limits restarts to timely cancellations. `Policy` requires prior permission and `Advance` checks that the decision second increases. `Determined` and `Published` check the verdict and its report. `NoDiscard` protects usable pairs. `NoRetry` prevents restarts after a decision, lapse, closure or publication. `Held` checks reserve status at every stage. `GapClosed` requires a gap and a completed cutoff for unresolved closure. A successful `check-seeds` alone establishes none of the actual event times.
 
 ### Opening release model
 

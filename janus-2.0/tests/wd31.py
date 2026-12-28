@@ -9,8 +9,14 @@ from wd15 import ROOT, load, encoded
 
 
 def checks(directory):
+    from wd27 import cli
     old = load("vectors/festival.plan.json")
     old["steps"][0]["tieSeed"] = "0" * 64
+    early = deepcopy(old)
+    early["claim"]["opens"] = "47"
+    early_path = directory / "early-window"
+    early_path.write_bytes(encoded(early))
+    cli("commit-seeds", [str(early_path)], "claimOpensTooEarly", True)
     new = deepcopy(old)
     new["decision"]["at"] = "50"
     new["claim"].update(opens="55", until="105")
@@ -18,6 +24,11 @@ def checks(directory):
     later = deepcopy(old)
     later["decision"]["index"] = "1"
     assert "difference" in compare_draw.compare(encoded(old), encoded(later))
+    for shift in (1, 2):
+        proposal = deepcopy(old)
+        proposal["decision"]["at"] = str(45 + shift)
+        proposal["claim"].update(opens=str(50 + shift), until=str(100 + shift))
+        assert ("difference" in compare_draw.compare(encoded(old), encoded(proposal))) == (shift == 1)
     for field, key, value in (("claim", "opens", "56"), ("claim", "until", "106"),
                               ("decision", "population", "students"), ("claim", "method", "Other method")):
         changed = deepcopy(new)

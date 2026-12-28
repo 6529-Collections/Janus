@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 34** · `2.0-wd23`
+**Working Draft 35** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -241,7 +241,7 @@ The projection replaces the seed of `invited` with 64 zero digits. Its digest st
 python ../independent/reader.py check-seeds dated-draw.plan.json aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5 4
 ```
 
-The receipt identifies the seeded step and returns `eventAt` equal to `"4"`. An outcome at second 6 gives `E_SEED`. The issuer must record the cancellation. The example policy forbids a replacement. An event later in second 5 than the decision still binds the issuer. A verifier withholds endorsement in that case. This synthetic example supplies the time and seed. A real verifier checks the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment) independently.
+The receipt identifies the seeded step and returns `eventAt` equal to `"4"`. An outcome at second 6 gives `E_SEED`. If the frozen record establishes that the only outcome came at second 6, cancel the attempt. The example policy forbids a replacement. An event later in second 5 than the decision still binds the issuer. A verifier withholds endorsement in that case. This synthetic example supplies the time and seed. A real verifier checks the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment) independently.
 
 ### Draw announcement template
 
@@ -249,21 +249,23 @@ Publish one approved notice before the event. Replace each value below with the 
 
 | Field | Example announcement |
 | --- | --- |
-| Standard | Janus 2.0 WD34, document format `2.0-wd23`. |
+| Standard | Janus 2.0 WD35, document format `2.0-wd23`. |
 | Issuer and distribution | Example issuer, `dated-draw`. This is the sole authorized attempt. |
 | Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.projection.json). |
 | Projection digest | `aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5` |
 | Seed fields | `invited.seed` determines the recipients of `places`. It comes from the future event. There are no fixed seeds. |
 | Effect | `places` selects recipients in phase `early`. No fixed upstream selection, guaranteed award or offsetting step applies. |
-| Record | The public simulation log timestamps each entry by second and sequence number. An independent observer archives the log through the end of second 6. An outage with incomplete evidence triggers the uncertainty rule. |
-| Finality | The first unique sealed 32-byte value for round 17 becomes final at its log position. Conflicting seals in the frozen record invalidate the round. |
+| Record | The public simulation log timestamps each entry by second and sequence number. An independent observer archives the ordered entries and the signed count for each second. A missing entry or count leaves a gap. |
+| Finality | The first authenticated seal carrying exactly 32 bytes for round 17 fixes the value at its log position. Ignore every later seal, including conflicts. |
+| Evidence cutoff | Freeze the log through second 6. Require continuous evidence through the first qualifying seal or, for absence, through second 5. A gap in that interval leaves the outcome unresolved. |
 | Publication deadline | Publish the result, execution error, cancellation or unresolved closure in the public log by the end of second 7. For endorsement the outcome must precede or coincide with the decision at second 5, index 0. |
 | Event | We use round 17 of the example beacon. Round 17 follows the block 100 snapshot and publication of this notice, all in second 4. The simulated event log orders those actions in that sequence. |
 | Conversion | Read the 32 bytes of the round’s output in published order. Encode each byte as two lowercase hexadecimal digits, preserving leading zeros. Use those 64 characters without a prefix as `invited.seed`. Change no other field. |
-| Verification | Publish the event record, its observed time, the final plan, the seed check and the allocation. Verify the round independently and compare the projection digest with this notice. |
-| Failure policy | At the evidence cutoff, cancel only on proof that round 17 lacked a unique final 32-byte value by the end of second 5. Convert every valid value. No redraw. |
-| Uncertainty | Use a valid output of uncertain timing without claiming independence. If the frozen log cannot establish the output or failure, close without an award. Retire both spots. No retry. |
+| Verification | Publish the event record and observed times. For a successful draw include the final plan, seed check and allocation. Verify the round independently and compare the projection digest with this notice. |
+| Failure policy | After second 6, cancel only on proof that round 17 had no qualifying seal by the end of second 5. Otherwise use the first qualifying timely seal or apply the uncertainty rule. No redraw. |
+| Uncertainty | Use a valid output of uncertain timing without claiming independence. If the frozen log cannot establish the output or failure, close without an award. No retry. |
 | Execution | Publish the result or reproducible error with the evidence. Either ends the draw, even if publication is late. |
+| Supply | Hold both spots until independent verification of the published disposition. Charge the awards and free any unused spots together. Correct any processing error publicly and honor the original awards from a separate reserve if needed. |
 
 For a mixed plan, add a row per fixed seed with its step ID, field, exact value and provenance. The [commitment receipt](janus-2.0/vectors/dated-draw.commitment.json) includes the projection as one field. Run `digest` on the projection alone. The digest cannot establish the value of a fixed seed.
 
@@ -281,7 +283,9 @@ If the frozen record establishes that the event lacked a valid final output by t
 
 For a different notice that permits replacement, compare the two projections using the [unchanged allocation rules](janus-2.0/STANDARD.md#event-time-and-delay). Raising `eligible.min` from `100000000` to `100000001` excludes the two addresses made of repeated `22` and `33` bytes. Only the address made of repeated `11` bytes remains eligible for the two places. The [replacement test](janus-2.0/tests/wd30.py) detects that change even though both plans have valid commitments.
 
-Run `python compare_draw.py ORIGINAL_PROJECTION NEW_PROJECTION` from `janus-2.0/` with the two published zero-seed plans. The [local tool](janus-2.0/compare_draw.py) checks that the decision second advances and both claim boundaries shift by exactly the change in decision seconds. It compares the rest of the plans, including any entrant references. An index change alone fails. Cancellation must wait until the previous decision second ends. It accepts projection objects only. A match cannot establish notice identity, fixed seed values, schedule compliance, publication order or approval. Verify those separately.
+From `janus-2.0/vectors/` run `python ../compare_draw.py ORIGINAL_PROJECTION NEW_PROJECTION` with the two published zero-seed plans. The [local tool](janus-2.0/compare_draw.py) requires the decision second to advance by at least two. If the plans include claims, each window must open at least three seconds after its decision. Both boundaries must shift by exactly the change in decision seconds. The tool checks the remaining fields for equality.
+
+These are minimum intervals. Verify the actual cutoff and schedule against the notices. Wait until the previous cutoff second ends, verify the published cancellation and obtain fresh approval before issuing a new notice. Check publication order, distribution identity and fixed seeds separately.
 
 ### Auditing an execution error
 

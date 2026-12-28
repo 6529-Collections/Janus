@@ -749,10 +749,7 @@
           "if": {
             "properties": {
               "status": {
-                "enum": [
-                  "integrity",
-                  "unsupported"
-                ]
+                "const": "integrity"
               }
             }
           },
@@ -761,6 +758,36 @@
               "required": [
                 "comparison"
               ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "comparison"
+            ],
+            "properties": {
+              "status": {
+                "const": "unsupported"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ancestry"
+            ],
+            "not": {
+              "required": [
+                "authorization"
+              ]
+            },
+            "properties": {
+              "comparison": {
+                "const": "matched"
+              },
+              "ancestry": {
+                "const": "incomplete"
+              }
             }
           }
         },

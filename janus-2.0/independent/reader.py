@@ -126,6 +126,10 @@ def execute(cmd, docs, notices=None):
 
         check_seed(ids, "The plan has no seeded steps.")
         if notices is not None:
+            if "decision" in plan.p and "claim" in plan.p:
+                gap = int(plan.p["claim"]["opens"]) - int(plan.p["decision"]["at"])
+                if gap < 3:
+                    notices["claimOpensTooEarly"] = True
             if len(ids) > 1:
                 notices["classifySeeds"] = ids
             dependencies = {}

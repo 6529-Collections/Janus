@@ -1,12 +1,12 @@
 ------------------------------- MODULE Draw -------------------------------
 EXTENDS Naturals
 CONSTANT Fault
-VARIABLES stage, now, attempt, publication, terms, used, decisionAt, prior, permits
-vars == <<stage, now, attempt, publication, terms, used, decisionAt, prior, permits>>
-\* One event per evidence position. Events 1..6 are public at their index.
+VARIABLES stage, now, attempt, publication, terms, used, decisionAt, prior, permits, supply
+vars == <<stage, now, attempt, publication, terms, used, decisionAt, prior, permits, supply>>
+\* One event per evidence position. Events 1..8 are public at their index.
 \* The issuer fixes the inputs at 0. Each tick is one second. Subsecond order lies outside this model.
-Events == 1..6
-Init == /\ permits \in BOOLEAN /\ stage = "ready" /\ now = 0 /\ attempt = 0 /\ publication = 0
+Events == 1..8
+Init == /\ supply = "held" /\ permits \in BOOLEAN /\ stage = "ready" /\ now = 0 /\ attempt = 0 /\ publication = 0
         /\ terms = {} /\ used = {} /\ decisionAt = 0 /\ prior = {}
 Publish(pair, due) ==
     /\ stage = "ready" /\ attempt < 2
@@ -16,52 +16,67 @@ Publish(pair, due) ==
     /\ (due > now \/ (Fault = "sameDecision" /\ attempt = 1 /\ due = decisionAt))
     /\ stage' = "committed" /\ publication' = now /\ terms' = pair
     /\ decisionAt' = due /\ attempt' = attempt + 1
-    /\ UNCHANGED <<now, used, prior, permits>>
-Tick == /\ now < 8 /\ stage \in {"ready","committed","awarded","failed"}
+    /\ UNCHANGED <<now, used, prior, permits, supply>>
+Tick == /\ now < 11 /\ stage \in {"ready","committed","awarded","failed"}
         /\ now' = now + 1
-        /\ UNCHANGED <<stage, attempt, publication, terms, used, decisionAt, prior, permits>>
+        /\ UNCHANGED <<stage, attempt, publication, terms, used, decisionAt, prior, permits, supply>>
 Observe(e) ==
     /\ stage \in {"committed","lapsed"} /\ e <= now /\ e \notin used
     /\ (e \in terms \/ Fault = "substitute")
     /\ used' = used \cup {e}
-    /\ UNCHANGED <<stage, now, attempt, publication, terms, decisionAt, prior, permits>>
+    /\ UNCHANGED <<stage, now, attempt, publication, terms, decisionAt, prior, permits, supply>>
 \* The event pair fixes a replay failure in this finite example.
 \* The issuer has no choice between failure and success for a given pair.
 Outcome == IF terms \in {{3,4},{5,6}} THEN "failed" ELSE "awarded"
 OnTime == \A e \in terms : e <= decisionAt
-\* Event 2 represents a malformed source output. All other outputs convert.
-Usable == OnTime /\ 2 \notin terms
+\* Event 2 represents a malformed output. Events 1 and 3..7 yield valid outputs.
+\* Event 8 has an unresolved record. A gap takes precedence over failure.
+Gap == 8 \in terms
+Usable == ~Gap /\ OnTime /\ 2 \notin terms
+Cutoff == decisionAt + 1
+Deadline == decisionAt + 2
 Verdict == IF Outcome = "awarded" THEN "publishedAward" ELSE "publishedError"
 Decide ==
     /\ stage = "committed" /\ terms \subseteq used
     /\ Usable
-    /\ (now \in decisionAt..(decisionAt+1) \/ (Fault = "late" /\ now > decisionAt+1))
+    /\ (now = Deadline \/ (Fault = "late" /\ now > Deadline) \/ (Fault = "early" /\ now = Cutoff))
     /\ stage' \in {"awarded", "failed"}
     /\ (stage' = Outcome \/ Fault = "choice")
-    /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits>>
+    /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits, supply>>
 Report ==
     /\ stage \in {"awarded", "failed", "lapsed"}
     /\ (terms \subseteq used \/ Fault = "unobserved")
     /\ stage' \in {"publishedAward", "publishedError"}
     /\ (stage' = Verdict \/ Fault = "misreport")
+    /\ supply' = IF stage' = "publishedAward" THEN "charged" ELSE "free"
     /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits>>
 Cancel ==
-    /\ stage = "committed" /\ now > decisionAt
+    /\ stage = "committed" /\ now > Cutoff /\ ~Gap
     /\ (~Usable \/ Fault = "discard")
     /\ (~OnTime \/ 2 \in used \/ Fault \in {"discard","noEvidence"})
-    /\ stage' = IF attempt < 2 /\ (now = decisionAt + 1 \/ Fault = "lateCancel") /\ (permits \/ Fault = "policy") THEN "ready" ELSE "closed"
+    /\ stage' = IF attempt < 2 /\ (now = Deadline \/ Fault = "lateCancel") /\ (permits \/ Fault = "policy") THEN "ready" ELSE "closed"
     /\ prior' = terms /\ used' = {} /\ terms' = {}
+    /\ supply' = IF stage' = "ready" THEN "held" ELSE "free"
     /\ UNCHANGED <<now, attempt, publication, decisionAt, permits>>
+Unresolved ==
+    /\ stage = "committed" /\ now > Cutoff /\ Gap
+    /\ stage' = "unresolved" /\ supply' = "free"
+    /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits>>
+FreeEarly ==
+    /\ Fault = "freeEarly" /\ stage = "committed"
+    /\ supply' = "free"
+    /\ UNCHANGED <<stage, now, attempt, publication, terms, used, decisionAt, prior, permits>>
 Lapse == /\ (stage = "committed" \/ stage \in {"awarded","failed"})
-         /\ now > decisionAt + 1 /\ Usable
+         /\ now > Deadline /\ Usable
          /\ stage' = "lapsed"
-         /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits>>
+         /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits, supply>>
 Retry == /\ \/ (Fault = "retry" /\ stage = "failed")
             \/ (Fault = "afterReport" /\ stage = "publishedAward")
+            \/ (Fault = "afterGap" /\ stage = "unresolved")
             \/ (Fault = "afterLapse" /\ stage = "lapsed")
          /\ stage' = "ready"
-         /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits>>
-Next == Lapse \/ Tick \/ Decide \/ Report \/ Cancel \/ Retry \/ (\E e \in Events : Observe(e))
+         /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits, supply>>
+Next == FreeEarly \/ Unresolved \/ Lapse \/ Tick \/ Decide \/ Report \/ Cancel \/ Retry \/ (\E e \in Events : Observe(e))
         \/ (\E a,b,d \in Events : a < b /\ Publish({a,b},d))
 Spec == Init /\ [][Next]_vars
 Fixed == attempt > 0 => publication > 0
@@ -71,20 +86,26 @@ Fresh == terms \cap prior = {}
 Determined == stage \in {"awarded","failed"} => stage = Outcome
 Published == stage \in {"publishedAward","publishedError"} => Usable /\ stage = Verdict /\ terms = used
 Policy == attempt = 2 => permits
-Timely == [][(stage = "committed" /\ stage' \in {"awarded","failed"}) => now \in decisionAt..(decisionAt+1)]_vars
+Timely == [][(stage = "committed" /\ stage' \in {"awarded","failed"}) => now = Deadline]_vars
 Cancellation == [][(stage = "committed" /\ stage' \in {"ready","closed"}) =>
-    (now > decisionAt /\ (~OnTime \/ 2 \in used) /\ (stage' = "ready" => now = decisionAt+1))]_vars
+    (now > Cutoff /\ ~Gap /\ (~OnTime \/ 2 \in used) /\ (stage' = "ready" => now = Deadline))]_vars
 Advance == [][(attempt = 1 /\ attempt' = 2) => decisionAt' > decisionAt]_vars
-NoDeferred == [][~(stage = "committed" /\ stage' = "awarded" /\ now = decisionAt+1)]_vars
-Final == {"closed","publishedAward","publishedError","lapsed","awarded","failed"}
+NoDeferred == [][~(stage = "committed" /\ stage' = "awarded" /\ now = Deadline /\ publication = 1 /\ terms = {3,5} /\ decisionAt = 5)]_vars
+Final == {"unresolved","closed","publishedAward","publishedError","lapsed","awarded","failed"}
 NoRetry == [][(stage \in Final) => (stage' \in Final /\ attempt' = attempt /\ terms' = terms)]_vars
 NoDiscard == [][(stage = "committed" /\ stage' \in {"ready","closed"}) => ~Usable]_vars
 NoLapse == ~(stage = "lapsed" /\ used = terms /\ Outcome = "awarded")
 NoClosure == ~(stage = "closed" /\ attempt = 2)
-NoBoundary == ~(stage = "publishedAward" /\ now = decisionAt + 1)
+Held == supply = CASE stage = "publishedAward" -> "charged"
+                   [] stage \in {"publishedError","closed","unresolved"} -> "free"
+                   [] OTHER -> "held"
+GapClosed == stage = "unresolved" => Gap /\ now > Cutoff
+NoGap == ~(stage = "unresolved" /\ OnTime)
+NoMixedGap == ~(stage = "unresolved" /\ ~OnTime)
+NoBoundary == ~(stage = "publishedAward" /\ now = Deadline)
 NoRecovery == ~(attempt = 2 /\ stage = "publishedAward" /\ Outcome = "awarded")
 NoFailure == stage # "publishedError"
-NoLateReport == ~(stage = "publishedAward" /\ now > decisionAt + 1)
+NoLateReport == ~(stage = "publishedAward" /\ now > Deadline)
 NoSecondFailure == ~(stage = "publishedError" /\ attempt = 2)
 NoInvalidRecovery == ~(stage = "ready" /\ prior = {2,3} /\ decisionAt = 3)
 NoInvalid == ~(stage = "closed" /\ 2 \in prior /\ decisionAt = 6)

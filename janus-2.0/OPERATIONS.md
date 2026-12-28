@@ -6,7 +6,7 @@ Every step has an ID in `id` and the specified `op`. Each operation below define
 
 Every step produces an immutable result. Numeric steps return a table and a sequence of its keys. An omitted value never means zero except where an operation explicitly defines that default.
 
-**Janus 2.0 · Working Draft 34** · Normative annex · `2.0-wd23`
+**Janus 2.0 · Working Draft 35** · Normative annex · `2.0-wd23`
 
 ## 1. Calculate a score
 
