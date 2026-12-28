@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd17",
+  "janus": "2.0-wd18",
   "id": "example",
   "source": "Synthetic opening",
   "inventory": [
@@ -24,7 +24,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd17",
+      "janus": "2.0-wd18",
       "id": "show",
       "chain": "1",
       "unit": {
@@ -65,7 +65,7 @@
       }
     },
     {
-      "janus": "2.0-wd17",
+      "janus": "2.0-wd18",
       "id": "show-2",
       "chain": "1",
       "unit": {
@@ -106,7 +106,7 @@
       }
     },
     {
-      "janus": "2.0-wd17",
+      "janus": "2.0-wd18",
       "id": "follow",
       "chain": "1",
       "unit": {
@@ -121,9 +121,9 @@
           "source": "Synthetic",
           "at": "10",
           "result": {
-            "janus": "2.0-wd17",
+            "janus": "2.0-wd18",
             "chain": "1",
-            "planHash": "84a04451e917718a76b9f927773158a314425e85d6fee9dc42b8c93fc8f822f5",
+            "planHash": "8e72f18f7e88978b870d41595355dd101f8a2c5ff32924c2aacd4980a435441a",
             "allocations": [
               {
                 "phase": "early",
@@ -147,7 +147,7 @@
               ]
             }
           },
-          "resultHash": "6d0fdd61ad859f2880174e0c1b0c02a18064d23ac592fe89f1efc4ab08cb5c5d",
+          "resultHash": "4de8749a932f8f6727d8e8ef11c5901d428b33080a3e8f181cf6df0bf7748898",
           "historicalGroups": "map0"
         },
         {
@@ -157,9 +157,9 @@
           "source": "Synthetic",
           "at": "11",
           "result": {
-            "janus": "2.0-wd17",
+            "janus": "2.0-wd18",
             "chain": "1",
-            "planHash": "8086b4bad613657bd211cfd7d2fef57384a3960a9e9f397ef4b69a618c3c02d5",
+            "planHash": "7940739d430657920f3106afd8b561c7a836ddc118ee21c0bf80eea3c9f65ac5",
             "allocations": [
               {
                 "phase": "early",
@@ -183,7 +183,7 @@
               ]
             }
           },
-          "resultHash": "d3c23a57e96926106906fef0587c67e7b5890136834cb7ff2f01c5770b373c49",
+          "resultHash": "2e78219c7af14b64f0577444144f224f16f603c896cd3d2c00de5a3bf40ab36d",
           "historicalGroups": "map1"
         },
         {

@@ -1,6 +1,6 @@
 import Std
 
-/-! Janus WD17. The small trusted boundary here is Lean's natural numbers and lists.
+/-! Janus WD18. The small trusted boundary here is Lean's natural numbers and lists.
     Entries record indivisible atomic units. A credit moves no real assets. -/
 namespace Janus
 

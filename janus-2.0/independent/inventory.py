@@ -111,8 +111,8 @@ class Book:
         contexts = self.contexts = evidence + active
         unique(ctx.hash for ctx in contexts)
         latest = dependencies(evidence, active, stock_map if "supersedes" in b else set())
-        bindings([ctx.p for ctx in contexts])
-        decisions(contexts, linked=True)
+        bounds = bindings([ctx.p for ctx in contexts])
+        decisions(contexts, bounds)
 
         self.unlisted = []
         self.charged = set()

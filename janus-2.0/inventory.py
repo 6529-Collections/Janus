@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD17. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD18. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -161,8 +161,8 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
         used.update(k for k, p in zip(hashes, book["evidence"])
                     if known[k]["allocations"] and identity(p["chain"], p["unit"]) in stocks)
     need(set(hashes[:n]) <= used, "LINK")
-    check_views(documents)
-    check_decisions(documents)
+    times = check_views(documents)
+    check_decisions(documents, times)
     releasable = {}
     imported = defaultdict(int)
     invalid = cutoff is not None and any(

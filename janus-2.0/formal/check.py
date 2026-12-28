@@ -1,4 +1,4 @@
-"""Compile the model in isolation, audit dependencies and compare WD17 fixtures."""
+"""Compile the model in isolation, audit dependencies and compare WD18 fixtures."""
 import argparse
 import json
 import os
@@ -40,9 +40,13 @@ def build(d):
     if f"version {pin}," not in version:
         raise RuntimeError(version)
     print(version, flush=True)
-    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory"):
+    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory", "Output"):
         lean(d, "-o", name + ".olean", name + ".lean")
-    print(lean(d, "--run", "MatchingChecks.lean").strip(), flush=True)
+    coverage = lean(d, "--run", "MatchingChecks.lean").strip()
+    expected = 2 * sum(2 ** (n * m) for n in range(5) for m in range(5))
+    if coverage != f"{expected} certified seat graphs":
+        raise RuntimeError(coverage)
+    print(coverage, flush=True)
     report = lean(d, "Proofs.lean")
     names = re.findall(r"\bJanus\.\w+", (d / "Proofs.lean").read_text(encoding="utf8"))
     if not names or len(names) != len(set(names)):
@@ -214,7 +218,7 @@ def fixtures(d, reader):
     for f in sorted((ROOT / "vectors").glob("*.plan.json")):
         plans[f.name] = f.read_bytes()
         expected[f.name] = json.loads(f.with_name(f.name.replace(".plan.", ".result.")).read_bytes())
-    equal("plan count", len(plans), 358)
+    equal("plan count", len(plans), 359)
     actual = run(d, plans)
     for key, raw in plans.items():
         equal(key, actual[key], expected[key])

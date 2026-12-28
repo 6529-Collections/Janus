@@ -2,13 +2,13 @@
 
 Independent readers can agree on every published example and still interpret an untested case differently. The proposed process pairs implementation comparisons with public review, explicit decisions on objections and a record of the evidence for each profile.
 
-Maintainers have yet to approve a release or governance process. The [draft decisions](#wd17-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
+Maintainers have yet to approve a release or governance process. The [draft decisions](#wd18-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
 
-**Working Draft 17** · `2.0-wd17` · Experimental
+**Working Draft 18** · `2.0-wd18` · Experimental
 
 ## Status and scope
 
-The wire value `2.0-wd17` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd18` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -53,6 +53,14 @@ The registry consists of the field names, operations and profile errors in the [
 4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD18 review decisions
+
+A publication comparison preserves the type of every value. Some languages compare `false` and `0` as equal. That equality would let two distinct reports pass the same comparison.
+
+An undated parent can omit a block time that another plan supplies. A record cannot place that parent before the latest known block it read. This check uses the full graph so the order in which the verifier receives the plans cannot change the answer.
+
+A seed commitment binds a decision time. Moving that time after the outcome becomes known would let the issuer choose whether to keep the outcome. A late event requires cancellation or a fresh commitment to a future event.
 
 ## WD17 review decisions
 

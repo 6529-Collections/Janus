@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd17",
+  "janus": "2.0-wd18",
   "id": "supply",
   "source": "Synthetic stock",
   "plans": [
     {
-      "janus": "2.0-wd17",
+      "janus": "2.0-wd18",
       "id": "festival",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {

@@ -2,7 +2,7 @@
 
 This history tracks the [JavaScript operation reference](janus-1.0/README.md)
 and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md).
-Working Draft 17 remains experimental. Publishing a draft leaves existing
+Working Draft 18 remains experimental. Publishing a draft leaves existing
 distributions and their approvals unchanged.
 
 For a historical check, use the revision in force at the time. Links to
@@ -16,6 +16,13 @@ The [operation reference](janus-1.0/README.md) groups the 26 operations
 from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md)
 by task. It retains the parameter names and the historical TDH reference.
 Consult the original engine when checking the result of an earlier plan.
+
+## Janus 2.0 · Working Draft 18 · 28 December 2026
+
+- Compare published values by type and check earlier decisions against block times supplied elsewhere in the graph.
+- Check the last seed event against a committed decision. An independent draw requires evidence of timing.
+- Add a [three-source allocation](EXAMPLES.md#combine-three-sources) and [migration notes](janus-2.0/README.md#migrating-from-working-draft-17).
+- Prove accounting for decoded allocations and grants in Lean. Check a claim across two corrections in TLA+.
 
 ## Janus 2.0 · Working Draft 17 · 28 December 2026
 

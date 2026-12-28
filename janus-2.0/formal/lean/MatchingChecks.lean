@@ -6,8 +6,8 @@ open Janus
 -- labelled as seats of the same group to exercise the blocked-group shortcut.
 def main : IO Unit := do
   let mut count := 0
-  for n in [:4] do
-    for m in [:4] do
+  for n in [:5] do
+    for m in [:5] do
       for mask in [:2^(n*m)] do
         for grouped in [false, true] do
           let seats : Seats := (List.range n).map fun i =>

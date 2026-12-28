@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 17** · Normative profile · `2.0-wd17`
+**Janus 2.0 · Working Draft 18** · Normative profile · `2.0-wd18`
 
 ## 1. One inventory book per supply
 
@@ -12,7 +12,7 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd17"` |
+| `janus` | `"2.0-wd18"` |
 | `id` | ID preserved on append. A replacement can keep or change it. The predecessor digest establishes continuity. |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |

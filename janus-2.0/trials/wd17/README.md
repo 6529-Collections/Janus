@@ -1,5 +1,7 @@
 # Janus WD17 cross-language trial
 
+This historical record covers WD17. Use revision `5274f2090287` for its commands, tests and normative texts.
+
 A fresh coding agent implemented Janus 2.0 in JavaScript from the [six frozen texts](standard.json) and a command interface. The agent received no other implementation, schemas, fixtures or comparison results. The first submission passed all 879 of its own assertions. It needed no changes after comparison.
 
 The files in this directory use LF line endings and omit trailing blank lines. The SHA-256 digests below identify those bytes. The [manifest](standard.json) identifies the normative inputs in the same encoding.

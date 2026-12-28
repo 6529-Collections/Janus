@@ -1,4 +1,4 @@
-"""Janus 2.0 WD17 single-command and JSON Lines interfaces."""
+"""Janus 2.0 WD18 single-command and JSON Lines interfaces."""
 import json
 import sys
 
@@ -6,7 +6,7 @@ from engine import Allocation, plan_warnings
 from external import check_csv, claims, extend_claims, import_csv
 from identity import bindings, decisions, entry_status, shared
 from inventory import Book
-from wire import Reject, Stop, digest, parse, read, records, require
+from wire import uint, Reject, Stop, digest, parse, read, records, require
 
 COMMANDS = {"carry": 3, "check-seeds": 2, "verify-replacement": 3, "plan": 1, "book": 1, "extend": 2, "csv": 3, "check-csv": 3,
             "claims": 2, "extend-claims": 3, "verify": 2, "verify-book": 2, "verify-claims": 3}
@@ -33,7 +33,8 @@ def options(cmd, args):
         args, pool = args[:i], args[i+1:]
         check_usage(all(not p.startswith("--") for p in pool))
     i = next((i for i, v in enumerate(args) if v.startswith("--")), len(args))
-    check_usage((cmd == "verify-replacement" and i >= 3) or i == COMMANDS[cmd] or (i == 1 and pool is not None))
+    check_usage((cmd == "verify-replacement" and i >= 3) or (cmd == "check-seeds" and i == 3)
+                or i == COMMANDS[cmd] or (i == 1 and pool is not None))
     docs = args[:i]
     pins = {}
     allowed = {"--" + key + "-hash": key for key in PINS.get(cmd, ())}
@@ -88,7 +89,15 @@ def execute(cmd, docs):
                 item[seed] = "0" * 64
             projected.append(item)
         require(ids and digest(dict(plan.p, steps=projected)) == docs[1], "E_SEED")
-        return dict(janus=plan.p["janus"], planHash=plan.hash, commitment=docs[1], steps=ids)
+        receipt = dict(janus=plan.p["janus"], planHash=plan.hash, commitment=docs[1], steps=ids)
+        if len(docs) == 3:
+            try:
+                event = uint(docs[2])
+            except Reject:
+                raise Reject("E_SEED") from None
+            require("decision" in plan.p and event <= int(plan.p["decision"]["at"]), "E_SEED")
+            receipt["eventAt"] = docs[2]
+        return receipt
     if cmd == "plan":
         return plan.result
     if cmd == "check-csv":
@@ -174,8 +183,8 @@ def link_check(root, paths, report):
                   sources=sources(contexts), sharedPositions=shared(contexts),
                   planWarnings=plan_warnings(contexts))
     try:
-        bindings([ctx.p for ctx in contexts])
-        decisions(contexts, linked=True)
+        bounds = bindings([ctx.p for ctx in contexts])
+        decisions(contexts, bounds)
     except Reject as e:
         report["error"] = str(e)
         raise Stop("inconsistent") from None

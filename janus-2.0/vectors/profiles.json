@@ -5903,5 +5903,24 @@
       "STANDARD 7"
     ],
     "expected": "E_SCHEMA"
+  },
+  "three-sources": {
+    "profiles": [
+      "6529chain",
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "EXTERNAL",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
   }
 }

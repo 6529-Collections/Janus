@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd17",
+  "janus": "2.0-wd18",
   "id": "award",
   "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "unit": {
@@ -14,9 +14,9 @@
       "method": "Prior recipients",
       "at": "55",
       "result": {
-        "janus": "2.0-wd17",
+        "janus": "2.0-wd18",
         "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "planHash": "4e34b105fb804efb5f51729b85aa4e2b0674b78918a92774ce38c14fe4c61de3",
+        "planHash": "ba9918db9a3fc262212fbed3d05e2bf959236a9879d76a9608cd2ca45197a857",
         "allocations": [
           {
             "phase": "early",
@@ -32,7 +32,7 @@
           }
         ]
       },
-      "resultHash": "07f58bfd9ab4e42c756b1518fab711b75493ea2af665dab2b8506fd3f19b43ad"
+      "resultHash": "01204c2f340d0fbed802d3ff19b10d86fcfe3b99acb353882d6df27c72600029"
     },
     {
       "kind": "record",
@@ -41,7 +41,7 @@
       "method": "Prior recipients",
       "at": "55",
       "result": {
-        "janus": "2.0-wd17",
+        "janus": "2.0-wd18",
         "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "planHash": "94c66938f6232d97e33f388f21bd562a9579f67e9d32ea59796fae115d32bb24",
         "allocations": [
@@ -59,7 +59,7 @@
           }
         ]
       },
-      "resultHash": "5a83ebc392631f6dcf18ce097ed86da16ad59a1be631be5359859b46bd09423a"
+      "resultHash": "56a218dc81ed55fbe21913645ab68926f54adcfccc4c92bf86f22049d7603b5e"
     }
   ],
   "steps": [

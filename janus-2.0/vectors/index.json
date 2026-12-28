@@ -1788,5 +1788,10 @@
     "native-clock-future",
     "E_SCHEMA",
     0
+  ],
+  [
+    "three-sources",
+    "OK",
+    1
   ]
 ]

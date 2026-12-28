@@ -6,7 +6,7 @@ This annex supplements the [operations](OPERATIONS.md) rules. A calendar describ
 
 **Example.** A wallet holds 100 coins for 90 days. It joins a 6529 principal exactly 45 days into the period. That principal receives 45 qualifying days. It [misses the 90-day requirement](vectors/new-day-45.plan.json) and [meets a 45-day requirement](vectors/new-day-45-exact.plan.json). A delivery authorization has no effect on these numbers.
 
-**Janus 2.0 · Working Draft 17** · Normative annex · `2.0-wd17`
+**Janus 2.0 · Working Draft 18** · Normative annex · `2.0-wd18`
 
 ## 1. Binding input
 

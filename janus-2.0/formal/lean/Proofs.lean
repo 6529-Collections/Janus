@@ -1,4 +1,5 @@
 import Inventory
+import Output
 
 #print axioms Janus.execute
 #print axioms Janus.listed_split
@@ -63,3 +64,14 @@ import Inventory
 #print axioms Janus.limits_read
 #print axioms Janus.execute_bounds
 #print axioms Janus.certified_of_tight
+#print axioms Janus.serialized_grants
+#print axioms Janus.digit_roundtrip
+#print axioms Janus.digits_roundtrip
+#print axioms Janus.decimal_roundtrip
+#print axioms Janus.amount_roundtrip
+#print axioms Janus.decode_allocation
+#print axioms Janus.decode_grant
+#print axioms Janus.json_items
+#print axioms Janus.awarded_sum
+#print axioms Janus.grant_caps
+#print axioms Janus.execute_accounting

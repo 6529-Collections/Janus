@@ -9,32 +9,39 @@ CONSTANTS Keys, Capacity, LastRevision, Fault, Schedule
 \* seconds. A correction changes the active window but preserves old claims.
 Times == CASE Schedule = "fixed" -> <<0>>
            [] Schedule = "shared" -> <<0,1,2,3>>
+           [] Schedule = "generations" -> <<1,2,3,4,5,6,7>>
            [] Schedule = "handover" -> <<49,50,99,100,101,199,200>>
 Window(r) == CASE Schedule = "fixed" -> <<0,1>>
                [] Schedule = "shared" -> <<1,3>>
+               [] Schedule = "generations" -> <<<<1,7>>,<<2,5>>,<<5,7>>>>[r+1]
                [] Schedule = "handover" -> IF r = 0 THEN <<50,100>> ELSE <<101,200>>
 Opens(r) == Window(r)[1]
 Until(r) == Window(r)[2]
 ASSUME Schedule = "handover" => LastRevision = 1
 
+ASSUME Schedule = "generations" => LastRevision = 2
+DistinctWindows == Schedule \in {"handover","generations"}
+
 VARIABLES rev, book, journal, released, closing, offered, captured, pending,
-          disputed, stale, approvals, lost, approved, everHeld, carried, tick
+          disputed, stale, approvals, lost, approved, everHeld, granted, cutoffs, tick
 
 registers == <<rev, book, journal, released, closing, offered, captured, pending,
                disputed, stale, approvals, lost, approved, everHeld>>
-vars == <<registers,carried,tick>>
+vars == <<registers,granted,cutoffs,tick>>
 now == Times[tick]
 Members(s) == {s[i] : i \in 1..Len(s)}
 Reserved == Members(book) \ released
 Claimed == {journal[i][1] : i \in 1..Len(journal)}
 InWindow(t,r) == Opens(r) <= t /\ t < Until(r)
 Eligible(k,t,r) ==
-    IF r > 0 /\ k \in carried[1] THEN InWindow(t,0) /\ t > carried[2]
+    IF DistinctWindows THEN
+        /\ granted[k] <= r /\ InWindow(t,granted[k])
+        /\ IF granted[k] < r THEN t > cutoffs[r] ELSE TRUE
     ELSE InWindow(t,r)
 CurrentHead == <<rev,Len(book),Len(journal)>>
 None == <<>>
 Init ==
-    /\ carried = <<{},0>> /\ tick = 1
+    /\ granted = [k \in Keys |-> 0] /\ cutoffs = <<>> /\ tick = 1
     /\ rev = 0 /\ book = None /\ journal = None /\ released = {}
     /\ closing = FALSE /\ offered = None /\ approved = None /\ everHeld = {} /\ captured = None /\ pending = None
     /\ disputed = {} /\ stale = FALSE /\ approvals = 0 /\ lost = FALSE
@@ -48,8 +55,12 @@ Allowed(kind,k) ==
          [] kind = "claim" -> /\ k \in Reserved \ Claimed
                               /\ (k \notin disputed \/ Fault = "claimDisputed")
                               /\ (Eligible(k,now,rev)
-                                  \/ (Fault = "cutoff" /\ rev = 1 /\ k \in carried[1]
-                                      /\ now = carried[2] /\ InWindow(now,0))
+                                  \/ (Fault = "cutoff" /\ rev = 1 /\ granted[k] = 0
+                                      /\ now = cutoffs[rev] /\ InWindow(now,0))
+                                  \/ (Fault = "oldest" /\ rev = 2 /\ granted[k] = 1
+                                      /\ now > cutoffs[rev] /\ InWindow(now,0))
+                                  \/ (Fault = "restart" /\ rev = 2 /\ granted[k] = 1
+                                      /\ InWindow(now,rev))
                                   \/ (Fault = "reset" /\ InWindow(now,rev))
                                   \/ (Fault = "early" /\ now < Opens(rev))
                                   \/ (Fault = "gap" /\ rev = 1 /\ now = 100)
@@ -134,6 +145,7 @@ Approve ==
 \* A replacement must implement the exact decision that received approval.
 Correct ==
     /\ closing /\ approved # None /\ approved = offered
+    /\ (Schedule # "generations" \/ now = 2*rev+1)
     /\ approved[1] = captured /\ captured = CurrentHead /\ rev < LastRevision
     /\ released' = IF Fault = "terms" THEN released ELSE released \cup approved[2]
     /\ disputed' = approved[3]
@@ -149,11 +161,14 @@ Decide == Publish \/ Freeze \/ Withdraw \/ Reopen \/ Approve \/ Correct \/ Finis
        \/ \E k \in Keys, kind \in {"append","claim"} : Prepare(kind,k) \/ Accept(kind,k)
 
 \* Expiry alone changes no obligation.
-Tick == tick < Len(Times) /\ tick' = tick + 1 /\ UNCHANGED <<registers,carried>>
-\* The disjoint schedule distinguishes original awards from new ones.
+Tick == tick < Len(Times) /\ tick' = tick + 1 /\ UNCHANGED <<registers,granted,cutoffs>>
+\* Append assigns a window exactly once. A later correction adds its
+\* cutoff without changing the tests for routes already in the journal.
 Step == /\ Decide /\ UNCHANGED tick
-        /\ carried' = IF Schedule = "handover" /\ closing /\ rev' > rev
-                       THEN <<Reserved \ approved[2], now>> ELSE carried
+        /\ granted' = IF DistinctWindows /\ Len(book') > Len(book)
+                       THEN [granted EXCEPT ![book'[Len(book')]] = rev] ELSE granted
+        /\ cutoffs' = IF DistinctWindows /\ closing /\ rev' > rev
+                       THEN Append(cutoffs,now) ELSE cutoffs
 Next == Step \/ Tick
 
 Spec == Init /\ [][Next]_vars
@@ -178,6 +193,12 @@ Shape == /\ Len(book) = Cardinality(Members(book))
 \* Negated reachability goals, used only in separate witness runs.
 PausedClaim == IF pending = None THEN FALSE
                ELSE pending[1] = "claim" /\ pending[3][1] < rev
+NoSecondGeneration == ~(rev = 2 /\ released # {} /\
+    \E i \in 1..Len(journal) : granted[journal[i][1]] = 1 /\
+                                journal[i][2] = 4 /\ journal[i][3] = 2)
+NoMixed == ~(rev = 2 /\ Len(journal) = 2 /\
+    {granted[journal[i][1]] : i \in 1..Len(journal)} = {0,1} /\
+    \A i \in 1..Len(journal) : journal[i][3] = 2)
 NoCorrection == ~(IF PausedClaim THEN
                     pending[2] \in released /\ pending[3][3] > 0
                   ELSE FALSE)

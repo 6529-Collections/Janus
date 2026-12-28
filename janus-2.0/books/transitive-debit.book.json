@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd17",
+  "janus": "2.0-wd18",
   "id": "book",
   "source": "Test",
   "evidence": [
     {
-      "janus": "2.0-wd17",
+      "janus": "2.0-wd18",
       "id": "saturday",
       "chain": "1",
       "unit": {
@@ -26,9 +26,9 @@
           "method": "All Friday entrants",
           "at": "100",
           "result": {
-            "janus": "2.0-wd17",
+            "janus": "2.0-wd18",
             "chain": "1",
-            "planHash": "ff8af580ab69288a8635f0d2bb4d321942e8a1882d7ba56faba1415141f0c903",
+            "planHash": "6c3e30161ae055438fa0512313c7e56aef72101473cc9260eca99b105f111817",
             "allocations": [
               {
                 "phase": "doors",
@@ -58,7 +58,7 @@
               ]
             }
           },
-          "resultHash": "8db216f46a317f21481fdfa9bc73e7a12200e107774819f08995ac4246d39454"
+          "resultHash": "00ae88b06266f59efc76eeac3911b7334f9f2dafd461c65be96c42325adf3186"
         },
         {
           "id": "signup",
@@ -111,7 +111,7 @@
       ]
     },
     {
-      "janus": "2.0-wd17",
+      "janus": "2.0-wd18",
       "id": "sunday",
       "chain": "1",
       "unit": {
@@ -126,9 +126,9 @@
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd17",
+            "janus": "2.0-wd18",
             "chain": "1",
-            "planHash": "56cbc2e804a57cbe52c3b16573533c0c843d56b4e85364414eebd34343b54dde",
+            "planHash": "f49e1f492ddbe7942d7be2942b17e90ec8c0cfb62f120afff88ef53fb6f565e2",
             "allocations": [
               {
                 "phase": "doors",
@@ -149,7 +149,7 @@
               }
             ]
           },
-          "resultHash": "a8d88e49e5c934b91f90bd2157ca789774e91463616afa05540c5abd65b500e1"
+          "resultHash": "547a14f8ec3be35252e9817e4834a2cc53a8ffa3cb8c2bb15a6509dd5d9b530b"
         },
         {
           "kind": "set",
@@ -185,7 +185,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd17",
+      "janus": "2.0-wd18",
       "id": "friday",
       "decision": {
         "at": "100",
@@ -228,7 +228,7 @@
       ]
     },
     {
-      "janus": "2.0-wd17",
+      "janus": "2.0-wd18",
       "id": "last",
       "chain": "1",
       "unit": {
@@ -243,9 +243,9 @@
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd17",
+            "janus": "2.0-wd18",
             "chain": "1",
-            "planHash": "6f35d6701518a57d4d69a5af4fe4ca56883fb4ef59b9b680faec4d98d65ec867",
+            "planHash": "eff3c74b3ce082f68e9d74808d10ff50f751520994eb61b7a21fd670c165cbb2",
             "allocations": [
               {
                 "phase": "final",
@@ -261,7 +261,7 @@
               }
             ]
           },
-          "resultHash": "5f37050a65f95f0dc4dc89cee3961edcccefcfedb655e2e53f3462693916fd72"
+          "resultHash": "9fdf84e423922669679950a73e3f5ee6c137e6fd46faf6dca8c81991d99eacbb"
         },
         {
           "kind": "list",

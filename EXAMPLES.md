@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 17** · `2.0-wd17`
+**Working Draft 18** · `2.0-wd18`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -83,7 +83,7 @@ Use `--links` to check the follow-up against the first sale. In PowerShell, join
 ```sh
 python ../independent/reader.py verify \
   consolation.plan.json consolation.result.json \
-  --plan-hash 03f6b22665e4b5cccf2eb8063054d103fdb1a11fd2763ee5a0b8a23a554a5444 \
+  --plan-hash 60ad87a1cbedd5006b491d234336085e77f469ca7af590896eeedb452eca0991 \
   --links holder-roster.plan.json
 ```
 
@@ -232,10 +232,29 @@ The receipt lists the second pair as `unclaimed` in the original plan. The repla
 The [weighted draw](janus-2.0/vectors/computed-weight.plan.json) uses the step `pick`. Replace its seed with 64 zeros and hash the canonical plan to obtain the digest below. The verifier repeats that calculation on the final plan.
 
 ```sh
-python ../independent/reader.py check-seeds computed-weight.plan.json 3b832dc29010af865e76275eab9e9bbf50b5d89cb528f5d6f2f9c54131d30eb6
+python ../independent/reader.py check-seeds computed-weight.plan.json c23ab92e3d0264265a099770226f1abebe36546871c4327170207579f4fed4f9
 ```
 
 The response names `pick` and returns both digests. This synthetic example demonstrates the calculation. A real draw also requires evidence that the issuer published the commitment before the event and derived the seed as promised.
+
+This plan has no decision time. For a dated draw, append the second when the last required outcome became available. For example, if the plan commits to second `8`, passing `7` returns `eventAt` equal to `"7"`. Passing `9` gives `E_SEED`. Check the claimed time against the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment).
+
+## Combine three sources
+
+The [plan](janus-2.0/vectors/three-sources.plan.json) starts with a [synthetic bank register](janus-2.0/external/synthetic-register.txt). It maps account aliases and Ethereum wallets to 6529chain principals. A registered principal needs at least 100 tokens and a reputation score of at least 5. The token uses six decimal places.
+
+| Principal | Registered | ERC-20 balance | Reputation | Result |
+| --- | --- | ---: | ---: | --- |
+| `11…` | Yes | 250 | 5 | One early spot |
+| `22…` | No | 100 | 7 | Outside the register |
+| `33…` | Yes | 100 | 4 | Below the reputation threshold |
+| `44…` | Yes | 99.999999 | 9 | One base unit short |
+
+```sh
+python ../independent/reader.py plan three-sources.plan.json
+```
+
+Compare the [result](janus-2.0/vectors/three-sources.result.json) with the table. Change the first principal’s reputation to zero and nobody qualifies. Delete that score instead and the plan fails with `E_MISSING`. A verifier needs separate evidence for the register and for each link between an account and a principal.
 
 For a real distribution, use the [publication checklist](janus-2.0/STANDARD.md#9-publishing-an-allocation) and [issuer walkthrough](janus-2.0/ISSUER.md). Keep personal details out of public plans.
 

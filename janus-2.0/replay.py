@@ -21,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd17"
+VERSION = "2.0-wd18"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -594,7 +594,10 @@ def check_views(plans):
         need(stamp <= deadlines.get(key, MAX), "BINDING")
 
 
-def check_decisions(plans):
+    return times
+
+
+def check_decisions(plans, times=None):
     """Compare events globally and resolved entrants per destination."""
     decisions, owners = {}, {}
     parents = {digest(p): p for p in plans} if len(plans) > 1 else {}
@@ -612,6 +615,11 @@ def check_decisions(plans):
             if key in parents and "decision" not in parents[key]:
                 parent = parents[key]
                 need(ordered(parent, row), "RECORD")
+                if times:
+                    for source in parent["inputs"]:
+                        snap = source.get("state", source.get("snapshot"))
+                        if snap and "kind" not in snap:
+                            need(int(row["at"]) >= times.get(view_key(snap)[:-1], 0), "RECORD")
                 if "claim" in parent:
                     need(int(row["at"]) <= int(parent["claim"]["opens"]), "RECORD")
             subjects = record_subjects(row, calendars, groups.get(row.get("historicalGroups"), {}))
@@ -1432,8 +1440,8 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
                       sources=source_rows(reached), sharedPositions=shared_positions(reached),
                       planWarnings=sorted(warnings, key=lambda row: row["planHash"]))
     try:
-        check_views(reached)
-        check_decisions(reached)
+        times = check_views(reached)
+        check_decisions(reached, times)
     except Reject as exc:
         raise GraphConflict(str(exc)) from None
     if report is not None:
@@ -1543,9 +1551,11 @@ def compare_receipt(result, supplied, receipt_hash, **fields):
         fields["receiptHash"] = digest(result)
     try:
         expected = parse(pinned(supplied, receipt_hash))
-        equal = expected == result
+        # Python equates False with 0. Reject out-of-domain values before equality.
+        supplied_hash = document_hash(expected)
+        equal = supplied_hash is not None and expected == result
         status = "matched" if equal else "disagreement"
-        if not equal and (supplied_hash := document_hash(expected)) is not None:
+        if not equal and supplied_hash is not None:
             fields["suppliedHash"] = supplied_hash
     except (OSError, Integrity, Reject, RecursionError, MemoryError) as exc:
         status = ("unavailable" if isinstance(exc, OSError) else
@@ -1692,7 +1702,7 @@ def plan_batch():
         print(json.dumps(result), flush=True)
 
 
-def check_seeds(raw, commitment):
+def check_seeds(raw, commitment, event_at=None):
     result = evaluate(raw)
     if "error" in result:
         return result
@@ -1705,16 +1715,23 @@ def check_seeds(raw, commitment):
                 step[field] = "0" * 64
     if not ids or digest(projection) != commitment:
         return {"error": "E_SEED"}
-    return dict(janus=VERSION, planHash=result["planHash"], commitment=commitment, steps=ids)
+    receipt = dict(janus=VERSION, planHash=result["planHash"], commitment=commitment, steps=ids)
+    if event_at is not None:
+        if ("decision" not in projection or len(event_at) > 78 or not event_at.isascii()
+                or not event_at.isdecimal() or (len(event_at) > 1 and event_at.startswith("0"))
+                or int(event_at) > int(projection["decision"]["at"])):
+            return {"error": "E_SEED"}
+        receipt["eventAt"] = event_at
+    return receipt
 
 
 def main():
     if sys.argv[1:2] == ["--check-seeds"]:
         try:
-            if len(sys.argv) != 4 or any(x.startswith("--") for x in sys.argv[2:]):
+            if len(sys.argv) not in (4, 5) or any(x.startswith("--") for x in sys.argv[2:]):
                 result = dict(ok=False, status="usage")
             else:
-                result = check_seeds(read_document(sys.argv[2]), sys.argv[3])
+                result = check_seeds(read_document(sys.argv[2]), *sys.argv[3:])
         except OSError:
             result = dict(ok=False, status="unavailable")
         print(json.dumps(result))

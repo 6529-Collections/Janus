@@ -302,9 +302,16 @@ theorem ledger_ceiling {u c} (m : Machine u c) (a : Addr) :
   rw [ledger_balance]
   exact (evaluation_safe m).limitOk a
 
-def allocations (bs : List Batch) : List J :=
-  (ledger bs).map fun (phase,a,n) =>
-    Json.mkObj [("recipient",.str a),("phase",.str phase),("amount",.str (toString n))]
+def allocationRow (row : String × Addr × Nat) : J :=
+  Json.mkObj [("recipient",.str row.2.1),("phase",.str row.1),("amount",.str (toString row.2.2))]
+
+def allocations (bs : List Batch) : List J := (ledger bs).map allocationRow
+
+def grantRow (b : Batch) : J :=
+  Json.mkObj [("id",.str b.name),("awarded",.str (toString (total b.rows))),
+    ("unused",.str (toString (b.cap - total b.rows)))]
+
+def grants (bs : List Batch) : List J := bs.reverse.map grantRow
 
 /-- Limits are optional. A supplied but unreadable limit is never an omitted one. -/
 structure Limits where
@@ -359,13 +366,10 @@ theorem limit_success {j : J} {k : String} {v : Fin (maxUint + 1)}
       contradiction
 
 def resultFields {u c} (j : J) (m : Machine u c) : Run (List (String × J)) := do
-  let grants := m.batches.reverse.map fun b =>
-    Json.mkObj [("id",.str b.name),("awarded",.str (toString (total b.rows))),
-      ("unused",.str (toString (b.cap - total b.rows)))]
   let payouts := allocations m.batches
   let winners := byAddr (unique (payouts.map (text · "recipient")))
   let mut fields := [("janus",field j "janus"),("chain",field j "chain"),
-    ("planHash",field j "planHash"),("grants",toJson grants)]
+    ("planHash",field j "planHash")]
   if !m.pairings.isEmpty then fields := ("matches",toJson m.pairings) :: fields
   if has j "delivery" then
     let routes := rows j "delivery"
@@ -385,15 +389,25 @@ def resultFields {u c} (j : J) (m : Machine u c) : Run (List (String × J)) := d
   return fields
 
 def serialize (bs : List Batch) (fields : List (String × J)) : J :=
-  .obj ((Std.TreeMap.Raw.ofList fields).insert "allocations" (toJson (allocations bs)))
+  let obj := (Std.TreeMap.Raw.ofList fields (cmp := compare)).insert "grants" (toJson (grants bs))
+  .obj (obj.insert "allocations" (toJson (allocations bs)))
 
 theorem serialized_allocations (bs fields) :
     field (serialize bs fields) "allocations" = toJson (allocations bs) := by
-  have h : ((Std.TreeMap.Raw.ofList fields (cmp := compare)).insert
-      "allocations" (toJson (allocations bs)))["allocations"]? =
-        some (toJson (allocations bs)) :=
-    Std.TreeMap.Raw.getElem?_insert_self Std.TreeMap.Raw.WF.ofList
-  simp [field, serialize, Json.getObjValD, Json.getObjVal?, h]
+  have lookup : (((Std.TreeMap.Raw.ofList fields (cmp := compare)).insert "grants"
+      (toJson (grants bs))).insert "allocations" (toJson (allocations bs)))["allocations"]? = some (toJson (allocations bs)) := by
+    rw [Std.TreeMap.Raw.getElem?_insert_self (Std.TreeMap.Raw.WF.insert Std.TreeMap.Raw.WF.ofList)]
+  simp [field, serialize, Json.getObjValD, Json.getObjVal?, lookup]
+  <;> rfl
+
+theorem serialized_grants (bs fields) :
+    field (serialize bs fields) "grants" = toJson (grants bs) := by
+  have lookup : (((Std.TreeMap.Raw.ofList fields (cmp := compare)).insert "grants"
+      (toJson (grants bs))).insert "allocations" (toJson (allocations bs)))["grants"]? = some (toJson (grants bs)) := by
+    rw [Std.TreeMap.Raw.getElem?_insert (Std.TreeMap.Raw.WF.insert Std.TreeMap.Raw.WF.ofList),
+      Std.TreeMap.Raw.getElem?_insert_self Std.TreeMap.Raw.WF.ofList]
+    rfl
+  simp [field, serialize, Json.getObjValD, Json.getObjVal?, lookup]
   <;> rfl
 
 def execute (j : J) : Run J :=
@@ -429,6 +443,7 @@ theorem limits_read {j l} (ok : readLimits j = .ok l) :
 /-- Successful execution exposes the bounded ledger in the returned JSON value. -/
 theorem execute_bounds {j out} (ok : execute j = .ok out) :
     ∃ bs u c, field out "allocations" = toJson (allocations bs) ∧
+      field out "grants" = toJson (grants bs) ∧ Safe u c bs ∧
       readsAs j "budget" u ∧ readsAs j "perRecipient" c ∧
       total ((ledger bs).map Prod.snd) ≤ u ∧
       ∀ a, balance a ((ledger bs).map Prod.snd) ≤ c := by
@@ -443,7 +458,8 @@ theorem execute_bounds {j out} (ok : execute j = .ok out) :
       · contradiction
       next fields _ =>
         cases ok
-        exact ⟨m.batches, _, _, serialized_allocations _ _, (limits_read hl).1,
+        exact ⟨m.batches, _, _, serialized_allocations _ _, serialized_grants _ _,
+          evaluation_safe m, (limits_read hl).1,
           (limits_read hl).2, ledger_budget m, ledger_ceiling m⟩
 
 theorem deterministic {j a b} (ha : execute j = .ok a) (hb : execute j = .ok b) :

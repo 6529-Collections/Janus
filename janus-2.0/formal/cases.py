@@ -1,4 +1,4 @@
-"""Small WD17 plans for cross-reader comparison. Include positive and negative cases."""
+"""Small WD18 plans for cross-reader comparison. Include positive and negative cases."""
 from itertools import product
 import json
 from pathlib import Path

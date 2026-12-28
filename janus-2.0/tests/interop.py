@@ -1,4 +1,4 @@
-"""Compare a separate JSONL reader against WD17 documents and required report fields."""
+"""Compare a separate JSONL reader against WD18 documents and required report fields."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -17,6 +17,7 @@ import precedence
 import wd15
 import handover
 import wd17
+import wd18
 
 
 def reference(argv):
@@ -31,15 +32,15 @@ def reference(argv):
         if mode == "book":
             return inventory.check(replay.read_document(args[0]))
         if mode in ("carry", "replace", "check-seeds"):
-            n = {"carry": 3, "check-seeds": 2}.get(mode)
-            if (len(args) < 2 or (n and len(args) != n) or any(v.startswith("--") for v in args)):
+            n = {"carry": (3,), "check-seeds": (2, 3)}.get(mode)
+            if (len(args) < 2 or (n and len(args) not in n) or any(v.startswith("--") for v in args)):
                 return {"ok": False, "status": "usage"}
         if mode == "verify-replacement":
             return inventory.verify_replacement(args)
         if mode == "carry":
             return inventory.carry(*map(inventory.document, args))
         if mode == "check-seeds":
-            return replay.check_seeds(replay.read_document(args[0]), args[1])
+            return replay.check_seeds(replay.read_document(args[0]), *args[1:])
         if mode == "replace":
             return inventory.replace(*args)
         if mode == "extend":
@@ -147,6 +148,7 @@ def requests(directory):
     yield from wd15.requests(directory)
     yield from handover.requests(directory)
     yield from wd17.requests(directory, reference)
+    yield from wd18.requests(directory, reference)
     bad = "bad\0path"
     plan = str(ROOT / "vectors" / "consolation.plan.json")
     for cmd in (["verify", bad, "--links"], ["verify", plan, bad], ["verify", plan, "--links", bad],

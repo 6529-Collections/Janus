@@ -2,9 +2,9 @@
 
 Use this reader to calculate an allocation from a local plan or compare a publication with an independent replay. Supply the parent plans to check earlier decisions. The reader never follows references from document text, signs requests or submits transactions.
 
-This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD17 checks carried awards, replacement reports and the rules committed before a draw. See the [standard](../STANDARD.md) for conformance. See the [WD17](../STRESS.md#wd17-independent-trial) and [WD15](../trials/wd15/README.md) trials for independent JavaScript implementations.
+This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD18 checks carried awards, replacement reports and the rules committed before a draw. See the [standard](../STANDARD.md) for conformance. See the [WD18](../STRESS.md#wd18-independent-trial) and [WD15](../trials/wd15/README.md) trials for independent JavaScript implementations.
 
-**Working Draft 17** · `2.0-wd17` · Python 3.12 · Standard library only
+**Working Draft 18** · `2.0-wd18` · Python 3.12 · Standard library only
 
 ## Try the synthetic ticket queue
 
@@ -47,7 +47,7 @@ extend OLD_BOOK NEW_BOOK
 replace OLD_BOOK NEW_BOOK [JOURNAL ...]
 carry BOOK PLAN JOURNAL
 verify-replacement OLD_BOOK NEW_BOOK REPORT [JOURNAL ...] [PINS]
-check-seeds PLAN DIGEST
+check-seeds PLAN DIGEST [EVENT_AT]
 csv KIND CHAIN CSV
 check-csv PLAN ID CSV
 claims PLAN JOURNAL
@@ -86,9 +86,11 @@ Batch takes one UTF-8 JSON array of strings per line on standard input. For exam
 
 A batch writes one response per line and exits zero after processing all requests. Check each response.
 
+For `check-seeds`, supply the last event’s availability second as a decimal integer. After a matching commitment, a missing decision, an invalid second or a late event gives `E_SEED`. Omit the argument to check only the commitment. See [event timing](../STANDARD.md#checking-a-seed-commitment).
+
 ### Resource limits
 
-Local file input is limited to 64 MiB per document or CSV. The reader holds replay data in memory. Deep JSON and large graphs can hit Python recursion or memory limits. Use a resource-bounded worker for untrusted inputs.
+Local file input is limited to 64 MiB per document or CSV. The reader holds replay data in memory. The wire format permits 128 open containers. Opening a 129th gives `E_JSON`. Python recursion and memory limits are separate constraints on processing large graphs. Use a resource-bounded worker for untrusted inputs.
 
 ## Scope and tests
 

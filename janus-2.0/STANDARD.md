@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD17.** [Carried claims](INVENTORY.md#7-claiming-a-carried-award) can continue under the original terms. Verifiers can check [replacement reports](INVENTORY.md#8-verifying-a-replacement-report) and [draw commitments](#checking-a-seed-commitment).
+**New in WD18.** A [shared block time](#consistency-across-observations) also constrains the position asserted for an undated parent. The [seed check](#checking-a-seed-commitment) accepts an observed event time. Publication comparison distinguishes numbers from Booleans.
 
-**Working Draft 17** · `2.0-wd17` · 28 December 2026
+**Working Draft 18** · `2.0-wd18` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -24,7 +24,7 @@ Janus ends at the entitlement. An allocation of one mint spot means one use of a
 
 ```json
 {
-  "janus": "2.0-wd17",
+  "janus": "2.0-wd18",
   "id": "holder-sale",
   "chain": "1",
   "unit": {"kind": "spot", "id": "paid-mint"},
@@ -99,13 +99,13 @@ Profiles compose when a plan uses more than one. A checker must support all the 
 
 ### Profile selection and version policy
 
-WD17 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
+WD18 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Only WD17 documents can appear inside a WD17 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Only WD18 documents can appear inside a WD18 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD17 parent. An imported roster requires its own evidenced WD17 decision before it can support loss credit.
+Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD18 parent. An imported roster requires its own evidenced WD18 decision before it can support loss credit.
 
 **Profile requirements.** Core includes ordinary EVM wallet tables and calendars. A native destination, native state input, native calendar network or native stock requires the 6529chain profile. An EVM asset award or EVM asset stock requires asset output. The shared inventory profile governs books and their receipts. An external destination or stock, a right, any declared snapshot, CSV import or deferred claim requires the external profile. This includes checking the address syntax of **all** declared snapshot domains and claim targets. A native claim target or a native domain on a declared register alone does not require native state support.
 
@@ -132,7 +132,7 @@ All objects are closed. Only fields specified for the chosen variant are permitt
 
 Compare IDs and addresses in ascending unsigned ASCII byte order unless specified otherwise. Compare Uints and Signed values by numeric value. Use exact integer arithmetic even for intermediate products wider than 256 bits. An importer `MAY` normalize checksummed addresses and human-readable quantities before producing the plan. It `MUST` detect resulting duplicate keys and `MUST NOT` round quantities silently.
 
-For all purposes, including candidate lookup, a parsed document containing JSON numbers or null has no Janus digest. Reject a requested pin as integrity. Without a publication pin, compare such a publication as unequal and omit suppliedHash.
+For all purposes, including candidate lookup, a parsed document containing JSON numbers or null has no Janus digest. Reject a requested pin as integrity. Without a publication pin, compare such a publication as unequal and omit `suppliedHash`. Apply this rule recursively before comparing values. JSON numbers such as `0` and `1.0` never equal Boolean `false` and `true`, even in a language that equates those values.
 
 All other parsed values have a digest even if validation later fails. Compute it as SHA-256 of its UTF-8 RFC 8785 canonical serialization, encoded as a Digest. Canonicalization recursively sorts object names by UTF-16 code units, preserves arrays, and adds no final newline. Hash the submitted data before grouping or sorting rows for execution. Reordering a set changes the plan digest even when all allocations agree. An object `MUST NOT` contain its own digest.
 
@@ -140,7 +140,7 @@ All other parsed values have a digest even if validation later fails. Compute it
 
 | Field | Meaning |
 |---|---|
-| `janus` | Exact string `"2.0-wd17"` |
+| `janus` | Exact string `"2.0-wd18"` |
 | `id` | ID chosen by the author. Use the digest to distinguish revisions. |
 | `chain` | Output Chain, also the default domain for rows without a snapshot |
 | `unit` | One output unit object for the entire plan |
@@ -164,7 +164,7 @@ The roster includes everyone who entered and every award recipient across phases
 
 **Decision order.** The decision takes effect at the stated (at, index). Its second must be at least every supplied `blockTime`, every declared snapshot second and every history end in this plan. Its pair must be strictly later than every record's (at, effective index), including unused inputs on any network. Compare numerically, second first, using zero for a missing index. The issuer must supply a common order for events in a shared second. Violations give E_SCHEMA. Do not infer time from block heights, roots or the end of a calendar's coverage.
 
-When a record cites a parent without a decision, apply these same bounds to the position asserted for that parent, using the parent's own inputs. If the parent declares a claim window, the asserted second MUST also be at or before `claim.opens`. Equality is valid for every index. This upper bound applies even when the child omits the index. Check this at the graph decision pass in books and verified ancestry, after binding checks. Failure gives E_RECORD. A standalone child cannot perform this check. A parent with a decision already binds the position through its result.
+When a record cites a parent without a decision, apply these same bounds to the position asserted for that parent, using all the parent's inputs and the [shared times](#consistency-across-observations) for their blocks. If the parent declares a claim window, the asserted second MUST also be at or before `claim.opens`. Equality is valid for every index. This upper bound applies even when the child omits the index. Check this at the graph decision pass in books and verified ancestry, after binding checks. Failure gives E_RECORD. A standalone child cannot perform this check. A parent with a decision already binds the position through its result.
 
 ### Award units
 
@@ -218,7 +218,11 @@ This permits several sources in one plan. For example, a holder on chain 10 and 
 
 An EVM block snapshot or native state can include `blockTime`. It records the source block’s timestamp. A source reviewer must verify that timestamp independently. It sets a lower bound on the plan’s decision and claim opening, including for unused inputs. Omission supplies no bound. Declared external snapshots use only their existing `at` field.
 
-At the same EVM chain and block number, or native network and height, compare all supplied times. Ignore omissions. Apply the single known time to **every** plan observing that block in the comparison scope. Require each such plan’s own decision second and claim opening, when present, to be at least that time. Include unused tables. Conflicting times or a violation of this inherited bound give `E_BINDING`. A violation on a table that supplies the time in its own plan still gives `E_SCHEMA` first. A record alone supplies no decision for this test. Distinct heights need no comparison of times.
+At the same EVM chain and block number, or native network and height, compare all supplied times. Ignore omissions. Apply the single known time to **every** plan observing that block in the comparison scope. Require each such plan’s own decision second and claim opening, when present, to be at least that time. Include unused tables. Conflicting times or a violation of this inherited bound give `E_BINDING`. A violation on a table that supplies the time in its own plan still gives `E_SCHEMA` first. Distinct heights need no comparison of times.
+
+**Asserted positions.** After the binding pass, apply the same shared times to each record that cites a reachable parent without a `decision`. The asserted second `record.at` must be at least the latest known block time across that parent’s inputs. Equality passes at every index. A violation gives `E_RECORD` in the graph decision pass. This applies to every record in a book or verified ancestry, even when a different branch supplies the time. Ignore unused parent candidates outside the reachable graph. This check neither creates a decision in the parent nor commits an entrant roster.
+
+For example, a parent reads block 100 without a timestamp. A child supplies second 8 for that block and cites the parent at second 3. The linked graph fails with `E_RECORD`. If the parent itself declares a decision at 3, the inherited bound fails earlier with `E_BINDING`.
 
 Every EVM snapshot at one (chain, number) `MUST` have the same hash. Every native state at one (chain, height) `MUST` have the same root. Compare even unmapped, empty and unused tables, independently of destination, asset and rules label. Declared snapshots have no block identity. Exclude them only from the height and root comparison. For their mappings use the declaration key in [External section 2](EXTERNAL.md#2-declared-sources-and-sso) across the same complete graph. A conflict gives `E_BINDING` in the ordinary binding pass. Apply this rule and the following mapped-table check across the entire reachable graph for ancestry and all evidence and active plans of a book. Compare mapped recipients only within the same destination. A fork or correction requires separate evidence and reconciliation outside this graph.
 
@@ -353,7 +357,7 @@ Only actual awards consume the plan budget. Empty capacity is neither reserved n
 
 ```json
 {
-  "janus": "2.0-wd17",
+  "janus": "2.0-wd18",
   "id": "pool",
   "chain": "1",
   "unit": {
@@ -387,7 +391,7 @@ A success object has five mandatory fields. The final three fields are condition
 
 | Field | Value |
 |---|---|
-| `janus` | `"2.0-wd17"` |
+| `janus` | `"2.0-wd18"` |
 | `chain` | The plan’s destination chain |
 | `planHash` | Digest of the entire plan |
 | `allocations` | Array of `{phase,recipient,amount}` sorted by phase ID then recipient Address, both ascending. One row per pair, positive Uint sum. |
@@ -405,7 +409,7 @@ A rejected plan returns only `{"error":"CODE"}` using the first applicable code.
 | Code | Condition |
 |---|---|
 | `E_JSON` | Transport or JSON parsing failure under [section 3](#3-encoding-and-identifiers), including duplicate member names |
-| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd17"` |
+| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd18"` |
 | `E_SCHEMA` | Any remaining shape, variant, syntax or scalar constraint failure, including missing version, forbidden mapping, invalid quantity or reversed filter bounds |
 | `E_ID` | Repeated input or step ID across the shared namespace |
 | `E_REF` | Unknown, forward or mistyped reference, no award operation, split on an incompatible unit or access to a required undeclared budget or ceiling |
@@ -593,7 +597,15 @@ A seed lets a reader repeat a draw without proving how the issuer chose it. To c
 
 In a plan with at least one `draw.seed` or `rank.tieSeed`, replace every such field in the top-level `steps` array by 64 ASCII zero digits. Preserve field presence and every other value, including every step ID, input order, embedded result and evidence reference. The commitment is the canonical plan digest of this projection. Publish the projected document and digest before the randomness event. Do not execute the projection to compute the commitment. The placeholder draw can have a different outcome.
 
-Core readers `MUST` support `check-seeds PLAN DIGEST`. Execute the final plan first and propagate any error. Return `{"error":"E_SEED"}` if there are no seed fields or the literal DIGEST differs from the commitment. On success return exactly `janus`, `planHash` (final plan digest), `commitment` (projection digest) and `steps` (array of seeded step IDs in execution order). Zero is a valid final seed. Verify the commitment’s prior publication, the event, conversion rule, failure policy and resulting seeds separately. This check alone cannot show how the issuer chose them.
+Core readers `MUST` support `check-seeds PLAN DIGEST [EVENT_AT]`. The optional final argument is a literal second, not a file. Execute the final plan first and propagate any error. Return `{"error":"E_SEED"}` if there are no seed fields or the literal DIGEST differs from the commitment. On success return exactly `janus`, `planHash` (final plan digest), `commitment` (projection digest) and `steps` (array of seeded step IDs in execution order). Zero is a valid final seed. Verify the commitment’s prior publication, the event, conversion rule, failure policy and resulting seeds separately. This check alone cannot show how the issuer chose them.
+
+### Event time and delay
+
+For an independent selection claim the issuer `MUST` publish a decision position with the projected plan. Identify the event, its finality rule, how to determine when the outcome becomes available and what to do if it arrives late. If several events supply seeds, use the latest availability second. Publish evidence for every event. The decision second must be at least that late. Within a shared second, verify the actual order from external evidence. The index alone cannot establish that order.
+
+If any required outcome arrives after the committed decision second, the issuer `MUST NOT` present that draw as independently selected. Cancel it or publish a new commitment for a future event before its outcome is knowable. Changing the decision invalidates the original commitment. Never reuse an already known outcome for the new draw.
+
+When `EVENT_AT` is present, after plan execution and the commitment comparison require a canonical Uint argument, an explicit `decision` and `EVENT_AT` less than or equal to `decision.at`. Otherwise return `{"error":"E_SEED"}`. On success add exactly `eventAt` with the supplied decimal string to the four fields above. A token starting with two hyphens is still a usage error before file access. Without `EVENT_AT` omit `eventAt` and make no timing check. A verifier endorsing independent selection `MUST` check the time against evidence. The command compares a supplied second. It cannot authenticate that second, the event or the derived seed.
 
 Extensions affecting execution require a new version with defined fields, semantics, errors and vectors. Keep optional receipts and presentation data outside plans. Never silently reinterpret a released version.
 

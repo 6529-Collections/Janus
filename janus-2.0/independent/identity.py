@@ -57,6 +57,7 @@ def bindings(plans):
             if "blockTime" in snap:
                 height = snap.get("number", snap.get("height"))
                 assert_fact(facts, ("time", snap["chain"], height), int(snap["blockTime"]))
+    bounds = defaultdict(int)
     windows = defaultdict(list)
     unique_tokens = set()
 
@@ -64,7 +65,7 @@ def bindings(plans):
         if "decimals" in u:
             assert_fact(facts, ("scale", asset_key(chain, u)), u["decimals"])
 
-    for p in plans:
+    for dest_index, p in enumerate(plans):
         dest = p["chain"]
         scale(dest, p["unit"])
         for t in p["inputs"]:
@@ -92,6 +93,7 @@ def bindings(plans):
                 v = ("block", src, view.get("number", view.get("height")))
                 assert_fact(facts, v, view.get("hash", view.get("root")))
                 minimum = facts.get(("time", src, v[2]), 0)
+                bounds[dest_index] = max(bounds[dest_index], minimum)
                 if "decision" in p:
                     require(int(p["decision"]["at"]) >= minimum, "E_BINDING")
                 if "claim" in p:
@@ -129,6 +131,7 @@ def bindings(plans):
                     assert_fact(facts, key, row["value"])
     for key, intervals in windows.items():
         compare_windows(intervals, key in unique_tokens)
+    return [bounds[i] for i in range(len(plans))]
 
 
 def roster(result):
@@ -165,7 +168,7 @@ def check_record(t, dest):
         require(all(valid_address(r["recipient"], result["chain"]) for r in m["rows"]), error)
 
 
-def decisions(contexts, linked=False):
+def decisions(contexts, bounds=None):
     facts, positions = {}, {}
     for ctx in contexts:
         for t in records(ctx.p):
@@ -173,10 +176,10 @@ def decisions(contexts, linked=False):
             assert_fact(facts, key, (t["resultHash"], position(t), roster(t["result"])), "E_RECORD")
             assert_fact(facts, (key, ctx.p["chain"]), ctx.attribution[t["id"]], "E_RECORD")
             positions[key] = position(t)
-    if linked:
-        for ctx in contexts:
+    if bounds is not None:
+        for ctx, minimum in zip(contexts, bounds, strict=True):
             if ctx.hash in positions and "decision" not in ctx.p:
-                require(chronology(ctx.p, positions[ctx.hash]), "E_RECORD")
+                require(positions[ctx.hash][0] >= minimum and chronology(ctx.p, positions[ctx.hash]), "E_RECORD")
     return positions
 
 

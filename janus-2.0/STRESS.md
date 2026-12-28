@@ -2,11 +2,11 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 17** · `2.0-wd17`
+**Working Draft 18** · `2.0-wd18`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
-[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd17-independent-trial)
+[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd18-independent-trial)
 
 ## Run the checks
 
@@ -28,7 +28,8 @@ python independent/test_reader.py
 python tests/interop.py independent/reader.py
 python tests/stock_matrix.py independent/reader.py
 python schema_source.py --check
-python tests/interop.py trials/wd17/reader.cjs
+python tests/interop.py trials/wd18/reader.cjs
+python tests/stock_matrix.py trials/wd18/reader.cjs
 python tests/reciprocal.py
 ```
 
@@ -40,19 +41,19 @@ input and expected value at the reported line before editing either one.
 
 | Check | Expected result on the supplied data |
 | --- | --- |
-| [Plan replay](replay.py) | `358 cases agree with recorded results` |
+| [Plan replay](replay.py) | `359 cases agree with recorded results` |
 | [Stress cases](tests/stress.py) | `Passed 6735 checks`, including comparisons with separate calculations for splits, fair rounds, history and matching |
 | [Scale](tests/scale.py) | 10,000 direct grants, one chain of 100 plans and examples with 204, 900 and 250 winners. Timings vary. |
 | [Inventory and bindings](tests/extensions.py) | 1,675 checks including 104 books, followed by simultaneous wallet changes and a 100-plan book |
 | [External sources](tests/external_cases.py) | 314 checks on imports, evidence and claims |
 | [Closeout](tests/closeout.py) | 12 serialized histories and two admissible successor books |
 | [Revision checks](tests/revision.py) | 149 checks on decisions, histories, review fields, digests and error order, plus six invalid commands |
-| [Profile catalogue](tests/catalogue.py) | 358 plans and 104 books |
+| [Profile catalogue](tests/catalogue.py) | 359 plans and 104 books |
 | [Error precedence](tests/precedence.py) | 261 generated requests with individual and combined faults |
 | [Second reader](independent/test_reader.py) | 25 reader tests |
 | [Schema generation](schema_source.py) | All 11 files match the generator |
 | [Inventory matrix](tests/stock_matrix.py) | 768 release cases and 25 timestamp pairs |
-| [Interoperability](tests/interop.py) | 1,937 requests with no required differences |
+| [Interoperability](tests/interop.py) | 2,754 requests with no required differences |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json)
 list the capabilities and applicable sections for each example. Tags on
@@ -79,7 +80,9 @@ python formal/tla/check.py
 
 The precedence generator applies 17 individual faults, then every pair of those faults. It reverses the input tables when the change produces a distinct document. It expects the first applicable error in [section 7](STANDARD.md#7-results-and-failures). The matrix covers every static pass, three exact grant errors and incomplete delivery. The [WD15 checks](tests/wd15.py) add 25 requests for five runtime errors in both step orders and 91 requests for 13 book faults alone and in pairs. The latter distinguish duplicate stock keys from repeated plan digests. The [WD17 cases](tests/wd17.py) add 72 checks of cutoffs, claim windows, replacement reports, seed commitments and document depth.
 
-The comparison suite includes these cases in its 1,937 requests for results, errors and required report
+The [WD18 cases](tests/wd18.py) check expected outcomes before comparing readers. They cover 552 publication comparisons, 140 linked timestamp cases, 64 seed checks, 54 grant and limit combinations and five changes to the [three-source allocation](../EXAMPLES.md#combine-three-sources). The publication cases change each scalar in four examples, including values inside arrays. They distinguish JSON numbers from Booleans even when the host language equates them.
+
+The comparison suite includes these cases in its 2,754 requests for results, errors and required report
 fields. Readers can differ on local diagnostics and optional details of
 failed comparisons. Both readers accept a line containing `["plan","path"]`
 in batch mode. Use `python replay.py batch` for allocation requests alone.
@@ -143,6 +146,10 @@ independently before relying on an ancestry check.
 These examples use synthetic data. They do not test a live issuer, network
 finality, control of an account or settlement. See the
 [verification limits](../README.md#how-verification-works) before using a replay report.
+
+## WD18 independent trial
+
+The [first JavaScript submission](trials/wd18/README.md) agreed with the Python readers on 11,522 forward requests across four overlapping sets. All 793 inventory comparisons and all 312 requests from the JavaScript suite also agreed. The [formal comparisons](formal/README.md#results) cover the same generated plans and distinguish input rejection from execution in Lean.
 
 ## WD17 independent trial
 

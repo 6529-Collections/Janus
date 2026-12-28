@@ -2,7 +2,7 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 17** · `2.0-wd17` · Experimental
+**Janus 2.0 · Working Draft 18** · `2.0-wd18` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
@@ -30,7 +30,7 @@ An allowlist gives the gatekeeper a list of names. A Janus plan gives everyone t
 
 ## Replay a distribution
 
-The [sale plan](janus-2.0/vectors/holder-roster.plan.json) awards two spots. Its `steps` array selects holders with at least 100 million base units, ranks them by balance and awards one spot to each of the first two.
+The [sale plan](janus-2.0/vectors/holder-roster.plan.json) awards two spots. Its `steps` array selects holders with at least 100 million base units, ranks them by balance and awards one spot to each of the first two. Two holders tie at exactly 100 million. With no `tieSeed`, the lower address (`0x22…`) takes the last place ahead of `0x33…`.
 
 ```json
 [
@@ -50,10 +50,10 @@ The [next plan](janus-2.0/vectors/consolation.plan.json) gives a spot to each qu
 Run the [standalone reader](janus-2.0/independent/README.md) from the repository root with Python 3.12. It uses the standard library.
 
 ```sh
-python janus-2.0/independent/reader.py verify janus-2.0/vectors/consolation.plan.json janus-2.0/vectors/consolation.result.json --links janus-2.0/vectors/holder-roster.plan.json
+python janus-2.0/independent/reader.py verify janus-2.0/vectors/consolation.plan.json janus-2.0/vectors/consolation.result.json --plan-hash 60ad87a1cbedd5006b491d234336085e77f469ca7af590896eeedb452eca0991 --links janus-2.0/vectors/holder-roster.plan.json
 ```
 
-The report gives `status` as `matched` and `ancestry` as `verified`. The reader reproduced the earlier sale and the award to the one eligible entrant who lost. See the [worked comparison](EXAMPLES.md#who-gets-a-second-chance) for a changed roster and a mismatched award unit.
+The digest pins this example to a particular plan. For a live sale, obtain it from an independent record of approval. The report gives `status` as `matched` and `ancestry` as `verified`. The reader reproduced the earlier sale and the award to the one eligible entrant who lost. See the [worked comparison](EXAMPLES.md#who-gets-a-second-chance) for a changed roster and a mismatched award unit.
 
 ## Language scope
 
@@ -87,7 +87,7 @@ The report gives `status` as `matched` and `ancestry` as `verified`. The reader 
 - Rank candidates by multiple criteria and resolve ties.
 - Draw without replacement using a supplied seed and optional weights.
 - Match candidates across groups with overlapping membership and separate quotas.
-- Enforce budgets, phase allocations and per-recipient ceilings.
+- Enforce a budget for the plan, a cap for each award step and a ceiling per recipient across all phases. Two steps in the same phase have separate caps.
 
 ### 4. Output units
 
@@ -120,8 +120,9 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 
 ### Lean proofs of allocation properties
 
-For a successful execution, [execute_bounds](janus-2.0/formal/lean/Engine.lean#L430) connects the limits in the prepared plan to the ledger rendered in the `allocations` field. Let `A(p, r)` denote the award in phase `p` to recipient `r`.
+For a successful execution, [execute_accounting](janus-2.0/formal/lean/Output.lean#L106) relates the amounts decoded from the Lean model’s result to the limits in the prepared plan. Let `A(p, r)` denote the award in phase `p` to recipient `r`.
 
+- **Accounting.** The sum of allocations equals the sum of grants. Each step’s granted and unused amounts add up to its cap.
 - **Budget.** The sum of `A(p, r)` over all phases and recipients is at most the plan budget.
 - **Individual ceiling.** For every recipient `r`, the sum of `A(p, r)` across phases is at most the personal ceiling.
 
@@ -140,11 +141,11 @@ Two requests can compete for the same last spot. The [lifecycle model](janus-2.0
 Anyone can create and verify a Janus plan without a 6529 account. You need access to the source data, a way to write JSON and an implementation of the profiles your plan uses.
 
 1. **Collect the inputs.** Query a node or indexer at a specified block, export a register or obtain the original records of earlier decisions. Preserve the source identifiers and the method used to derive each table.
-2. **Write the plan.** Generate JSON with a script or adapt the [complete holder plan](janus-2.0/STANDARD.md#1-a-holder-allowlist-in-one-file). Specify the destination, award unit, eligibility rules and allocation steps. For a draw, freeze the entire plan except for the seed, including step IDs and candidates. Publish the seed selection procedure before the seed becomes knowable.
+2. **Write the plan.** Generate JSON with a script or adapt the [complete holder plan](janus-2.0/STANDARD.md#1-a-holder-allowlist-in-one-file). Specify the destination, award unit, eligibility rules and allocation steps. For an independent draw, publish the [dated plan with zero seeds and its digest](janus-2.0/STANDARD.md#checking-a-seed-commitment) and the selection procedure before the outcome becomes knowable. If it arrives after the decision deadline, cancel or commit again to a future event.
 3. **Execute and publish.** Run the [standalone reader](janus-2.0/independent/README.md) with Python 3.12 or use another conforming implementation. Publish the plan, result and their digests with the [evidence required for review](janus-2.0/STANDARD.md#9-publishing-an-allocation).
 4. **Verify independently.** Obtain the approved digests and replay the published files, including any parent plans. Replay works offline. Checking the original observations can require historical chain data or access to the source register.
 
-The [worked examples](EXAMPLES.md) include a two-round sale, a disputed roster and a reconciliation of shared supply.
+The [three-source example](EXAMPLES.md#combine-three-sources) combines ERC-20 balances, reputation on 6529chain and a bank register. Other examples cover a two-round sale, a disputed roster and a reconciliation of shared supply.
 
 ### 6529 applications
 
@@ -162,7 +163,7 @@ The [operations](janus-2.0/OPERATIONS.md) and [identity](janus-2.0/IDENTITY.md) 
 
 - Compare the [reference reader](janus-2.0/replay.py) and [second Python implementation](janus-2.0/independent/README.md). Use the [JSON schemas](janus-2.0/schema) to check document structure. Test behavior against the [plan examples](janus-2.0/vectors/index.json) and [inventory examples](janus-2.0/books/index.json).
 - Run the [interoperability suite](janus-2.0/STRESS.md#independent-and-formal-checks). Compare successful results, rejection codes, digests and required report fields.
-- Review the [cross-language evidence](janus-2.0/STRESS.md#wd17-independent-trial). A separate coding agent wrote the JavaScript reader from the normative texts alone.
+- Review the [cross-language evidence](janus-2.0/STRESS.md#wd18-independent-trial). A separate coding agent wrote the JavaScript reader from the six normative texts and a command interface. The manual formal workflow compares Lean with both Python readers and the JavaScript reader.
 
 For each comparison, record the exact revision of both readers and the profiles under test. The [review record](janus-2.0/PROCESS.md) distinguishes independent implementations from revisions of an earlier reader.
 
