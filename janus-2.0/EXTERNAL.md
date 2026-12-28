@@ -4,7 +4,7 @@ A festival can reserve tickets for members before anyone connects a wallet. The 
 
 A creator can also combine that audience with NFT holders. An offline executor never signs in, calls an issuer or treats a downloaded contact list as verified.
 
-**Janus 2.0 · Working Draft 33** · Normative profile · `2.0-wd23`
+**Janus 2.0 · Working Draft 34** · Normative profile · `2.0-wd23`
 
 ## 1. Identity scope and rights
 

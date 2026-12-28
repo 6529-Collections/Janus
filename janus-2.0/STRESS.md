@@ -2,7 +2,7 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 33** · `2.0-wd23`
+**Working Draft 34** · `2.0-wd23`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 

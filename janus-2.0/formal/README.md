@@ -6,7 +6,7 @@ Two issuers can each see one place left. The TLA+ model specifies how a single a
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 33** · `2.0-wd23`
+**Working Draft 34** · `2.0-wd23`
 
 ## Results
 
@@ -77,7 +77,7 @@ The Python book and claim readers use the model’s allocation results during re
 
 ## Run the acceptance checks
 
-Use Java 21 and the `tla2tools.jar` asset from [TLA+ tools 1.8.0](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0). The SHA-256 digest of the jar used here was `660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8`. Verify the digest before use. The runner refuses a different binary. Set `TLA2TOOLS` to the jar’s absolute path, then run the following command.
+Use Java 21 and the `tla2tools.jar` asset from [TLA+ tools 1.8.0](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0). GitHub lists v1.8.0 as a release on 27 December 2026. Its [asset record](https://api.github.com/repos/tlaplus/tlaplus/releases/assets/949717512) identifies the jar. Preserve the verified jar with the execution record. The SHA-256 digest of the jar used here was `660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8`. Verify the digest before use. The runner refuses a different binary. Set `TLA2TOOLS` to the jar’s absolute path, then run the following command.
 
 ```sh
 python -B tla/check.py
@@ -140,7 +140,7 @@ TLC reached 5,618 states to depth 16. The sixteen controls cover premature publi
 
 The ten witnesses include recording a verdict after the decision second, reporting at the deadline, a successful second attempt, a lapse, reporting a failure and a late report. The remaining cases reach closure on invalid output, closure after a second cancellation, failure on a second attempt and readiness after a timely malformed event.
 
-These checks cover transition safety. The model explores alternative schedules. It does not check which schedule the issuer preannounced. It assumes known, authentic times and fixed inputs. It omits uncertainty about availability and events public before commitment. It abstracts approvals, comparison of projections, conversion, fixed seeds, execution, stock and external evidence. It establishes neither eventual reporting nor fairness across commitments.
+These checks cover transition safety. The model explores alternative schedules. It does not check which schedule the issuer preannounced. It assumes known, authentic times and fixed inputs. It omits uncertainty about availability, evidence cutoffs, inventory holds and events public before commitment. Its one-tick reporting interval abstracts the longer procedure required for a live notice. It abstracts approvals, comparison of projections, conversion, fixed seeds, execution, stock and external evidence. It establishes neither eventual reporting nor fairness across commitments.
 
 ### Claims across successive replacements
 

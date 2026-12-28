@@ -1997,6 +1997,17 @@ def time_notices(plan, event=None):
         notices["eventSharesDecisionSecond"] = True
     if len(seeds) > 1:
         notices["classifySeeds"] = seeds
+    reachable = set()
+    for step in reversed(plan["steps"]):
+        if step["op"] not in ("grant", "split") and step["id"] not in reachable:
+            continue
+        reachable.add(step.get("from"))
+        reachable.update(numeric_refs(step))
+        reachable.update(step.get("sources", []))
+        reachable.update(step.get("remove", []))
+        reachable.update(group["input"] for group in step.get("groups", []))
+    if unused := [key for key in seeds if key not in reachable]:
+        notices["noAwardPath"] = unused
     untimed = []
     for x in plan["inputs"]:
         snapshot = x.get("snapshot", {})

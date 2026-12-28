@@ -128,6 +128,22 @@ def execute(cmd, docs, notices=None):
         if notices is not None:
             if len(ids) > 1:
                 notices["classifySeeds"] = ids
+            dependencies = {}
+            used = set()
+            for step in plan.p["steps"]:
+                names = [step.get(k) for k in ("from", "input", "weights", "quantities")]
+                for key in ("sources", "remove"):
+                    names.extend(step.get(key, []))
+                for key in ("args", "by", "groups"):
+                    names.extend(row.get("input") for row in step.get(key, []))
+                dependencies[step["id"]] = names
+                if step["op"] in ("grant", "split"):
+                    used.add(step["id"])
+            for name in reversed(dependencies):
+                if name in used:
+                    used.update(dependencies[name])
+            if skipped := [key for key in ids if key not in used]:
+                notices["noAwardPath"] = skipped
             untimed = [r["id"] for r in plan.p["inputs"] if r["kind"] not in ("record", "history")
                        and not (r["kind"] == "bindings" and any(item["changes"] for item in r["rows"]))
                        and "blockTime" not in r.get("state", r.get("snapshot", {}))

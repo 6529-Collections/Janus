@@ -747,6 +747,90 @@
         },
         {
           "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "integrity",
+                  "unsupported"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "comparison"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "comparison": {
+                "const": "disagreement"
+              }
+            },
+            "required": [
+              "comparison"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "disagreement",
+                  "rejected"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "comparison"
+            ],
+            "properties": {
+              "status": {
+                "const": "unavailable"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "failedLink"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "rejected"
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "supplyEvidence"
+                ]
+              },
+              {
+                "required": [
+                  "authorization"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "comparison"
+            ]
+          }
+        },
+        {
+          "if": {
             "required": [
               "failedLink"
             ]

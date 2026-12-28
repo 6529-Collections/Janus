@@ -60,6 +60,8 @@ def test():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--test"]:
+        if not __debug__:
+            raise SystemExit("Run tests without Python optimization")
         test()
     else:
         lean, tlc = select(ROOT, os.environ["GITHUB_EVENT_NAME"])

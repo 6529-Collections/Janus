@@ -1,5 +1,6 @@
 """Distinguish a seed affecting awards from an unused draw."""
 from wd15 import encoded, load
+from wd27 import cli
 
 
 def requests(directory, reference):
@@ -13,7 +14,11 @@ def requests(directory, reference):
             name = f"seed-effect-{unused}-{digit}"
             path = directory / name
             path.write_bytes(encoded(plan))
-            commitments.add(reference(["commit-seeds", str(path)])["commitment"])
+            info = {}
+            commitments.add(reference(["commit-seeds", str(path)], notices=info)["commitment"])
+            assert info.get("noAwardPath", []) == (["audit"] if unused else [])
+            if unused and digit == "2":
+                cli("commit-seeds", [str(path)], "noAwardPath", ["audit"])
             cmd = ["plan", str(path)]
             result = reference(cmd)
             winners = "12" if unused else {"2": "12", "3": "13", "4": "23"}[digit]

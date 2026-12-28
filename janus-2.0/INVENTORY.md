@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 33** · Normative profile · `2.0-wd23`
+**Janus 2.0 · Working Draft 34** · Normative profile · `2.0-wd23`
 
 ## 1. One inventory book per supply
 
@@ -23,7 +23,7 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 | `closing` | Array of journal head Digests in [replacement order](#6-reconciling-a-replacement). It can be empty. |
 | `plans` | Nonempty ordered array of active plans. Embed complete plans, including the ones accepted on earlier appends. |
 
-A stock row has `chain`, `unit`, `capacity` and `committed`. The `capacity` field gives the total authorized supply in this book. The `committed` field counts obligations outside the active plan list at the opening cutoff. Both are Uints, with `committed` at most `capacity`. Do not include any active debit in committed. Publishers `MUST` explain the opening amount, including commitments without attached plans.
+A stock row has `chain`, `unit`, `capacity` and `committed`. The `capacity` field gives the total authorized supply in this book. The `committed` field counts obligations outside the active plan list at the opening cutoff. If the book omits `opening`, document the accounting basis separately. Both are Uints, with `committed` at most `capacity`. Do not include any active debit in committed. Publishers `MUST` explain the opening amount, including commitments without attached plans.
 
 **Example.** Capacity is 100, with 10 already committed. A plan authorized for up to 100 awards 60. Its debit is 60. A second awards 30. The final balance is zero. An extra unit rejects the entire proposed book. There is no partial success or silent reduction.
 
@@ -152,7 +152,7 @@ Apply the same rule to an award funded by another treasury with the same asset k
 
 **Competing awards.** `perRecipient` applies within each plan. To enforce an aggregate ceiling, account for prior awards before approving another plan. For an unsettled draw, hold the maximum possible debit against the current head outside the book. Check all competing admissions against that hold. At final acceptance, compare the head and convert the hold to the actual debit in one action. Count the same units only once. A portable receipt cannot establish the existence of this hold.
 
-**Pending draws at handover.** Before accepting a successor, reconcile every draw with a decision at or before its opening. Admit each successful award to the predecessor before sealing its head. Archive each cancellation, execution error and zero-award roster. A replacement can omit zero-award plans, even when a later award depends on their participation history. Keep that evidence available separately. Carry any still-pending hold for a later decision into the acceptance checks. If the successor cannot accommodate the obligation, defer the handover. Moving a committed decision or silently counting a pending draw as unattributed supply breaks the evidence chain.
+**Pending draws at handover.** Before accepting a successor, reconcile every draw with a decision at or before its opening. Admit each successful award to the predecessor before sealing its head. Archive each cancellation, execution error, unresolved closure and zero-award roster. At the [evidence cutoff](STANDARD.md#event-time-and-delay), record a terminal disposition even when the record is inconclusive. A cancellation with an authorized pending fallback retains the hold through that attempt. Verify the disposition before freeing supply. A temporary hold lies outside `committed`. Removing it does not release a charged award. A replacement can omit zero-award plans, even when a later award depends on their participation history. Keep that evidence available separately. Carry any still-pending hold for a later decision into the acceptance checks. If the successor cannot accommodate the obligation, defer the handover. Moving a committed decision or silently counting a pending draw as unattributed supply breaks the evidence chain.
 
 **Review the initial register.** An initial book cannot include `closing`. If opening evidence includes claimable awards, bind the opening journal heads in the external approval record and compare every later journal with those prefixes. A transition from the initial book cannot prove this continuity. Check the currency scale of each stock row against the original asset and all plans. Observations can agree across plans even when a stock row uses a different scale.
 
@@ -222,6 +222,8 @@ On success `carry` returns exactly `janus` (the draft version), `bookHash` (dige
 The report binds a journal to a particular opening and current release record. It cannot establish that the book or journal is current. An outstanding amount can be expired, disputed or otherwise unavailable. Check the original window and the authoritative head before accepting a route.
 
 For live admission also check the current accepted journal. Require a strict [journal extension](EXTERNAL.md#extending-a-journal) and accept atomically against both current heads. A prefix check against the opening alone cannot detect competing branches after that cutoff. Verify the whole replacement chain before relying on the book.
+
+A routed award cannot be released through this transition. The profile has no route reversal. Resolve a mistaken route outside this procedure and retain the original journal.
 
 A partial release preserves the remaining obligation but prevents a full-row claim. Before accepting one on an unrouted claimable award, the issuer `MUST` specify how to fulfill the remainder. To keep it claimable through Janus, explicitly release the original row in full and reissue the retained quantity under a new plan in the same correction. Obtain fresh authorization. Never reuse the original claim for the new plan.
 

@@ -21,6 +21,14 @@ def checks(reference):
         assert not schema.is_valid(dict(matched, error="E_CAP"))
         assert not schema.is_valid(dict(matched, ok=False, status="usage"))
         if mode == "verify":
+            for status in ("integrity", "unavailable", "unsupported", "inconsistent", "limit"):
+                assert not schema.is_valid(dict(matched, ok=False, status=status, comparison="disagreement"))
+            for status in ("integrity", "unavailable", "unsupported"):
+                assert not schema.is_valid(dict(matched, ok=False, status=status))
+            for kind in ("book", "claims"):
+                rejected = replay.review_scope(kind, ok=False, status="rejected", error="E_SCHEMA")
+                assert not schema.is_valid(rejected)
+                schema.validate(dict(rejected, comparison="matched"))
             assert not schema.is_valid(dict(matched, ok=False, status="disagreement"))
             schema.validate(dict(matched, ok=False, status="disagreement", comparison="disagreement"))
         assert not schema.is_valid(dict(matched, suppliedHash="1" * 64))

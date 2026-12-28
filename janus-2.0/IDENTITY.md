@@ -6,7 +6,7 @@ This annex supplements the [operations](OPERATIONS.md) rules. A calendar describ
 
 **Example.** A wallet holds 100 coins for 90 days. It joins a 6529 principal exactly 45 days into the period. That principal receives 45 qualifying days. It [misses the 90-day requirement](vectors/new-day-45.plan.json) and [meets a 45-day requirement](vectors/new-day-45-exact.plan.json). A delivery authorization has no effect on these numbers.
 
-**Janus 2.0 · Working Draft 33** · Normative annex · `2.0-wd23`
+**Janus 2.0 · Working Draft 34** · Normative annex · `2.0-wd23`
 
 ## 1. Binding input
 
@@ -21,7 +21,7 @@ A `bindings` input supplies a complete calendar for the included wallets. It is 
 | `start`, `end` | Uint Unix seconds, start included and end excluded. Require start below end. |
 | `rows` | Array of wallet timelines, possibly empty |
 
-Each row has a unique `address` (the nonzero 20-byte owner wallet), an `openingSubject` and an ordered `changes` array. The `openingSubject` field gives the binding immediately before the first event at `start`. Each change has `at` (Uint Unix second inside the interval), `index` (Uint event index within that second) and `subject` (new binding). Require strictly increasing numeric pairs (at, index) per wallet. The change array can be empty. The last binding continues until replaced or the exclusive end.
+Each row has a unique `address` (the nonzero 20-byte owner wallet), an `openingSubject` and an ordered `changes` array. The `openingSubject` field gives the binding immediately before the first event at `start`. Each change has `at` (Uint Unix second inside the interval), `index` (Uint event index within that second) and `subject` (new binding). Require strictly increasing numeric pairs (at, index) per wallet. The change array can be empty. The last binding continues until replaced or the exclusive end. Coverage asserts that no other change occurred during that interval. This applies even to unused portions of a calendar. Two overlapping calendars that conflict in a later portion can invalidate an otherwise consistent book.
 
 A subject is a destination principal for 6529chain, a destination address for EVM, a scoped alias for an external destination, or the literal `unbound` for a known period without a binding. Missing evidence is never an unbound assertion. An issuer `MUST` disclose the source and completeness of the timeline and how events share an ordering with balance changes. A replay verifies the supplied timeline. It cannot authenticate an external binding, catch a missing event or infer the rules for synchronizing independent networks.
 
@@ -29,7 +29,7 @@ A subject is a destination principal for 6529chain, a destination address for EV
 
 To apply a calendar, add `bindings` (ID of that input) to a `history` input. The history's row addresses then identify raw wallets on the calendar's network. Require coverage of the complete history interval and an explicit timeline for every included wallet. A calendar can cover a wider interval and additional wallets. Without this field, the [fixed grouping rules](OPERATIONS.md) still apply. A static group credits the representative for the full interval, even if membership changed. Use a calendar for event-time attribution.
 
-**Evidence cutoff.** A calendar end is a coverage boundary. A dated change is a claim about an event. Execution can accept unused changes after the decision, even at a later index in the same second. A reviewer `MUST NOT` certify that such a calendar was observed by the decision position. For a prospective draw, publish the calendar as known at commitment. Exclude later changes and retain enough coverage for each cited history and record.
+**Evidence cutoff.** A calendar end is a coverage boundary. A dated change is a claim about an event. Execution can accept unused changes after the decision, even at a later index in the same second. A reviewer `MUST NOT` certify that such a calendar was observed by the decision position. For a prospective draw, publish the calendar as known at commitment. End the calendar at the latest required history end or one second after the latest cited record, whichever is later. Cover only intervals for which the issuer can support every binding. A prospective draw cannot rely on a future observation.
 
 1. Resolve the binding immediately before the history window using changes strictly before its start. Initialize each wallet with the opening balance declared for that window. Count each bound balance once for its subject. Retain unbound balances without crediting anyone.
 2. Merge each wallet's binding changes and balance changes in numeric (at, index) order inside the history window. For each key, subtract its old balance from its old subject if bound. Apply all changes at that key, then add its new balance to its new subject if bound. If only one field changes, carry the other forward.

@@ -6,7 +6,7 @@ Every step has an ID in `id` and the specified `op`. Each operation below define
 
 Every step produces an immutable result. Numeric steps return a table and a sequence of its keys. An omitted value never means zero except where an operation explicitly defines that default.
 
-**Janus 2.0 · Working Draft 33** · Normative annex · `2.0-wd23`
+**Janus 2.0 · Working Draft 34** · Normative annex · `2.0-wd23`
 
 ## 1. Calculate a score
 
@@ -157,7 +157,7 @@ Return `entries`, `wins` or `losses` in candidate order. The window starts at th
 
 Excluding past winners from a new list establishes only that the remaining candidates did not win. To require prior entry, filter on a positive `entries` count from a committed roster.
 
-**Example.** Use one plus losses, clamped to six, as a ticket weight. A win resets the next draw to one ticket. A current candidate with no prior entries also starts with one. To require prior participation, filter on entries first. For several prizes, reuse one record in separate plans. A numbered native NFT plan can select a different winner from the same ordered record for each serial. Use a [shared inventory book](INVENTORY.md) to check aggregate supply and unique serials. The issuer separately checks delivery.
+**Example.** The [entry history](vectors/loyal-entrant.plan.json) grants one ticket plus the loss count. For a separate weighted draw, clamp that value to six before using it as a weight. A win resets the next draw to one ticket. A current candidate with no prior entries also starts with one. To require prior participation, filter on entries first. For several prizes, reuse one record in separate plans. A numbered native NFT plan can select a different winner from the same ordered record for each serial. Use a [shared inventory book](INVENTORY.md) to check aggregate supply and unique serials. The issuer separately checks delivery.
 
 - [Entry history](vectors/loyal-entrant.plan.json)
 - [Coins](vectors/linked-coins.plan.json)
