@@ -4,7 +4,7 @@ A fresh GPT-6.3 Astra agent at high reasoning effort built the [JavaScript reade
 
 ## Reproduce the comparisons
 
-Use Node.js 22.12.0 and [Python 3.12](../../README.md#check-a-sale-and-its-follow-up). Run these commands from `janus-2.0/`.
+Use revision `eb0248131630059e4d80af3dbc7ac0344c8444ea` with Node.js 22.12.0 and [Python 3.12](../../README.md#check-a-sale-and-its-follow-up). Run these commands from `janus-2.0/`.
 
 ```sh
 python tests/standard.py
