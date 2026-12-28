@@ -4,7 +4,7 @@ A fresh GPT-6.3 Astra agent at high reasoning effort wrote the JavaScript reader
 
 ## Reproduce the comparisons
 
-Use Node.js 22.12.0 and [Python 3.12](../../README.md#check-a-sale-and-its-follow-up). Run these commands from `janus-2.0/`.
+Use revision `3ca940baf494c86c9c6361064529a5a3912d3258` with Node.js 22.12.0 and [Python 3.12](../../README.md#check-a-sale-and-its-follow-up). Run these commands from `janus-2.0/`.
 
 ```sh
 python tests/standard.py
@@ -28,6 +28,8 @@ The last command requires the [Lean tools](../../formal/README.md#run-the-alloca
 | JavaScript cases replayed in both Python readers | 569 | 0 |
 
 The first four sets overlap. The 7,436 adapted cases and 304 unit checks came from separate local review runs. The repository includes the other suites. The [formal comparison](../../formal/README.md#results) counts the generated plans again.
+
+A local review also changed 241 publications in 3,744 ways. It removed fields, replaced values with null, changed shapes, added fields, duplicated rows and reversed arrays. All three readers reported disagreement in every case.
 
 The JavaScript suite covers all 16 commands and includes a 10,000-row grant and a chain of 100 plans. Each file has a 64 MiB limit. Finite agreement does not establish complete conformance, independent maintenance or the accuracy of the source data.
 
