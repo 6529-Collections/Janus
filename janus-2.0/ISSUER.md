@@ -4,7 +4,7 @@ A festival offers two tickets each to the two members with the most visits. Supp
 
 The [plan](vectors/festival.plan.json) identifies members by alias. The [result](vectors/festival.result.json) records the awards. The [inventory book](books/festival.book.json) accounts for supply. In the [claim journal](external/festival-2.journal.json), both winners direct their tickets to the same wallet. The registrar keeps evidence of identity, appeals and release authority separately. All participants are fictional and times use seconds on a synthetic clock.
 
-**Janus 2.0 · Working Draft 18** · Issuer walkthrough
+**Janus 2.0 · Working Draft 19** · Issuer walkthrough
 
 [Check attendance](#what-a-recipient-can-check) · [Review disclosure](#what-applicants-disclose)
 
@@ -67,6 +67,10 @@ Require `reconciled` and verify each row of the [report](books/linked-release.re
 If closure takes precedence and the registrar has authority to release the pair, the [successor book](books/linked-release.book.json) carries two binding obligations at opening and allocates the remaining two to alias 2. The new window opens at second 101. Its last valid second is 199.
 
 In the issuer’s separate acceptance record, keep the prior approval, the dispute decision, the disposition of each old award, evidence of released quantities and the closing journal. At final close reconcile each of the four ticket units as exercised, still binding or explicitly released. Archive failed attempts and the consent for any authorized reassignment. Never credit a ticket solely because the payment or admission system has no record of it.
+
+### What a partial release leaves behind
+
+Suppose an award covers three tickets. The issuer releases one. The other two still count against supply, but the original journal no longer accepts a claim on that award. For a claimable award the [replacement report](INVENTORY.md) shows `carried` and `blockedByRelease` both equal to `"2"`. Record how the issuer intends to fulfill those two tickets. A reconciled report alone cannot show delivery.
 
 ## A winner returns after a correction
 

@@ -61,7 +61,17 @@ theorem book_capacity {stocks : List Stock}
 
 def stockAmount (j : J) (key : String) : Run Nat := do
   ensure (has j key) "E_SCHEMA"
-  return (← limitField j key).val
+  let s := text j key
+  let some n := s.toNat? | throw "E_SCHEMA"
+  ensure (toString n == s) "E_SCHEMA"
+  return n
+
+-- Only the envelope quantities defer range checks. Amounts in prepared
+-- evidence and accepted entries have already passed their own Uint checks.
+def stockEntry (j : J) (key : String) : Run Nat := do
+  let n ← stockAmount j key
+  ensure (n ≤ maxUint) "E_SCHEMA"
+  return n
 
 theorem stock_missing {j : J} {k : String} (absent : has j k = false) :
     stockAmount j k = .error "E_SCHEMA" := by
@@ -71,8 +81,26 @@ theorem stock_missing {j : J} {k : String} (absent : has j k = false) :
 theorem stock_malformed {j : J} {k : String} (present : has j k = true)
     (bad : (text j k).toNat? = none) :
     stockAmount j k = .error "E_SCHEMA" := by
-  simp [stockAmount, present, ensure, limit_malformed present bad]
+  simp [stockAmount, present, ensure, bad]
   <;> rfl
+
+theorem stock_spelling {j k n} (ok : stockAmount j k = .ok n) :
+    text j k = toString n := by
+  unfold stockAmount at ok
+  cases h : has j k <;> simp [h, ensure, bind, Except.bind, pure, Except.pure] at ok
+  cases hv : (text j k).toNat? with
+  | none => simp [hv] at ok
+  | some v =>
+    by_cases e : toString v = text j k
+    · simp [hv, e] at ok
+      subst n
+      exact e.symm
+    · simp [hv, e] at ok
+
+theorem stock_range {s : Stock} (bad : maxUint < s.capacity ∨ maxUint < s.committed) :
+    s.reconcile = .error "E_STOCK" := by
+  have h : s.capacity > maxUint ∨ s.committed > s.capacity := by omega
+  simp [Stock.reconcile, h]
 
 def accountStock (j : J) : Run J := do
   let capacity ← stockAmount j "capacity"
@@ -80,8 +108,8 @@ def accountStock (j : J) : Run J := do
   let .arr evidence := field j "evidence" | throw "E_SCHEMA"
   let .arr entries := field j "entries" | throw "E_SCHEMA"
   let awards ← evidence.toList.mapM fun r => do
-    return (← stockAmount r "award", ← stockAmount r "released")
-  let debits ← entries.toList.mapM fun r => stockAmount r "awarded"
+    return (← stockEntry r "award", ← stockEntry r "released")
+  let debits ← entries.toList.mapM fun r => stockEntry r "awarded"
   let s : Stock := ⟨capacity, committed, awards, debits⟩
   return .str (toString (← s.reconcile))
 

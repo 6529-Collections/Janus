@@ -2,9 +2,9 @@
 
 Use this reader to calculate an allocation from a local plan or compare a publication with an independent replay. Supply the parent plans to check earlier decisions. The reader never follows references from document text, signs requests or submits transactions.
 
-This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD18 checks carried awards, replacement reports and the rules committed before a draw. See the [standard](../STANDARD.md) for conformance. See the [WD18](../STRESS.md#wd18-independent-trial) and [WD15](../trials/wd15/README.md) trials for independent JavaScript implementations.
+This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD19 checks carried awards, replacement reports and the rules committed before a draw. See the [standard](../STANDARD.md) for conformance. See the [WD19](../STRESS.md#wd19-independent-trial) and [WD15](../trials/wd15/README.md) trials for independent JavaScript implementations.
 
-**Working Draft 18** · `2.0-wd18` · Python 3.12 · Standard library only
+**Working Draft 19** · `2.0-wd19` · Python 3.12 · Standard library only
 
 ## Try the synthetic ticket queue
 

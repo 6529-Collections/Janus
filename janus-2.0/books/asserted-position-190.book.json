@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd18",
+  "janus": "2.0-wd19",
   "id": "book",
   "source": "Test",
   "evidence": [
     {
-      "janus": "2.0-wd18",
+      "janus": "2.0-wd19",
       "id": "friday",
       "decision": {
         "at": "100",
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "janus": "2.0-wd18",
+      "janus": "2.0-wd19",
       "id": "saturday",
       "chain": "1",
       "unit": {
@@ -69,9 +69,9 @@
           "method": "All Friday entrants",
           "at": "100",
           "result": {
-            "janus": "2.0-wd18",
+            "janus": "2.0-wd19",
             "chain": "1",
-            "planHash": "6c3e30161ae055438fa0512313c7e56aef72101473cc9260eca99b105f111817",
+            "planHash": "ecdc79053bb1c9e018267212da601391f68ca240f098bae96c68bb5103df030d",
             "allocations": [
               {
                 "phase": "doors",
@@ -101,7 +101,7 @@
               ]
             }
           },
-          "resultHash": "00ae88b06266f59efc76eeac3911b7334f9f2dafd461c65be96c42325adf3186"
+          "resultHash": "f1d8404d6c1caec993dc2af4b320b33ea4050c5d21f62660298aaa6b3bd39514"
         },
         {
           "id": "signup",
@@ -156,7 +156,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd18",
+      "janus": "2.0-wd19",
       "id": "sunday",
       "chain": "1",
       "unit": {
@@ -171,9 +171,9 @@
           "method": "All Saturday entrants",
           "at": "190",
           "result": {
-            "janus": "2.0-wd18",
+            "janus": "2.0-wd19",
             "chain": "1",
-            "planHash": "57ddf80195968e667ef9bcb5d3d5a4de6e3280c1fec5f96446ef3b86e40b01b5",
+            "planHash": "ac8efde21f41ff766370e98765ec00e6192d6d611f6d1a2a68b6fe4d35e1e7d2",
             "allocations": [
               {
                 "phase": "doors",
@@ -194,7 +194,7 @@
               }
             ]
           },
-          "resultHash": "931a2b47691873dec5a6168173eab92381cd87dcf6fbd6c0b0fdb562c022a47a"
+          "resultHash": "13cc3666985fefca7905ba2dd56770a815aa98a49237d3ee728c13fcc546c7f0"
         },
         {
           "kind": "set",

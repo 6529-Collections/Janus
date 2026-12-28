@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 18** · Normative profile · `2.0-wd18`
+**Janus 2.0 · Working Draft 19** · Normative profile · `2.0-wd19`
 
 ## 1. One inventory book per supply
 
@@ -12,7 +12,7 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd18"` |
+| `janus` | `"2.0-wd19"` |
 | `id` | ID preserved on append. A replacement can keep or change it. The predecessor digest establishes continuity. |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |
@@ -163,7 +163,7 @@ After these passes return exactly `janus`, `previousHash` (OLD digest), `bookHas
 
 - `lineage` is true exactly when NEW’s charged evidence plan digest list equals the entire prior list in order. Include the original plan documents as evidence, even when no new step needs their results. This rule preserves links and forbids silently replacing a plan with a modified copy.
 - `reserves` is true exactly when every stock row preserves or increases its unattributed commitment. Use the [opening evidence calculation](STANDARD.md#review-scope). A declaration with no identifiable allocation cannot justify a release through this operation.
-- `awards` has one row per prior allocation in prior list order, then original result order. Include every row, even after a conflict. Each row has exactly nine fields. Copy `planHash`, `phase`, `recipient` and `amount` from the prior plan digest and allocation. Give `before` and `after` as OLD and NEW cumulative releases in Uint strings, zero if absent. Set `carried` to the original amount minus `after` as a Uint string, or `"0"` if missing. Add `routed` (Boolean) and `state`. A route matches the original phase and subject in the corresponding final journal. Without a claim policy `routed` is false.
+- `awards` has one row per prior allocation in prior list order, then original result order. Include every row, even after a conflict. Each row has exactly ten fields. Copy `planHash`, `phase`, `recipient` and `amount` from the prior plan digest and allocation. Give `before` and `after` as OLD and NEW cumulative releases in Uint strings, zero if absent. Set `carried` to the original amount minus `after` as a Uint string, or `"0"` if missing. Add `routed` (Boolean) and `state`. A route matches the original phase and subject in the corresponding final journal. Without a claim policy `routed` is false. Include `blockedByRelease` as a Uint string on every row. Set it to `carried` exactly when the prior plan has a `claim` policy and the row state is `released`. Set it to `"0"` otherwise, including on conflicts. A full release leaves zero carried units.
 - `status` is `"reconciled"` exactly when both flags are true and every state is `"carried"` or `"released"`. Otherwise it is `"disagreement"`. A disagreement is a failed check.
 
 Choose the first applicable state for each row.
@@ -176,7 +176,7 @@ Choose the first applicable state for each row.
 | Positive `after`, including a partial release | `released` |
 | Otherwise | `carried` |
 
-For example, releasing one of three units and later another gives `before` of `"1"`, `after` of `"2"` and `carried` of `"1"` at the second handover. A claim routes the entire original row. A partial release therefore precludes routing that original award. Follow section 7 for the remaining quantity.
+For example, releasing one of three units and later another gives `before` of `"1"`, `after` of `"2"` and `carried` of `"1"` at the second handover. A claim routes the entire original row. A partial release therefore precludes routing that original award. For an award under a claim policy this example has `blockedByRelease` equal to `"1"`. The unit remains charged to stock. A reconciled report establishes accounting continuity. It does not authorize a new delivery. Identify the alternate settlement procedure before accepting a handover with a positive blocked quantity. Follow section 7 for the remaining quantity.
 
 Reconciliation assumes the supplied journals are complete at the stated cutoff. The issuer must authenticate the closing heads, approvals, supply changes and cumulative release evidence independently. Retain disputed and exercised obligations. Serialize acceptance against the current digest. If an earlier award lacks a decision or the supply boundary changes, publish a separate reconciliation and disclose the gap in checked continuity.
 

@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD18.** A [shared block time](#consistency-across-observations) also constrains the position asserted for an undated parent. The [seed check](#checking-a-seed-commitment) accepts an observed event time. Publication comparison distinguishes numbers from Booleans.
+**New in WD19.** A [replacement report](INVENTORY.md#award-report) identifies units that a partial release prevents the original journal from routing. The [membership rule](#62-combine-and-filter) explains how to handle nonholders. The [command interface](#portable-command-interface) specifies a common transport for interoperability tests.
 
-**Working Draft 18** · `2.0-wd18` · 28 December 2026
+**Working Draft 19** · `2.0-wd19` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -24,7 +24,7 @@ Janus ends at the entitlement. An allocation of one mint spot means one use of a
 
 ```json
 {
-  "janus": "2.0-wd18",
+  "janus": "2.0-wd19",
   "id": "holder-sale",
   "chain": "1",
   "unit": {"kind": "spot", "id": "paid-mint"},
@@ -99,13 +99,13 @@ Profiles compose when a plan uses more than one. A checker must support all the 
 
 ### Profile selection and version policy
 
-WD18 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
+WD19 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Only WD18 documents can appear inside a WD18 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Only WD19 documents can appear inside a WD19 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD18 parent. An imported roster requires its own evidenced WD18 decision before it can support loss credit.
+Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD19 parent. An imported roster requires its own evidenced WD19 decision before it can support loss credit.
 
 **Profile requirements.** Core includes ordinary EVM wallet tables and calendars. A native destination, native state input, native calendar network or native stock requires the 6529chain profile. An EVM asset award or EVM asset stock requires asset output. The shared inventory profile governs books and their receipts. An external destination or stock, a right, any declared snapshot, CSV import or deferred claim requires the external profile. This includes checking the address syntax of **all** declared snapshot domains and claim targets. A native claim target or a native domain on a declared register alone does not require native state support.
 
@@ -140,7 +140,7 @@ All other parsed values have a digest even if validation later fails. Compute it
 
 | Field | Meaning |
 |---|---|
-| `janus` | Exact string `"2.0-wd18"` |
+| `janus` | Exact string `"2.0-wd19"` |
 | `id` | ID chosen by the author. Use the digest to distinguish revisions. |
 | `chain` | Output Chain, also the default domain for rows without a snapshot |
 | `unit` | One output unit object for the entire plan |
@@ -296,7 +296,11 @@ To rank complete-set holders by *all* copies, make a second measurement without 
 
 For `filter`, `rank`, weighted `draw`, `grant` with `quantities` and `split`, every referenced numeric table `MUST` contain every candidate in `from`, even for secondary criteria or zero targets. Extra keys have no effect. Repeating a sequence reference in an array or a rank criterion is permitted.
 
+**Membership before measurement.** A register can include people who own no tokens. A balance table contains only positive balances. To apply a minimum holding to registered holders, first compute `{"id":"holders","op":"intersect","sources":["register","coin"]}` and then filter `holders` against `coin`. Filtering the entire register directly requires a balance for every registered account. Use the direct filter when a missing measurement should stop the plan. An absent reputation score remains unknown unless the issuer explicitly supplies a score.
+
 ### 6.3. Order and take
+
+When reporting a selection to its issuer, flag an address tie that crosses a selection boundary and a `take` that selects part of a plain unordered set. Explain that deterministic address order can decide an award. Keep these diagnostics outside the canonical result and required verification fields.
 
 `rank` takes `from` (sequence) and `by` (array of objects with `input`, a numeric reference, and `direction`, either `asc` or `desc`). Compare numeric values using the first criterion, then the second on equality, continuing until they differ. After a complete tie, the lower recipient address wins by default. Optional `tieSeed` replaces this final comparison with the seeded order in the [operations annex](OPERATIONS.md). Input order never breaks a rank tie.
 
@@ -357,7 +361,7 @@ Only actual awards consume the plan budget. Empty capacity is neither reserved n
 
 ```json
 {
-  "janus": "2.0-wd18",
+  "janus": "2.0-wd19",
   "id": "pool",
   "chain": "1",
   "unit": {
@@ -391,7 +395,7 @@ A success object has five mandatory fields. The final three fields are condition
 
 | Field | Value |
 |---|---|
-| `janus` | `"2.0-wd18"` |
+| `janus` | `"2.0-wd19"` |
 | `chain` | The plan’s destination chain |
 | `planHash` | Digest of the entire plan |
 | `allocations` | Array of `{phase,recipient,amount}` sorted by phase ID then recipient Address, both ascending. One row per pair, positive Uint sum. |
@@ -409,7 +413,7 @@ A rejected plan returns only `{"error":"CODE"}` using the first applicable code.
 | Code | Condition |
 |---|---|
 | `E_JSON` | Transport or JSON parsing failure under [section 3](#3-encoding-and-identifiers), including duplicate member names |
-| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd18"` |
+| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd19"` |
 | `E_SCHEMA` | Any remaining shape, variant, syntax or scalar constraint failure, including missing version, forbidden mapping, invalid quantity or reversed filter bounds |
 | `E_ID` | Repeated input or step ID across the shared namespace |
 | `E_REF` | Unknown, forward or mistyped reference, no award operation, split on an incompatible unit or access to a required undeclared budget or ceiling |
@@ -449,6 +453,31 @@ Report execution separately from comparison and historical verification. A rejec
 Readers `MUST NOT` silently ignore a requested digest. Check argument count, option names, multiplicity and applicability before opening files, including ordinary execution and import commands. Reject options outside verification and extra or missing arguments. An option token cannot serve as a value. A reader-specific flag cannot interrupt an option and its value. An unsupported option, missing option value, repeated option (even if identical) or incompatible mode gives `usage` with `ok` false. Treat supplied pin values as literal strings. A wrong value gives integrity when its check is reached.
 
 For the command-line interface, use `--plan-hash` and `--result-hash` for plan comparisons and links-only checks, `--book-hash` and `--receipt-hash` for books, and `--plan-hash`, `--result-hash`, `--journal-hash` and `--receipt-hash` for claims. Use each option at most once, after the documents and before any `--links`. For replacement pins see [Inventory section 8](INVENTORY.md#8-verifying-a-replacement-report). Only plan verification accepts `--links` followed by zero or more parent paths. Treat any option token beginning with two hyphens in the path list as usage. A result path can be omitted only for a links-only check. CLI adapters can name the commands differently.
+
+### Portable command interface
+
+For interoperability, use the following names and argument order. Uppercase document arguments denote paths. `KIND`, `CHAIN`, `ID`, `DIGEST` and `EVENT_AT` are literal strings. `PINS` denotes the [verification options](#verification-options). The brackets indicate optional arguments. A parent list can be empty. The individual operations below and in the annexes define their response objects.
+
+```text
+plan PLAN
+book BOOK
+extend OLD_BOOK NEW_BOOK
+replace OLD_BOOK NEW_BOOK [JOURNAL ...]
+carry BOOK PLAN JOURNAL
+verify-replacement OLD_BOOK NEW_BOOK REPORT [JOURNAL ...] [PINS]
+check-seeds PLAN DIGEST [EVENT_AT]
+csv KIND CHAIN CSV
+check-csv PLAN ID CSV
+claims PLAN JOURNAL
+extend-claims PLAN OLD_JOURNAL NEW_JOURNAL
+verify PLAN RESULT [PINS] [--links PARENT ...]
+verify PLAN [PINS] --links [PARENT ...]
+verify-book BOOK RECEIPT [PINS]
+verify-claims PLAN JOURNAL RECEIPT [PINS]
+batch
+```
+
+In `batch` mode, read one UTF-8 JSON array of argument strings per line, beginning with the command name and omitting the executable. Write one compact JSON object per line in the same order. For example, `["plan","sale.json"]` executes a plan. A batch request names a single command. Use this interface for reader comparisons. Applications can provide additional transports.
 
 For single commands exit zero only for successful execution or verification. Emit one JSON response per batch request. A rejected request or usage error must not interrupt subsequent batch requests. A batch can exit zero after emitting all responses. An unexpected implementation exception gives no verdict. Report it separately as a reader failure or stop the process with a nonzero exit. Reserve `limit` for an actual resource limit.
 

@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd18",
+  "janus": "2.0-wd19",
   "id": "sunday",
   "chain": "1",
   "unit": {
@@ -14,9 +14,9 @@
       "method": "All Saturday entrants",
       "at": "200",
       "result": {
-        "janus": "2.0-wd18",
+        "janus": "2.0-wd19",
         "chain": "1",
-        "planHash": "57ddf80195968e667ef9bcb5d3d5a4de6e3280c1fec5f96446ef3b86e40b01b5",
+        "planHash": "ac8efde21f41ff766370e98765ec00e6192d6d611f6d1a2a68b6fe4d35e1e7d2",
         "allocations": [
           {
             "phase": "doors",
@@ -37,7 +37,7 @@
           }
         ]
       },
-      "resultHash": "931a2b47691873dec5a6168173eab92381cd87dcf6fbd6c0b0fdb562c022a47a"
+      "resultHash": "13cc3666985fefca7905ba2dd56770a815aa98a49237d3ee728c13fcc546c7f0"
     },
     {
       "kind": "set",

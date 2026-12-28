@@ -2,11 +2,11 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 18** · `2.0-wd18` · Experimental
+**Janus 2.0 · Working Draft 19** · `2.0-wd19` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
-Lean [proves bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s share across all phases in a model of Janus 2.0. The manual verification suite compares the Python and JavaScript readers with that model.
+Lean [proves bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s share across all phases in a model of Janus 2.0. The verification suite compares the Python and JavaScript readers with that model.
 
 Janus separates agreement on the inputs from agreement on the computation. Consider a distribution that depends on an Ethereum balance at a given block, a reputation score on 6529chain, the native network of the 6529 community, and an entry in a traditional banking system. Each system has its own rules for establishing a fact. Given those observations, a verifier can compute the allocation without access to any of the three systems.
 
@@ -50,10 +50,16 @@ The [next plan](janus-2.0/vectors/consolation.plan.json) gives a spot to each qu
 Run the [standalone reader](janus-2.0/independent/README.md) from the repository root with Python 3.12. It uses the standard library.
 
 ```sh
-python janus-2.0/independent/reader.py verify janus-2.0/vectors/consolation.plan.json janus-2.0/vectors/consolation.result.json --plan-hash 60ad87a1cbedd5006b491d234336085e77f469ca7af590896eeedb452eca0991 --links janus-2.0/vectors/holder-roster.plan.json
+python janus-2.0/independent/reader.py verify janus-2.0/vectors/consolation.plan.json janus-2.0/vectors/consolation.result.json --plan-hash 967b96037af06fe0b50c14f9635fce09a82f067e01c83c56e7043cc9a9e3e026 --links janus-2.0/vectors/holder-roster.plan.json
 ```
 
-The digest pins this example to a particular plan. For a live sale, obtain it from an independent record of approval. The report gives `status` as `matched` and `ancestry` as `verified`. The reader reproduced the earlier sale and the award to the one eligible entrant who lost. See the [worked comparison](EXAMPLES.md#who-gets-a-second-chance) for a changed roster and a mismatched award unit.
+The report includes these fields.
+
+```json
+{"ok":true,"status":"matched","ancestry":"verified","parents":1}
+```
+
+The digest pins this example to a particular plan. For a live sale, obtain it from an independent record of approval. The reader reproduced the earlier sale and the award to the one eligible entrant who lost. See the [worked comparison](EXAMPLES.md#who-gets-a-second-chance) for a changed roster and a mismatched award unit.
 
 ## Language scope
 
@@ -118,11 +124,17 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 
 ## Formal verification
 
+| Method | Evidence | Boundary |
+| --- | --- | --- |
+| Proved in Lean | Decoded awards satisfy the budget and recipient ceilings. Each grant accounts for its input cap. | Successful execution of the model on prepared data |
+| Model-checked with TLC | Competing claims, corrections, expiry and reuse of released supply | Seven finite configurations with a single authority |
+| Tested across implementations | Results, errors, digests and verification reports | Published examples and generated cases |
+
 ### Lean proofs of allocation properties
 
-For a successful execution, [execute_accounting](janus-2.0/formal/lean/Output.lean#L106) relates the amounts decoded from the Lean model’s result to the limits in the prepared plan. Let `A(p, r)` denote the award in phase `p` to recipient `r`.
+For a successful execution, [execute_accounting](janus-2.0/formal/lean/Output.lean#L107) relates the amounts decoded from the Lean model’s result to the limits in the prepared plan. Let `A(p, r)` denote the award in phase `p` to recipient `r`.
 
-- **Accounting.** The sum of allocations equals the sum of grants. Each step’s granted and unused amounts add up to its cap.
+- **Accounting.** The sum of allocations equals the sum of grants. The [execution trace](janus-2.0/formal/lean/Trace.lean#L105) links each grant or split to its input ID, phase and cap in order. Its granted and unused amounts add up to that cap.
 - **Budget.** The sum of `A(p, r)` over all phases and recipients is at most the plan budget.
 - **Individual ceiling.** For every recipient `r`, the sum of `A(p, r)` across phases is at most the personal ceiling.
 
@@ -163,7 +175,7 @@ The [operations](janus-2.0/OPERATIONS.md) and [identity](janus-2.0/IDENTITY.md) 
 
 - Compare the [reference reader](janus-2.0/replay.py) and [second Python implementation](janus-2.0/independent/README.md). Use the [JSON schemas](janus-2.0/schema) to check document structure. Test behavior against the [plan examples](janus-2.0/vectors/index.json) and [inventory examples](janus-2.0/books/index.json).
 - Run the [interoperability suite](janus-2.0/STRESS.md#independent-and-formal-checks). Compare successful results, rejection codes, digests and required report fields.
-- Review the [cross-language evidence](janus-2.0/STRESS.md#wd18-independent-trial). A separate coding agent wrote the JavaScript reader from the six normative texts and a command interface. The manual formal workflow compares Lean with both Python readers and the JavaScript reader.
+- Review the [cross-language evidence](janus-2.0/STRESS.md#wd19-independent-trial). A separate coding agent wrote the JavaScript reader from the six normative texts alone. The formal workflow compares Lean with both Python readers and the JavaScript reader.
 
 For each comparison, record the exact revision of both readers and the profiles under test. The [review record](janus-2.0/PROCESS.md) distinguishes independent implementations from revisions of an earlier reader.
 

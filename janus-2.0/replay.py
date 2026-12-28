@@ -21,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd18"
+VERSION = "2.0-wd19"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -560,7 +560,46 @@ def record_people(x):
     return {a["recipient"] for a in result["allocations"]}
 
 
-def check_views(plans):
+def check_views(plans, diagnostics=None):
+    try:
+        return shared_facts(plans)
+    except Reject as exc:
+        if diagnostics is not None and str(exc) == "E_BINDING":
+            diagnostics["diagnostic"] = binding_conflict(plans)
+        raise
+
+
+def binding_conflict(plans):
+    """Shrink a conflicting set of sources for display. Never alter execution."""
+    sources = [(i, x["id"]) for i, p in enumerate(plans) for x in p["inputs"]]
+
+    def fails(ids, refs):
+        sample = [dict(plans[i], inputs=[x for x in plans[i]["inputs"] if (i, x["id"]) in refs])
+                  for i in ids]
+        try:
+            shared_facts(sample)
+        except Reject as exc:
+            return str(exc) == "E_BINDING"
+        return False
+
+    # Bound extra passes on large graphs. Retain both the plan and its unit
+    # even when no input table is needed to demonstrate the conflict.
+    ids = list(range(len(plans)))
+    refs = set(sources)
+    for i in ids[:12]:
+        smaller = [j for j in ids if j != i]
+        if smaller and fails(smaller, refs):
+            ids = smaller
+    relevant = [r for r in sources if r[0] in ids]
+    for ref in relevant[:16]:
+        if fails(ids, refs - {ref}):
+            refs.remove(ref)
+    return dict(reason="These declarations contain conflicting source facts.",
+                plans=[dict(planHash=digest(plans[i]), inputs=[x["id"] for x in plans[i]["inputs"]
+                            if (i, x["id"]) in refs]) for i in ids])
+
+
+def shared_facts(plans):
     if len(plans) > 1:
         joint_bindings(plans)
     check_asset_facts(plans)
@@ -775,7 +814,7 @@ def record_subjects(x, schedules, g):
     return {v: wallet_at(schedule[v], binding_key(x)) for v in record_people(x)}
 
 
-def tables(plan):
+def tables(plan, diagnostics=None):
     g, maps, sets, nums, pools = {}, {}, {}, {}, {}
     inputs = plan["inputs"]
     idx = {x["id"]: x for x in inputs}
@@ -820,7 +859,7 @@ def tables(plan):
         all("unbound" not in resolved.values() for resolved in historical.values()),
         "TIMELINE",
     )
-    check_views([plan])
+    check_views([plan], diagnostics)
     past = {}
     for x in inputs:
         if x["kind"] == "groups":
@@ -1121,8 +1160,9 @@ def evaluate(raw, *, diagnostics=None):
                 diagnostics["diagnostic"] = dict(pointer="/decision", reason="Decision precedes an input cutoff or does not follow a record.")
             raise
         refs(plan)
-        seq, num, pools, idx = tables(plan)
+        seq, num, pools, idx = tables(plan, diagnostics)
         warnings = {}
+        order = dict.fromkeys(seq, "address")
         if diagnostics is not None and "successor" in plan:
             sources = {r["address"] for r in idx[plan["successor"]]["rows"]}
             current = {a for k, rows in seq.items() if idx[k]["kind"] != "record" for a in rows}
@@ -1239,6 +1279,14 @@ def evaluate(raw, *, diagnostics=None):
                 else:
                     n = len(people) * int(s["bps"]) // 10000
                 out = people[:n] if op == "take" else draw(s, people, w, n)
+                if diagnostics is not None and op == "take" and 0 < n < len(people):
+                    origin = order.get(s["from"])
+                    if origin == "address":
+                        warnings.setdefault("addressOrder", []).append(name)
+                    elif isinstance(origin, dict) and "tieSeed" not in origin:
+                        if all(num[r["input"]][people[n - 1]] == num[r["input"]][people[n]]
+                               for r in origin["by"]):
+                            warnings.setdefault("addressTies", []).append(name)
             elif op == "union":
                 out = list(dict.fromkeys(v for k in s["sources"] for v in seq[k]))
             elif op == "intersect":
@@ -1289,6 +1337,15 @@ def evaluate(raw, *, diagnostics=None):
                     if op in ("time", "portfolio", "breadth", "measure")
                     else list(people)
                 )
+            if diagnostics is not None:
+                if op == "rank":
+                    order[name] = s
+                elif op in ("time", "portfolio", "breadth", "measure"):
+                    order[name] = "address"
+                elif op in ("take", "filter", "exclude", "account", "calc", "participation"):
+                    order[name] = order.get(s["from"])
+                elif op == "intersect":
+                    order[name] = order.get(s["sources"][0])
             seq[name] = out
             if diagnostics is not None and "successor" in plan and op == "time":
                 found = set(warnings.get("successorSources", [])) | (
@@ -1440,7 +1497,7 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
                       sources=source_rows(reached), sharedPositions=shared_positions(reached),
                       planWarnings=sorted(warnings, key=lambda row: row["planHash"]))
     try:
-        times = check_views(reached)
+        times = check_views(reached, report)
         check_decisions(reached, times)
     except Reject as exc:
         raise GraphConflict(str(exc)) from None

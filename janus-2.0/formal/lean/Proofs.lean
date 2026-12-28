@@ -58,6 +58,8 @@ import Output
 #print axioms Janus.ledger_phase_unique
 #print axioms Janus.limit_success
 #print axioms Janus.stock_missing
+#print axioms Janus.stock_spelling
+#print axioms Janus.stock_range
 #print axioms Janus.stock_malformed
 #print axioms Janus.serialized_allocations
 #print axioms Janus.limit_reads
@@ -75,3 +77,7 @@ import Output
 #print axioms Janus.awarded_sum
 #print axioms Janus.grant_caps
 #print axioms Janus.execute_accounting
+#print axioms Janus.step_trace
+#print axioms Janus.fold_trace
+#print axioms Janus.evaluation_trace
+#print axioms Janus.execute_trace

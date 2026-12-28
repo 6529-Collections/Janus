@@ -111,6 +111,9 @@ def requests(directory):
             case = run(f"pairs-{routed}-{x}-{y}", first, candidate, [journal], outcome)
             awards = case[2]["awards"]
             assert [r["state"] for r in awards] == expected
+            assert [r["blockedByRelease"] for r in awards] == [
+                "1" if n == 1 and i >= routed else "0" for i, n in enumerate((x, y))
+            ]
             assert [r["carried"] for r in awards] == [str(2 - x), str(2 - y)]
             assert [r["routed"] for r in awards] == [i < routed for i in range(2)]
             yield case

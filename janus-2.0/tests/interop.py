@@ -1,4 +1,4 @@
-"""Compare a separate JSONL reader against WD18 documents and required report fields."""
+"""Compare a separate JSONL reader against WD19 documents and required report fields."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -18,6 +18,7 @@ import wd15
 import handover
 import wd17
 import wd18
+import wd19
 
 
 def reference(argv):
@@ -25,9 +26,10 @@ def reference(argv):
     try:
         if mode == "verify" and (len(args) < 2 or args[0].startswith("--")):
             return replay.review_scope(ok=False, status="usage")
-        if mode == "plan":
-            if len(args) != 1 or args[0].startswith("--"):
+        if mode in ("plan", "book", "extend"):
+            if len(args) != (2 if mode == "extend" else 1) or any(a.startswith("--") for a in args):
                 return {"ok": False, "status": "usage"}
+        if mode == "plan":
             return replay.evaluate(replay.read_document(args[0]))
         if mode == "book":
             return inventory.check(replay.read_document(args[0]))
@@ -50,6 +52,8 @@ def reference(argv):
             return replay.verification(args[0], None if only else args[1],
                                        args[1:] if only else args[2:])
         if mode == "verify-book":
+            if len(args) < 2 or any(a.startswith("--") for a in args[:2]):
+                return replay.review_scope("book", ok=False, status="usage")
             pins = replay.pin_options(args[2:], ("book", "receipt"))
             return inventory.report_book(lambda: replay.read_document(args[0]),
                                          lambda: replay.read_document(args[1]), **pins)
@@ -149,6 +153,7 @@ def requests(directory):
     yield from handover.requests(directory)
     yield from wd17.requests(directory, reference)
     yield from wd18.requests(directory, reference)
+    yield from wd19.requests(directory, reference)
     bad = "bad\0path"
     plan = str(ROOT / "vectors" / "consolation.plan.json")
     for cmd in (["verify", bad, "--links"], ["verify", plan, bad], ["verify", plan, "--links", bad],

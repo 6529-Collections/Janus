@@ -2,11 +2,11 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 18** · `2.0-wd18`
+**Working Draft 19** · `2.0-wd19`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
-[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd18-independent-trial)
+[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd19-independent-trial)
 
 ## Run the checks
 
@@ -26,8 +26,8 @@ python independent/test_reader.py
 python tests/interop.py independent/reader.py
 python tests/stock_matrix.py independent/reader.py
 python schema_source.py --check
-python tests/interop.py trials/wd18/reader.cjs
-python tests/stock_matrix.py trials/wd18/reader.cjs
+python tests/interop.py trials/wd19/reader.cjs
+python tests/stock_matrix.py trials/wd19/reader.cjs
 python tests/reciprocal.py
 ```
 
@@ -47,7 +47,7 @@ Each command exits with zero on success. The [Replay workflow](../.github/workfl
 | [Second reader](independent/test_reader.py) | 25 reader tests |
 | [Schema generation](schema_source.py) | All 11 files match the generator |
 | [Inventory matrix](tests/stock_matrix.py) | 768 release cases and 25 timestamp pairs |
-| [Interoperability](tests/interop.py) | 2,754 requests with no required differences |
+| [Interoperability](tests/interop.py) | 2,840 requests with no required differences |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json) list the capabilities and applicable sections for each example. Tags on malformed inputs describe recognizable fields. The error itself follows the validation order. Run `python tests/catalogue.py --write` after changing the examples, then inspect the changed tags.
 
@@ -55,7 +55,7 @@ The index counts allocation rows. A recipient in two phases contributes two rows
 
 ## Independent and formal checks
 
-Run these additional checks by hand or dispatch the Replay workflow. Its extended job runs only on manual requests. The [formal setup](formal/README.md) lists the Lean and Java requirements.
+Run these checks locally or dispatch the Replay workflow. The workflow runs Lean on pull requests that change Janus 2.0 or the workflow itself. TLC runs on manual dispatch. The [formal setup](formal/README.md) lists the Lean and Java requirements.
 
 ```sh
 python formal/check.py --reader independent/reader.py
@@ -66,9 +66,11 @@ python formal/tla/check.py
 
 The precedence generator applies 17 individual faults, then every pair of those faults. It reverses the input tables when the change produces a distinct document. It expects the first applicable error in [section 7](STANDARD.md#7-results-and-failures). The matrix covers every static pass, three exact grant errors and incomplete delivery. The [WD15 checks](tests/wd15.py) add 25 requests for five runtime errors in both step orders and 91 requests for 13 book faults alone and in pairs. The latter distinguish duplicate stock keys from repeated plan digests. The [WD17 cases](tests/wd17.py) add 72 checks of cutoffs, claim windows, replacement reports, seed commitments and document depth.
 
-The [WD18 cases](tests/wd18.py) check expected outcomes before comparing readers. They cover 552 publication comparisons, 140 linked timestamp cases, 64 seed checks, 54 grant and limit combinations and five changes to the [three-source allocation](../EXAMPLES.md#combine-three-sources). The publication cases change each scalar in four examples, including values inside arrays. They distinguish JSON numbers from Booleans even when the host language equates them.
+The [WD18 cases](tests/wd18.py) check expected outcomes before comparing readers. They cover 568 publication comparisons, 140 linked timestamp cases, 64 seed checks, 54 grant and limit combinations and five changes to the [three-source allocation](../EXAMPLES.md#combine-three-sources). The publication cases change each scalar in four examples, including values inside arrays. They distinguish JSON numbers from Booleans even when the host language equates them.
 
-The comparison suite includes these cases in its 2,754 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` for allocation requests alone.
+The [WD19 cases](tests/wd19.py) cross eight capacity values with eight opening commitments in a book with two debits. The Lean runner checks the same 64 pairs after preparation. Six malformed book commands must return `usage` before any file access. Local checks also cover selection warnings and conflicting block times.
+
+The comparison suite includes these cases in its 2,840 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` for allocation requests alone.
 
 ### Cases where the difference matters
 
@@ -98,6 +100,10 @@ The first plan lacks a committed roster. The second omits a winner. The [reverse
 A child can change an embedded result and recalculate its digest. The parent test in `stress.py` checks that a reader using the original parent detects the changed winners. Obtain the approved parent digest independently before relying on an ancestry check.
 
 These examples use synthetic data. They do not test a live issuer, network finality, control of an account or settlement. See the [verification limits](../README.md#how-verification-works) before using a replay report.
+
+## WD19 independent trial
+
+The [JavaScript trial](trials/wd19/README.md) used only the six normative texts. All 11,608 requests across four overlapping sets agreed on the required fields. The stock matrix adds 793 comparisons. Both Python readers also agreed on 288 calls from the JavaScript tests. One of those calls exposed a missing argument check in the Python comparison harness. The [portable tests](tests/wd19.py) now cover that case.
 
 ## WD18 independent trial
 

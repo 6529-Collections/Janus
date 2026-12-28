@@ -274,7 +274,8 @@ class Book:
                     state = "released" if right else "carried"
                 valid &= state in ("released", "carried")
                 rows.append(dict(r, planHash=ctx.hash, before=a, after=b, carried=str(carried),
-                                 routed=ref in routes, state=state))
+                                 routed=ref in routes, state=state,
+                                 blockedByRelease=str(carried if "claim" in ctx.p and state == "released" else 0)))
         return dict(janus=VERSION, previousHash=prior, bookHash=self.receipt["bookHash"],
                     status="reconciled" if valid else "disagreement", awards=rows,
                     lineage=lineage, reserves=reserves)

@@ -2,31 +2,31 @@
 
 A recipient can win twice and still have one personal limit across both phases. Lean checks a proof of that limit for every accepted allocation in the model. It also checks the plan budget and the total after combining awards.
 
-Two issuers can each see one place left. The TLA+ model specifies how a single authority compares the current inventory and records a decision in one action. The second issuer must then check its request against the updated register. TLC explores every reachable state in the [four lifecycle configurations](#state-space).
+Two issuers can each see one place left. The TLA+ model specifies how a single authority compares the current inventory and records a decision in one action. The second issuer must then check its request against the updated register. TLC explores every reachable state in the [five lifecycle configurations](#state-space).
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 18** · `2.0-wd18`
+**Working Draft 19** · `2.0-wd19`
 
 ## Results
 
-The manual runs cover revision `2d73b766dd91dcef2b466ea6ce32bab07828a250`. TLC completed seven state spaces, 36 negative controls and 19 witness checks. The [WD18 comparison](../trials/wd18/README.md) uses the same normative texts. Lean and TLC run on manual dispatch. The pull request workflow checks the readers, published schemas and inventory matrix.
+TLC completed seven state spaces, 37 negative controls and 21 witness checks. The [WD19 comparison](../trials/wd19/README.md) uses the same normative texts. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. Manual dispatch adds TLC.
 
 The plan comparisons cover 359 examples, 106 distinct plans from books and 1,028 generated plans. Together they account for the 1,493 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
 | Check | Observed result |
 | --- | --- |
-| Lean | Compiled all modules and checked the axiom dependencies of 74 declarations. |
+| Lean | Compiled all modules and checked the axiom dependencies of 80 declarations. |
 | [Matching](lean/MatchingChecks.lean) | Lean certified all 149,926 small graphs and group variants. |
 | [Plan examples](../vectors/index.json) | All 359 matched. Both adapters rejected 123 during validation. Lean evaluated 236 covering all 17 operations. |
 | [Inventory books](../books/index.json) | All 104 receipts matched. Of 106 distinct embedded plan inputs, both adapters rejected four and Lean evaluated 102. |
 | [Claim journals](../external/) | All 14 receipts matched. |
 | [Generated plans](cases.py) | All 1,028 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,016 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
 | Second reader | Both the second Python reader and the independent JavaScript reader agreed on all 1,493 plan comparisons, including embedded and generated cases. |
-| [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases and 54 malformed amount and limit checks matched. |
+| [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases, 54 amount and limit checks and 64 stock boundary pairs matched. |
 | [Opening releases](tla/Release.tla) | Five invariants held across 54 distinct states. Seven faulty variants failed and two examples reached reuse after a release. |
 | [Successive replacements](tla/Handover.tla) | Six invariants held across 1,049 states. Seven controls and four witness histories reached their targets. |
-| [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in five bounded runs. All 22 negative controls detected their target violations across 19 distinct faults. The runner also reached all 13 witness histories. |
+| [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in five bounded runs. All 23 negative controls detected their target violations across 20 distinct faults. The runner also reached all 15 witness histories. |
 
 ## Run the allocation checks
 
@@ -35,7 +35,7 @@ Use Python 3.12 and [Lean 4.24.0](https://github.com/leanprover/lean4/releases/t
 ```sh
 python -m pip install jsonschema==4.25.1
 python -B check.py --reader ../independent/reader.py
-python -B check.py --reader ../trials/wd18/reader.cjs
+python -B check.py --reader ../trials/wd19/reader.cjs
 ```
 
 [The runner](check.py) copies the Lean sources and the toolchain pin to a temporary directory. It treats warnings as errors. For the declarations in [Proofs.lean](lean/Proofs.lean), the runner allows Lean’s standard `propext`, `Classical.choice` and `Quot.sound` axioms. Any other axiom fails the check.
@@ -50,13 +50,13 @@ Across these cases, 139 plans failed during preparation. The [Lean evaluator](le
 
 The [limit parser](lean/Engine.lean#L321) distinguishes absence from malformed input. An omitted budget or ceiling defaults to the maximum unsigned 256-bit integer. A noncanonical, unreadable or out-of-range value gives `E_SCHEMA`. Step caps still apply. Other input fields still require preparation by the adapters.
 
-The [accounting theorem](lean/Output.lean#L106) decodes the returned `allocations` and `grants` fields. The decoded allocations respect both limits and sum to the total granted. For each award step, the amount granted plus the unused amount equals the cap. It stops at the Lean JSON value. Serialization to bytes and parsing by the readers still require comparison.
+The [accounting theorem](lean/Output.lean#L107) decodes the returned `allocations` and `grants` fields. The decoded allocations respect both limits and sum to the total granted. The [execution trace](lean/Trace.lean#L105) relates every batch to the ID, phase and cap in the corresponding prepared `grant` or `split` step. The decoder recovers the phase and recipient of each allocation. For each award step in input order, the amount granted plus the unused amount equals its input cap. It stops at the Lean JSON value. Serialization to bytes and parsing by the readers still require comparison.
 
 The [matching checks](lean/MatchingChecks.lean) enumerate every adjacency matrix with zero to four seats and zero to four people. Each runs once with separate groups and once with identical rows grouped. Each search returned a maximum matching certified by an equal-size vertex cover. A proof that search always produces such a certificate for arbitrary graphs remains open.
 
 The [inventory model](lean/Inventory.lean) receives rows grouped by stock key. Each historical allocation has a release amount, zero when absent. For every accepted key, committed units plus new debits plus the remaining balance equal capacity. The proof also relates gross awards to released and outstanding quantities. Python checks dependencies, recipients and unit identity before supplying these rows. The model cannot establish the issuer's authority to release them.
 
-Lean can ask for more draw samples. The runner starts at 128 per draw and doubles the stream up to 8,192. Exhaustion at that limit stops the test. It produces no WD18 verdict. The model favors readable lists and small inputs. Use the [scale checks](../STRESS.md) to assess the Python implementation.
+Lean can ask for more draw samples. The runner starts at 128 per draw and doubles the stream up to 8,192. Exhaustion at that limit stops the test. It produces no WD19 verdict. The model favors readable lists and small inputs. Use the [scale checks](../STRESS.md) to assess the Python implementation.
 
 The Python book and claim readers use the model’s allocation results during receipt checks. Python still validates the documents and computes the receipts. Tests compare the full JSON objects. They cannot prove equivalence between the English rules, the adapter and the two implementations.
 
@@ -82,13 +82,13 @@ Each lifecycle configuration has capacity two. A claim records the time and the 
 | Fixed at 0 | 3 | 3 | 433,678 | 19 |
 | Shared window [1, 3) | 3 | 2 | 595,013 | 18 |
 | First [50, 100), then [101, 200) | 3 | 1 | 274,797 | 17 |
-| [1, 7), [2, 5), [5, 7) | 2 | 2 | 477,873 | 20 |
+| [1, 7), [2, 5), [5, 7) | 2 | 2 | 505,262 | 20 |
 
-The last configuration tracks the revision that granted each key. TLC reached a history with a release, a grant in revision 1 and a claim at second 4 in revision 2. It also reached a history where revision 2 accepts claims for grants from both earlier revisions. Two deliberate errors apply the first or the latest window to every key. Each violates `Timely`.
+The last configuration tracks the revision that granted each key. The first correction occurs at second 1. The second occurs at 3, 5 or 6. These cutoffs fall before, at and after the expiry of revision 1 awards. The model samples integer seconds 1 through 7. TLC reached a history with a release, a grant in revision 1 and a claim at second 4 in revision 2. It also reached a history where revision 2 accepts claims for grants from both earlier revisions. Two deliberate errors apply the first or the latest window to every key. Each violates `Timely`. The invariant reads the grant revision, window bounds and acceptance cutoff directly. It also catches a modified transition that revives an expired claim.
 
 The shared window tests decisions at times 0 through 3. The [issuer handover](../ISSUER.md) uses times 49, 50, 99, 100, 101, 199 and 200. It combines competition for a final place with a change of windows. A carried award keeps the window of its original grant. A request prepared under an earlier revision fails even within that window. The disjoint schedule also records the cutoff second. Claims on carried awards must come strictly later. The fixed and shared schedules abstract that cutoff.
 
-[The runner](tla/check.py) checks the jar digest, state counts and depths. Separate runs confirm that 11 histories are reachable.
+[The runner](tla/check.py) checks the jar digest, state counts and depths. Separate runs confirm that 15 histories are reachable.
 
 ### Competing requests and corrections
 
@@ -106,6 +106,13 @@ The shared window tests decisions at times 0 through 3. The [issuer handover](..
 - Intake refuses a claim at time 100 without changing the old head.
 - A pending claim from the earlier revision fails at 99 even though a new submission would qualify.
 - One claim succeeds at 99. The authority releases a different obligation and accepts its replacement at 101.
+
+### Successive corrections
+
+- Revision 2 accepts a claim at second 4 on a revision 1 award after a release.
+- Revision 2 accepts claims against awards from both earlier revisions.
+- A correction at second 5 leaves a revision 1 award reserved after its claim window closes.
+- A correction at second 6 permits a claim on a new award while a revision 1 award remains unavailable.
 
 ### Partial and full releases
 

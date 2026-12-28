@@ -1,6 +1,6 @@
 # Janus WD17 cross-language trial
 
-This historical record covers WD17. Use revision `5274f2090287` for its commands, tests and normative texts.
+This historical record covers WD17. Revision `5274f2090287` added the review record to the tested revision below. The commands, tests and normative texts are identical in both revisions.
 
 A fresh coding agent implemented Janus 2.0 in JavaScript from the [six frozen texts](standard.json) and a command interface. The agent received no other implementation, schemas, fixtures or comparison results. The first submission passed all 879 of its own assertions. It needed no changes after comparison.
 

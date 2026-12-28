@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD18. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD19. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -161,7 +161,7 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
         used.update(k for k, p in zip(hashes, book["evidence"])
                     if known[k]["allocations"] and identity(p["chain"], p["unit"]) in stocks)
     need(set(hashes[:n]) <= used, "LINK")
-    times = check_views(documents)
+    times = check_views(documents, report)
     check_decisions(documents, times)
     releasable = {}
     imported = defaultdict(int)
@@ -266,7 +266,7 @@ def _report_book(raw, receipt, book_hash, receipt_hash):
         unlisted = []
         details = {}
         result = check(pinned(raw, book_hash), unlisted=unlisted, report=details)
-        fields = {} if "error" in result else {"bookHash": result["bookHash"], "unlistedEvidence": unlisted, **details}
+        fields = {k: details[k] for k in ("diagnostic",) if k in details} if "error" in result else {"bookHash": result["bookHash"], "unlistedEvidence": unlisted, **details}
         return compare_receipt(result, receipt, receipt_hash, **fields)
     except (RecursionError, MemoryError):
         return dict(ok=False, status="limit", **fields)
@@ -377,7 +377,8 @@ def reconcile(previous, candidate, journals, *, sources=None):
                     state = "revisionConflict"
                 carried = int(row["amount"]) - b if h in present else 0
                 awards.append(dict(row, planHash=h, before=str(a), after=str(b),
-                                   routed=sent, carried=str(carried), state=state))
+                                   routed=sent, carried=str(carried), state=state,
+                                   blockedByRelease=str(carried) if state == "released" and "claim" in plan else "0"))
         if "supersedes" in old:
             need("opening" in old and len(old["closing"]) == retained, "CLOSING")
             for head, pin in zip(heads[:retained], old["closing"], strict=True):

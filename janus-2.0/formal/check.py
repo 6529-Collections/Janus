@@ -1,4 +1,4 @@
-"""Compile the model in isolation, audit dependencies and compare WD18 fixtures."""
+"""Compile the model in isolation, audit dependencies and compare WD19 fixtures."""
 import argparse
 import json
 import os
@@ -40,7 +40,7 @@ def build(d):
     if f"version {pin}," not in version:
         raise RuntimeError(version)
     print(version, flush=True)
-    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory", "Output"):
+    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory", "Trace", "Output"):
         lean(d, "-o", name + ".olean", name + ".lean")
     coverage = lean(d, "--run", "MatchingChecks.lean").strip()
     expected = 2 * sum(2 ** (n * m) for n in range(5) for m in range(5))
@@ -202,7 +202,13 @@ def stock_checks(d):
                 del row[key]
             else:
                 row[key] = bad
-            probes.append((data, {"error": "E_SCHEMA"}))
+            code = "E_STOCK" if key in data and bad == str(2**256) else "E_SCHEMA"
+            probes.append((data, {"error": code}))
+    sys.path.insert(0, str(ROOT / "tests"))
+    from wd19 import boundaries
+    for capacity, committed, expected in boundaries():
+        probes.append((dict(capacity=capacity, committed=committed, evidence=[],
+                            entries=[dict(awarded="60"), dict(awarded="30")]), expected))
     for field in ("budget", "perRecipient"):
         for malformed in ("", "01", "unreadable", "2.3", 7, "-1", str(2**256)):
             probes.append(({field: malformed}, {"error": "E_SCHEMA"}))

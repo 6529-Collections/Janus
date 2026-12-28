@@ -1,4 +1,4 @@
-"""Janus 2.0 WD18 single-command and JSON Lines interfaces."""
+"""Janus 2.0 WD19 single-command and JSON Lines interfaces."""
 import json
 import sys
 

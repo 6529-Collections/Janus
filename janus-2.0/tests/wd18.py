@@ -53,7 +53,7 @@ def publications(check):
                 if type(prior) is bool and type(changed) is not bool:
                     yield check("pinned-" + name, "integrity", *prefix, value, *suffix,
                                 "--receipt-hash", digest(base))
-    assert count == 524
+    assert count == 540
 
 
 def seed_times(check):
@@ -208,9 +208,9 @@ def sources(check):
         if table["id"] == "register":
             raw = ("\n".join(table["rows"])+"\n").encode()
             table["snapshot"]["evidence"] = sha256(raw).hexdigest()
-        expected = "ok" if source is bank else "E_MISSING"
+        expected = "E_MISSING" if source is rep else "ok"
         item = check("without-" + source["id"], expected, "plan", changed)
-        if source is bank:
+        if source is not rep:
             assert item[2]["allocations"] == []
         yield item
 

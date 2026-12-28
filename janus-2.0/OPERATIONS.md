@@ -6,7 +6,7 @@ Every step has an ID in `id` and the specified `op`. Each operation below define
 
 Every step produces an immutable result. Numeric steps return a table and a sequence of its keys. An omitted value never means zero except where an operation explicitly defines that default.
 
-**Janus 2.0 · Working Draft 18** · Normative annex · `2.0-wd18`
+**Janus 2.0 · Working Draft 19** · Normative annex · `2.0-wd19`
 
 ## 1. Calculate a score
 
@@ -97,7 +97,7 @@ Group rows using the selected group table. Sum opening balances by representativ
 
 A `record` carries an earlier result into the current plan. The original plan supplies two facts that the allocation rows alone cannot establish. Its unit gives meaning to the amounts and its choice of population determines whether the result records entrants who lost.
 
-A `record` input can add `index` alone or with `bindings` under the [identity annex](IDENTITY.md). Its required base fields are `id`, `kind`, `source`, `method`, `at` (Uint Unix second), `result` (a complete successful WD18 result) and `resultHash` (Digest). Source and method are Text. Name the original event, entrant evidence and exact original plan. Without dated attribution the recorded chain `MUST` equal the current output chain. Dated attribution requires the original EVM chain of the calendar.
+A `record` input can add `index` alone or with `bindings` under the [identity annex](IDENTITY.md). Its required base fields are `id`, `kind`, `source`, `method`, `at` (Uint Unix second), `result` (a complete successful WD19 result) and `resultHash` (Digest). Source and method are Text. Name the original event, entrant evidence and exact original plan. Without dated attribution the recorded chain `MUST` equal the current output chain. Dated attribution requires the original EVM chain of the calendar.
 
 A record is a sequence of winners in ascending subject order and a numeric table of their positive totals across all phases. A delivery address never replaces the winning subject. Always check the original plan unit before using numeric totals. The result binds its plan by digest and carries no unit. Quantities remain raw counts without rescaling.
 
@@ -109,7 +109,7 @@ When replaying links or an inventory book, compare each expectation against the 
 
 #### Validating an embedded result
 
-1. Validate the entire embedded success shape at `E_SCHEMA` before reference checks. Require the WD18 version, a valid Chain within range, and a valid plan digest. Require allocation and grant fields within their individual Uint bounds and positive allocation amounts. Require allocation recipients and delivery subjects in the **embedded** chain's domain and valid wallet syntax. Forbid `deliveries` even when empty on an external result. Match recipient syntax has the exception below. The parent determines which optional outputs occur.
+1. Validate the entire embedded success shape at `E_SCHEMA` before reference checks. Require the WD19 version, a valid Chain within range, and a valid plan digest. Require allocation and grant fields within their individual Uint bounds and positive allocation amounts. Require allocation recipients and delivery subjects in the **embedded** chain's domain and valid wallet syntax. Forbid `deliveries` even when empty on an external result. Match recipient syntax has the exception below. The parent determines which optional outputs occur.
 2. For an embedded match row, test the syntax of its recipient against the union of the three address forms first. Malformed syntax gives `E_SCHEMA`. A valid address from the wrong domain for the recorded chain gives `E_RECORD` during consistency checks, even when the digest is correct.
 3. An ordinary record can supply `historicalGroups`, an ID naming a `groups` input in this plan. The input can appear anywhere in the input array. An unknown or wrong-kind ID gives `E_REF`. Combining `historicalGroups` and `bindings` on one record gives `E_SCHEMA`. The plan root cannot supply `historicalGroups`. A record cannot supply `entered` outside the embedded decision. Either misplaced field gives `E_SCHEMA`.
 4. A bad sum of individually valid scalars is a consistency failure, `E_RECORD`. Apply the repeated decision rule in [historical attribution](IDENTITY.md#3-earlier-rounds-and-linked-awards). Verify the digest. Check sorted unique (phase, recipient) pairs and every winner's presence in the embedded roster when present. Check award and grant sums agree within Uint, each grant's awarded plus unused fits Uint, and all match and grant step IDs are distinct. Where present, delivery subjects equal the sorted distinct winners. Each match uses distinct recipients on the same network. Treat these consistency failures as `E_RECORD`.

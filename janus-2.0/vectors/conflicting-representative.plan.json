@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd18",
+  "janus": "2.0-wd19",
   "id": "follow",
   "chain": "1",
   "unit": {
@@ -14,9 +14,9 @@
       "source": "Synthetic",
       "at": "10",
       "result": {
-        "janus": "2.0-wd18",
+        "janus": "2.0-wd19",
         "chain": "1",
-        "planHash": "8e72f18f7e88978b870d41595355dd101f8a2c5ff32924c2aacd4980a435441a",
+        "planHash": "937e0afee04f017d309631a4fc3722d1ad3b1ecd441e6e1f330c81e1c74d24ad",
         "allocations": [
           {
             "phase": "early",
@@ -40,7 +40,7 @@
           ]
         }
       },
-      "resultHash": "4de8749a932f8f6727d8e8ef11c5901d428b33080a3e8f181cf6df0bf7748898",
+      "resultHash": "800a0afb92744775aa9f36f2d07359b1f10b3dd9b6822c0449c48ccaf7b6548b",
       "historicalGroups": "map0"
     },
     {
@@ -50,9 +50,9 @@
       "source": "Synthetic",
       "at": "11",
       "result": {
-        "janus": "2.0-wd18",
+        "janus": "2.0-wd19",
         "chain": "1",
-        "planHash": "7940739d430657920f3106afd8b561c7a836ddc118ee21c0bf80eea3c9f65ac5",
+        "planHash": "836fb50ebda7466f68269b4b2b1c5105c7fed86c256b5fade6bf43be395dbe4a",
         "allocations": [
           {
             "phase": "early",
@@ -76,7 +76,7 @@
           ]
         }
       },
-      "resultHash": "2e78219c7af14b64f0577444144f224f16f603c896cd3d2c00de5a3bf40ab36d",
+      "resultHash": "34b4510ac2c91458c6d876818f187789199abc94dfd7d5c300a8251199ee7e7e",
       "historicalGroups": "map1"
     },
     {
@@ -110,9 +110,9 @@
       "source": "Synthetic",
       "at": "10",
       "result": {
-        "janus": "2.0-wd18",
+        "janus": "2.0-wd19",
         "chain": "1",
-        "planHash": "8e72f18f7e88978b870d41595355dd101f8a2c5ff32924c2aacd4980a435441a",
+        "planHash": "937e0afee04f017d309631a4fc3722d1ad3b1ecd441e6e1f330c81e1c74d24ad",
         "allocations": [
           {
             "phase": "early",
@@ -136,7 +136,7 @@
           ]
         }
       },
-      "resultHash": "4de8749a932f8f6727d8e8ef11c5901d428b33080a3e8f181cf6df0bf7748898",
+      "resultHash": "800a0afb92744775aa9f36f2d07359b1f10b3dd9b6822c0449c48ccaf7b6548b",
       "historicalGroups": "map1"
     }
   ],

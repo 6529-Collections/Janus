@@ -1,7 +1,7 @@
 {
-  "janus": "2.0-wd18",
-  "previousHash": "6b0e3477634c4d9b17a4d74e64fd83df242ebbaf354bc8886c554ea13e74cbc7",
-  "bookHash": "c818cdaac098f1b6879b9d075c66276e188d26eb03db5cc60405f9ef92409884",
+  "janus": "2.0-wd19",
+  "previousHash": "4901556a940a56f305120703c34a0999c55a5cc37ba175ee15689b83475f6947",
+  "bookHash": "f7871bec9dde815acb71fd96e24643408cad00a7cc6ef115a300026ccf211148",
   "lineage": true,
   "reserves": true,
   "awards": [
@@ -9,23 +9,25 @@
       "phase": "early",
       "recipient": "x:0000000000000000000000000000000000000000000000000000000000000001",
       "amount": "2",
-      "planHash": "a5306c0d77bcf8b2064bd3f1d767b65ec88796767e0be18244ad1d926104dc06",
+      "planHash": "ce4d5282198fa6d6ba32d7c59663ae46cba4e41a64ff5bc699c88efb21fa97bd",
       "before": "0",
       "after": "0",
       "routed": true,
       "carried": "2",
-      "state": "carried"
+      "state": "carried",
+      "blockedByRelease": "0"
     },
     {
       "phase": "early",
       "recipient": "x:0000000000000000000000000000000000000000000000000000000000000003",
       "amount": "2",
-      "planHash": "a5306c0d77bcf8b2064bd3f1d767b65ec88796767e0be18244ad1d926104dc06",
+      "planHash": "ce4d5282198fa6d6ba32d7c59663ae46cba4e41a64ff5bc699c88efb21fa97bd",
       "before": "0",
       "after": "2",
       "routed": false,
       "carried": "0",
-      "state": "released"
+      "state": "released",
+      "blockedByRelease": "0"
     }
   ],
   "status": "reconciled"

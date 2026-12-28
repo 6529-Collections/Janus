@@ -1,4 +1,4 @@
-import Engine
+import Trace
 
 namespace Janus
 open Lean
@@ -40,8 +40,8 @@ theorem decimal_roundtrip (n : Nat) :
     digitsValue (toString n).toList 0 = some n :=
   digits_roundtrip (n+1) n [] (Nat.lt_succ_self _)
 
-def decodeRow (j : J) : Option Row := do
-  return (text j "recipient", ← amountOf j "amount")
+def decodeRow (j : J) : Option (String × Addr × Nat) := do
+  return (text j "phase", text j "recipient", ← amountOf j "amount")
 
 theorem amount_roundtrip {j k n} (h : field j k = .str (toString (n : Nat))) :
     amountOf j k = some n := by
@@ -61,10 +61,11 @@ theorem amount_roundtrip {j k n} (h : field j k = .str (toString (n : Nat))) :
   exact decimal_roundtrip n
 
 theorem decode_allocation (r : String × Addr × Nat) :
-    decodeRow (allocationRow r) = some r.2 := by
+    decodeRow (allocationRow r) = some r := by
+  have p : text (allocationRow r) "phase" = r.1 := by rfl
   have a : text (allocationRow r) "recipient" = r.2.1 := by rfl
   have q : field (allocationRow r) "amount" = .str (toString r.2.2) := by rfl
-  simp [decodeRow, a, amount_roundtrip q]
+  simp [decodeRow, p, a, amount_roundtrip q]
 
 abbrev GrantView := String × Nat × Nat
 
@@ -104,19 +105,27 @@ theorem grant_caps {u c bs} (safe : Safe u c bs) :
 /-- Read back both arrays from the returned JSON. Each decoded grant
     accounts for its full cap, even when several steps use the same phase. -/
 theorem execute_accounting {j out} (ok : execute j = .ok out) :
-    ∃ (rowsOut : List Row) (grantsOut : List GrantView) (bs : List Batch) (u c : Nat),
+    ∃ (rowsOut : List (String × Addr × Nat)) (grantsOut : List GrantView) (bs : List Batch) (u c : Nat),
       (rows out "allocations").map decodeRow = rowsOut.map some ∧
       (rows out "grants").map decodeGrant = grantsOut.map some ∧
-      Safe u c bs ∧ grantsOut = bs.reverse.map grantView ∧
+      Safe u c bs ∧ rowsOut = ledger bs ∧
+      bs.reverse.map batchKey = (rows j "steps").filterMap awardKey ∧
+      grantsOut = bs.reverse.map grantView ∧
       readsAs j "budget" u ∧ readsAs j "perRecipient" c ∧
-      total rowsOut ≤ u ∧ (∀ a, balance a rowsOut ≤ c) ∧
-      (grantsOut.map (fun g => g.2.1)).sum = total rowsOut ∧
-      grantsOut.map (fun g => g.2.1 + g.2.2) = bs.reverse.map Batch.cap := by
-  obtain ⟨bs,u,c,ha,hg,safe,bu,ce,tot,personal⟩ := execute_bounds ok
-  refine ⟨(ledger bs).map Prod.snd, bs.reverse.map grantView, bs, u, c, ?_, ?_,
-    safe, rfl, bu, ce, tot, personal, ?_, grant_caps safe⟩
+      total (rowsOut.map Prod.snd) ≤ u ∧ (∀ a, balance a (rowsOut.map Prod.snd) ≤ c) ∧
+      (grantsOut.map (fun g => g.2.1)).sum = total (rowsOut.map Prod.snd) ∧
+      grantsOut.map (fun g => (g.1, g.2.1 + g.2.2)) =
+        ((rows j "steps").filterMap awardKey).map (fun k => (k.1, k.2.2)) := by
+  obtain ⟨bs,u,c,ha,hg,safe,trace,bu,ce,tot,personal⟩ := execute_trace ok
+  refine ⟨ledger bs, bs.reverse.map grantView, bs, u, c, ?_, ?_,
+    safe, rfl, trace, rfl, bu, ce, tot, personal, ?_, ?_⟩
   · simp [rows, ha, json_items, allocations, Function.comp_def, decode_allocation]
   · simp [rows, hg, json_items, grants, Function.comp_def, decode_grant]
   · rw [ledger_total, awarded_sum]
+  · rw [← trace, List.map_map, List.map_map]
+    apply List.map_congr_left
+    intro b mem
+    simp only [Function.comp_apply, grantView, batchKey]
+    rw [Nat.add_sub_of_le (safe.capOk b (List.mem_reverse.mp mem))]
 
 end Janus

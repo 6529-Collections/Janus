@@ -1,4 +1,4 @@
-"""Replay each direct command from the independent WD18 tests."""
+"""Replay each direct command from the independent WD19 tests."""
 import json
 from pathlib import Path
 import subprocess
@@ -6,7 +6,7 @@ import tempfile
 
 from interop import ROOT, batch, difference, reference
 
-TRIAL = ROOT / "trials" / "wd18"
+TRIAL = ROOT / "trials" / "wd19"
 
 
 def check():
@@ -16,14 +16,14 @@ def check():
         directory = Path(tmp).resolve()
         subprocess.run(["node", TRIAL / "capture.cjs", directory], check=True, stdin=subprocess.DEVNULL)
         requests = json.loads((directory / "requests.json").read_bytes())
-        assert len(requests) == 312
+        assert len(requests) == 288
         commands = [cmd for cmd, _ in requests]
         responses = batch(ROOT / "independent" / "reader.py", commands)
         for (cmd, js), other in zip(requests, responses, strict=True):
             ref = reference(cmd)
             assert not difference(cmd[0], ref, other), cmd
             assert not difference(cmd[0], ref, js), cmd
-        print("Both Python readers agree with all 312 JavaScript requests.")
+        print("Both Python readers agree with all 288 JavaScript requests.")
 
 
 if __name__ == "__main__":

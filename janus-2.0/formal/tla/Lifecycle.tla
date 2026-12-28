@@ -35,7 +35,9 @@ Claimed == {journal[i][1] : i \in 1..Len(journal)}
 InWindow(t,r) == Opens(r) <= t /\ t < Until(r)
 Eligible(k,t,r) ==
     IF DistinctWindows THEN
-        /\ granted[k] <= r /\ InWindow(t,granted[k])
+        /\ granted[k] <= r
+        /\ (InWindow(t,granted[k]) \/
+            (Fault = "revive" /\ r = 2 /\ cutoffs[r] = 5 /\ granted[k] = 1 /\ t = 6))
         /\ IF granted[k] < r THEN t > cutoffs[r] ELSE TRUE
     ELSE InWindow(t,r)
 CurrentHead == <<rev,Len(book),Len(journal)>>
@@ -145,7 +147,8 @@ Approve ==
 \* A replacement must implement the exact decision that received approval.
 Correct ==
     /\ closing /\ approved # None /\ approved = offered
-    /\ (Schedule # "generations" \/ now = 2*rev+1)
+    \* The second correction can precede, coincide with or follow expiry at 5.
+    /\ (Schedule # "generations" \/ IF rev = 0 THEN now = 1 ELSE now \in {3,5,6})
     /\ approved[1] = captured /\ captured = CurrentHead /\ rev < LastRevision
     /\ released' = IF Fault = "terms" THEN released ELSE released \cup approved[2]
     /\ disputed' = approved[3]
@@ -178,7 +181,11 @@ Timely == \A i \in 1..Len(journal) :
             LET at == journal[i][2]
                 r == journal[i][3]
             IN /\ r \in 0..rev
-               /\ Eligible(journal[i][1],at,r)
+               \* Specify the audit independently of Eligible and InWindow.
+               /\ LET issued == IF DistinctWindows THEN granted[journal[i][1]] ELSE r
+                  IN /\ issued <= r
+                     /\ Window(issued)[1] <= at /\ at < Window(issued)[2]
+                     /\ IF issued < r THEN at > cutoffs[r] ELSE TRUE
                /\ IF i = 1 THEN TRUE
                   ELSE journal[i-1][2] <= at /\ journal[i-1][3] <= r
 Current == ~stale
@@ -193,6 +200,11 @@ Shape == /\ Len(book) = Cardinality(Members(book))
 \* Negated reachability goals, used only in separate witness runs.
 PausedClaim == IF pending = None THEN FALSE
                ELSE pending[1] = "claim" /\ pending[3][1] < rev
+NoExpiryCorrection == ~(rev = 2 /\ cutoffs[2] = 5 /\
+    \E k \in Reserved \ (Claimed \cup disputed) : granted[k] = 1 /\ ~Allowed("claim",k))
+NoAfterExpiry == ~(rev = 2 /\ cutoffs[2] = 6 /\
+    \E i \in 1..Len(journal) : granted[journal[i][1]] = 2 /\ journal[i][2] = 6 /\
+      \E k \in Reserved \ (Claimed \cup disputed) : granted[k] = 1 /\ ~Allowed("claim",k))
 NoSecondGeneration == ~(rev = 2 /\ released # {} /\
     \E i \in 1..Len(journal) : granted[journal[i][1]] = 1 /\
                                 journal[i][2] = 4 /\ journal[i][3] = 2)

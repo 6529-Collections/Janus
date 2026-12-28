@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd18",
+  "janus": "2.0-wd19",
   "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "id": "three-sources",
   "unit": {
@@ -131,9 +131,17 @@
   },
   "steps": [
     {
+      "id": "holders",
+      "op": "intersect",
+      "sources": [
+        "register",
+        "coin"
+      ]
+    },
+    {
       "id": "funded",
       "op": "filter",
-      "from": "register",
+      "from": "holders",
       "input": "coin",
       "min": "100000000"
     },

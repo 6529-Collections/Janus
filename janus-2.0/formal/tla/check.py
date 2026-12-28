@@ -22,7 +22,7 @@ CONFIGS = {
     "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
 }
 EXPECTED = {
-    "generations": (477873, 20),
+    "generations": (505262, 20),
     "combined": (1049, 12),
     "release": (54, 6),
     "two": (112235, 15), "three": (433678, 19),
@@ -35,6 +35,7 @@ CONTROLS = {
     "releaseClaimed": "Carry", "early": "Timely", "late": "Timely",
 }
 STATES = {
+    "NoExpiryCorrection": "generations", "NoAfterExpiry": "generations",
     "NoSecondGeneration": "generations", "NoMixed": "generations",
     "NoStaleOffer": "two", "NoResolvedRelease": "three",
     "NoCorrection": "two", "NoContested": "two", "NoHandover": "handover",
@@ -63,6 +64,7 @@ def cases():
     for fault, check in CONTROLS.items():
         yield "clock" if check == "Timely" else "two", fault, check
     # Exercise paused writes at the handover as well as with a fixed clock.
+    yield "generations", "revive", "Timely"
     yield "generations", "oldest", "Timely"
     yield "generations", "restart", "Timely"
     yield "handover", "stock", "Supply"
