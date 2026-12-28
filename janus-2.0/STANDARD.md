@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD40.** The frozen record distinguishes missing, late and malformed source outputs. Receipt verification preserves completed digest groups when a resource limit interrupts the next calculation. The `2.0-wd23` document format and both interface revisions remain unchanged.
+**New in WD41.** The draw example now covers a gap in the final second of the evidence log. The verification schema checks complete digest groups. The `2.0-wd23` document format and both interface revisions remain unchanged.
 
-**Working Draft 40** · `2.0-wd23` · 28 December 2026
+**Working Draft 41** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -113,9 +113,9 @@ Janus 2.0 has one mandatory core, including time, records, decision rosters and 
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD40 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD41 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD40 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
+**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD41 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
 
 Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import a decision from a different format, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified `2.0-wd23` parent. An imported roster requires its own evidenced `2.0-wd23` decision before it can support loss credit.
 
@@ -717,7 +717,7 @@ For an independent-selection claim the reviewer `MUST` also establish that every
 - **Late** means the record establishes that the final output first became available after the decision second and by the cutoff.
 - **Malformed** means a final output in the record falls outside the declared domain. A late malformed output has both causes. Missing excludes both.
 
-If the record cannot establish an output or prove absence, classify the source as unresolved. A valid output of uncertain timing remains binding. A proven malformed output of uncertain timing fails. Record the timing uncertainty and treat that cancellation as ineligible for replacement. An issuer cannot rely on incomplete timing to omit a possible failure cause.
+If the record cannot establish an output or prove absence, classify the source as unresolved. Evidence through the decision second alone cannot establish absence when the cutoff is later. A valid output of uncertain timing remains binding. A proven malformed output of uncertain timing fails. Record the timing uncertainty and treat that cancellation as ineligible for replacement. An issuer cannot rely on incomplete timing to omit a possible failure cause.
 
 **Several sources.** For an authorized attempt, the issuer `MUST` apply these rules in sequence to all required sources.
 

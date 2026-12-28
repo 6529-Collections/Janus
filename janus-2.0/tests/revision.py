@@ -465,6 +465,8 @@ def run(directory, exchange=None):
     assert not schema.is_valid(bad)
     bad.update(planHash=zero, resultHash=zero, parents=1, parentHashes=["f" * 64], unused=0,
                sharedPositions=[], ancestry="incomplete", planWarnings=[])
+    assert not schema.is_valid(bad)
+    bad["sources"] = failed["sources"]
     assert schema.is_valid(bad)
     assert not schema.is_valid(replay.review_scope(ok=False, status="rejected", error="E_INVENTED"))
     for key in ("error", "parents", "parentHashes", "unused", "sharedPositions", "ancestry", "planWarnings"):

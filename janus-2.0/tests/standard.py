@@ -19,6 +19,13 @@ def check_readme():
     for mark in (f"Six normative texts define WD{edition}.", f"WD24 through WD{edition} retain"):
         if mark not in intro:
             raise ValueError(f"Wrong guide edition, expected {mark}")
+    for filename in ("../EXAMPLES.md", "ISSUER.md", "PROCESS.md", "STRESS.md",
+                     "formal/README.md", "formal/PROPERTIES.md", "independent/README.md"):
+        content = (ROOT / filename).read_text(encoding="utf8")
+        if f"Working Draft {edition}" not in content:
+            raise ValueError(f"Wrong guide edition in {filename}")
+        if filename == "../EXAMPLES.md" and f"Janus 2.0 WD{edition}, document format" not in content:
+            raise ValueError("Wrong template edition")
     for name in FILES:
         if f"Working Draft {edition}**" not in (ROOT / (name + ".md")).read_text(encoding="utf8"):
             raise ValueError(f"Wrong edition in {name}")

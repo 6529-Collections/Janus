@@ -823,9 +823,11 @@
                   }
                 },
                 "if": {
-                  "properties": {
-                    "status": {
-                      "const": "rejected"
+                  "not": {
+                    "properties": {
+                      "status": {
+                        "const": "inconsistent"
+                      }
                     }
                   }
                 },
@@ -1664,6 +1666,81 @@
         },
         {
           "if": {
+            "required": [
+              "receiptHash"
+            ]
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "bookHash"
+                ]
+              },
+              {
+                "required": [
+                  "journalHash"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "bookHash"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "planHash"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "matched",
+                      "linked",
+                      "inconsistent",
+                      "disagreement"
+                    ]
+                  }
+                }
+              },
+              {
+                "required": [
+                  "failedLink"
+                ]
+              },
+              {
+                "required": [
+                  "comparison"
+                ],
+                "not": {
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "sources": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
             "properties": {
               "status": {
                 "enum": [
@@ -1787,6 +1864,22 @@
           }
         }
       ],
+      "dependentRequired": {
+        "planHash": [
+          "resultHash"
+        ],
+        "resultHash": [
+          "planHash"
+        ],
+        "bookHash": [
+          "receiptHash"
+        ],
+        "journalHash": [
+          "planHash",
+          "resultHash",
+          "receiptHash"
+        ]
+      },
       "not": {
         "required": [
           "previousHash"
@@ -2082,6 +2175,11 @@
               "required": [
                 "error"
               ]
+            },
+            "properties": {
+              "sources": {
+                "minItems": 1
+              }
             }
           },
           "else": {

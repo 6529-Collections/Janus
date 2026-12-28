@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 40** · `2.0-wd23`
+**Working Draft 41** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -85,7 +85,7 @@ The transition property `KeepRoutes` preserves the entire accepted journal as a 
 
 ### Draw timing and finality
 
-In the [draw model](tla/Draw.tla), `Fixed` and `Future` order inputs, publication and events. `Bound` and `Fresh` constrain observations and separate attempts. `Timely` checks the decision transition after the evidence cutoff. `Cancellation` requires observation of every malformed output in the frozen record. `Policy` distinguishes late outputs at the cutoff from missing outputs beyond it. `Cancellation` excludes event gaps and limits restarts to timely cancellations. `Triggered` checks both directions of the sampled restart policy. `Honored` preserves the obligation to report a binding verdict. `Absorbing` forbids changes to a terminal state. `WaitForRecord` keeps eligible late and uncertain cancellations pending through the fallback cutoff. `Policy` requires prior permission for all causes and `Advance` puts the next decision after the notice deadline. `Scheduled` checks publication timing and distinguishes expiry from unresolved notice evidence after the fallback cutoff. `Determined` and `Published` check the verdict and its report. `NoDiscard` protects usable pairs. `NoRetry` prevents restarts after a decision, lapse, closure or publication. `Held` checks reserve status at every stage. `GapClosed` requires a gap and a completed cutoff for unresolved closure. A successful `check-seeds` alone establishes none of the actual event times.
+In the [draw model](tla/Draw.tla), `Fixed` and `Future` order inputs, publication and events. `Bound` and `Fresh` constrain observations and separate attempts. `Timely` checks the decision transition after the evidence cutoff. `Cancellation` requires observation of every output in the frozen record. The policy checks derive permission from the individual event times and values independently of the transition rule. `Policy` distinguishes late outputs at the cutoff from missing outputs beyond it. `Cancellation` excludes event gaps and limits restarts to timely cancellations. `Triggered` checks both directions of the sampled restart policy. `Honored` preserves the obligation to report a binding verdict. `Absorbing` forbids changes to a terminal state. `WaitForRecord` keeps eligible late and uncertain cancellations pending through the fallback cutoff. `Policy` requires prior permission for all causes and `Advance` puts the next decision after the notice deadline. `Scheduled` checks publication timing and distinguishes expiry from unresolved notice evidence after the fallback cutoff. `Determined` and `Published` check the verdict and its report. `NoDiscard` protects usable pairs. `NoRetry` prevents restarts after a decision, lapse, closure or publication. `Held` checks reserve status at every stage. `GapClosed` requires a gap and a completed cutoff for unresolved closure. A successful `check-seeds` alone establishes none of the actual event times.
 
 ### Opening release model
 

@@ -14,13 +14,28 @@ def checks(reference):
     def raw(name):
         return (ROOT / name).read_bytes()
 
+    schema = replay.validator("verification")
+    for mode, group in (("plan", ["planHash", "resultHash"]), ("book", ["bookHash", "receiptHash"]),
+                        ("claims", ["planHash", "resultHash", "journalHash", "receiptHash"]),
+                        ("replacement", ["previousHash", "bookHash", "receiptHash"])):
+        base = replay.review_scope(mode, ok=False, status="limit")
+        base["sources"] = [{"id": "example", "planHash": "0" * 64, "status": "unchecked"}]
+        full = dict(base, **dict.fromkeys(group, "0" * 64))
+        schema.validate(full)
+        for name in group:
+            partial = dict(full)
+            del partial[name]
+            assert not schema.is_valid(partial), partial
+        if mode == "claims":
+            schema.validate(dict(base, planHash="0" * 64, resultHash="1" * 64))
+        if mode == "plan":
+            assert not schema.is_valid(dict(full, status="unavailable", error="E_CAP"))
     original = replay.digest
     def interrupted_receipt(obj):
         if isinstance(obj, dict) and ("awards" in obj or "balances" in obj or "routes" in obj):
             raise MemoryError
         return original(obj)
 
-    schema = replay.validator("verification")
     with patch.object(replay, "digest", side_effect=interrupted_receipt):
         reports = [
             inventory.verify_replacement([str(ROOT / name) for name in (
@@ -72,6 +87,7 @@ def checks(reference):
         matched = reference([mode, *(str(ROOT / name) for name in files)])
         assert matched["comparison"] == "matched"
         schema.validate(matched)
+        assert not replay.valid_source_reviews(dict(matched, sources=[]))
         assert not schema.is_valid(dict(matched, error="E_CAP"))
         assert not schema.is_valid(dict(matched, ok=False, status="usage"))
         if mode == "verify":

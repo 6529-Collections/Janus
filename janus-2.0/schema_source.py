@@ -638,7 +638,7 @@ report["allOf"].extend([
                        "then": {"properties": {"error": enum(*["E_" + k for k in codes + ["LINK", "CLAIM"]])},
                                 "not": {"required": ["journalHash"]}},
                        "else": {"properties": {"error": enum(*["E_" + k for k in codes])},
-                                "if": {"properties": {"status": const("rejected")}},
+                                "if": {"not": {"properties": {"status": const("inconsistent")}}},
                                 "then": {"not": {"anyOf": [{"required": [k]} for k in ("planHash", "resultHash")]}}}}}},
     {"if": {"properties": {"status": const("disagreement")}},
      "then": {"oneOf": [{"required": ["failedLink"]},
@@ -722,6 +722,19 @@ report["allOf"].extend([
     {"if": {"properties": {"status": const("matched")}, "required": ["parentHashes"]},
      "then": {"required": ["parents", "unused", "entry"]}}
 ])
+report["dependentRequired"] = {
+    "planHash": ["resultHash"], "resultHash": ["planHash"],
+    "bookHash": ["receiptHash"], "journalHash": ["planHash", "resultHash", "receiptHash"],
+}
+report["allOf"].extend([
+    {"if": {"required": ["receiptHash"]},
+     "then": {"oneOf": [{"required": ["bookHash"]}, {"required": ["journalHash"]}]}},
+    {"if": {"required": ["bookHash"]},
+     "then": {"not": {"required": ["planHash"]}}},
+    {"if": {"anyOf": [{"properties": {"status": enum("matched", "linked", "inconsistent", "disagreement")}},
+                      {"required": ["failedLink"]}, {"required": ["comparison"], "not": {"required": ["error"]}}]},
+     "then": {"properties": {"sources": {"minItems": 1}}}},
+])
 # Replacement verification reports the joint scope of books and claims.
 joint = ["authority", "settlement", "supplyEvidence", "concurrentAcceptance", "authorization", "fulfillment"]
 hashes = ["previousHash", "bookHash", "receiptHash"]
@@ -737,7 +750,7 @@ joint_report = {
         *report["allOf"][:3],
         {"if": {"anyOf": [{"required": [k]} for k in hashes] +
                 [{"properties": {"status": enum("matched", "disagreement")}}]},
-         "then": {"required": hashes, "not": {"required": ["error"]}},
+         "then": {"required": hashes, "not": {"required": ["error"]}, "properties": {"sources": {"minItems": 1}}},
          "else": {"properties": {"sources": {"maxItems": 0}}}},
         {"if": {"properties": {"status": enum("matched", "disagreement", "rejected")}},
          "then": {"required": ["comparison"]}, "else": {"not": {"required": ["comparison"]}}},

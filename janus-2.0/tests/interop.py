@@ -99,8 +99,10 @@ def check_comparator():
                    failedLink=dict(id="past", planHash=clean["planHash"], parentHash="0"*64, reason="missing"))
     del partial["comparison"]
     missing = dict(partial, sources=[])
-    assert difference("verify", partial, missing) == "sources"
-    assert difference("verify", missing, partial) == "sources"
+    assert difference("verify", partial, missing) == "report schema"
+    assert difference("verify", missing, partial) == "report schema"
+    changed = dict(partial, sources=[dict(partial["sources"][0], id="other")])
+    assert difference("verify", partial, changed) == "sources"
 
 
 def published_reports():

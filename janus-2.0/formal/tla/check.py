@@ -53,7 +53,8 @@ def cases():
     yield "two", "erase", "KeepRoutes"
     yield "combined", "erase", "KeepRoute"
     yield "joint", "erase", "KeepHeads"
-    for fault, check in (("missingAsLate", "Policy"), ("none", "NoMissing"), ("none", "NoLateMalformed"),
+    for fault, check in (("skipLate", "Cancellation"), ("none", "NoLateRequired"),
+                         ("missingAsLate", "Policy"), ("none", "NoMissing"), ("none", "NoLateMalformed"),
                          ("oneCause", "Policy"), ("earlyFree", "WaitForRecord"),
                          ("missingTime", "WaitForRecord"), ("none", "NoUnknownTime"),
                          ("none", "NoPartial"), ("none", "NoBothCauses"), ("none", "NoDelayedClose"),
