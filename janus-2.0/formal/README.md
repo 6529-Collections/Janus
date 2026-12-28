@@ -10,7 +10,7 @@ The [property register](PROPERTIES.md) links each claim to its assumptions and e
 
 ## Results
 
-The [WD17 comparison](../trials/wd17/README.md) uses the same normative texts. Lean and TLC run on manual dispatch. The pull request workflow checks the readers, published schemas and inventory matrix.
+The manual runs cover revision `ed9aeab49750e83d380f073efc5b56252274e60d`. TLC completed six state spaces, 34 negative controls and 17 witness checks. The [WD17 comparison](../trials/wd17/README.md) uses the same normative texts. Lean and TLC run on manual dispatch. The pull request workflow checks the readers, published schemas and inventory matrix.
 
 The plan comparisons cover 358 examples, 106 distinct plans from books and 1,028 generated plans. Together they account for the 1,492 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 

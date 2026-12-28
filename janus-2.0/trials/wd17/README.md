@@ -11,7 +11,7 @@ The files in this directory use LF line endings and omit trailing blank lines. T
 
 ## Reproduce the checks
 
-Use Node.js 22.12.0 and the [Python setup](../../README.md#check-a-sale-and-its-follow-up). From `janus-2.0/` run the following commands.
+Use revision `ed9aeab49750e83d380f073efc5b56252274e60d` with Node.js 22.12.0 and the [Python setup](../../README.md#check-a-sale-and-its-follow-up). From `janus-2.0/` run the following commands.
 
 ```sh
 node trials/wd17/test.cjs
