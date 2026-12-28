@@ -2,9 +2,9 @@
 
 Independent readers can agree on every published example and still interpret an untested case differently. The proposed process pairs implementation comparisons with public review, explicit decisions on objections and a record of the evidence for each profile.
 
-Maintainers have yet to approve a release or governance process. The [draft decisions](#wd36-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
+Maintainers have yet to approve a release or governance process. The [draft decisions](#wd37-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
 
-**Working Draft 36** · `2.0-wd23` · Experimental
+**Working Draft 37** · `2.0-wd23` · Experimental
 
 ## Status and scope
 
@@ -54,9 +54,13 @@ The registry consists of the field names, operations and profile errors in the [
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
 
+## WD37 review decisions
+
+A fallback cannot expire before the preceding publication deadline or invalidate a successful attempt. The revised procedure gives notice evidence the same cutoff as replacement event evidence. The model and example distinguish a missing notice from missing proof. The late-event diagnostic now directs issuers to check all sources before cancelling.
+
 ## WD36 review decisions
 
-A fallback can fail before its notice appears. The original schedule now sets the last position for that notice. The accepting system needs evidence of authorization or expiry before releasing the reserve. The model checks one such schedule. Profile checks follow the actual ancestry traversal. An unused candidate cannot change the result merely because it requires another profile.
+A fallback can fail before its notice appears. The original schedule now sets the last position for that notice. A pending fallback retains the reserve. Only verified termination permits reuse. The model checks one such schedule. Profile checks follow the actual ancestry traversal. An unused candidate cannot change the result merely because it requires another profile.
 
 ## WD35 review decisions
 
@@ -192,7 +196,7 @@ A numeric award can represent a spot or an asset quantity. The result commits to
 
 ### Implementation evidence
 
-The [error matrix](tests/precedence.py) combines pairs of failures. The [Replay workflow](../.github/workflows/replay.yml) now runs the second reader and the comparison suite on pull requests. Lean and TLC remain manual checks. The [property register](formal/PROPERTIES.md) distinguishes the allocation proofs from the bounded model of claim acceptance.
+The [error matrix](tests/precedence.py) combines pairs of failures. The [Replay workflow](../.github/workflows/replay.yml) now runs the second reader and the comparison suite on pull requests. At WD14, Lean and TLC ran manually. The [property register](formal/PROPERTIES.md) distinguishes the allocation proofs from the bounded model of claim acceptance.
 
 For the [WD14 comparison](STRESS.md), both maintained readers agreed on all 1,610 requests. The [formal checks](formal/README.md) compared separate adapters on 1,478 plans, including 135 preflight rejections.
 

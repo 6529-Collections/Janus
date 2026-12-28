@@ -2,7 +2,7 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 36** · `2.0-wd23`
+**Working Draft 37** · `2.0-wd23`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
@@ -97,7 +97,7 @@ The [WD21 tests](tests/wd21.py) add 324 requests. They compare 108 pairs of plan
 
 The [WD22 matrix](tests/wd22.py) adds 545 requests. It checks 410 combinations of pins and verification modes, 126 malformed calls and nine book admission and replacement cases. Each verification mode must retain its own review fields on a usage error. A plan digest without either a result or `--links` must fail before the reader opens the plan. The [32 published reports](vectors/verification.jsonl) include `usage`, `linked`, `inconsistent` and a successful replacement comparison.
 
-The [report tests](tests/wd32.py) verify that a reader can match a result before encountering an unsupported parent or reaching a local limit. They check that an unrelated candidate cannot trigger a profile refusal. The [timing tests](tests/wd31.py) check minimum intervals for a replacement and for opening claims. The [draw model](formal/tla/Draw.tla) explores an unresolved event alongside a late one and checks when the issuer can free supply. The tests do not authenticate the notice or verify an external event log.
+The [report tests](tests/wd32.py) verify that a reader can match a result before encountering an unsupported parent or reaching a local limit. They check that an unrelated candidate cannot trigger a profile refusal. The [timing tests](tests/wd31.py) check the late-event diagnostic, reported decision positions, projection digests and minimum intervals for a replacement and for opening claims. The [draw model](formal/tla/Draw.tla) explores an unresolved event alongside a late one and checks when the issuer can free supply. The tests do not authenticate the notice or verify an external event log.
 
 The [WD31 checks](tests/wd31.py) test the local draw comparison, including a one-second change to a claim boundary, a new roster, removal of a claim window and an unprojected seed. These tests run alongside portable comparisons. To regenerate the schemas after an intentional change, run `python schema_source.py --write` and inspect the diff.
 

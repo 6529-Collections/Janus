@@ -2053,7 +2053,7 @@ def check_seeds(raw, commitment, event_at=None, *, diagnostics=None):
                 or (len(event_at) > 1 and event_at.startswith("0")) or int(event_at) > MAX):
             return failure("The event time must be a canonical Uint.")
         if int(event_at) > int(plan["decision"]["at"]):
-            return failure("The supplied event second exceeds the decision second. Verify it against the source. If confirmed, record the cancellation.")
+            return failure("The supplied event second exceeds the decision second. After the evidence cutoff, verify every source. An unresolved source takes precedence over cancellation.")
         receipt["eventAt"] = event_at
     if diagnostics is not None:
         original = parse(raw)

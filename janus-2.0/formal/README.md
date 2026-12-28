@@ -6,11 +6,11 @@ Two issuers can each see one place left. The TLA+ model specifies how a single a
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 36** · `2.0-wd23`
+**Working Draft 37** · `2.0-wd23`
 
 ## Results
 
-TLC completed eleven state spaces with 1,977,779 distinct states summed across configurations, 82 negative controls and 49 witness checks. The [WD23 reader](../trials/wd23/README.md) used an earlier edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow, `formal/tla/`, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch.
+TLC completed eleven state spaces with 1,991,969 distinct states summed across configurations, 84 negative controls and 50 witness checks. The [WD23 reader](../trials/wd23/README.md) used an earlier edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow, `formal/tla/`, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch.
 
 The plan comparisons cover 361 examples, 122 distinct plans from books and 1,030 generated plans. Together they account for the 1,513 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
@@ -24,7 +24,7 @@ The plan comparisons cover 361 examples, 122 distinct plans from books and 1,030
 | [Generated plans](cases.py) | All 1,030 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,018 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
 | Second reader | Both the second Python reader and the independent JavaScript reader agreed on all 1,513 plan comparisons, including embedded and generated cases. |
 | [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases, 55 amount and limit checks and 64 stock boundary pairs matched. |
-| [Draw timing](tla/Draw.tla) | Nine invariants and six transition properties held across 35,563 states. Twenty-five controls and thirteen witnesses reached their targets. |
+| [Draw timing](tla/Draw.tla) | Nine invariants and six transition properties held across 49,753 states. Twenty-seven controls and fourteen witnesses reached their targets. |
 | [Opening releases](tla/Release.tla) | Six invariants and a transition property held across 58 states. Nine controls and three witnesses cover authorization, reuse and a late dispute. |
 | [Successive replacements](tla/Handover.tla) | Six invariants held across 1,049 states. Seven controls and four witness histories reached their targets. |
 | [Competing proposals](tla/Joint.tla) | Seven invariants and a release preservation property held across 20,790 states. Twelve faulty variants failed and ten witness histories reached their targets. |
@@ -132,13 +132,13 @@ The shared window tests decisions at times 0 through 3. The [issuer handover](..
 
 ### Draw timing
 
-[Draw](tla/Draw.tla) fixes the inputs at second zero and advances the clock through second 11. Each commitment names two distinct future events and a decision second. Events occupy seconds 1 through 8. Event 2 represents a malformed output. Event 8 stands for unresolved evidence, including when another source is late. For usable pairs, `{3,4}` and `{5,6}` give execution errors. The other usable pairs give awards.
+[Draw](tla/Draw.tla) fixes inputs at second zero. The clock runs through second 15. Each commitment names two future events in seconds 1 through 8. Event 2 represents a malformed output and event 8 an unresolved record. Among usable pairs, `{3,4}` and `{5,6}` yield execution errors. The others yield awards. Observation can lag behind availability. Event times and evidence classifications are fixed.
 
-For decision second `d`, the evidence cutoff falls at the end of second `d + 1`. Event status and timing are constants. Observing an event later cannot change either. A timely disposition occurs in second `d + 2`. The model also permits late reporting. Only timely cancellation with prior permission can lead to a second attempt. A gap precludes cancellation. The example schedule requires the new notice by the end of second `d + 2`, after cancellation in that same second. If no notice appears, `Expire` closes the distribution and frees the reserve after that second. The reserve stays on hold through a pending fallback or an overdue report. A verified award charges the reserve. Verified terminal cancellation, unresolved closure or execution error frees it.
+For decision `d` the cutoff is `d + 1` and publication is due at `d + 2`. The schedule allows a fallback only for first decisions through second 4 and with prior permission. Timely cancellation permits a new commitment in second `d + 2`. The next decision is `d + 4` and its cutoff is `d + 5`. Without an active notice, `Expire` retains the reserve through that cutoff. The first pair `{2,4}` models inconclusive notice evidence. Other pairs without a new commitment model proven absence.
 
-TLC reached 35,563 states to depth 20. Twenty-five controls cover errors including premature expiry, a late notice, cancellation despite a gap and a replacement decision at the prior cutoff. Thirteen witnesses include readiness after a malformed output, expiry after late events 6 and 7, and closure on a gap at event 8 alongside late event 6 for decision 5.
+A verified award charges the reserve. Other verified terminal dispositions free it. The model combines publication, verification and supply update in one transition. TLC reached 49,753 states to depth 24. Twenty-seven negative controls include a late notice, expiry before the fallback cutoff and a false distinction between absent and unresolved notices. Fourteen witnesses include both kinds of notice closure, a gap together with a late event, readiness after malformed output and failure on the second attempt.
 
-The model combines publication, successful verification and the supply update in one transition for each terminal disposition. It assumes authentic positions and correct classification of the frozen record. The model omits disputes over notice publication. It explores possible event pairs without checking them against a preannounced schedule. Events strictly follow the notice second. This excludes the single-event rehearsal and the two-second minimum shift that requires ordering within one second. The model abstracts approvals, seed conversion, subsecond order, uncertain timing of known values, projection equality, actual execution and book balances. It checks safety in the sampled schedules. It cannot establish eventual publication or fairness across commitments.
+The model assumes authentic positions, accurate evidence classification and a fixed verdict for usable pairs. It abstracts approvals, projection equality, conversion, actual execution and the inventory book. It omits a single-event draw, subsecond timing, early or malformed replacement events, disputes over log contents and uncertain timing of known values. It samples a four-second shift. It checks neither the issuer’s actual schedule nor eventual publication or fairness across commitments.
 
 ### Claims across successive replacements
 

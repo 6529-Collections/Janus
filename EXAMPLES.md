@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 36** · `2.0-wd23`
+**Working Draft 37** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -249,7 +249,7 @@ Publish one approved notice before the event. Replace each value below with the 
 
 | Field | Example announcement |
 | --- | --- |
-| Standard | Janus 2.0 WD36, document format `2.0-wd23`. |
+| Standard | Janus 2.0 WD37, document format `2.0-wd23`. |
 | Issuer and distribution | Example issuer, `dated-draw`. This is the sole authorized attempt. |
 | Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.projection.json). |
 | Projection digest | `aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5` |
@@ -283,9 +283,15 @@ If the frozen record establishes that the event lacked a valid final output by t
 
 For a different notice that permits replacement, compare the two projections using the [unchanged allocation rules](janus-2.0/STANDARD.md#event-time-and-delay). Raising `eligible.min` from `100000000` to `100000001` excludes the two addresses made of repeated `22` and `33` bytes. Only the address made of repeated `11` bytes remains eligible for the two places. The [replacement test](janus-2.0/tests/wd30.py) detects that change even though both plans have valid commitments.
 
-From `janus-2.0/vectors/` run `python ../compare_draw.py ORIGINAL_PROJECTION NEW_PROJECTION` with the two published zero-seed plans. The [local tool](janus-2.0/compare_draw.py) requires the decision second to advance by at least two. If the plans include claims, each window must open at least three seconds after its decision. Both boundaries must shift by exactly the change in decision seconds. The tool checks the remaining fields for equality.
+From `janus-2.0/vectors/` run `python ../compare_draw.py ORIGINAL_PROJECTION NEW_PROJECTION` with the two published zero-seed plans. The [local tool](janus-2.0/compare_draw.py) requires the decision second to advance by at least three seconds. If the plans include claims, each window must open at least three seconds after its decision. Both boundaries must shift by exactly the change in decision seconds. The decision index can change. The tool reports both decision positions and both projection digests in original and replacement order. It checks all remaining fields for equality.
 
-These are minimum intervals. Verify the actual cutoff and schedule against the notices. Wait until the previous cutoff second ends, verify the published cancellation and obtain fresh approval before issuing a new notice. Check the fallback notice deadline, publication order, distribution identity and fixed seeds separately. A missed notice deadline ends the distribution without a replacement.
+These are minimum intervals. Verify the actual cutoff and schedule against the notices. Wait until the previous cutoff second ends, verify the published cancellation and obtain fresh approval before issuing a new notice. Check the fallback notice deadline, publication order, distribution identity and fixed seeds separately. Only a triggered fallback needs a notice.
+
+**Example schedule.** Suppose the decision is at second 5, the evidence cutoff at 6 and publication due by the end of 7. The original terms permit one fallback. Its notice deadline is 8, decision 10, evidence cutoff 11 and publication deadline 12. The replacement event cannot occur before second 9.
+
+- If the original draw succeeds, ignore the fallback schedule.
+- If the issuer publishes a verified cancellation on time, check the fallback notice after second 11. Keep the reserve throughout. Use the first conforming notice published by the end of second 8.
+- If the frozen record proves no such notice appeared, publish expiry by the end of second 12. If the record cannot establish whether it appeared, publish unresolved closure instead. Neither case permits a retry. Verify the disposition before freeing supply.
 
 ### Auditing an execution error
 

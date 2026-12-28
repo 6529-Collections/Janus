@@ -5,11 +5,15 @@ import subprocess
 import sys
 
 import compare_draw
+import replay
 from wd15 import ROOT, load, encoded
 
 
 def checks(directory):
     from wd27 import cli
+    pin = replay.commit_seeds(encoded(load("vectors/dated-draw.plan.json")))["commitment"]
+    cli("check-seeds", ["vectors/dated-draw.plan.json", pin, "6"], "reason",
+        "The supplied event second exceeds the decision second. After the evidence cutoff, verify every source. An unresolved source takes precedence over cancellation.", 1)
     old = load("vectors/festival.plan.json")
     old["steps"][0]["tieSeed"] = "0" * 64
     early = deepcopy(old)
@@ -20,15 +24,18 @@ def checks(directory):
     new = deepcopy(old)
     new["decision"]["at"] = "50"
     new["claim"].update(opens="55", until="105")
-    assert compare_draw.compare(encoded(old), encoded(new)) == {"shiftSeconds": "5"}
+    new["decision"]["index"] = "7"
+    report = compare_draw.compare(encoded(old), encoded(new))
+    assert report == {"shiftSeconds": "5", "positions": [old["decision"], new["decision"]],
+                      "commitments": [replay.digest(old), replay.digest(new)]}
     later = deepcopy(old)
     later["decision"]["index"] = "1"
     assert "difference" in compare_draw.compare(encoded(old), encoded(later))
-    for shift in (1, 2):
+    for shift in (1, 2, 3):
         proposal = deepcopy(old)
         proposal["decision"]["at"] = str(45 + shift)
         proposal["claim"].update(opens=str(50 + shift), until=str(100 + shift))
-        assert ("difference" in compare_draw.compare(encoded(old), encoded(proposal))) == (shift == 1)
+        assert ("difference" in compare_draw.compare(encoded(old), encoded(proposal))) == (shift < 3)
     for field, key, value in (("claim", "opens", "56"), ("claim", "until", "106"),
                               ("decision", "population", "students"), ("claim", "method", "Other method")):
         changed = deepcopy(new)

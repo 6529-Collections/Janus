@@ -19,10 +19,11 @@ def compare(first, second):
         plans.append(plan)
 
     old, new = plans
+    commitments = [replay.digest(p) for p in plans]
 
     delta = int(new["decision"]["at"]) - int(old["decision"]["at"])
-    if delta < 2:
-        return {"difference": "Replacement must follow the full evidence cutoff second"}
+    if delta < 3:
+        return {"difference": "Replacement must follow the previous publication and notice deadline seconds"}
     if "claim" in old and "claim" in new:
         if any(int(p["claim"]["opens"]) - int(p["decision"]["at"]) < 3 for p in plans):
             return {"difference": "Claim window leaves no time for evidence and publication"}
@@ -30,12 +31,13 @@ def compare(first, second):
             if int(new["claim"][field]) - int(old["claim"][field]) != delta:
                 return {"difference": "Incorrect shift of claim." + field}
             new["claim"][field] = old["claim"][field]
+    positions = [p["decision"].copy() for p in plans]
     for field in ("at", "index"):
         new["decision"][field] = old["decision"][field]
     if old != new:
         return {"difference": "Changed projection", "fields": sorted(
             k for k in old.keys() | new.keys() if k not in new or k not in old or old[k] != new[k])}
-    return {"shiftSeconds": str(delta)}
+    return {"shiftSeconds": str(delta), "positions": positions, "commitments": commitments}
 
 
 def main(paths):
