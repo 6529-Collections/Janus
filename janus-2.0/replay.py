@@ -21,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd20"
+VERSION = "2.0-wd21"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -197,7 +197,7 @@ def check_shape(plan):
     for x in plan["inputs"]:
         k, rows, src = x["kind"], x.get("rows", []), source(x, plan)
         raw_chain = (
-            "1" if k in ("nft6529", "coin6529", "bindings") or "bindings" in x else src
+            "1" if k in ("nft6529", "coin6529", "bindings") or "bindings" in x or (k == "history" and "asset" in x) else src
         )
         if "kind" in x.get("snapshot", {}):
             snap = x["snapshot"]
@@ -984,13 +984,16 @@ def draw(s, people, weights, n):
     return out
 
 
-def split(people, w, cap):
+def split(people, w, cap, on_tie=None):
     if not people:
         return {}
     total = sum(w.values())
     awards = {v: cap * w[v] // total for v in people}
     order = sorted(people, key=lambda v: (-(cap * w[v] % total), v))
-    for v in order[: cap - sum(awards.values())]:
+    left = cap - sum(awards.values())
+    if on_tie and 0 < left < len(order) and cap * (w[order[left-1]] - w[order[left]]) % total == 0:
+        on_tie()
+    for v in order[:left]:
         awards[v] += 1
     return awards
 
@@ -1128,14 +1131,14 @@ def match(s, seq):
     ]
 
 
-def proportional(people, w, cap, room):
+def proportional(people, w, cap, room, on_tie=None):
     active = list(people)
     result = {}
     while active:
         total = sum(w[v] for v in active)
         full = [v for v in active if cap * w[v] >= room[v] * total]
         if not full:
-            result.update(split(active, {v: w[v] for v in active}, cap))
+            result.update(split(active, {v: w[v] for v in active}, cap, on_tie))
             break
         for v in full:
             result[v] = room[v]
@@ -1144,7 +1147,7 @@ def proportional(people, w, cap, room):
     return result
 
 
-def fair_rounds(people, demands, cap):
+def fair_rounds(people, demands, cap, on_cut=None):
     """Find the last affordable complete round, then spend at most one more per person."""
     lo, hi = 0, max(demands.values(), default=0)
     while lo < hi:
@@ -1155,11 +1158,29 @@ def fair_rounds(people, demands, cap):
             hi = mid - 1
     result = {v: min(demands[v], lo) for v in people}
     left = cap - sum(result.values())
+    if left and on_cut:
+        waiting = [v for v in people if demands[v] > lo]
+        if left < len(waiting):
+            on_cut(waiting[left-1], waiting[left])
     for v in people:
         if left and result[v] < demands[v]:
             result[v] += 1
             left -= 1
     return result
+
+
+def priority(order, num, source, a, b):
+    """Identify the rule ordering these two candidates within one source."""
+    origin = order.get(source)
+    while isinstance(origin, tuple):
+        owners, = origin
+        origin = order.get(owners[a]) if owners[b] == owners[a] else None
+    if origin == "address":
+        return "addressOrder"
+    if isinstance(origin, dict) and "tieSeed" not in origin:
+        if all(num[r["input"]][a] == num[r["input"]][b] for r in origin["by"]):
+            return "addressTies"
+    return None
 
 
 def evaluate(raw, *, diagnostics=None):
@@ -1266,6 +1287,22 @@ def evaluate(raw, *, diagnostics=None):
                         values[who] = len(z)
             elif op == "match":
                 rows = match(s, seq)
+                if diagnostics is not None:
+                    # Reverse address-ordered runs only. Preserve explicit list and group priority.
+                    alternative = {}
+                    for g in s["groups"]:
+                        key = g["input"]
+                        run, changed = [], []
+                        for a in seq[key]:
+                            if run and not priority(order, num, key, run[-1], a):
+                                changed.extend(reversed(run))
+                                run.clear()
+                            run.append(a)
+                        changed.extend(reversed(run))
+                        if changed != seq[key]:
+                            alternative[key] = changed
+                    if alternative and match(s, seq | alternative) != rows:
+                        warnings.setdefault("matchPriority", []).append(name)
                 matches.append({"id": name, "rows": rows})
                 out = [r["recipient"] for r in rows]
             elif op == "filter":
@@ -1295,17 +1332,9 @@ def evaluate(raw, *, diagnostics=None):
                     n = len(people) * int(s["bps"]) // 10000
                 out = people[:n] if op == "take" else draw(s, people, w, n)
                 if diagnostics is not None and op == "take" and 0 < n < len(people):
-                    origin = order.get(s["from"])
-                    while isinstance(origin, tuple):
-                        owners, = origin
-                        source = owners[people[n - 1]]
-                        origin = order.get(source) if owners[people[n]] == source else None
-                    if origin == "address":
-                        warnings.setdefault("addressOrder", []).append(name)
-                    elif isinstance(origin, dict) and "tieSeed" not in origin:
-                        if all(num[r["input"]][people[n - 1]] == num[r["input"]][people[n]]
-                               for r in origin["by"]):
-                            warnings.setdefault("addressTies", []).append(name)
+                    notice = priority(order, num, s["from"], people[n-1], people[n])
+                    if notice:
+                        warnings.setdefault(notice, []).append(name)
             elif op == "union":
                 out = list(dict.fromkeys(v for k in s["sources"] for v in seq[k]))
             elif op == "intersect":
@@ -1328,12 +1357,21 @@ def evaluate(raw, *, diagnostics=None):
                     need(all(n >= 0 for n in awards.values()), "DOMAIN")
                     if s.get("rounds"):
                         demands = {v: min(awards[v], room[v]) for v in people}
-                        awards = fair_rounds(people, demands, min(cap, budget - total))
+                        def on_cut(a, b):
+                            if priority(order, num, s["from"], a, b):
+                                warnings.setdefault("roundPriority", []).append(name)
+
+                        awards = fair_rounds(people, demands, min(cap, budget - total),
+                                             on_cut if diagnostics is not None else None)
                 else:
+                    def on_tie():
+                        warnings.setdefault("splitPriority", []).append(name)
+
+                    notice = on_tie if diagnostics is not None else None
                     awards = (
-                        proportional(people, w, cap, room)
+                        proportional(people, w, cap, room, notice)
                         if "perRecipient" in plan
-                        else split(people, w, cap)
+                        else split(people, w, cap, notice)
                     )
                 cost = sum(awards.values())
                 total += cost
@@ -1783,27 +1821,6 @@ def verification(path, publication, options, *, links_only=False):
     return report_plan(path, publication, parents=parents, profiles=profiles, **pins)
 
 
-def plan_batch():
-    """Read one ["plan", path] request per line for cross-reader comparisons."""
-    for line in sys.stdin.buffer:
-        try:
-            try:
-                request = json.loads(line)
-            except (ValueError, UnicodeError):
-                raise Usage from None
-            if not (isinstance(request, list) and len(request) == 2 and
-                    request[0] == "plan" and isinstance(request[1], str)):
-                raise Usage
-            result = evaluate(read_document(request[1]))
-        except Usage:
-            result = {"ok": False, "status": "usage"}
-        except OSError:
-            result = {"ok": False, "status": "unavailable"}
-        except (RecursionError, MemoryError):
-            result = {"ok": False, "status": "limit"}
-        print(json.dumps(result), flush=True)
-
-
 def digest_document(raw):
     try:
         value = document_hash(parse(raw))
@@ -1883,7 +1900,8 @@ def main():
         print(json.dumps(result))
         sys.exit(int("error" in result or result.get("ok") is False))
     if sys.argv[1:] == ["batch"]:
-        plan_batch()
+        from portable import batch
+        batch()
     elif sys.argv[1:] == ["--check"]:
         check_vectors()
     elif sys.argv[1:2] in (["--verify"], ["--links"]):
@@ -1904,7 +1922,7 @@ def main():
         try:
             details = {}
             result = evaluate(read_document(sys.argv[1]), diagnostics=details)
-            notices = {k: details[k] for k in ("addressOrder", "addressTies", "diagnostic") if k in details}
+            notices = {k: details[k] for k in ("addressOrder", "addressTies", "roundPriority", "splitPriority", "matchPriority", "diagnostic") if k in details}
             if notices:
                 print(json.dumps(notices), file=sys.stderr)
         except OSError:
@@ -1918,6 +1936,7 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.modules.setdefault("replay", sys.modules[__name__])
     try:
         main()
     except (RecursionError, MemoryError):

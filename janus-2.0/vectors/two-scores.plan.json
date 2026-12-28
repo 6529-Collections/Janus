@@ -1,0 +1,55 @@
+{
+  "janus": "2.0-wd21",
+  "id": "two-scores",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "art",
+      "kind": "scores",
+      "source": "Test",
+      "method": "Test",
+      "snapshot": {
+        "chain": "1",
+        "number": "100",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "kind": "scores",
+      "source": "Test",
+      "method": "Test",
+      "snapshot": {
+        "chain": "1",
+        "number": "100",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "rows": [
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "value": "2"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "art",
+      "phase": "early",
+      "amount": "1",
+      "cap": "1"
+    }
+  ]
+}

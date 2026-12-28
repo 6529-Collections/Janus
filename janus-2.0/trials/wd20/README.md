@@ -2,6 +2,10 @@
 
 A fresh GPT-6.3 Astra agent at high reasoning effort wrote the JavaScript reader using the [six normative texts](standard.json) alone. It had no access to other readers, schemas, fixtures or earlier reviews. It finished its own tests and froze the implementation before comparison. The first submission required no changes.
 
+## Later findings
+
+A later review found two cases outside the original comparisons. The WD20 JavaScript reader rejects different scores at the same block with `E_BINDING`. It also disagrees with the Python readers on the first error for an EVM asset history without a calendar on a non-EVM destination. The WD20 text gave conflicting address rules. The archived code preserves those results. [WD21](../wd21/README.md) distinguishes scores from asset facts and checks wallet syntax before network compatibility.
+
 ## Reproduce the comparisons
 
 Use revision `3ca940baf494c86c9c6361064529a5a3912d3258` with Node.js 22.12.0 and [Python 3.12](../../README.md#check-a-sale-and-its-follow-up). Run these commands from `janus-2.0/`.

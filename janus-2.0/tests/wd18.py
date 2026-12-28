@@ -53,7 +53,7 @@ def publications(check):
                 if type(prior) is bool and type(changed) is not bool:
                     yield check("pinned-" + name, "integrity", *prefix, value, *suffix,
                                 "--receipt-hash", digest(base))
-    assert count == 540
+    assert count == 580
 
 
 def seed_times(check):

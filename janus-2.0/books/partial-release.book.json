@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd20",
+  "janus": "2.0-wd21",
   "id": "ticket-release",
-  "source": "Synthetic closeout of ca79082ad4fdec21ca23263511beca8f1f2b175820418b7838e0c938e142198b after explicit release of two units. Retain two.",
+  "source": "Synthetic closeout of 679adfa5a1706402fdf3649c59a513d950233ce32428a5cb39547780742ee3c7 after explicit release of two units. Retain two.",
   "plans": [
     {
-      "janus": "2.0-wd20",
+      "janus": "2.0-wd21",
       "id": "waitlist",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -70,9 +70,9 @@
           "source": "Festival",
           "method": "First round participants",
           "result": {
-            "janus": "2.0-wd20",
+            "janus": "2.0-wd21",
             "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "planHash": "80885287bc68e9a1b4f7377260a58884b5c18fcbc058a2e27bb8814d5c8da46b",
+            "planHash": "d30e358c9875dfa7700d672d48fd3df4b582ea1697ef7de608adfc249b7aeb69",
             "allocations": [
               {
                 "phase": "early",
@@ -97,7 +97,7 @@
               "index": "0"
             }
           },
-          "resultHash": "c0db602eac99f78b165405b0c770a3699fb704a8a1a72fc66da5542e8503e0ba",
+          "resultHash": "2084f0d63335d23293de17d046816f0849e827115dd29be10c6211746170a9b5",
           "expectedUnit": {
             "kind": "right",
             "id": "ticket"
@@ -141,7 +141,7 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd20",
+      "janus": "2.0-wd21",
       "id": "festival",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -251,22 +251,22 @@
   },
   "releases": [
     {
-      "planHash": "80885287bc68e9a1b4f7377260a58884b5c18fcbc058a2e27bb8814d5c8da46b",
+      "planHash": "d30e358c9875dfa7700d672d48fd3df4b582ea1697ef7de608adfc249b7aeb69",
       "phase": "early",
       "recipient": "x:0000000000000000000000000000000000000000000000000000000000000003",
       "amount": "1",
       "evidence": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     {
-      "planHash": "80885287bc68e9a1b4f7377260a58884b5c18fcbc058a2e27bb8814d5c8da46b",
+      "planHash": "d30e358c9875dfa7700d672d48fd3df4b582ea1697ef7de608adfc249b7aeb69",
       "phase": "early",
       "recipient": "x:0000000000000000000000000000000000000000000000000000000000000001",
       "amount": "1",
       "evidence": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     }
   ],
-  "supersedes": "ca79082ad4fdec21ca23263511beca8f1f2b175820418b7838e0c938e142198b",
+  "supersedes": "679adfa5a1706402fdf3649c59a513d950233ce32428a5cb39547780742ee3c7",
   "closing": [
-    "504cb04f2951ebb83a39bbd217547608642f77e70b24529fe75e5dba04b1a83f"
+    "f43c667f82a380a57c0ba28bceaa855856b984bd109e3dfb83ba4d1e405a1edd"
   ]
 }

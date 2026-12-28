@@ -8,12 +8,12 @@ FILES = ("STANDARD", "OPERATIONS", "IDENTITY", "INVENTORY", "EXTERNAL", "6529CHA
 
 
 def check():
-    manifest = json.loads((ROOT / "trials/wd20/standard.json").read_bytes())
+    manifest = json.loads((ROOT / "trials/wd21/standard.json").read_bytes())
     actual = {name + ".md": sha256((ROOT / (name + ".md")).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
               for name in FILES}
     if actual != manifest:
-        raise ValueError("Normative texts differ from the WD20 independent trial")
-    print("All six WD20 texts match the trial")
+        raise ValueError("Normative texts differ from the WD21 independent trial")
+    print("All six WD21 texts match the trial")
 
 
 if __name__ == "__main__":

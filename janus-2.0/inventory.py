@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD20. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD21. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -397,9 +397,12 @@ def reconcile(previous, candidate, journals, *, sources=None):
             sources.extend(source_rows(plans.values()))
         lineage = [k for k, _ in attached] == [k for k, _ in history]
         reserves = all(x >= y for x, y in zip(remaining, reserved, strict=True))
+        capacities = [dict(chain=a["chain"], unit=a["unit"], capacityBefore=a["capacity"],
+                           capacityAfter=b["capacity"])
+                      for a, b in zip(old["inventory"], new["inventory"], strict=True)]
         ok = lineage and reserves and all(r["state"] in ("carried", "released") for r in awards)
         return dict(janus=VERSION, previousHash=prior["bookHash"], bookHash=receipt["bookHash"],
-                    lineage=lineage, reserves=reserves, awards=awards,
+                    lineage=lineage, reserves=reserves, awards=awards, capacities=capacities,
                     status="reconciled" if ok else "disagreement")
     except Reject as exc:
         return {"error": str(exc)}

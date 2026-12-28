@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD20.** The [command interface](#portable-command-interface) adds `digest` and `commit-seeds`. A book comparison states whether it checked continuity. The [carry report](INVENTORY.md#7-claiming-a-carried-award) identifies the book and separates released quantities from outstanding obligations.
+**New in WD21.** A [handover report](INVENTORY.md#award-report) shows the old and new capacity of each inventory item. [Structured asset histories](OPERATIONS.md#asset-histories) always use raw EVM wallet addresses. Section 5.2 distinguishes scores from shared snapshot facts.
 
-**Working Draft 20** · `2.0-wd20` · 28 December 2026
+**Working Draft 21** · `2.0-wd21` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -24,7 +24,7 @@ Janus ends at the entitlement. An allocation of one mint spot means one use of a
 
 ```json
 {
-  "janus": "2.0-wd20",
+  "janus": "2.0-wd21",
   "id": "holder-sale",
   "chain": "1",
   "unit": {"kind": "spot", "id": "paid-mint"},
@@ -99,13 +99,13 @@ Profiles compose when a plan uses more than one. A checker must support all the 
 
 ### Profile selection and version policy
 
-WD20 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
+WD21 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Only WD20 documents can appear inside a WD20 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Only WD21 documents can appear inside a WD21 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD20 parent. An imported roster requires its own evidenced WD20 decision before it can support loss credit.
+Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD21 parent. An imported roster requires its own evidenced WD21 decision before it can support loss credit.
 
 **Profile requirements.** Core includes ordinary EVM wallet tables and calendars. A native destination, native state input, native calendar network or native stock requires the 6529chain profile. An EVM asset award or EVM asset stock requires asset output. The shared inventory profile governs books and their receipts. An external destination or stock, a right, any declared snapshot, CSV import or deferred claim requires the external profile. This includes checking the address syntax of **all** declared snapshot domains and claim targets. A native claim target or a native domain on a declared register alone does not require native state support.
 
@@ -140,7 +140,7 @@ All other parsed values have a digest even if validation later fails. Compute it
 
 | Field | Meaning |
 |---|---|
-| `janus` | Exact string `"2.0-wd20"` |
+| `janus` | Exact string `"2.0-wd21"` |
 | `id` | ID chosen by the author. Use the digest to distinguish revisions. |
 | `chain` | Output Chain, also the default domain for rows without a snapshot |
 | `unit` | One output unit object for the entire plan |
@@ -239,7 +239,7 @@ Every EVM snapshot at one (chain, number) `MUST` have the same hash. Every nativ
 
 **Display scales.** Within a plan, across all active and evidence plans in a book and across the entire reachable graph in link mode, check display scales. Compare all `balances` and `coin6529` inputs, structured asset histories and the output unit. For one chain and currency require one decimals value, even across different snapshots, empty tables and unused inputs. Use the source snapshot chain for balances, state chain for native issuer coins, history network for histories and destination chain for the output. Compare native currency by chain, ERC-20 by chain and contract, and coin6529 by chain and assetId. A conflict gives `E_BINDING`. Check this rule before book accounting. Inventory retains its own unit checks across plans.
 
-Compare within each table kind. Scores, lists, sets, histories and declared registers do not assert these snapshot facts. Compare [structured asset histories](OPERATIONS.md#asset-histories) separately in the same graph scope. The separate mapping checks and the [CSV consistency rule](EXTERNAL.md#2-declared-sources-and-sso) still apply. Check the underlying evidence for truth and completeness.
+Compare within each table kind. Scores, lists, sets, histories and declared registers do not assert these snapshot facts. For example, an issuer can assign one wallet an art score of 1 and a music score of 2 at the same block. Do not compare the scores as a shared observation, even across plans. Still check the block hash and any block time. Different block hashes at the same height on the same chain give `E_BINDING`. Compare [structured asset histories](OPERATIONS.md#asset-histories) separately in the same graph scope. The separate mapping checks and the [CSV consistency rule](EXTERNAL.md#2-declared-sources-and-sso) still apply. Check the underlying evidence for truth and completeness.
 
 Mapped tables at the same source view `MUST` agree on the destination of each raw account, including rows later discarded by a wallet minimum. For EVM use the tuple of chain, number and hash. For 6529chain use chain, height and state root. A discrepancy is `E_BINDING`. Different views can have different bindings. Verify the view itself separately. A binding check alone cannot establish which principal controlled a wallet.
 
@@ -300,7 +300,7 @@ For `filter`, `rank`, weighted `draw`, `grant` with `quantities` and `split`, ev
 
 ### 6.3. Order and take
 
-When reporting a selection to its issuer, flag an address tie that crosses a selection boundary and a `take` that selects part of a plain unordered set. Explain that deterministic address order can decide an award. A declared `list` supplies its own priority. Preserve relative order through subsequence operations, including positive recipients of a `grant` or `split`. In a `union`, distinguish the declared order of sources from order within a source. Check the provenance of the two recipients across the cutoff. Keep these diagnostics outside the canonical result and required verification fields.
+When reporting a selection to its issuer, flag an address tie that crosses a selection boundary and a `take` that selects part of a plain unordered set. Explain that deterministic address order can decide an award. A declared `list` supplies its own priority. Preserve relative order through subsequence operations, including positive recipients of a `grant` or `split`. In a `union`, distinguish the declared order of sources from order within a source. Check the provenance of the two recipients across the cutoff. When a split remainder, a partial round or a matching choice depends on address priority, identify the affected step for the issuer. Keep these diagnostics outside the canonical result and required verification fields.
 
 `rank` takes `from` (sequence) and `by` (array of objects with `input`, a numeric reference, and `direction`, either `asc` or `desc`). Compare numeric values using the first criterion, then the second on equality, continuing until they differ. After a complete tie, the lower recipient address wins by default. Optional `tieSeed` replaces this final comparison with the seeded order in the [operations annex](OPERATIONS.md). Input order never breaks a rank tie.
 
@@ -361,7 +361,7 @@ Only actual awards consume the plan budget. Empty capacity is neither reserved n
 
 ```json
 {
-  "janus": "2.0-wd20",
+  "janus": "2.0-wd21",
   "id": "pool",
   "chain": "1",
   "unit": {
@@ -395,7 +395,7 @@ A success object has five mandatory fields. The final three fields are condition
 
 | Field | Value |
 |---|---|
-| `janus` | `"2.0-wd20"` |
+| `janus` | `"2.0-wd21"` |
 | `chain` | The plan’s destination chain |
 | `planHash` | Digest of the entire plan |
 | `allocations` | Array of `{phase,recipient,amount}` sorted by phase ID then recipient Address, both ascending. One row per pair, positive Uint sum. |
@@ -413,7 +413,7 @@ A rejected plan returns only `{"error":"CODE"}` using the first applicable code.
 | Code | Condition |
 |---|---|
 | `E_JSON` | Transport or JSON parsing failure under [section 3](#3-encoding-and-identifiers), including duplicate member names |
-| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd20"` |
+| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd21"` |
 | `E_SCHEMA` | Any remaining shape, variant, syntax or scalar constraint failure, including missing version, forbidden mapping, invalid quantity or reversed filter bounds |
 | `E_ID` | Repeated input or step ID across the shared namespace |
 | `E_REF` | Unknown, forward or mistyped reference, no award operation, split on an incompatible unit or access to a required undeclared budget or ceiling |
@@ -632,7 +632,7 @@ A seed lets a reader repeat a draw without proving how the issuer chose it. To c
 
 In a plan with at least one `draw.seed` or `rank.tieSeed`, replace every such field in the top-level `steps` array by 64 ASCII zero digits. Preserve field presence and every other value, including every step ID, input order, embedded result and evidence reference. The commitment is the canonical plan digest of this projection. Publish the projected document and digest before the randomness event. Do not execute the projection to compute the commitment. The placeholder draw can have a different outcome.
 
-Core readers `MUST` support `commit-seeds PLAN`. Apply all static checks in section 7 through grouped input overflow, in order, to the submitted plan. Propagate the first error. Do not run any steps or require a decision. If no seed fields exist, return `{"error":"E_SEED"}`. Otherwise return exactly `janus` (the draft version), `projection` (the complete projected plan above), `commitment` (the canonical digest of `projection`) and `steps` (the seeded step IDs in execution order). Publish the projection itself and its commitment. Running `digest` on the saved projection returns the same digest. A commitment says nothing about whether a particular draw outcome can execute successfully.
+Core readers `MUST` support `commit-seeds PLAN`. Apply all static checks in section 7 through grouped input overflow, in order, to the submitted plan. Propagate the first error. Do not run any steps or require a decision. If no seed fields exist, return `{"error":"E_SEED"}`. Otherwise return exactly `janus` (the draft version), `projection` (the complete projected plan above), `commitment` (the canonical digest of `projection`) and `steps` (the seeded step IDs in execution order). Publish the projection itself and its commitment. Running `digest` on the saved projection returns the same digest. A commitment says nothing about whether a particular draw outcome can execute successfully. Before the event, bind the projection digest, event identifier, conversion method and failure policy together in the same independently approved publication. Include the response to an outcome that causes a later step to fail. The plan digest alone covers none of those external procedures.
 
 Core readers `MUST` support `check-seeds PLAN DIGEST [EVENT_AT]`. The optional final argument is a literal second, not a file. Execute the final plan first and propagate any error. Return `{"error":"E_SEED"}` if there are no seed fields or the literal DIGEST differs from the commitment. On success return exactly `janus`, `planHash` (final plan digest), `commitment` (projection digest) and `steps` (array of seeded step IDs in execution order). Zero is a valid final seed. Verify the commitment’s prior publication, the event, conversion rule, failure policy and resulting seeds separately. This check alone cannot show how the issuer chose them.
 

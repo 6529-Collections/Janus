@@ -2,15 +2,15 @@
 
 A plan records the inputs and rules of a distribution. Its result identifies the plan by digest and states who earned what in each phase. A verification report tells you which parts of that decision a reader reproduced and which still need evidence.
 
-Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD20 JavaScript trial](STRESS.md#wd20-independent-trial) compares their answers with a reader written from the six normative texts alone.
+Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD21 JavaScript trial](STRESS.md#wd21-independent-trial) compares their answers with a reader written from the six normative texts alone.
 
-**Working Draft 20** · `2.0-wd20` · 28 December 2026 · Experimental
+**Working Draft 21** · `2.0-wd21` · 28 December 2026 · Experimental
 
 [Read the standard](STANDARD.md) · [Find a profile](#specification)
 
 [Check a publication](#check-a-publication) · [Run the full test suite](STRESS.md)
 
-[Migrate from WD19](#migrating-from-working-draft-19)
+[Migrate from WD20](#migrating-from-working-draft-20)
 
 ## Check a sale and its follow-up
 
@@ -49,7 +49,7 @@ A record can state `expectedUnit`. The [correct expectation](vectors/expected-un
 
 ## Specification
 
-Six normative texts define WD20. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
+Six normative texts define WD21. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
 
 | For this task | Read |
 | --- | --- |
@@ -182,7 +182,17 @@ For books, pass `--book-hash` and `--receipt-hash` to `inventory.py --verify`. F
 
 ## Using the migration notes
 
-The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD20 plan.
+The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD21 plan.
+
+## Migrating from Working Draft 20
+
+Keep the original WD20 plan, result and approval together. The version changes each plan digest. Rebuild linked documents in dependency order and obtain fresh approvals before issuing a new distribution. Do not replay an earlier draw under a different commitment.
+
+1. Expect a `capacities` array in [replacement reports](INVENTORY.md#award-report), including on disagreement. Compare each pair of amounts with the supply authorization. Ordinary receipts retain their previous shape.
+2. Use raw EVM addresses for [asset histories](OPERATIONS.md#asset-histories) even when the destination uses principals or external aliases. Supply the binding calendar for cross-network attribution. A malformed address fails before the network check.
+3. Keep separate [scores](vectors/two-scores.plan.json) for different methods at one block. Readers still compare the hash and supplied time of that block.
+4. Publish the event, conversion procedure and failure policy with the draw commitment. Include what happens if an outcome makes a later award impossible.
+5. Use `python portable.py` for the [command interface](STANDARD.md#portable-command-interface). The reference reader accepts those requests through `python replay.py batch` too. Direct execution can report address priority in a split, partial round or match on standard error. These notices leave the result digest unchanged.
 
 ## Migrating from Working Draft 19
 
@@ -195,7 +205,7 @@ Keep the original WD19 artifacts. Rebuild linked documents in dependency order a
 
 ## Migrating from Working Draft 18
 
-Preserve the WD18 documents and approvals. Rebuild new plans, links and receipts in dependency order with `2.0-wd20`. New digests require fresh approval.
+Preserve the WD18 documents and approvals. Rebuild new plans, links and receipts in dependency order with `2.0-wd21`. New digests require fresh approval.
 
 1. Read `blockedByRelease` on every award in a [handover report](INVENTORY.md). A partial release closes the original claim route. The unreleased balance still counts against inventory. Arrange fulfillment separately before promising delivery.
 2. Review any `addressTies` or `addressOrder` notices before approving a plan. The reference reader reports the affected `take` steps. For `E_BINDING` during a shared data check, inspect `diagnostic.plans` for plan digests and input IDs. The reader tests smaller groups of declarations and confirms the conflict before listing them. A different tie rule can change the recipients. Notices stay outside the result.
@@ -212,7 +222,7 @@ Keep each original plan, approval and reader. Rebuild linked documents in depend
 ```sh
 python inventory.py --verify-replacement books/festival.book.json books/linked-release.book.json books/linked-release.replacement.json external/festival-1.journal.json
 python inventory.py --carry books/linked-release.book.json vectors/festival.plan.json external/festival-1.journal.json
-python replay.py --check-seeds vectors/dated-draw.plan.json ffc820824e5445d88aeb28f337c46b07b2dca2a466cf4e32b2716f4f0d7be224 4
+python replay.py --check-seeds vectors/dated-draw.plan.json 9ab62df3bad2798b72114a47c3b2285c62c029841a313e3f64d0fa5526a466bb 4
 ```
 
 ## Migrating from Working Draft 16

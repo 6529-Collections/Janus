@@ -282,11 +282,28 @@ def step {u c} (ceiling : Bool) (m : Machine u c) (s : J) : Run (Machine u c) :=
     else throw "E_WEIGHT"
   | _ => throw "unknown operation"
 
+/-- Check the actual batch against the pre-step table. The cap is mandatory. -/
+def conforms {u c} (m : Machine u c) (s : J) (b : Batch) : Bool :=
+  let ns := (tab m.tables (text s "from")).members
+  (text s "cap" == toString b.cap) && decide (b.cap ≤ maxUint) &&
+    b.rows.all (fun r => ns.contains r.1)
+
+def accepts {u c} (m n : Machine u c) (s : J) : Bool :=
+  if text s "op" == "grant" || text s "op" == "split" then
+    match n.batches with
+    | [] => false
+    | b :: _ => conforms m s b
+  else true
+
+def checkedStep {u c} (ceiling : Bool) (m : Machine u c) (s : J) : Run (Machine u c) := do
+  let n ← step ceiling m s
+  if accepts m n s then return n else throw "invalid award"
+
 def evaluate (j : J) (u c : Nat) : Run (Machine u c) :=
   let ts := (rows j "tables").map initial
   if distinct : ∀ t ∈ ts, t.members.Nodup then
     let start : Machine u c := ⟨ts,[],.empty,[],distinct⟩
-    (rows j "steps").foldlM (step (has j "perRecipient")) start
+    (rows j "steps").foldlM (checkedStep (has j "perRecipient")) start
   else .error "duplicate initial member"
 
 theorem evaluation_safe {u c} (m : Machine u c) : Safe u c m.batches :=

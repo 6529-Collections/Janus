@@ -78,6 +78,11 @@ import Output
 #print axioms Janus.awarded_sum
 #print axioms Janus.grant_caps
 #print axioms Janus.execute_accounting
+#print axioms Janus.step_effect
+#print axioms Janus.grant_exact
+#print axioms Janus.checked_valid
+#print axioms Janus.eligible_fold
+#print axioms Janus.execute_eligible
 #print axioms Janus.step_trace
 #print axioms Janus.fold_trace
 #print axioms Janus.evaluation_trace
@@ -92,3 +97,10 @@ import Output
 #print axioms Janus.calendar_owner
 #print axioms Janus.record_entrants
 #print axioms Janus.record_awards
+
+-- A cap alone cannot authorize a recipient outside the input table.
+open Janus
+private def emptyMachine : Machine 1 1 := ⟨[], [], .empty, [], by simp⟩
+private def singleCap := Lean.Json.mkObj [("cap", .str "1")]
+#guard conforms emptyMachine singleCap ⟨"g", "early", 1, []⟩
+#guard !(conforms emptyMachine singleCap ⟨"g", "early", 1, [("outsider", 1)]⟩)

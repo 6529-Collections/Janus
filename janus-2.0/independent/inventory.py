@@ -226,8 +226,11 @@ class Book:
         previous = old.doc["inventory"]
         require(len(stocks) == len(previous), "E_REPLACE")
         reserves = True
+        capacities = []
         for s, p in zip(stocks, previous):
             require(key(p) == key(s) and p["unit"] == s["unit"], "E_REPLACE")
+            capacities.append({"chain": p["chain"], "unit": p["unit"],
+                               "capacityBefore": p["capacity"], "capacityAfter": s["capacity"]})
             if int(p["committed"]) - old.attributed[key(p)] > int(s["committed"]) - self.attributed[key(s)]:
                 reserves = False
 
@@ -285,4 +288,4 @@ class Book:
                                  blockedByRelease=str(carried if "claim" in ctx.p and state == "released" else 0)))
         return dict(janus=VERSION, previousHash=prior, bookHash=self.receipt["bookHash"],
                     status="reconciled" if valid else "disagreement", awards=rows,
-                    lineage=lineage, reserves=reserves)
+                    lineage=lineage, reserves=reserves, capacities=capacities)

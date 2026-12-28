@@ -1,4 +1,4 @@
-"""Build Lean inputs with the second WD20 reader, without executing any steps."""
+"""Build Lean inputs with the second WD21 reader, without executing any steps."""
 from collections import Counter, defaultdict
 from pathlib import Path
 import sys

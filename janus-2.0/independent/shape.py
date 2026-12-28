@@ -76,7 +76,7 @@ def timeline(t, dest):
     require(start < end)
     for row in t["rows"]:
         fields(row, "address changes " + ("openingSubject" if calendar else "opening"))
-        address(row["address"], "1" if calendar or "bindings" in t else dest)
+        address(row["address"], "1" if calendar or "bindings" in t or "asset" in t else dest)
         if calendar:
             if row["openingSubject"] != "unbound":
                 address(row["openingSubject"], dest)

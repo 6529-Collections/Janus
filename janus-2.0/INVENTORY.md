@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 20** · Normative profile · `2.0-wd20`
+**Janus 2.0 · Working Draft 21** · Normative profile · `2.0-wd21`
 
 ## 1. One inventory book per supply
 
@@ -12,7 +12,7 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd20"` |
+| `janus` | `"2.0-wd21"` |
 | `id` | ID preserved on append. A replacement can keep or change it. The predecessor digest establishes continuity. |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |
@@ -159,7 +159,9 @@ A book receipt establishes the balance within one book. The separate `replace OL
 
 ### Award report
 
-After these passes return exactly `janus`, `previousHash` (OLD digest), `bookHash` (NEW digest), `status`, `awards`, `lineage` and `reserves`. Both flags are Booleans.
+After these passes return exactly `janus`, `previousHash` (OLD digest), `bookHash` (NEW digest), `status`, `awards`, `capacities`, `lineage` and `reserves`. Both flags are Booleans.
+
+- `capacities` is an array with one row per inventory item in inventory input order, including unchanged items. Return it on both `reconciled` and `disagreement`. Each row contains exactly `chain` and the complete `unit` copied from OLD, plus `capacityBefore` and `capacityAfter`, the Uint strings from the corresponding OLD and NEW `capacity` fields. Compare the two values to identify an increase or decrease. A capacity change alone does not give a disagreement. A verifier must check separate authorization for the change. Do not add this array to ordinary book receipts.
 
 - `lineage` is true exactly when NEW’s charged evidence plan digest list equals the entire prior list in order. Include the original plan documents as evidence, even when no new step needs their results. This rule preserves links and forbids silently replacing a plan with a modified copy.
 - `reserves` is true exactly when every stock row preserves or increases its unattributed commitment. Use the [opening evidence calculation](STANDARD.md#review-scope). A declaration with no identifiable allocation cannot justify a release through this operation.

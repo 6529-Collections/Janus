@@ -1,4 +1,4 @@
-"""Compile the model in isolation, audit dependencies and compare WD20 fixtures."""
+"""Compile the model in isolation, audit dependencies and compare WD21 fixtures."""
 import argparse
 import json
 import os
@@ -94,6 +94,26 @@ def check_adapters():
                 continue
             raise ValueError(f"Undetected adapter fault: {helper}")
     print("Grouping and calendar adapter faults detected", flush=True)
+
+
+def cap_checks(d):
+    # An empty award could pass with a silent default of zero.
+    p = checked_input("empty", (ROOT / "vectors/two-scores.plan.json").read_bytes())
+    p["tables"] = []
+    p["steps"][0]["cap"] = "0"
+    controls = [p]
+    for cap in (None, "00", "-1", "a", str(2**256), 0):
+        bad = json.loads(json.dumps(p))
+        if cap is None:
+            del bad["steps"][0]["cap"]
+        else:
+            bad["steps"][0]["cap"] = cap
+        controls.append(bad)
+    data = "".join(json.dumps(plan) + "\n" for plan in controls)
+    outputs = lean(d, "--run", "Main.lean", data=data).splitlines()
+    equal("prepared cap controls", [json.loads(row).get("error") for row in outputs],
+          [None] + ["invalid award"] * 6)
+    print("6 invalid prepared caps detected", flush=True)
 
 
 def calendar_checks(d):
@@ -244,7 +264,7 @@ def fixtures(d, reader):
     for f in sorted((ROOT / "vectors").glob("*.plan.json")):
         plans[f.name] = f.read_bytes()
         expected[f.name] = json.loads(f.with_name(f.name.replace(".plan.", ".result.")).read_bytes())
-    equal("plan count", len(plans), 360)
+    equal("plan count", len(plans), 361)
     actual = run(d, plans)
     for key, raw in plans.items():
         equal(key, actual[key], expected[key])
@@ -309,6 +329,7 @@ if __name__ == "__main__":
         folder = Path(tmp)
         build(folder)
         calendar_checks(folder)
+        cap_checks(folder)
         stock_checks(folder)
         fixtures(folder, args.reader)
         stress(folder, args.reader)

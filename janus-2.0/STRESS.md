@@ -2,11 +2,11 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 20** · `2.0-wd20`
+**Working Draft 21** · `2.0-wd21`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
-[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd20-independent-trial)
+[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd21-independent-trial)
 
 ## Run the checks
 
@@ -15,6 +15,8 @@ Follow the [Python setup](README.md#check-a-sale-and-its-follow-up), install Nod
 ```sh
 python replay.py --check
 python tests/standard.py
+python tests/scope.py --test
+python tests/interop.py replay.py
 python tests/stress.py
 python tests/scale.py
 python tests/extensions.py
@@ -27,8 +29,8 @@ python independent/test_reader.py
 python tests/interop.py independent/reader.py
 python tests/stock_matrix.py independent/reader.py
 python schema_source.py --check
-python tests/interop.py trials/wd20/reader.cjs
-python tests/stock_matrix.py trials/wd20/reader.cjs
+python tests/interop.py trials/wd21/reader.cjs
+python tests/stock_matrix.py trials/wd21/reader.cjs
 python tests/reciprocal.py
 ```
 
@@ -36,19 +38,19 @@ Each command exits with zero on success. The [Replay workflow](../.github/workfl
 
 | Check | Expected result on the supplied data |
 | --- | --- |
-| [Plan replay](replay.py) | `360 cases agree with recorded results` |
+| [Plan replay](replay.py) | `361 cases agree with recorded results` |
 | [Stress cases](tests/stress.py) | `Passed 6735 checks`, including comparisons with separate calculations for splits, fair rounds, history and matching |
 | [Scale](tests/scale.py) | 10,000 direct grants, one chain of 100 plans and examples with 204, 900 and 250 winners. Timings vary. |
 | [Inventory and bindings](tests/extensions.py) | 1,675 checks including 104 books, followed by simultaneous wallet changes and a 100-plan book |
 | [External sources](tests/external_cases.py) | 314 checks on imports, evidence and claims |
 | [Closeout](tests/closeout.py) | 12 serialized histories and two admissible successor books |
 | [Revision checks](tests/revision.py) | 149 checks on decisions, histories, review fields, digests and error order, plus six invalid commands |
-| [Profile catalogue](tests/catalogue.py) | 360 plans and 104 books |
+| [Profile catalogue](tests/catalogue.py) | 361 plans and 104 books |
 | [Error precedence](tests/precedence.py) | 261 generated requests with individual and combined faults |
 | [Second reader](independent/test_reader.py) | 25 reader tests |
 | [Schema generation](schema_source.py) | All 13 files match the generator |
 | [Inventory matrix](tests/stock_matrix.py) | 768 release cases and 25 timestamp pairs |
-| [Interoperability](tests/interop.py) | 2,950 requests with no required differences |
+| [Interoperability](tests/interop.py) | 3,316 requests with no required differences |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json) list the capabilities and applicable sections for each example. Tags on malformed inputs describe recognizable fields. The error itself follows the validation order. Run `python tests/catalogue.py --write` after changing the examples, then inspect the changed tags.
 
@@ -67,13 +69,15 @@ python formal/tla/check.py
 
 The precedence generator applies 17 individual faults, then every pair of those faults. It reverses the input tables when the change produces a distinct document. It expects the first applicable error in [section 7](STANDARD.md#7-results-and-failures). The matrix covers every static pass, three exact grant errors and incomplete delivery. The [WD15 checks](tests/wd15.py) add 25 requests for five runtime errors in both step orders and 91 requests for 13 book faults alone and in pairs. The latter distinguish duplicate stock keys from repeated plan digests. The [WD17 cases](tests/wd17.py) add 72 checks of cutoffs, claim windows, replacement reports, seed commitments and document depth.
 
-The [WD18 cases](tests/wd18.py) check expected outcomes before comparing readers. They cover 568 publication comparisons, 140 linked timestamp cases, 64 seed checks, 54 grant and limit combinations and five changes to the [three-source allocation](../EXAMPLES.md#combine-three-sources). The publication cases change each scalar in four examples, including values inside arrays. They distinguish JSON numbers from Booleans even when the host language equates them.
+The [WD18 cases](tests/wd18.py) check expected outcomes before comparing readers. They cover 608 publication comparisons, 140 linked timestamp cases, 64 seed checks, 54 grant and limit combinations and five changes to the [three-source allocation](../EXAMPLES.md#combine-three-sources). The publication cases change each scalar in four examples, including values inside arrays. They distinguish JSON numbers from Booleans even when the host language equates them.
 
 The [WD19 cases](tests/wd19.py) cross eight capacity values with eight opening commitments in a book with two debits. The Lean runner checks the same 64 pairs after preparation. Six malformed book commands must return `usage` before any file access. Local checks also cover selection warnings and conflicting block times.
 
 The [WD20 tests](tests/wd20.py) add 108 comparisons covering digest domains, seed projections, carry reports and book continuity. Local controls distinguish list priority from address ordering, isolate a late conflict among 40 plans and exercise an internal exception. The [manifest check](tests/standard.py) compares all six normative files with the texts supplied to the independent implementation.
 
-The comparison suite includes these cases in its 2,950 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` for allocation requests alone.
+The [WD21 tests](tests/wd21.py) add 324 requests. They compare 108 pairs of plans and books across four destination networks, 96 history cases with and without calendars and 12 checks of capacity reports. Local controls exercise address priority in partial rounds, split remainders and matching. The [workflow tests](tests/scope.py) make temporary Git commits to test selection from the repository root, including a file moved out of the model directory.
+
+The comparison suite includes these cases in its 3,316 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` or `python portable.py batch` for all portable commands.
 
 ### Cases where the difference matters
 
@@ -103,6 +107,10 @@ The first plan lacks a committed roster. The second omits a winner. The [reverse
 A child can change an embedded result and recalculate its digest. The parent test in `stress.py` checks that a reader using the original parent detects the changed winners. Obtain the approved parent digest independently before relying on an ancestry check.
 
 These examples use synthetic data. They do not test a live issuer, network finality, control of an account or settlement. See the [verification limits](../README.md#how-verification-works) before using a replay report.
+
+## WD21 independent trial
+
+The [first JavaScript submission](trials/wd21/README.md) agreed on all 12,084 forward requests across four overlapping sets and on 793 inventory checks. Both Python readers agreed on 364 of its 366 requests. The remaining two exceeded the JavaScript file limit by one byte. At the exact limit, all three readers agreed. The [manifest](trials/wd21/standard.json) pins the six normative texts.
 
 ## WD20 independent trial
 

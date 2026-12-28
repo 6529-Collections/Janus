@@ -1,4 +1,4 @@
-"""Check WD20 verification order, pin roles, attribution and overlapping observations."""
+"""Check WD21 verification order, pin roles, attribution and overlapping observations."""
 
 import json
 import sys
@@ -582,4 +582,4 @@ def check_commands():
 if __name__ == "__main__":
     print(check_commands(), "invalid commands rejected")
     with TemporaryDirectory() as temp:
-        print(run(Path(temp)), "WD20 checks passed")
+        print(run(Path(temp)), "WD21 checks passed")

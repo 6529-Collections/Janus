@@ -1,4 +1,4 @@
-"""Compare a separate JSONL reader against WD20 documents and required report fields."""
+"""Compare a separate JSONL reader against WD21 documents and required report fields."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -8,8 +8,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import external
-import inventory
+from portable import reference
 import replay
 import external_cases
 import revision
@@ -20,56 +19,7 @@ import wd17
 import wd18
 import wd19
 import wd20
-
-
-def reference(argv):
-    mode, *args = argv
-    try:
-        if mode == "verify" and (len(args) < 2 or args[0].startswith("--")):
-            return replay.review_scope(ok=False, status="usage")
-        if mode in ("plan", "book", "extend"):
-            if len(args) != (2 if mode == "extend" else 1) or any(a.startswith("--") for a in args):
-                return {"ok": False, "status": "usage"}
-        if mode == "plan":
-            return replay.evaluate(replay.read_document(args[0]))
-        if mode in ("digest", "commit-seeds"):
-            if len(args) != 1 or args[0].startswith("--"):
-                return {"ok": False, "status": "usage"}
-            fn = replay.digest_document if mode == "digest" else replay.commit_seeds
-            return fn(replay.read_document(args[0]))
-        if mode == "book":
-            return inventory.check(replay.read_document(args[0]))
-        if mode in ("carry", "replace", "check-seeds"):
-            n = {"carry": (3,), "check-seeds": (2, 3)}.get(mode)
-            if (len(args) < 2 or (n and len(args) not in n) or any(v.startswith("--") for v in args)):
-                return {"ok": False, "status": "usage"}
-        if mode == "verify-replacement":
-            return inventory.verify_replacement(args)
-        if mode == "carry":
-            return inventory.carry(*map(inventory.document, args))
-        if mode == "check-seeds":
-            return replay.check_seeds(replay.read_document(args[0]), *args[1:])
-        if mode == "replace":
-            return inventory.replace(*args)
-        if mode == "extend":
-            return inventory.check(replay.read_document(args[1]), lambda: replay.read_document(args[0]))
-        if mode == "verify":
-            only = args[1].startswith("--")
-            return replay.verification(args[0], None if only else args[1],
-                                       args[1:] if only else args[2:])
-        if mode == "verify-book":
-            if len(args) < 2 or any(a.startswith("--") for a in args[:2]):
-                return replay.review_scope("book", ok=False, status="usage")
-            pins = replay.pin_options(args[2:], ("book", "receipt"))
-            return inventory.report_book(lambda: replay.read_document(args[0]),
-                                         lambda: replay.read_document(args[1]), **pins)
-        return external.main(argv)
-    except replay.Usage:
-        if mode == "verify-book":
-            return replay.review_scope("book", ok=False, status="usage")
-        raise
-    except OSError:
-        return {"ok": False, "status": "unavailable"}
+import wd21
 
 
 def unique(pairs):
@@ -161,6 +111,7 @@ def requests(directory):
     yield from wd18.requests(directory, reference)
     yield from wd19.requests(directory, reference)
     yield from wd20.requests(directory, reference)
+    yield from wd21.requests(directory, reference)
     bad = "bad\0path"
     plan = str(ROOT / "vectors" / "consolation.plan.json")
     for cmd in (["verify", bad, "--links"], ["verify", plan, bad], ["verify", plan, "--links", bad],

@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd20",
+  "janus": "2.0-wd21",
   "id": "invite",
   "chain": "1",
   "unit": {
@@ -14,9 +14,9 @@
       "method": "Recipients of paid mint spots",
       "at": "5",
       "result": {
-        "janus": "2.0-wd20",
+        "janus": "2.0-wd21",
         "chain": "1",
-        "planHash": "5c546375607c9512b4ec44f082bdecebee725d86577f8b9fc135f54a1394c8e0",
+        "planHash": "2489ebb75ca44f38657db60c88c21247cec9ff23bc84fd1e51e6e77b800280a8",
         "allocations": [
           {
             "phase": "early",
@@ -45,7 +45,7 @@
           ]
         }
       },
-      "resultHash": "5f04af296a9c7ee23572c92f4668a1d05841618ac41f9d9fb93530ac2d4a6888"
+      "resultHash": "2033bc41d80fe6b4318cba0e00fec3e826656d535b98fffb93a4ac77f06f4253"
     },
     {
       "id": "candidates",

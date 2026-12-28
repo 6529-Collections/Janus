@@ -23,7 +23,7 @@ CONFIGS = {
     "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
 }
 EXPECTED = {
-    "journals": (375, 10),
+    "journals": (7062, 11),
     "generations": (505262, 20),
     "combined": (1049, 12),
     "release": (54, 6),
@@ -54,7 +54,7 @@ def cases():
         yield profile, "none", ""
     for fault, check in (("missing", "Complete"), ("oneHead", "Current"), ("lateWrite", "Current"),
                          ("swapped", "Bound"), ("none", "NoInterleaving"), ("none", "NoStale"),
-                         ("none", "NoBoth")):
+                         ("none", "NoBoth"), ("lengthOnly", "Current"), ("none", "NoFork")):
         yield "journals", fault, check
     yield "clock", "stock", "Supply"
     for fault, check in (("stale", "CurrentHead"), ("window", "Window"), ("routed", "Binding"),

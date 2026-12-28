@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd20",
+  "janus": "2.0-wd21",
   "id": "y",
   "chain": "1",
   "unit": {
@@ -14,9 +14,9 @@
       "source": "Synthetic",
       "method": "Test",
       "result": {
-        "janus": "2.0-wd20",
+        "janus": "2.0-wd21",
         "chain": "1",
-        "planHash": "89728acb49a98de8cad66886e70735eb3e45a0c9fa035756165f4a6e902ccdab",
+        "planHash": "38e069c223cbf188ab7ff91edb09f83f1db47615c6938a4bf43b23a3bc7c1df0",
         "allocations": [
           {
             "phase": "early",
@@ -41,7 +41,7 @@
           ]
         }
       },
-      "resultHash": "d5d8f334f8ce24a26f9a9b2a29f11d8ac419c3ac7c3f3ecca83d5eff4e97de86"
+      "resultHash": "37580e654490f4de11fedddb942d974f33a81e29bead66a8a68c43317c818fba"
     },
     {
       "id": "coin",

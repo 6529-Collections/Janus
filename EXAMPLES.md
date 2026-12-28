@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 20** · `2.0-wd20`
+**Working Draft 21** · `2.0-wd21`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -83,7 +83,7 @@ Use `--links` to check the follow-up against the first sale. In PowerShell, join
 ```sh
 python ../independent/reader.py verify \
   consolation.plan.json consolation.result.json \
-  --plan-hash 4c070d9d69728522703a0c99387c1fbfa648ee5155792083d9475b66b3c31dbf \
+  --plan-hash 450af5b8fa4f6a2ece79209a19705f56bd4de8a44899561d3c5b40f6643f72c6 \
   --links holder-roster.plan.json
 ```
 
@@ -238,7 +238,7 @@ python ../independent/reader.py commit-seeds dated-draw.plan.json
 The projection replaces the seed of `invited` with 64 zero digits. Its digest stays fixed when only the seed changes. The example assumes that the outcome became available at second 4. Check the final plan against the previously published commitment.
 
 ```sh
-python ../independent/reader.py check-seeds dated-draw.plan.json ffc820824e5445d88aeb28f337c46b07b2dca2a466cf4e32b2716f4f0d7be224 4
+python ../independent/reader.py check-seeds dated-draw.plan.json 9ab62df3bad2798b72114a47c3b2285c62c029841a313e3f64d0fa5526a466bb 4
 ```
 
 The receipt identifies the seeded step and returns `eventAt` equal to `"4"`. An outcome at second 6 gives `E_SEED`. The issuer must cancel or commit again to a future event. This synthetic example supplies the time and seed. A real verifier checks the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment) independently.

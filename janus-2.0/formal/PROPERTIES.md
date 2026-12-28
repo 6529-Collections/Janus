@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 20** · `2.0-wd20`
+**Working Draft 21** · `2.0-wd21`
 
 ## Allocation proofs
 
@@ -25,7 +25,7 @@ Lean checks these statements over the model functions for all inputs satisfying 
 | A7 | Fair rounds spend the smaller of the cap and bounded demand. Nobody exceeds demand. | [rounds_exact, rounds_band and rounds_fair](lean/Distribution.lean) establish a common level. Unfilled demands receive that level or one more. A later award cannot exceed an earlier unsatisfied award. |
 | A8 | A certified match uses eligible recipients and seats at most once and fills the maximum possible number of seats. | [certified and maximum](lean/Matching.lean) require a covering set of people and seats as small as the assignment. The search can report certificate failure. The proof covers accepted answers on the expanded graph. Tests check search order. |
 | A9 | A successful draw returns the requested number of distinct candidates from the input. | [draw_valid](lean/Selection.lean) assumes a supplied list of samples. It makes no distributional claim. |
-| A10 | The Lean functions terminate for finite inputs and a finite stream. | Lean checks recursive definitions. [draw](lean/Selection.lean) can request more samples. No bound on WD20 rejection sampling or host resources follows. |
+| A10 | The Lean functions terminate for finite inputs and a finite stream. | Lean checks recursive definitions. [draw](lean/Selection.lean) can request more samples. No bound on WD21 rejection sampling or host resources follows. |
 | A11 | Every stored member sequence has distinct addresses. Reordering split results preserves their total. | [table_unique](lean/Engine.lean) checks the table invariant. [listed_split](lean/Settlement.lean) proves coverage and conservation after reordering. |
 | A12 | Successful settlement of a split or round payment adds its certified total. | [paid_exact](lean/Engine.lean) transfers [splitPayment and roundPayment](lean/Settlement.lean) to the accepted ledger. |
 | A13 | Ranking preserves the input multiset and orders every pair by the specified keys, digest and address. Filtering uses inclusive bounds. | [ranked_sorted and filter_exact](lean/Order.lean) operate on supplied scores and digests. |
@@ -33,21 +33,23 @@ Lean checks these statements over the model functions for all inputs satisfying 
 | A15 | Wins plus consecutive losses never exceed entries. A win resets the streak. Absence changes no counters. | [participation_bound, streak_reset and absent_unchanged](lean/Engine.lean) apply to the supplied event sequence. |
 | A16 | For fair rounds and funded splits, `pay` succeeds under the stated bounds. | [Settlement proofs](lean/Engine.lean) require distinct recipients, a bounded budget, a bounded ceiling for rounds and positive split weights. For a nonempty split, fund the cap or the smaller total available room. |
 | A17 | For one seat the number of accepted samples electing a recipient equals the recipient’s weight times the number of full blocks of total weight. | [draw_count](lean/Selection.lean) counts actual calls to `draw`. The `draw_rejected` and `draw_accepted` lemmas describe sample consumption and winner removal. These statements leave seed selection to the issuer. |
-| A18 | An absent limit defaults to the Uint maximum. A present field that fails numeric parsing gives `E_SCHEMA`. | [limit_malformed and limit_omitted](lean/Engine.lean#L332) check the two cases. The parser returns a bounded natural number on success. |
+| A18 | An absent limit defaults to the Uint maximum. A present field that fails numeric parsing gives `E_SCHEMA`. | [limit_malformed and limit_omitted](lean/Engine.lean#L349) check the two cases. The parser returns a bounded natural number on success. |
 | A19 | For each accepted stock key, opening commitments and new debits fit in capacity. Outstanding units plus releases equal the original awards. | [stock_conservation, releases_exact and book_capacity](lean/Inventory.lean) apply to prepared stock rows. The proof assumes correct grouping and one release amount per award. |
 | A20 | For any phase and recipient the final ledger amount equals the sum of that recipient’s awards in that phase. Each key occurs at most once. | [ledger_phase_rows](lean/Ledger.lean#L165) projects one phase. [ledger_phase_balance](lean/Ledger.lean#L197) and [ledger_phase_unique](lean/Ledger.lean#L201) prove the amount and uniqueness. |
-| A21 | When the limit parser accepts a present field, its numeric value and canonical decimal representation agree with the input text. | [limit_success](lean/Engine.lean#L343) starts with a field in the prepared document. |
-| A22 | Every successful Lean execution returns the allocations of a ledger bounded by the input budget and personal ceiling. | [execute_bounds](lean/Engine.lean#L444) identifies the field in the Lean JSON value. Byte encoding and the other fields remain outside this proof. |
+| A21 | When the limit parser accepts a present field, its numeric value and canonical decimal representation agree with the input text. | [limit_success](lean/Engine.lean#L360) starts with a field in the prepared document. |
+| A22 | Every successful Lean execution returns the allocations of a ledger bounded by the input budget and personal ceiling. | [execute_bounds](lean/Engine.lean#L461) identifies the field in the Lean JSON value. Byte encoding and the other fields remain outside this proof. |
 | A23 | A missing stock quantity or one that fails numeric parsing gives `E_SCHEMA`. | [stock_missing and stock_malformed](lean/Inventory.lean) apply to each required amount after grouping. |
 | A24 | When search gives a valid matching and an equal-size vertex cover, the checker returns that matching with its maximum-size proof. | [certified_of_tight](lean/Matching.lean) assumes both witnesses. [Finite checks](lean/MatchingChecks.lean) test those assumptions on small graphs. |
 | A25 | Reading a natural number from its decimal representation recovers the original amount. The decoders recover each emitted allocation and grant. | [decimal_roundtrip](lean/Output.lean#L39), [decode_allocation](lean/Output.lean#L63) and [decode_grant](lean/Output.lean#L78) apply to model output. |
 | A26 | Decoded allocations respect both limits and sum to the total granted. Each decoded grant ID and the sum of its awarded and unused amounts match the corresponding input step ID and cap. | [execute_accounting](lean/Output.lean#L107) assumes a successful execution and reads fields from Lean JSON. |
-| A27 | Every successful evaluation produces exactly one batch per grant or split in input order, preserving the ID, phase and cap. | [evaluation_trace](lean/Trace.lean#L105) follows the step list in the prepared plan. |
+| A27 | Every successful evaluation produces exactly one batch per grant or split in input order, preserving the ID, phase and cap. | [evaluation_trace](lean/Trace.lean#L174) follows the step list in the prepared plan. |
 | A28 | A canonical stock quantity above the Uint maximum gives `E_STOCK` during reconciliation. | [stock_spelling and stock_range](lean/Inventory.lean) separate decimal syntax from the range check. Asset-specific limits still require preparation. |
 | A29 | If the capacity or committed quantity fails parsing, the stock command returns `E_SCHEMA`. | [account_bad_capacity and account_bad_committed](lean/Inventory.lean) follow the parser in field order. |
 | A30 | Once the stock rows parse, the command returns the reconciliation outcome. An oversized capacity or commitment gives `E_STOCK`. | [account_reconcile and account_range](lean/Inventory.lean) include the actual command. |
 | A31 | The final effective change fixes the subject at the cutoff. Later changes leave it unchanged. A successful checked run uses the same calendar owners. | [last_effective, later_ignored, checked_execution and calendar_owner](lean/Preparation.lean) assume the supplied schedule and cutoff. |
 | A32 | A recorded entrant or winner belongs to the prepared table exactly when a source entrant or award maps to that recipient. Calendar attribution takes precedence over historical groups. The successor mapping applies last. | [record_entrants and record_awards](lean/Preparation.lean) use the initial table constructed by the evaluator. |
+| A33 | Each successful grant or split checks membership in its source table and a canonical cap within the Uint range. The model preserves earlier batches. | [execute_eligible](lean/Trace.lean#L221) links the checked path to both output arrays. It relies on a run-time check against the prepared table. |
+| A34 | A successful exact grant appends the requested rows in source order. | [grant_exact](lean/Trace.lean#L100) proves the result directly for a constant amount or prepared quantities without rounds. |
 
 The proofs cover the numeric ledger and its allocation field in Lean. The two [adapters](README.md#where-the-proof-begins) check input preparation by comparison. Tests compare the rendered JSON, the error codes and the order in which the reader applies the rules.
 
@@ -89,9 +91,9 @@ The [combined model](tla/Handover.tla) keeps one issued quantity across two hand
 
 ### Closing two journals
 
-The [two-journal model](tla/Journals.tla) checks three properties. `Complete` requires both heads at approval after closure. `Current` compares both accepted heads with the current prefixes. `Bound` preserves the order and identity of the approved heads. The state space assumes two independent histories without forks and permits a claim between captures.
+The [two-journal model](tla/Journals.tla) checks three properties. `Complete` requires both heads at approval after closure. `Current` compares both accepted heads with the current prefixes. `Bound` preserves the order and identity of the approved heads. A claim can arrive between captures. A fork can replace the final claim before closure. The length-only control accepts a stale branch and violates `Current`.
 
 ## Evidence outside the proofs
 
-- **C1.** [Replay](check.py) compares complete results with WD20 examples and the reference reader. The optional second reader exercises a separate implementation. Finite agreement leaves other inputs open.
+- **C1.** [Replay](check.py) compares complete results with WD21 examples and the reference reader. The optional second reader exercises a separate implementation. Finite agreement leaves other inputs open.
 - **C2.** Issuers must establish balances, participation, identity, approval, supply and settlement from original evidence. A recipient can check the calculation even when the issuer has yet to supply that evidence.

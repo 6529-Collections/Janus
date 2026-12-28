@@ -235,7 +235,7 @@ for mode in ["take", "draw"]:
                 **({"seed": h, "weights": i} if mode == "draw" else {}),
             )
         )
-version = const("2.0-wd20")
+version = const("2.0-wd21")
 matchlog = obj(id=i, rows=arr(obj(group=i, recipient=a), True))
 success = obj(
     ["matches", "deliveries", "decision"],
@@ -360,7 +360,7 @@ plan_schema = obj(
     inputs=arr(ref("input")),
     steps=arr(ref("step")),
 )
-write("plan", doc("Janus WD20 plan", defs, plan_schema))
+write("plan", doc("Janus WD21 plan", defs, plan_schema))
 
 codes = [
     "JSON",
@@ -388,7 +388,7 @@ res = anyof(ref("success"), obj(error=enum(*["E_" + x for x in codes])))
 write(
     "result",
     doc(
-        "Janus WD20 result",
+        "Janus WD21 result",
         {
             k: defs[k]
             for k in [
@@ -428,7 +428,7 @@ book["dependentRequired"] = {"closing": ["supersedes"], "supersedes": ["closing"
 write(
     "book",
     doc(
-        "Janus WD20 book envelope",
+        "Janus WD21 book envelope",
         {
             k: stock_defs[k]
             for k in (
@@ -470,7 +470,7 @@ book_result = anyof(
 write(
     "book-result",
     doc(
-        "Janus WD20 inventory receipt",
+        "Janus WD21 inventory receipt",
         {
             k: defs[k]
             for k in (
@@ -503,14 +503,15 @@ disposition = obj(planHash=h, phase=i, recipient=a, amount=defs["positive"],
 replacement = anyof(
     obj(janus=version, previousHash=h, bookHash=h, lineage={"type": "boolean"},
         reserves={"type": "boolean"}, awards=arr(disposition, True),
+        capacities=arr(obj(chain=ref("chain"), unit=ref("unit"), capacityBefore=u, capacityAfter=u)),
         status=enum("reconciled", "disagreement")),
     obj(error=enum(*["E_" + k for k in book_codes + ["REPLACE", "CLOSING"]])),
 )
-write("replacement", doc("Janus WD20 replacement report", common, replacement))
+write("replacement", doc("Janus WD21 replacement report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, replacement))
 write(
     "journal",
     doc(
-        "Janus WD20 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
+        "Janus WD21 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
     ),
 )
 
@@ -523,7 +524,7 @@ claim_codes = ["LINK", "CLAIM", "PREFIX"]
 write(
     "claim-result",
     doc(
-        "Janus WD20 claim receipt",
+        "Janus WD21 claim receipt",
         common,
         anyof(
             obj(
@@ -536,13 +537,13 @@ write(
         ),
     ),
 )
-write("digest", doc("Janus WD20 canonical digest", common, anyof(
+write("digest", doc("Janus WD21 canonical digest", common, anyof(
     obj(digest=h), obj(error=enum("E_JSON", "E_DIGEST")))))
-write("commit-seeds", doc("Janus WD20 seed projection", defs, anyof(
+write("commit-seeds", doc("Janus WD21 seed projection", defs, anyof(
     obj(janus=version, projection=plan_schema, commitment=h, steps=arr(i)), err("SEED"))))
-write("seeds", doc("Janus WD20 seed commitment", common, anyof(
+write("seeds", doc("Janus WD21 seed commitment", common, anyof(
     obj(["eventAt"], janus=version, planHash=h, commitment=h, steps=arr(i), eventAt=u), err("SEED"))))
-write("carry", doc("Janus WD20 carried claim", common, anyof(
+write("carry", doc("Janus WD21 carried claim", common, anyof(
     obj(janus=version, bookHash=h,
         receipt=obj(**pins, journalHash=h, routes=arr(obj(**claim_fields, amount=p), True),
                     unclaimed=arr(obj(phase=i, recipient=a, amount=p), True)),
@@ -551,7 +552,7 @@ write("carry", doc("Janus WD20 carried claim", common, anyof(
 write(
     "import",
     doc(
-        "Janus WD20 CSV import",
+        "Janus WD21 CSV import",
         common,
         anyof(
             obj(
@@ -712,7 +713,7 @@ joint_report["not"] = {"anyOf": [{"required": [k]} for k in sorted(
     report["properties"].keys() - joint_report["properties"].keys())]}
 report["not"] = {"required": ["previousHash"]}
 report = anyof(report, joint_report)
-write("verification", doc("Janus WD20 verification report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, report))
+write("verification", doc("Janus WD21 verification report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, report))
 
 if checking:
     stale = set(base.glob("*.schema.json")) - generated

@@ -2,13 +2,13 @@
 
 Independent readers can agree on every published example and still interpret an untested case differently. The proposed process pairs implementation comparisons with public review, explicit decisions on objections and a record of the evidence for each profile.
 
-Maintainers have yet to approve a release or governance process. The [draft decisions](#wd20-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
+Maintainers have yet to approve a release or governance process. The [draft decisions](#wd21-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
 
-**Working Draft 20** · `2.0-wd20` · Experimental
+**Working Draft 21** · `2.0-wd21` · Experimental
 
 ## Status and scope
 
-The wire value `2.0-wd20` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd21` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -53,6 +53,14 @@ The registry consists of the field names, operations and profile errors in the [
 4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD21 review decisions
+
+Use raw EVM addresses for structured histories. Check block identity across score inputs, but keep each method’s scores independent. A handover discloses every capacity before and after replacement. The issuer retains responsibility for supply approval.
+
+Keep replay within a single draft. A future version bridge would need to pin each earlier evaluator and preserve the meaning of its errors, participant identities and committed results. An unrestricted mapping on participation records would also need a rule for historical ownership changes. Use dated EVM attribution where it applies.
+
+Keep the draw procedure in an independently approved publication with the projection digest. An embedded procedure would need a portable description of events, conversion and recovery across issuers. A digest alone cannot establish the publication date or enforce the failure policy.
 
 ## WD20 review decisions
 

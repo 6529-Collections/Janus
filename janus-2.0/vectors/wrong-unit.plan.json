@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd20",
+  "janus": "2.0-wd21",
   "id": "invite",
   "chain": "1",
   "unit": {
@@ -14,9 +14,9 @@
       "method": "Eligible before ranking",
       "at": "5",
       "result": {
-        "janus": "2.0-wd20",
+        "janus": "2.0-wd21",
         "chain": "1",
-        "planHash": "731df2bca9f36132ce26da78a941b0ac70e227d690a41cb3406ac52e90030118",
+        "planHash": "73afd8f3d1b5bcd91528f8b79c1cd5358ad075d5684e5b2bab4db7ff855fdc84",
         "allocations": [
           {
             "phase": "early",
@@ -46,7 +46,7 @@
           ]
         }
       },
-      "resultHash": "2d1b075af20104801797371787399ddf87b4e2273f5555de9a17d733fe7d4018",
+      "resultHash": "11cdd12dbcaebc590410f1963fcdc9286880893e010e681f5574a885f5f40655",
       "expectedUnit": {
         "kind": "spot",
         "id": "guest-mint"

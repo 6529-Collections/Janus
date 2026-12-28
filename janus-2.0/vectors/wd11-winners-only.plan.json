@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd20",
+  "janus": "2.0-wd21",
   "id": "invite",
   "chain": "1",
   "unit": {
@@ -14,9 +14,9 @@
       "method": "No signup record. Only awards are authoritative.",
       "at": "5",
       "result": {
-        "janus": "2.0-wd20",
+        "janus": "2.0-wd21",
         "chain": "1",
-        "planHash": "50b868e96347ea869f3b4f56b1922ed72489fa964ead363dac4547ab26fbd34f",
+        "planHash": "a175589b2f77512e8a9e9c61c7752fcf45f1b90f00b66fddefdb7f229ed92324",
         "allocations": [
           {
             "phase": "early",
@@ -41,7 +41,7 @@
           "index": "0"
         }
       },
-      "resultHash": "d7f3fbfc75d7d8e4c0e4df1c9ba4799fdaeeed87e583a184de3e7a6fd38f1493"
+      "resultHash": "61d0dd8f61f17edc7ab49fd6e601d0d7839b8b8c32406043e8d00be5fdcfb4c8"
     },
     {
       "id": "candidates",
@@ -62,9 +62,9 @@
       "method": "No signup record. Only awards are authoritative.",
       "at": "5",
       "result": {
-        "janus": "2.0-wd20",
+        "janus": "2.0-wd21",
         "chain": "1",
-        "planHash": "50b868e96347ea869f3b4f56b1922ed72489fa964ead363dac4547ab26fbd34f",
+        "planHash": "a175589b2f77512e8a9e9c61c7752fcf45f1b90f00b66fddefdb7f229ed92324",
         "allocations": [
           {
             "phase": "early",
@@ -89,7 +89,7 @@
           "index": "0"
         }
       },
-      "resultHash": "d7f3fbfc75d7d8e4c0e4df1c9ba4799fdaeeed87e583a184de3e7a6fd38f1493"
+      "resultHash": "61d0dd8f61f17edc7ab49fd6e601d0d7839b8b8c32406043e8d00be5fdcfb4c8"
     }
   ],
   "steps": [

@@ -2,15 +2,15 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 20** · `2.0-wd20` · Experimental
+**Janus 2.0 · Working Draft 21** · `2.0-wd21` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
-Lean [proves bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s share across all phases in a model of Janus 2.0. The verification suite compares the Python and JavaScript readers with that model.
+Lean [proves bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s total across all phases in a model of Janus 2.0. The verification suite compares the Python and JavaScript readers with that model.
 
 Janus separates agreement on the inputs from agreement on the computation. Consider a distribution that depends on an Ethereum balance at a given block, a reputation score on 6529chain, the native network of the 6529 community, and an entry in a traditional banking system. Each system has its own rules for establishing a fact. Given those observations, a verifier can compute the allocation without access to any of the three systems.
 
-Janus 2.0 is the proposed replacement for [Janus 1.0](janus-1.0/README.md). In 1.0, a JavaScript program selects wallets from NFT and wallet pools and assigns mint spots. In 2.0, the issuer can combine holdings, reputation and participation history across systems, attribute several accounts to one recipient and allocate fungible tokens, NFTs or other rights as well as mint spots.
+Janus 2.0 is the proposed replacement for [Janus 1.0](janus-1.0/README.md). In 1.0, a JavaScript program selects wallets from NFT and wallet pools and assigns mint spots. In 2.0, the issuer can combine holdings and reputation from multiple networks with participation history, attribute several accounts to one recipient and allocate fungible tokens, NFTs or other rights as well as mint spots. Ordinary participation records must share the destination network. A [dated binding calendar](janus-2.0/IDENTITY.md) can attribute an earlier EVM round to recipients on another network.
 
 Reproducing a 1.0 draw requires the original engine and its ordered inputs. A 2.0 issuer publishes the observations and rules together in a versioned JSON document called a *plan*. The specification fixes rounding, tie resolution, sampling order and error precedence so that independent implementations can reproduce the same allocation or error offline.
 
@@ -44,7 +44,7 @@ The [next plan](janus-2.0/vectors/consolation.plan.json) gives a spot to each qu
 Run the [standalone reader](janus-2.0/independent/README.md) from the repository root with Python 3.12. It uses the standard library.
 
 ```sh
-python janus-2.0/independent/reader.py verify janus-2.0/vectors/consolation.plan.json janus-2.0/vectors/consolation.result.json --plan-hash 4c070d9d69728522703a0c99387c1fbfa648ee5155792083d9475b66b3c31dbf --links janus-2.0/vectors/holder-roster.plan.json
+python janus-2.0/independent/reader.py verify janus-2.0/vectors/consolation.plan.json janus-2.0/vectors/consolation.result.json --plan-hash 450af5b8fa4f6a2ece79209a19705f56bd4de8a44899561d3c5b40f6643f72c6 --links janus-2.0/vectors/holder-roster.plan.json
 ```
 
 The report includes these fields.
@@ -134,7 +134,8 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 
 For a successful execution, [execute_accounting](janus-2.0/formal/lean/Output.lean#L107) relates the amounts decoded from the Lean model’s result to the limits in the prepared plan. Let `A(p, r)` denote the award in phase `p` to recipient `r`.
 
-- **Accounting.** The sum of allocations equals the sum of grants. The [execution trace](janus-2.0/formal/lean/Trace.lean#L105) links each grant or split to its input ID, phase and cap in order. Its granted and unused amounts add up to that cap.
+- **Recipients.** [Every award row](janus-2.0/formal/lean/Trace.lean#L221) in a successful model run belongs to the source table at that step. For [exact grants](janus-2.0/formal/lean/Trace.lean#L100), the model pays the quantities requested in that order.
+- **Accounting.** The sum of allocations equals the sum of grants. The [execution trace](janus-2.0/formal/lean/Trace.lean#L174) links each grant or split to its input ID, phase and cap in order. Its granted and unused amounts add up to that cap.
 - **Budget.** The sum of `A(p, r)` over all phases and recipients is at most the plan budget.
 - **Individual ceiling.** For every recipient `r`, the sum of `A(p, r)` across phases is at most the personal ceiling.
 
@@ -170,6 +171,9 @@ Run the [standalone reader](janus-2.0/independent/README.md) or the [reference r
 | Prepare a draw | `commit-seeds PLAN` | `--commit-seeds PLAN` |
 | Check the draw and its time | `check-seeds PLAN DIGEST EVENT_AT` | `--check-seeds PLAN DIGEST EVENT_AT` |
 | Compare awards | `verify PLAN RESULT` | `--verify PLAN RESULT` |
+| Check a pinned plan and its ancestry | `verify PLAN RESULT --plan-hash DIGEST --links PARENT` | `--verify PLAN RESULT --plan-hash DIGEST --links PARENT` |
+
+The [portable reference interface](janus-2.0/portable.py) accepts the commands in the middle column. Both Python readers accept [batch requests](janus-2.0/STANDARD.md#portable-command-interface) for all profiles.
 
 ### 6529 applications
 
@@ -187,7 +191,7 @@ The [operations](janus-2.0/OPERATIONS.md) and [identity](janus-2.0/IDENTITY.md) 
 
 - Compare the [reference reader](janus-2.0/replay.py) and [second Python implementation](janus-2.0/independent/README.md). Use the [JSON schemas](janus-2.0/schema) to check document structure. Test behavior against the [plan examples](janus-2.0/vectors/index.json) and [inventory examples](janus-2.0/books/index.json).
 - Run the [interoperability suite](janus-2.0/STRESS.md#independent-and-formal-checks). Compare successful results, rejection codes, digests and required report fields.
-- Review the [cross-language evidence](janus-2.0/STRESS.md#wd20-independent-trial). A separate coding agent wrote the JavaScript reader from the six normative texts alone. The formal workflow compares Lean with both Python readers and the JavaScript reader.
+- Review the [cross-language evidence](janus-2.0/STRESS.md#wd21-independent-trial). A separate coding agent wrote the JavaScript reader from the six normative texts alone. The formal workflow compares Lean with both Python readers and the JavaScript reader. See the [WD20 discrepancies](janus-2.0/trials/wd20/README.md#later-findings) on scores and asset histories and the [WD21 resource boundary](janus-2.0/trials/wd21/README.md#file-size-limit).
 
 For each comparison, record the exact revision of both readers and the profiles under test. The [review record](janus-2.0/PROCESS.md) distinguishes independent implementations from revisions of an earlier reader.
 
