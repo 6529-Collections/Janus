@@ -9,6 +9,25 @@ from wd15 import ROOT
 
 
 def checks(reference):
+    projection = replay.validator("commit-seeds")
+    for code in ("E_OVERFLOW", "E_REF", "E_SEED"):
+        projection.validate({"error": code})
+    for code in ("E_MISSING", "E_WEIGHT", "E_DOMAIN", "E_CAP", "E_BUDGET", "E_LIMIT", "E_DELIVERY"):
+        assert not projection.is_valid({"error": code})
+    replacement = replay.validator("replacement")
+    valid = replay.parse((ROOT / "books/linked-release.replacement.json").read_bytes())
+    replacement.validate(valid)
+    assert not replacement.is_valid(dict(valid, status="disagreement"))
+    for flag in ("lineage", "reserves"):
+        broken = dict(valid, **{flag: False})
+        assert not replacement.is_valid(broken)
+        replacement.validate(dict(broken, status="disagreement"))
+    for state in ("missing", "routedConflict", "revisionConflict"):
+        broken = deepcopy(valid)
+        broken["awards"][0]["state"] = state
+        assert not replacement.is_valid(broken)
+        replacement.validate(dict(broken, status="disagreement"))
+
     schema = replay.validator("verification")
     for mode, files in (
         ("verify", ("vectors/dated-draw.plan.json", "vectors/dated-draw.result.json")),

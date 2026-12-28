@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 38** · Normative profile · `2.0-wd23`
+**Janus 2.0 · Working Draft 39** · Normative profile · `2.0-wd23`
 
 ## 1. One inventory book per supply
 
@@ -156,7 +156,7 @@ Apply the same rule to an award funded by another treasury with the same asset k
 
 **Pending draws at handover.** Before accepting a successor, reconcile every draw with a decision at or before its opening. Admit each successful award to the predecessor before sealing its head. Archive each cancellation, expiry, execution error, unresolved closure and zero-award roster. After the [evidence cutoff](STANDARD.md#event-time-and-delay), publish the disposition even when the record is inconclusive. For every cancellation eligible under the [fallback rules](STANDARD.md#fallback-after-cancellation), keep the reserve through the entire scheduled fallback evidence cutoff second, even if the notice or cancellation publication appears missing. Only verification of the published terminal disposition permits reuse, including for expiry and unresolved closure. Keep disputed supply unavailable until verification. Verify the disposition before freeing supply. A temporary hold lies outside `committed`. Removing it does not release a charged award. A replacement can omit a zero-award plan only if no plan it retains cites that plan directly or through another record. Keep that evidence available separately. Carry any still-pending hold for a later decision into the acceptance checks. If the successor cannot accommodate the obligation, defer the handover. Moving a committed decision or silently counting a pending draw as unattributed supply breaks the evidence chain.
 
-**Review the initial register.** An initial book cannot include `closing`. If opening evidence includes claimable awards, bind the opening journal heads in the external approval record and compare every later journal with those prefixes. A transition from the initial book cannot prove this continuity. Check the currency scale of each stock row against the original asset and all plans. Observations can agree across plans even when a stock row uses a different scale.
+**Review the initial register.** An initial book cannot include `closing`. If opening evidence includes claimable awards, bind the opening journal heads in the external approval record and compare every later journal with those prefixes. A transition from the initial book cannot prove this continuity. Check the currency scale of each stock row against the original asset and all plans. Observations can agree across plans even when a stock row uses a different scale. Check unused rows too. Neither an append nor a reconciled replacement can change the scale of an existing stock key. If a scale is wrong, stop acceptance, account for outstanding obligations and obtain separate approval for a corrected opening register. Disclose the break in continuity.
 
 **Before approval.** Verify that every successor has an opening cutoff and exactly one closing digest per charged claim plan. A standalone receipt can pass without that continuity. An append preserves the defective fields. Later replacements check them again. Resolve the discrepancy before accepting the book.
 

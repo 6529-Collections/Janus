@@ -353,7 +353,60 @@
         "capacities",
         "status"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "status": {
+            "const": "reconciled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "lineage": {
+            "const": true
+          },
+          "reserves": {
+            "const": true
+          },
+          "awards": {
+            "items": {
+              "properties": {
+                "state": {
+                  "enum": [
+                    "carried",
+                    "released"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "properties": {
+            "lineage": {
+              "const": true
+            },
+            "reserves": {
+              "const": true
+            },
+            "awards": {
+              "items": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "carried",
+                      "released"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     },
     {
       "type": "object",

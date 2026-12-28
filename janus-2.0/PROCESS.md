@@ -2,9 +2,9 @@
 
 Independent readers can agree on every published example and still interpret an untested case differently. The proposed process pairs implementation comparisons with public review, explicit decisions on objections and a record of the evidence for each profile.
 
-Maintainers have yet to approve a release or governance process. The [draft decisions](#wd38-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
+Maintainers have yet to approve a release or governance process. The [draft decisions](#wd39-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
 
-**Working Draft 38** · `2.0-wd23` · Experimental
+**Working Draft 39** · `2.0-wd23` · Experimental
 
 ## Status and scope
 
@@ -53,6 +53,10 @@ The registry consists of the field names, operations and profile errors in the [
 4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD39 review decisions
+
+The accepting system cannot reuse an eligible reserve early on proof that publication was late. The model now checks that boundary and a missing cancellation timestamp. Expected event availability belongs to notice review before commitment. It cannot override the frozen evidence later. Inventory scale checks against the original asset remain an issuer duty under `2.0-wd23`.
 
 ## WD38 review decisions
 

@@ -53,7 +53,10 @@ def cases():
     yield "two", "erase", "KeepRoutes"
     yield "combined", "erase", "KeepRoute"
     yield "joint", "erase", "KeepHeads"
-    for fault, check in (("revoke", "Absorbing"), ("resurrect", "Absorbing"),
+    for fault, check in (("oneCause", "Policy"), ("earlyFree", "WaitForRecord"),
+                         ("missingTime", "WaitForRecord"), ("none", "NoUnknownTime"),
+                         ("none", "NoPartial"), ("none", "NoBothCauses"), ("none", "NoDelayedClose"),
+                         ("revoke", "Absorbing"), ("resurrect", "Absorbing"),
                          ("abandon", "Honored"), ("skip", "Triggered"), ("unfixed", "Fixed"), ("known", "Future"), ("known", "Fresh"),
                          ("substitute", "Bound"), ("retry", "NoRetry"),
                          ("afterReport", "NoRetry"), ("afterLapse", "NoRetry"),
@@ -104,7 +107,7 @@ def run(case):
     config = CONFIGS[profile].replace('"none"', f'"{fault}"')
     if check:
         action = check in ACTIONS or check in {
-            "KeepRoutes", "KeepRoute", "KeepHeads", "Absorbing", "Honored", "Triggered", "KeepReleases",
+            "WaitForRecord", "KeepRoutes", "KeepRoute", "KeepHeads", "Absorbing", "Honored", "Triggered", "KeepReleases",
             "NoRetry", "NoDiscard", "CheckDispute", "Cancellation", "NoDeferred", "Advance", "Scheduled",
         } or (profile, check) == ("draw", "Timely")
         kind = "PROPERTY" if action else "INVARIANT"

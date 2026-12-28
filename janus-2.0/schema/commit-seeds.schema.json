@@ -2280,13 +2280,6 @@
             "E_RECORD",
             "E_PORTFOLIO",
             "E_OVERFLOW",
-            "E_MISSING",
-            "E_WEIGHT",
-            "E_DOMAIN",
-            "E_CAP",
-            "E_BUDGET",
-            "E_LIMIT",
-            "E_DELIVERY",
             "E_SEED"
           ]
         }

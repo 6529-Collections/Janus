@@ -509,6 +509,14 @@ replacement = anyof(
         status=enum("reconciled", "disagreement")),
     obj(error=enum(*["E_" + k for k in book_codes + ["REPLACE", "CLOSING"]])),
 )
+reconciled = {"properties": {
+    "lineage": const(True), "reserves": const(True),
+    "awards": {"items": {"properties": {"state": enum("carried", "released")}}},
+}}
+replacement["oneOf"][0].update({
+    "if": {"properties": {"status": const("reconciled")}},
+    "then": reconciled, "else": {"not": reconciled},
+})
 write("replacement", doc("Janus WD23 replacement report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, replacement))
 write(
     "journal",
@@ -541,8 +549,10 @@ write(
 )
 write("digest", doc("Janus WD23 canonical digest", common, anyof(
     obj(digest=h), obj(error=enum("E_JSON", "E_DIGEST")))))
+static_codes = codes[:codes.index("OVERFLOW") + 1]
 write("commit-seeds", doc("Janus WD23 seed projection", defs, anyof(
-    obj(janus=version, projection=plan_schema, commitment=h, steps=arr(i)), err("SEED"))))
+    obj(janus=version, projection=plan_schema, commitment=h, steps=arr(i)),
+    obj(error=enum(*["E_" + k for k in static_codes + ["SEED"]])))))
 write("seeds", doc("Janus WD23 seed commitment", common, anyof(
     obj(["eventAt"], janus=version, planHash=h, commitment=h, steps=arr(i), eventAt=u), err("SEED"))))
 write("carry", doc("Janus WD23 carried claim", common, anyof(
