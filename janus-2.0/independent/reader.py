@@ -331,8 +331,8 @@ def verify(cmd, docs, pins, pool, report, notices=None):
         if expected == supplied:
             report["comparison"] = "matched"
         else:
-            report["comparison"] = "disagreement"
             h = digest(supplied)
+            report["comparison"] = "disagreement"
             if h:
                 report["suppliedHash"] = h
     if "error" in report:

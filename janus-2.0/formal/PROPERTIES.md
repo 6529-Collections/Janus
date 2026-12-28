@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 37** · `2.0-wd23`
+**Working Draft 38** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -81,9 +81,11 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 
 `Shape` also checks that the book has distinct known keys, that released keys occur in the book and that revisions stay in range. Its control appends a duplicate key. The model assumes a serialized authority. Approval and application are separate steps. It cannot establish that a real operator followed those rules.
 
+The transition property `KeepRoutes` preserves the entire accepted journal as a prefix. The negative control erases it on correction.
+
 ### Draw timing and finality
 
-In the [draw model](tla/Draw.tla), `Fixed` and `Future` order inputs, publication and events. `Bound` and `Fresh` constrain observations and separate attempts. `Timely` checks the decision transition after the evidence cutoff. `Cancellation` requires an observed malformed output or a late event. The model treats late event times as known. It excludes event gaps and limits restarts to timely cancellations. `Policy` requires prior permission and `Advance` puts the next decision after the notice deadline. `Scheduled` checks publication timing and distinguishes expiry from unresolved notice evidence after the fallback cutoff. `Determined` and `Published` check the verdict and its report. `NoDiscard` protects usable pairs. `NoRetry` prevents restarts after a decision, lapse, closure or publication. `Held` checks reserve status at every stage. `GapClosed` requires a gap and a completed cutoff for unresolved closure. A successful `check-seeds` alone establishes none of the actual event times.
+In the [draw model](tla/Draw.tla), `Fixed` and `Future` order inputs, publication and events. `Bound` and `Fresh` constrain observations and separate attempts. `Timely` checks the decision transition after the evidence cutoff. `Cancellation` requires an observed malformed output or a late event. The model treats late event times as known. `Cancellation` excludes event gaps and limits restarts to timely cancellations. `Triggered` checks both directions of the sampled restart policy. `Honored` preserves the obligation to report a binding verdict. `Absorbing` forbids changes to a terminal state. `Policy` requires prior permission and `Advance` puts the next decision after the notice deadline. `Scheduled` checks publication timing and distinguishes expiry from unresolved notice evidence after the fallback cutoff. `Determined` and `Published` check the verdict and its report. `NoDiscard` protects usable pairs. `NoRetry` prevents restarts after a decision, lapse, closure or publication. `Held` checks reserve status at every stage. `GapClosed` requires a gap and a completed cutoff for unresolved closure. A successful `check-seeds` alone establishes none of the actual event times.
 
 ### Opening release model
 
@@ -102,7 +104,7 @@ The transition property `CheckDispute` rejects a release proposed on a disputed 
 
 ### Replacement model
 
-The [combined model](tla/Handover.tla) keeps one issued quantity across two handovers. `CurrentHead` and `Window` restrict a pending claim to the current open revision and the acceptance interval. `Prefix` puts a new route strictly after the opening second. `Binding` forbids both a release after a route and a route after any release. `Cumulative` prevents a lower release total on the next revision. `Capacity` counts unreleased and reissued units against two places.
+`KeepRoute` preserves an accepted route and its original acceptance position. The [combined model](tla/Handover.tla) keeps one issued quantity across two handovers. `CurrentHead` and `Window` restrict a pending claim to the current open revision and the acceptance interval. `Prefix` puts a new route strictly after the opening second. `Binding` forbids both a release after a route and a route after any release. `Cumulative` prevents a lower release total on the next revision. `Capacity` counts unreleased and reissued units against two places.
 
 ### Closing two journals
 
@@ -110,7 +112,7 @@ The [two-journal model](tla/Journals.tla) checks three properties. `Complete` re
 
 ### Competing replacements
 
-The [joint model](tla/Joint.tla) checks the state immediately before acceptance. `BookCurrent` compares the predecessor with the book head. `JournalsCurrent` compares both journal heads. `Sealed` requires closed intake and `Winner` checks the identity of the accepted proposal. Two approvals can name the same predecessor, but only the first can advance it. A second acceptance requires a new approval against the changed book. `ClaimCurrent` checks that intake was open and a pending claim still named the current book and its own journal head at commit. `NoReleasedRoute` prevents an award from having both a release and a route. `KeepReleases` checks that later steps preserve the set of previous releases. `Terms` compares the resulting set with the prior releases and the exact terms of the accepted proposal.
+`KeepHeads` prevents either journal head from moving backward. The [joint model](tla/Joint.tla) checks the state immediately before acceptance. `BookCurrent` compares the predecessor with the book head. `JournalsCurrent` compares both journal heads. `Sealed` requires closed intake and `Winner` checks the identity of the accepted proposal. Two approvals can name the same predecessor, but only the first can advance it. A second acceptance requires a new approval against the changed book. `ClaimCurrent` checks that intake was open and a pending claim still named the current book and its own journal head at commit. `NoReleasedRoute` prevents an award from having both a release and a route. `KeepReleases` checks that later steps preserve the set of previous releases. `Terms` compares the resulting set with the prior releases and the exact terms of the accepted proposal.
 
 ## Evidence outside the proofs
 

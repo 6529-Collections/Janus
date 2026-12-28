@@ -49,7 +49,8 @@ Accept(p) ==
     /\ book' = Append(book, IF Fault = "wrongWinner" THEN 3-p ELSE p)
     /\ closed' = FALSE
     /\ offers' = [offers EXCEPT ![p] = Empty]
-    /\ UNCHANGED <<heads, pending, bad>>
+    /\ heads' = IF Fault = "erase" THEN <<0,0>> ELSE heads
+    /\ UNCHANGED <<pending, bad>>
 
 \* One in-flight claim competes with instant writes and both replacements.
 \* A new request can supersede an abandoned or stale request.
@@ -80,6 +81,7 @@ NoFreshClaim == ~(Len(book) = 2 /\ ENABLED Commit(2))
 
 NoReleasedRoute == \A j \in released : heads[j] = 0
 Terms == last.winner # 0 => released = last.before \cup last.terms
+KeepHeads == [][\A j \in Ids : heads'[j] >= heads[j]]_vars
 KeepReleases == [][released \subseteq released']_vars
 NoMixedRelease == ~(released = {1} /\ heads = <<0, 1>>)
 NoReleaseRace == ~(pending.target = 2 /\ 2 \in released /\ ~closed /\ ~ENABLED Commit(2))

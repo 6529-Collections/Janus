@@ -6,11 +6,11 @@ Two issuers can each see one place left. The TLA+ model specifies how a single a
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 37** · `2.0-wd23`
+**Working Draft 38** · `2.0-wd23`
 
 ## Results
 
-TLC completed eleven state spaces with 1,991,969 distinct states summed across configurations, 84 negative controls and 50 witness checks. The [WD23 reader](../trials/wd23/README.md) used an earlier edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow, `formal/tla/`, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch.
+TLC completed eleven state spaces with 1,991,969 distinct states summed across configurations, 91 negative controls and 50 witness checks. The [WD23 reader](../trials/wd23/README.md) used an earlier edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow, `formal/tla/`, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch.
 
 The plan comparisons cover 361 examples, 122 distinct plans from books and 1,030 generated plans. Together they account for the 1,513 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
@@ -24,12 +24,12 @@ The plan comparisons cover 361 examples, 122 distinct plans from books and 1,030
 | [Generated plans](cases.py) | All 1,030 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,018 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
 | Second reader | Both the second Python reader and the independent JavaScript reader agreed on all 1,513 plan comparisons, including embedded and generated cases. |
 | [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases, 55 amount and limit checks and 64 stock boundary pairs matched. |
-| [Draw timing](tla/Draw.tla) | Nine invariants and six transition properties held across 49,753 states. Twenty-seven controls and fourteen witnesses reached their targets. |
+| [Draw timing](tla/Draw.tla) | Nine invariants and nine transition properties held across 49,753 states. Thirty-one controls and fourteen witnesses reached their targets. |
 | [Opening releases](tla/Release.tla) | Six invariants and a transition property held across 58 states. Nine controls and three witnesses cover authorization, reuse and a late dispute. |
-| [Successive replacements](tla/Handover.tla) | Six invariants held across 1,049 states. Seven controls and four witness histories reached their targets. |
-| [Competing proposals](tla/Joint.tla) | Seven invariants and a release preservation property held across 20,790 states. Twelve faulty variants failed and ten witness histories reached their targets. |
+| [Successive replacements](tla/Handover.tla) | Six invariants and route preservation held across 1,049 states. Eight controls and four witness histories reached their targets. |
+| [Competing proposals](tla/Joint.tla) | Seven invariants and two transition properties held across 20,790 states. Thirteen faulty variants failed and ten witness histories reached their targets. |
 | [Two journals](tla/Journals.tla) | Three invariants held across 7,062 states. Five controls and four witness histories reached their targets. |
-| [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in six bounded runs. All 24 negative controls detected their target violations across 20 distinct faults. The runner also reached all 15 witness histories. |
+| [Lifecycle](tla/Lifecycle.tla) | Eight invariants and journal preservation held in six bounded runs. All 25 negative controls detected their target violations across 21 distinct faults. The runner also reached all 15 witness histories. |
 
 ## Run the allocation checks
 
@@ -136,7 +136,7 @@ The shared window tests decisions at times 0 through 3. The [issuer handover](..
 
 For decision `d` the cutoff is `d + 1` and publication is due at `d + 2`. The schedule allows a fallback only for first decisions through second 4 and with prior permission. Timely cancellation permits a new commitment in second `d + 2`. The next decision is `d + 4` and its cutoff is `d + 5`. Without an active notice, `Expire` retains the reserve through that cutoff. The first pair `{2,4}` models inconclusive notice evidence. Other pairs without a new commitment model proven absence.
 
-A verified award charges the reserve. Other verified terminal dispositions free it. The model combines publication, verification and supply update in one transition. TLC reached 49,753 states to depth 24. Twenty-seven negative controls include a late notice, expiry before the fallback cutoff and a false distinction between absent and unresolved notices. Fourteen witnesses include both kinds of notice closure, a gap together with a late event, readiness after malformed output and failure on the second attempt.
+A verified award charges the reserve. Other verified terminal dispositions free it. The model combines publication, verification and supply update in one transition. TLC reached 49,753 states to depth 24. Thirty-one negative controls include reversal of a final decision, abandonment of a binding result, and suppression of an authorized fallback. Other controls test a late notice, premature expiry and confusion between absent and unresolved notices. Fourteen witnesses include both kinds of notice closure, a gap together with a late event, readiness after malformed output and failure on the second attempt.
 
 The model assumes authentic positions, accurate evidence classification and a fixed verdict for usable pairs. It abstracts approvals, projection equality, conversion, actual execution and the inventory book. It omits a single-event draw, subsecond timing, early or malformed replacement events, disputes over log contents and uncertain timing of known values. It samples a four-second shift. It checks neither the issuer’s actual schedule nor eventual publication or fairness across commitments.
 
@@ -144,7 +144,7 @@ The model assumes authentic positions, accurate evidence classification and a fi
 
 [Handover](tla/Handover.tla) combines two replacements, a queued request, the window [1, 3) and an original two-unit award. One branch closes intake while a route is pending. Another records a route before closure. Authorized releases are cumulative. At each revision the number of new units issued must fit within the latest cumulative total.
 
-TLC reached 1,049 states to depth 12. Seven mutations allow stale intake, a route outside the original window, a route at the cutoff, a claim after a release, a release after a claim, a decrease in the cumulative amount or double counting. Four witnesses reach a second reuse, a stale pending request, a carried route and a fresh claim between corrections. In the last history the first correction closes at 1. The winner claims at 2 and the next correction retains that route. The model abstracts journal contents and signatures. Parsing and validating the replacement documents remain outside this model.
+TLC reached 1,049 states to depth 12. One control erases an accepted route. Three mutations allow stale intake, a route outside the original window or a route at the cutoff. Four allow a claim after a release, a release after a claim, a decrease in the cumulative amount or double counting. Four witnesses reach a second reuse, a stale pending request, a carried route and a fresh claim between corrections. In the last history the first correction closes at 1. The winner claims at 2 and the next correction retains that route. The model abstracts journal contents and signatures. Parsing and validating the replacement documents remain outside this model.
 
 ### Closing two journals
 
@@ -160,7 +160,7 @@ One pending claim can compete with either proposal or an immediate write. The pe
 
 Each journal represents one award. A proposal can release any subset of awards that have no route and no earlier release. `NoReleasedRoute` keeps the routed and released sets disjoint. `KeepReleases` requires each step to retain all previous releases. The model abstracts amounts and partial releases.
 
-TLC reached 20,790 states to depth 12. One control ignored approved releases. `Terms` caught the resulting difference from the approved set. Five controls allowed a stale predecessor, either outdated journal, open intake during replacement or the wrong proposal. Three more permitted a pending claim against an obsolete book, a changed journal or closed intake. Three controls allowed a released award to gain a route, a routed award to be released or a previous release to disappear. Three witnesses show a route alongside a release, a pending claim blocked after release and both awards released after two acceptances. The other seven witnesses exercise competing approvals, a journal change, two successive replacements, both forms of stale claim, an unrelated write and a fresh claim after two replacements.
+TLC reached 20,790 states to depth 12. One control erased the journal heads. Another ignored approved releases. `Terms` caught the resulting difference from the approved set. Five controls allowed a stale predecessor, either outdated journal, open intake during replacement or the wrong proposal. Three more permitted a pending claim against an obsolete book, a changed journal or closed intake. Three controls allowed a released award to gain a route, a routed award to be released or a previous release to disappear. Three witnesses show a route alongside a release, a pending claim blocked after release and both awards released after two acceptances. The other seven witnesses exercise competing approvals, a journal change, two successive replacements, both forms of stale claim, an unrelated write and a fresh claim after two replacements.
 
 The model allows two book revisions after the initial state, one append per journal and one pending claim at a time. The separate journal model covers forks. Testing a live service would also require evidence that its commits implement these transitions.
 

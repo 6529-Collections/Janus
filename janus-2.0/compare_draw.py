@@ -31,7 +31,7 @@ def compare(first, second):
             if int(new["claim"][field]) - int(old["claim"][field]) != delta:
                 return {"difference": "Incorrect shift of claim." + field}
             new["claim"][field] = old["claim"][field]
-    positions = [p["decision"].copy() for p in plans]
+    positions = [{k: p["decision"][k] for k in ("at", "index")} for p in plans]
     for field in ("at", "index"):
         new["decision"][field] = old["decision"][field]
     if old != new:

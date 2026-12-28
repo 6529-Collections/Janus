@@ -28,6 +28,12 @@ def checks(directory):
     report = compare_draw.compare(encoded(old), encoded(new))
     assert report == {"shiftSeconds": "5", "positions": [old["decision"], new["decision"]],
                       "commitments": [replay.digest(old), replay.digest(new)]}
+    for p in (old, new):
+        p["decision"]["population"] = "students"
+    populated = compare_draw.compare(encoded(old), encoded(new))
+    assert populated["positions"] == report["positions"]
+    for p in (old, new):
+        del p["decision"]["population"]
     later = deepcopy(old)
     later["decision"]["index"] = "1"
     assert "difference" in compare_draw.compare(encoded(old), encoded(later))

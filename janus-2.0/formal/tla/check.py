@@ -50,7 +50,11 @@ def cases():
                          ("none", "NoFreshClaim"), ("wrongWinner", "Winner"), ("none", "NoRace"),
                          ("none", "NoLateClaim"), ("none", "NoSecond")):
         yield "joint", fault, check
-    for fault, check in (("unfixed", "Fixed"), ("known", "Future"), ("known", "Fresh"),
+    yield "two", "erase", "KeepRoutes"
+    yield "combined", "erase", "KeepRoute"
+    yield "joint", "erase", "KeepHeads"
+    for fault, check in (("revoke", "Absorbing"), ("resurrect", "Absorbing"),
+                         ("abandon", "Honored"), ("skip", "Triggered"), ("unfixed", "Fixed"), ("known", "Future"), ("known", "Fresh"),
                          ("substitute", "Bound"), ("retry", "NoRetry"),
                          ("afterReport", "NoRetry"), ("afterLapse", "NoRetry"),
                          ("early", "Timely"), ("freeEarly", "Held"), ("afterGap", "NoRetry"),
@@ -99,9 +103,12 @@ def run(case):
     module = {"draw": "Draw", "joint": "Joint", "journals": "Journals", "release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
     config = CONFIGS[profile].replace('"none"', f'"{fault}"')
     if check:
-        action = check in ACTIONS or check in {"KeepReleases", "NoRetry", "NoDiscard", "CheckDispute", "Cancellation", "NoDeferred", "Advance", "Scheduled"} or (profile, check) == ("draw", "Timely")
+        action = check in ACTIONS or check in {
+            "KeepRoutes", "KeepRoute", "KeepHeads", "Absorbing", "Honored", "Triggered", "KeepReleases",
+            "NoRetry", "NoDiscard", "CheckDispute", "Cancellation", "NoDeferred", "Advance", "Scheduled",
+        } or (profile, check) == ("draw", "Timely")
         kind = "PROPERTY" if action else "INVARIANT"
-        config = config.replace("PROPERTY CheckDispute", "").replace("PROPERTY KeepReleases", "").replace("PROPERTIES NoRetry NoDiscard Timely Cancellation Advance Scheduled", "")
+        config = re.sub(r"(?m)^PROPERT(?:Y|IES) .*", "", config)
         config = re.sub(r"INVARIANTS .*", f"{kind} {check}", config)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)

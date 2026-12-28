@@ -33,7 +33,8 @@ Replace(n) ==
     /\ (routed = -1 \/ n = 0 \/ Fault = "routed")
     /\ cutoff' = now
     /\ rev' = rev + 1 /\ frozen' = FALSE /\ prior' = total /\ total' = n
-    /\ UNCHANGED <<now, pending, routed, issued, stale, accepted>>
+    /\ routed' = IF Fault = "erase" THEN -1 ELSE routed
+    /\ UNCHANGED <<now, pending, issued, stale, accepted>>
 Award == /\ ~frozen /\ rev > 0 /\ issued < 3
          /\ (issued < total \/ (Fault = "sum" /\ issued < total + prior))
          /\ issued' = issued + 1
@@ -41,6 +42,7 @@ Award == /\ ~frozen /\ rev > 0 /\ issued < 3
 Next == Tick \/ Discard \/ Offer \/ Route \/ Close \/ Award \/ (\E n \in 0..2 : Replace(n))
 Spec == Init /\ [][Next]_vars
 
+KeepRoute == [][routed # -1 => UNCHANGED <<routed,accepted>>]_vars
 Prefix == IF routed = -1 THEN TRUE ELSE routed > accepted[2]
 NoFresh == ~(routed = 2 /\ accepted = <<1,1>> /\ rev = 2)
 CurrentHead == ~stale

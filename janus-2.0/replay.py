@@ -1832,8 +1832,9 @@ def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_has
             if result_hash is not None and document_hash(expected) != result_hash:
                 return dict(report, status="integrity")
             equal = RESULT.is_valid(expected) and expected == result
+            supplied_hash = None if equal else document_hash(expected)
             report["comparison"] = "matched" if equal else "disagreement"
-            if not equal and (supplied_hash := document_hash(expected)) is not None:
+            if supplied_hash is not None:
                 report["suppliedHash"] = supplied_hash
             if "error" in result:
                 report["stage"] = "execution"

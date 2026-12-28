@@ -159,7 +159,8 @@ Correct ==
                      \/ released' # (released \cup approved[2]) \/ disputed' # approved[3])
     /\ rev' = rev + 1 /\ offered' = None /\ approved' = None
     /\ closing' = FALSE /\ captured' = None
-    /\ UNCHANGED <<journal,pending,stale,approvals>>
+    /\ journal' = IF Fault = "erase" THEN <<>> ELSE journal
+    /\ UNCHANGED <<pending,stale,approvals>>
 
 Decide == Publish \/ Freeze \/ Withdraw \/ Reopen \/ Approve \/ Correct \/ Finish
        \/ \E k \in Keys, kind \in {"append","claim"} : Prepare(kind,k) \/ Accept(kind,k)
@@ -177,6 +178,7 @@ Next == Step \/ Tick
 
 Spec == Init /\ [][Next]_vars
 Supply == Cardinality(Reserved) <= Capacity
+KeepRoutes == [][Len(journal') >= Len(journal) /\ SubSeq(journal', 1, Len(journal)) = journal]_vars
 Once == Len(journal) = Cardinality(Claimed)
 Timely == \A i \in 1..Len(journal) :
             LET at == journal[i][2]

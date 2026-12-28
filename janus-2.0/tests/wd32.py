@@ -42,6 +42,14 @@ def checks(reference):
         assert replay.valid_source_reviews(reviewed)
         assert not schema.is_valid(dict(matched, reviews=reviewed["reviews"]))
 
+    for fault in (MemoryError, RecursionError):
+        with patch.object(replay, "document_hash", side_effect=fault):
+            interrupted = replay.report_plan(ROOT / "vectors/holder-roster.plan.json",
+                                             ROOT / "vectors/equal-split.result.json")
+        assert interrupted["status"] == "limit" and "comparison" not in interrupted
+        assert "suppliedHash" not in interrupted and "resultHash" in interrupted
+        schema.validate(interrupted)
+
     plan = ROOT / "vectors/badge-third.plan.json"
     result = ROOT / "vectors/badge-third.result.json"
     parents = [ROOT / ("vectors/badge-" + suffix + ".plan.json") for suffix in ("second", "first")]

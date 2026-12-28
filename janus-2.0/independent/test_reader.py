@@ -384,6 +384,14 @@ class Tests(unittest.TestCase):
         mismatch = request(["verify", p, self.save(b"123")])
         self.assertEqual(mismatch["status"], "disagreement")
         self.assertNotIn("suppliedHash", mismatch)
+        wrong = self.save({"error": "E_CAP"})
+        for fault in (MemoryError, RecursionError):
+            with patch("reader.digest", side_effect=fault):
+                interrupted = request(["verify", p, wrong])
+            self.assertEqual(interrupted["status"], "limit")
+            self.assertIn("resultHash", interrupted)
+            self.assertNotIn("comparison", interrupted)
+            self.assertNotIn("suppliedHash", interrupted)
         self.assertEqual(request(["verify", p, "--result-hash", P, "--links"])["status"], "integrity")
         for argv in [["plan", p, "--links"], ["verify", "missing"], ["verify", p, "--links", "--links"],
                      ["verify", p, p, "--plan-hash", P, "--plan-hash", P],
