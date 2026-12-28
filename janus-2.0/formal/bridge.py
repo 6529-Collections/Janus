@@ -1,4 +1,4 @@
-"""Prepare WD19 observations. Do not call the reference step evaluator here."""
+"""Prepare WD20 observations. Do not call the reference step evaluator here."""
 from hashlib import sha256
 import replay
 
@@ -28,6 +28,8 @@ def prepare(raw, sample_count=128):
             if "bindings" in x:
                 schedules = replay.timeline_index(plan["inputs"], idx)
                 t["calendar"] = replay.record_subjects(x, schedules, {})
+                t["changesByWallet"] = schedules[x["bindings"]]
+                t["position"] = {k: x[k] for k in ("at", "index")}
         elif kind in ("holdings", "nft6529"):
             t["pool"] = [dict(a=a, token=token, n=str(n)) for a, token, n in pools[name]]
         elif kind == "history":

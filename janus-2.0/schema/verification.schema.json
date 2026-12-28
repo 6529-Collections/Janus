@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md, 6529CHAIN.md and EXTERNAL.md.",
-  "title": "Janus WD19 verification report",
+  "title": "Janus WD20 verification report",
   "$defs": {
     "id": {
       "type": "string",
@@ -396,6 +396,9 @@
             "matched within scope",
             "contradicted"
           ]
+        },
+        "continuity": {
+          "const": "unchecked"
         },
         "openingEvidence": {
           "type": "array",
@@ -1363,8 +1366,16 @@
               "openingEvidence",
               "sharedPositions",
               "entry",
-              "planWarnings"
+              "planWarnings",
+              "continuity"
             ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "continuity"
+              ]
+            }
           }
         },
         {
@@ -1741,6 +1752,11 @@
           {
             "required": [
               "ancestry"
+            ]
+          },
+          {
+            "required": [
+              "continuity"
             ]
           },
           {

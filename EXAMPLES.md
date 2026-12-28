@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 19** · `2.0-wd19`
+**Working Draft 20** · `2.0-wd20`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -83,7 +83,7 @@ Use `--links` to check the follow-up against the first sale. In PowerShell, join
 ```sh
 python ../independent/reader.py verify \
   consolation.plan.json consolation.result.json \
-  --plan-hash 967b96037af06fe0b50c14f9635fce09a82f067e01c83c56e7043cc9a9e3e026 \
+  --plan-hash 4c070d9d69728522703a0c99387c1fbfa648ee5155792083d9475b66b3c31dbf \
   --links holder-roster.plan.json
 ```
 
@@ -225,19 +225,23 @@ The old journal still accounts for the first pair of tickets. Check that the rep
 python ../independent/reader.py carry ../books/linked-release.book.json festival.plan.json ../external/festival-1.journal.json
 ```
 
-The receipt lists the second pair as `unclaimed` in the original plan. The replacement released it. Anyone deciding whether to accept a new route needs both records.
+The carry report identifies the checked book by `bookHash`. The original `receipt.unclaimed` lists two unrouted tickets. The corresponding `outstanding` row shows two released and zero remaining. The issuer cannot route those tickets under the original award.
 
 ## Check a draw against an earlier commitment
 
-The [weighted draw](janus-2.0/vectors/computed-weight.plan.json) uses the step `pick`. Replace its seed with 64 zeros and hash the canonical plan to obtain the digest below. The verifier repeats that calculation on the final plan.
+The [dated draw](janus-2.0/vectors/dated-draw.plan.json) chooses two of three eligible holders. The decision is at second 5. Before the event, prepare the commitment and publish the complete `projection` object, its `commitment` and the seed derivation rule.
 
 ```sh
-python ../independent/reader.py check-seeds computed-weight.plan.json a7366cf5ee8399790c15df4435dee0c227dfdf2bfd707ecc5409f4dfac71aa70
+python ../independent/reader.py commit-seeds dated-draw.plan.json
 ```
 
-The response names `pick` and returns both digests. This synthetic example demonstrates the calculation. A real draw also requires evidence that the issuer published the commitment before the event and derived the seed as promised.
+The projection replaces the seed of `invited` with 64 zero digits. Its digest stays fixed when only the seed changes. The example assumes that the outcome became available at second 4. Check the final plan against the previously published commitment.
 
-This plan has no decision time. For a dated draw, append the second when the last required outcome became available. For example, if the plan commits to second `8`, passing `7` returns `eventAt` equal to `"7"`. Passing `9` gives `E_SEED`. Check the claimed time against the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment).
+```sh
+python ../independent/reader.py check-seeds dated-draw.plan.json ffc820824e5445d88aeb28f337c46b07b2dca2a466cf4e32b2716f4f0d7be224 4
+```
+
+The receipt identifies the seeded step and returns `eventAt` equal to `"4"`. An outcome at second 6 gives `E_SEED`. The issuer must cancel or commit again to a future event. This synthetic example supplies the time and seed. A real verifier checks the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment) independently.
 
 ## Combine three sources
 

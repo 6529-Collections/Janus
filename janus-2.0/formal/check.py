@@ -1,4 +1,4 @@
-"""Compile the model in isolation, audit dependencies and compare WD19 fixtures."""
+"""Compile the model in isolation, audit dependencies and compare WD20 fixtures."""
 import argparse
 import json
 import os
@@ -40,7 +40,7 @@ def build(d):
     if f"version {pin}," not in version:
         raise RuntimeError(version)
     print(version, flush=True)
-    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory", "Trace", "Output"):
+    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory", "Preparation", "Trace", "Output"):
         lean(d, "-o", name + ".olean", name + ".lean")
     coverage = lean(d, "--run", "MatchingChecks.lean").strip()
     expected = 2 * sum(2 ** (n * m) for n in range(5) for m in range(5))
@@ -94,6 +94,26 @@ def check_adapters():
                 continue
             raise ValueError(f"Undetected adapter fault: {helper}")
     print("Grouping and calendar adapter faults detected", flush=True)
+
+
+def calendar_checks(d):
+    raw = (ROOT / "vectors" / "new-entries-at-event.plan.json").read_bytes()
+    original = checked_input("calendar", raw)
+    cases = []
+    for field in ("calendar", "changesByWallet"):
+        plan = json.loads(json.dumps(original))
+        table = next(t for t in plan["tables"] if "calendar" in t)
+        del table[field][table["entrants"][0]]
+        cases.append(plan)
+    plan = json.loads(json.dumps(original))
+    table = next(t for t in plan["tables"] if "calendar" in t)
+    table["calendar"][table["entrants"][0]] = "wrong"
+    cases.append(plan)
+    data = "".join(json.dumps(p) + "\n" for p in cases)
+    outputs = lean(d, "--run", "Main.lean", data=data).splitlines()
+    equal("calendar projection controls", [json.loads(r) for r in outputs],
+          [{"error": "adapter calendar mismatch"}] * len(cases))
+    print(len(cases), "incorrect calendar projections detected", flush=True)
 
 
 def run(d, plans):
@@ -224,7 +244,7 @@ def fixtures(d, reader):
     for f in sorted((ROOT / "vectors").glob("*.plan.json")):
         plans[f.name] = f.read_bytes()
         expected[f.name] = json.loads(f.with_name(f.name.replace(".plan.", ".result.")).read_bytes())
-    equal("plan count", len(plans), 359)
+    equal("plan count", len(plans), 360)
     actual = run(d, plans)
     for key, raw in plans.items():
         equal(key, actual[key], expected[key])
@@ -288,6 +308,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         build(folder)
+        calendar_checks(folder)
         stock_checks(folder)
         fixtures(folder, args.reader)
         stress(folder, args.reader)

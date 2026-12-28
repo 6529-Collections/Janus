@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 19** · Normative profile · `2.0-wd19`
+**Janus 2.0 · Working Draft 20** · Normative profile · `2.0-wd20`
 
 ## 1. One inventory book per supply
 
@@ -12,7 +12,7 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd19"` |
+| `janus` | `"2.0-wd20"` |
 | `id` | ID preserved on append. A replacement can keep or change it. The predecessor digest establishes continuity. |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |
@@ -191,7 +191,15 @@ A handover closes the old revision to writes. It preserves the original plan, re
 1. Replay BOOK, then PLAN, returning the first execution error unchanged. Require a book with `supersedes` and `opening` and require the exact plan digest among its charged evidence. The plan must have a claim policy. Otherwise return `E_REF`.
 2. Check JOURNAL against that original plan under [External section 4](EXTERNAL.md#4-deferred-claims). Propagate journal errors unchanged. An unreadable required input gives `{"ok":false,"status":"unavailable"}`.
 3. Require one `closing` digest per charged evidence plan having a claim policy, in evidence order. Apply the prefix rule to JOURNAL at its corresponding slot. A count or prefix mismatch gives `E_CLOSING`.
-4. Any route for a phase and subject with a release against this plan gives `E_RELEASED`, including a partial release. Otherwise return the original journal receipt unchanged. Its `unclaimed` rows describe original unrouted awards. Consult the book for releases before treating any row as available.
+4. Any route for a phase and subject with a release against this plan gives `E_RELEASED`, including a partial release. Otherwise return the carry report below. The original journal receipt remains unchanged for ordinary claim verification.
+
+On success `carry` returns exactly `janus` (the draft version), `bookHash` (digest of the supplied book), `receipt` (the complete original journal receipt) and `outstanding` (an array). For each row in `receipt.unclaimed`, in that order, emit one row with exactly `phase`, `recipient` and `amount` copied from that row, plus three Uint strings.
+
+- `released` is the cumulative release in this book for that plan digest, phase and recipient, or `"0"` if absent.
+- `remaining` is `amount` minus `released`. Keep fully released rows with zero remaining.
+- `blockedByRelease` equals `remaining` when `released` is positive and `"0"` otherwise. Any release closes the original route.
+
+The report binds a journal to a particular opening and current release record. It cannot establish that the book or journal is current. An outstanding amount can be expired, disputed or otherwise unavailable. Check the original window and the authoritative head before accepting a route.
 
 For live admission also check the current accepted journal. Require a strict [journal extension](EXTERNAL.md#extending-a-journal) and accept atomically against both current heads. A prefix check against the opening alone cannot detect competing branches after that cutoff. Verify the whole replacement chain before relying on the book.
 

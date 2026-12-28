@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD19. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD20. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -8,7 +8,7 @@ from pathlib import Path
 from replay import (
     read_document,
     MAX, review_scope, source_rows,
-    Integrity, compare_receipt, content, pin_options, pinned,
+    Usage, Integrity, compare_receipt, content, pin_options, pinned,
     VERSION,
     Reject,
     check_decisions, check_views, shared_positions, entry_status,
@@ -267,7 +267,10 @@ def _report_book(raw, receipt, book_hash, receipt_hash):
         details = {}
         result = check(pinned(raw, book_hash), unlisted=unlisted, report=details)
         fields = {k: details[k] for k in ("diagnostic",) if k in details} if "error" in result else {"bookHash": result["bookHash"], "unlistedEvidence": unlisted, **details}
-        return compare_receipt(result, receipt, receipt_hash, **fields)
+        report = compare_receipt(result, receipt, receipt_hash, **fields)
+        if report["ok"]:
+            report["continuity"] = "unchecked"
+        return report
     except (RecursionError, MemoryError):
         return dict(ok=False, status="limit", **fields)
     except (Integrity, Reject):
@@ -316,7 +319,13 @@ def carry(book_source, plan_source, journal_source):
         released = release_index(book)
         for row in receipt["routes"]:
             need((h, row["phase"], row["subject"]) not in released, "RELEASED")
-        return receipt
+        outstanding = []
+        for row in receipt["unclaimed"]:
+            n, _ = released.get((h, row["phase"], row["recipient"]), (0, None))
+            left = int(row["amount"]) - n
+            outstanding.append(dict(row, released=str(n), remaining=str(left),
+                                    blockedByRelease=str(left if n else 0)))
+        return dict(janus=book["janus"], bookHash=digest(book), receipt=receipt, outstanding=outstanding)
     except Reject as exc:
         return {"error": str(exc)}
 
@@ -409,7 +418,7 @@ def verify_replacement(args):
     try:
         split = next((i for i, s in enumerate(args) if s.startswith("--")), len(args))
         if split < 3:
-            raise ValueError("Missing document")
+            raise Usage("Missing document")
         pins = pin_options(args[split:], ("previous", "book", "receipt"))
         old, new, published, *journals = map(document, args[:split])
         result = reconcile(lambda: pinned(old, pins.get("previous_hash")),
@@ -421,8 +430,8 @@ def verify_replacement(args):
         if report["ok"] and result["status"] == "disagreement":
             report.update(ok=False, status="disagreement")
         return report
-    except (ValueError, Integrity, OSError, RecursionError, MemoryError) as exc:
-        status = ("usage" if isinstance(exc, ValueError) else "integrity" if isinstance(exc, Integrity)
+    except (Usage, Integrity, OSError, RecursionError, MemoryError) as exc:
+        status = ("usage" if isinstance(exc, Usage) else "integrity" if isinstance(exc, Integrity)
                   else "unavailable" if isinstance(exc, OSError) else "limit")
         return dict(fields, status=status, ok=False)
 
@@ -445,7 +454,7 @@ def main(args):
         print(json.dumps(result, indent=2))
         sys.exit(int("error" in result or result.get("status") == "disagreement"))
     if args[:1] == ["--verify"] and (len(args) < 3 or any(v.startswith("--") for v in args[1:3])):
-        raise ValueError("Missing document")
+        raise Usage("Missing document")
     if len(args) == 1 and not args[0].startswith("--"):
         r = check(read_document(args[0]))
     elif len(args) == 3 and args[0] == "--extend" and not any(v.startswith("--") for v in args[1:]):
@@ -456,7 +465,7 @@ def main(args):
         print(json.dumps(r))
         sys.exit(int(not r["ok"]))
     else:
-        raise ValueError("Invalid command")
+        raise Usage("Invalid command")
     RECEIPT.validate(r)
     print(json.dumps(r, indent=2))
     sys.exit(int("error" in r))
@@ -468,7 +477,7 @@ if __name__ == "__main__":
     except (RecursionError, MemoryError):
         print(json.dumps(dict(ok=False, status="limit")))
         sys.exit(1)
-    except ValueError:
+    except Usage:
         print(json.dumps(review_scope("book", ok=False, status="usage")))
         sys.exit(2)
     except OSError:

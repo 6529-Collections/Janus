@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd19",
+  "janus": "2.0-wd20",
   "id": "supply",
-  "source": "Synthetic closeout of 4901556a940a56f305120703c34a0999c55a5cc37ba175ee15689b83475f6947 after explicit release of two units. Retain two.",
+  "source": "Synthetic closeout of ca79082ad4fdec21ca23263511beca8f1f2b175820418b7838e0c938e142198b after explicit release of two units. Retain two.",
   "plans": [
     {
-      "janus": "2.0-wd19",
+      "janus": "2.0-wd20",
       "id": "waitlist",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -66,7 +66,7 @@
         {
           "id": "earlier",
           "kind": "set",
-          "source": "Reviewed exclusions. Prior result 31db6777e933e037340ac05fb8fce3da3c047183584853a06042175e89aa0aa2",
+          "source": "Reviewed exclusions. Prior result c0db602eac99f78b165405b0c770a3699fb704a8a1a72fc66da5542e8503e0ba",
           "rows": [
             "x:0000000000000000000000000000000000000000000000000000000000000001",
             "x:0000000000000000000000000000000000000000000000000000000000000003"

@@ -2,11 +2,11 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 19** · `2.0-wd19`
+**Working Draft 20** · `2.0-wd20`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
-[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd19-independent-trial)
+[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd20-independent-trial)
 
 ## Run the checks
 
@@ -14,6 +14,7 @@ Follow the [Python setup](README.md#check-a-sale-and-its-follow-up), install Nod
 
 ```sh
 python replay.py --check
+python tests/standard.py
 python tests/stress.py
 python tests/scale.py
 python tests/extensions.py
@@ -26,8 +27,8 @@ python independent/test_reader.py
 python tests/interop.py independent/reader.py
 python tests/stock_matrix.py independent/reader.py
 python schema_source.py --check
-python tests/interop.py trials/wd19/reader.cjs
-python tests/stock_matrix.py trials/wd19/reader.cjs
+python tests/interop.py trials/wd20/reader.cjs
+python tests/stock_matrix.py trials/wd20/reader.cjs
 python tests/reciprocal.py
 ```
 
@@ -35,19 +36,19 @@ Each command exits with zero on success. The [Replay workflow](../.github/workfl
 
 | Check | Expected result on the supplied data |
 | --- | --- |
-| [Plan replay](replay.py) | `359 cases agree with recorded results` |
+| [Plan replay](replay.py) | `360 cases agree with recorded results` |
 | [Stress cases](tests/stress.py) | `Passed 6735 checks`, including comparisons with separate calculations for splits, fair rounds, history and matching |
 | [Scale](tests/scale.py) | 10,000 direct grants, one chain of 100 plans and examples with 204, 900 and 250 winners. Timings vary. |
 | [Inventory and bindings](tests/extensions.py) | 1,675 checks including 104 books, followed by simultaneous wallet changes and a 100-plan book |
 | [External sources](tests/external_cases.py) | 314 checks on imports, evidence and claims |
 | [Closeout](tests/closeout.py) | 12 serialized histories and two admissible successor books |
 | [Revision checks](tests/revision.py) | 149 checks on decisions, histories, review fields, digests and error order, plus six invalid commands |
-| [Profile catalogue](tests/catalogue.py) | 359 plans and 104 books |
+| [Profile catalogue](tests/catalogue.py) | 360 plans and 104 books |
 | [Error precedence](tests/precedence.py) | 261 generated requests with individual and combined faults |
 | [Second reader](independent/test_reader.py) | 25 reader tests |
-| [Schema generation](schema_source.py) | All 11 files match the generator |
+| [Schema generation](schema_source.py) | All 13 files match the generator |
 | [Inventory matrix](tests/stock_matrix.py) | 768 release cases and 25 timestamp pairs |
-| [Interoperability](tests/interop.py) | 2,840 requests with no required differences |
+| [Interoperability](tests/interop.py) | 2,950 requests with no required differences |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json) list the capabilities and applicable sections for each example. Tags on malformed inputs describe recognizable fields. The error itself follows the validation order. Run `python tests/catalogue.py --write` after changing the examples, then inspect the changed tags.
 
@@ -55,7 +56,7 @@ The index counts allocation rows. A recipient in two phases contributes two rows
 
 ## Independent and formal checks
 
-Run these checks locally or dispatch the Replay workflow. The workflow runs Lean on pull requests that change Janus 2.0 or the workflow itself. TLC runs on manual dispatch. The [formal setup](formal/README.md) lists the Lean and Java requirements.
+Run these checks locally or dispatch the Replay workflow. The workflow runs Lean on pull requests that change Janus 2.0 or the workflow itself. TLC runs on changes to the model directory and on manual dispatch. The [formal setup](formal/README.md) lists the Lean and Java requirements.
 
 ```sh
 python formal/check.py --reader independent/reader.py
@@ -70,7 +71,9 @@ The [WD18 cases](tests/wd18.py) check expected outcomes before comparing readers
 
 The [WD19 cases](tests/wd19.py) cross eight capacity values with eight opening commitments in a book with two debits. The Lean runner checks the same 64 pairs after preparation. Six malformed book commands must return `usage` before any file access. Local checks also cover selection warnings and conflicting block times.
 
-The comparison suite includes these cases in its 2,840 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` for allocation requests alone.
+The [WD20 tests](tests/wd20.py) add 108 comparisons covering digest domains, seed projections, carry reports and book continuity. Local controls distinguish list priority from address ordering, isolate a late conflict among 40 plans and exercise an internal exception. The [manifest check](tests/standard.py) compares all six normative files with the texts supplied to the independent implementation.
+
+The comparison suite includes these cases in its 2,950 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` for allocation requests alone.
 
 ### Cases where the difference matters
 
@@ -100,6 +103,10 @@ The first plan lacks a committed roster. The second omits a winner. The [reverse
 A child can change an embedded result and recalculate its digest. The parent test in `stress.py` checks that a reader using the original parent detects the changed winners. Obtain the approved parent digest independently before relying on an ancestry check.
 
 These examples use synthetic data. They do not test a live issuer, network finality, control of an account or settlement. See the [verification limits](../README.md#how-verification-works) before using a replay report.
+
+## WD20 independent trial
+
+The [first JavaScript submission](trials/wd20/README.md) agreed on the required fields in 11,718 forward requests across four overlapping sets. All 793 stock comparisons and all 569 reverse requests agreed. The [manifest](trials/wd20/standard.json) pins the six texts. Replay checks the manifest on pull requests.
 
 ## WD19 independent trial
 

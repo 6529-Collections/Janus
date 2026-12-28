@@ -2,9 +2,9 @@
 
 Use this reader to calculate an allocation from a local plan or compare a publication with an independent replay. Supply the parent plans to check earlier decisions. The reader never follows references from document text, signs requests or submits transactions.
 
-This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD19 checks carried awards, replacement reports and the rules committed before a draw. See the [standard](../STANDARD.md) for conformance. See the [WD19](../STRESS.md#wd19-independent-trial) and [WD15](../trials/wd15/README.md) trials for independent JavaScript implementations.
+This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD20 checks carried awards, replacement reports and the rules committed before a draw. See the [standard](../STANDARD.md) for conformance. See the [WD20](../STRESS.md#wd20-independent-trial) and [WD15](../trials/wd15/README.md) trials for independent JavaScript implementations.
 
-**Working Draft 19** · `2.0-wd19` · Python 3.12 · Standard library only
+**Working Draft 20** · `2.0-wd20` · Python 3.12 · Standard library only
 
 ## Try the synthetic ticket queue
 
@@ -42,6 +42,8 @@ Pass a command to `python -B reader.py` from this directory. Use paths to local 
 
 ```text
 plan PLAN
+digest FILE
+commit-seeds PLAN
 book BOOK
 extend OLD_BOOK NEW_BOOK
 replace OLD_BOOK NEW_BOOK [JOURNAL ...]
@@ -85,6 +87,10 @@ Batch takes one UTF-8 JSON array of strings per line on standard input. For exam
 ```
 
 A batch writes one response per line and exits zero after processing all requests. Check each response.
+
+Use `digest FILE` to hash canonical JSON. A parsed number or null anywhere in the document gives `E_DIGEST`. Use `commit-seeds PLAN` to prepare the zero-seed projection and its digest before a draw. Static validation still applies. No award step runs.
+
+The `carry` report includes the checked book digest, the original receipt and an `outstanding` row for each unrouted award. A successful `verify-book` reports `continuity` as `unchecked`. Compare the handover separately with `verify-replacement`.
 
 For `check-seeds`, supply the last event’s availability second as a decimal integer. After a matching commitment, a missing decision, an invalid second or a late event gives `E_SEED`. Omit the argument to check only the commitment. See [event timing](../STANDARD.md#checking-a-seed-commitment).
 

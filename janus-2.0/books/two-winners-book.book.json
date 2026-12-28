@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd19",
+  "janus": "2.0-wd20",
   "id": "identity",
   "source": "Synthetic prior decision",
   "inventory": [
@@ -15,7 +15,7 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd19",
+      "janus": "2.0-wd20",
       "id": "sale-1",
       "chain": "1",
       "unit": {
@@ -54,7 +54,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd19",
+      "janus": "2.0-wd20",
       "id": "invite",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -102,9 +102,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd19",
+            "janus": "2.0-wd20",
             "chain": "1",
-            "planHash": "78906c3a2b50f399fd5e82525b417ca46333b7fc7cc02c945585b6669411a753",
+            "planHash": "fd1446e320f6e4224f811ad753256452f704e0fb7bc1216506010c1527dabef2",
             "allocations": [
               {
                 "phase": "early",
@@ -120,7 +120,7 @@
               }
             ]
           },
-          "resultHash": "6e1d8d8c213765c28edfea54c884315f0693e1cc685fbbe477bc620a40d2e6b7",
+          "resultHash": "68cda282a06a7178e777d6daa89ecf30c54684cbfa7c9a0e546a000160e25a82",
           "bindings": "owners",
           "index": "0"
         },
@@ -131,9 +131,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd19",
+            "janus": "2.0-wd20",
             "chain": "1",
-            "planHash": "78906c3a2b50f399fd5e82525b417ca46333b7fc7cc02c945585b6669411a753",
+            "planHash": "fd1446e320f6e4224f811ad753256452f704e0fb7bc1216506010c1527dabef2",
             "allocations": [
               {
                 "phase": "early",
@@ -149,7 +149,7 @@
               }
             ]
           },
-          "resultHash": "6e1d8d8c213765c28edfea54c884315f0693e1cc685fbbe477bc620a40d2e6b7",
+          "resultHash": "68cda282a06a7178e777d6daa89ecf30c54684cbfa7c9a0e546a000160e25a82",
           "bindings": "owners",
           "index": "1"
         }

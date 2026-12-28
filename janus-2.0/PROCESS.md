@@ -2,13 +2,13 @@
 
 Independent readers can agree on every published example and still interpret an untested case differently. The proposed process pairs implementation comparisons with public review, explicit decisions on objections and a record of the evidence for each profile.
 
-Maintainers have yet to approve a release or governance process. The [draft decisions](#wd19-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
+Maintainers have yet to approve a release or governance process. The [draft decisions](#wd20-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
 
-**Working Draft 19** · `2.0-wd19` · Experimental
+**Working Draft 20** · `2.0-wd20` · Experimental
 
 ## Status and scope
 
-The wire value `2.0-wd19` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd20` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -53,6 +53,12 @@ The registry consists of the field names, operations and profile errors in the [
 4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD20 review decisions
+
+Keep award semantics unchanged. Give issuers a way to calculate commitments without running a placeholder draw. The final seed check still executes the plan. Retain `E_SEED` for compatibility across checks and distinguish the reasons in issuer diagnostics.
+
+A matched book can coexist with a stale handover. Require an explicit `unchecked` continuity field. Bind the carried claim report to its book and retain the journal receipt intact. The [two-journal model](formal/tla/Journals.tla) tests stale closing heads when a claim arrives between snapshots.
 
 ## WD19 review decisions
 

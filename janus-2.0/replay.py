@@ -21,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd19"
+VERSION = "2.0-wd20"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -570,11 +570,10 @@ def check_views(plans, diagnostics=None):
 
 
 def binding_conflict(plans):
-    """Shrink a conflicting set of sources for display. Never alter execution."""
-    sources = [(i, x["id"]) for i, p in enumerate(plans) for x in p["inputs"]]
-
-    def fails(ids, refs):
-        sample = [dict(plans[i], inputs=[x for x in plans[i]["inputs"] if (i, x["id"]) in refs])
+    """Isolate conflicting declarations without relying on a small graph."""
+    def fails(ids, refs=None):
+        sample = [plans[i] if refs is None else
+                  dict(plans[i], inputs=[x for x in plans[i]["inputs"] if (i, x["id"]) in refs])
                   for i in ids]
         try:
             shared_facts(sample)
@@ -582,18 +581,33 @@ def binding_conflict(plans):
             return str(exc) == "E_BINDING"
         return False
 
-    # Bound extra passes on large graphs. Retain both the plan and its unit
-    # even when no input table is needed to demonstrate the conflict.
-    ids = list(range(len(plans)))
-    refs = set(sources)
-    for i in ids[:12]:
-        smaller = [j for j in ids if j != i]
-        if smaller and fails(smaller, refs):
-            ids = smaller
-    relevant = [r for r in sources if r[0] in ids]
-    for ref in relevant[:16]:
-        if fails(ids, refs - {ref}):
-            refs.remove(ref)
+    def isolate(items, conflict):
+        # Find the first failing prefix, then the last failing suffix within it.
+        # Pairwise observations disagree at the two boundaries. Confirm the
+        # smaller witness before presenting it, including higher-order cases.
+        if conflict([]):
+            return []
+        left, right = 0, len(items)
+        while left + 1 < right:
+            mid = (left + right) // 2
+            if conflict(items[:mid]):
+                right = mid
+            else:
+                left = mid
+        prefix = items[:right]
+        left = 0
+        while left + 1 < right:
+            mid = (left + right) // 2
+            if conflict(prefix[mid:]):
+                left = mid
+            else:
+                right = mid
+        pair = prefix[left:left+1] + (prefix[-1:] if left < len(prefix) - 1 else [])
+        return pair if conflict(pair) else prefix[left:]
+
+    ids = isolate(list(range(len(plans))), fails)
+    sources = [(i, x["id"]) for i in ids for x in plans[i]["inputs"]]
+    refs = set(isolate(sources, lambda rows: fails(ids, set(rows))))
     return dict(reason="These declarations contain conflicting source facts.",
                 plans=[dict(planHash=digest(plans[i]), inputs=[x["id"] for x in plans[i]["inputs"]
                             if (i, x["id"]) in refs]) for i in ids])
@@ -1149,6 +1163,7 @@ def fair_rounds(people, demands, cap):
 
 
 def evaluate(raw, *, diagnostics=None):
+    step_index = None
     try:
         plan = parse(raw)
         try:
@@ -1162,7 +1177,7 @@ def evaluate(raw, *, diagnostics=None):
         refs(plan)
         seq, num, pools, idx = tables(plan, diagnostics)
         warnings = {}
-        order = dict.fromkeys(seq, "address")
+        order = {k: None if idx[k]["kind"] == "list" else "address" for k in seq}
         if diagnostics is not None and "successor" in plan:
             sources = {r["address"] for r in idx[plan["successor"]]["rows"]}
             current = {a for k, rows in seq.items() if idx[k]["kind"] != "record" for a in rows}
@@ -1183,7 +1198,7 @@ def evaluate(raw, *, diagnostics=None):
         grants, matches = [], []
         budget = int(plan.get("budget", MAX))
         ceiling = int(plan.get("perRecipient", MAX))
-        for s in plan["steps"]:
+        for step_index, s in enumerate(plan["steps"]):
             name, op = s["id"], s["op"]
             people = seq.get(s.get("from"), [])
             if op != "calc":
@@ -1281,6 +1296,10 @@ def evaluate(raw, *, diagnostics=None):
                 out = people[:n] if op == "take" else draw(s, people, w, n)
                 if diagnostics is not None and op == "take" and 0 < n < len(people):
                     origin = order.get(s["from"])
+                    while isinstance(origin, tuple):
+                        owners, = origin
+                        source = owners[people[n - 1]]
+                        origin = order.get(source) if owners[people[n]] == source else None
                     if origin == "address":
                         warnings.setdefault("addressOrder", []).append(name)
                     elif isinstance(origin, dict) and "tieSeed" not in origin:
@@ -1342,7 +1361,13 @@ def evaluate(raw, *, diagnostics=None):
                     order[name] = s
                 elif op in ("time", "portfolio", "breadth", "measure"):
                     order[name] = "address"
-                elif op in ("take", "filter", "exclude", "account", "calc", "participation"):
+                elif op == "union":
+                    owners = {}
+                    for source in s["sources"]:
+                        for person in seq[source]:
+                            owners.setdefault(person, source)
+                    order[name] = (owners,)
+                elif op in ("take", "filter", "exclude", "account", "calc", "participation", "grant", "split"):
                     order[name] = order.get(s["from"])
                 elif op == "intersect":
                     order[name] = order.get(s["sources"][0])
@@ -1390,6 +1415,17 @@ def evaluate(raw, *, diagnostics=None):
             diagnostics.update(warnings)
         return result
     except Reject as e:
+        if diagnostics is not None and step_index is not None:
+            detail = dict(step=name, pointer=f"/steps/{step_index}", reason=str(e))
+            if str(e) == "E_MISSING":
+                sources = ([x["input"] for x in s["args"] if "input" in x and "missing" not in x]
+                           if op == "calc" else numeric_refs(s))
+                for key in sources:
+                    missing = next((a for a in people if a not in num[key]), None)
+                    if missing is not None:
+                        detail.update(table=key, recipient=missing, reason="Missing numeric observation.")
+                        break
+            diagnostics["diagnostic"] = detail
         return {"error": str(e)}
 
 
@@ -1564,12 +1600,18 @@ def pinned(source, expected):
     return data
 
 
+class Usage(ValueError):
+    """A malformed command, distinct from an internal failure."""
+
+
 def pin_options(args, names):
+    if len(args) % 2:
+        raise Usage("Missing pin value")
     options = {}
     allowed = {"--" + name + "-hash" for name in names}
     for key, value in zip(args[::2], args[1::2], strict=True):
         if key not in allowed or value.startswith("--"):
-            raise ValueError("Unknown or repeated pin")
+            raise Usage("Unknown or repeated pin")
         allowed.remove(key)
         options[key[2:].replace("-", "_")] = value
     return options
@@ -1714,29 +1756,29 @@ def verification(path, publication, options, *, links_only=False):
     parents = [] if links_only else None
     try:
         if str(path).startswith("--") or (publication is not None and str(publication).startswith("--")):
-            raise ValueError
+            raise Usage
         if "--links" in args:
             if links_only:
-                raise ValueError
+                raise Usage
             cut = args.index("--links")
             parents, args = args[cut+1:], args[:cut]
             if any(v.startswith("--") for v in parents):
-                raise ValueError
+                raise Usage
         if links_only:
             cut = 0
             while cut < len(args) and args[cut].startswith("--"):
                 cut += 1 if args[cut] == "--core-only" else 2
             parents, args = args[cut:], args[:cut]
             if any(v.startswith("--") for v in parents):
-                raise ValueError
+                raise Usage
         profiles = None
         if "--core-only" in args:
             if args.index("--core-only") % 2:
-                raise ValueError
+                raise Usage
             args.remove("--core-only")
             profiles = set()
         pins = pin_options(args, ("plan", "result"))
-    except ValueError:
+    except Usage:
         return review_scope(ok=False, status="usage")
     return report_plan(path, publication, parents=parents, profiles=profiles, **pins)
 
@@ -1745,12 +1787,15 @@ def plan_batch():
     """Read one ["plan", path] request per line for cross-reader comparisons."""
     for line in sys.stdin.buffer:
         try:
-            request = json.loads(line)
+            try:
+                request = json.loads(line)
+            except (ValueError, UnicodeError):
+                raise Usage from None
             if not (isinstance(request, list) and len(request) == 2 and
                     request[0] == "plan" and isinstance(request[1], str)):
-                raise ValueError
+                raise Usage
             result = evaluate(read_document(request[1]))
-        except ValueError:
+        except Usage:
             result = {"ok": False, "status": "usage"}
         except OSError:
             result = {"ok": False, "status": "unavailable"}
@@ -1759,40 +1804,84 @@ def plan_batch():
         print(json.dumps(result), flush=True)
 
 
-def check_seeds(raw, commitment, event_at=None):
-    result = evaluate(raw)
-    if "error" in result:
-        return result
-    projection = parse(raw)
+def digest_document(raw):
+    try:
+        value = document_hash(parse(raw))
+        return {"digest": value} if value else {"error": "E_DIGEST"}
+    except Reject as exc:
+        return {"error": str(exc)}
+
+
+def seed_projection(plan):
     ids = []
-    for step in projection["steps"]:
+    for step in plan["steps"]:
         for field in ("seed", "tieSeed"):
             if field in step:
                 ids.append(step["id"])
                 step[field] = "0" * 64
-    if not ids or digest(projection) != commitment:
+    return dict(janus=VERSION, projection=plan, commitment=digest(plan), steps=ids)
+
+
+def commit_seeds(raw):
+    try:
+        plan = parse(raw)
+        check_shape(plan)
+        refs(plan)
+        tables(plan)
+        projected = seed_projection(plan)
+        need(projected["steps"], "SEED")
+        return projected
+    except Reject as exc:
+        return {"error": str(exc)}
+
+
+def check_seeds(raw, commitment, event_at=None, *, diagnostics=None):
+    def failure(reason):
+        if diagnostics is not None:
+            diagnostics["reason"] = reason
         return {"error": "E_SEED"}
-    receipt = dict(janus=VERSION, planHash=result["planHash"], commitment=commitment, steps=ids)
+
+    result = evaluate(raw)
+    if "error" in result:
+        return result
+    projection = seed_projection(parse(raw))
+    if not projection["steps"]:
+        return failure("The plan contains no seeded steps.")
+    if projection["commitment"] != commitment:
+        return failure("The plan differs from the supplied commitment.")
+    receipt = dict(janus=VERSION, planHash=result["planHash"], commitment=commitment, steps=projection["steps"])
     if event_at is not None:
-        if ("decision" not in projection or len(event_at) > 78 or not event_at.isascii()
-                or not event_at.isdecimal() or (len(event_at) > 1 and event_at.startswith("0"))
-                or int(event_at) > int(projection["decision"]["at"])):
-            return {"error": "E_SEED"}
+        plan = projection["projection"]
+        if "decision" not in plan:
+            return failure("The plan has no decision time.")
+        if (len(event_at) > 78 or not event_at.isascii() or not event_at.isdecimal()
+                or (len(event_at) > 1 and event_at.startswith("0")) or int(event_at) > MAX):
+            return failure("The event time must be a canonical Uint.")
+        if int(event_at) > int(plan["decision"]["at"]):
+            return failure("The outcome arrived after the decision. Cancel or commit to a future event.")
         receipt["eventAt"] = event_at
     return receipt
 
 
 def main():
-    if sys.argv[1:2] == ["--check-seeds"]:
+    if sys.argv[1:2] in (["--digest"], ["--commit-seeds"], ["--check-seeds"]):
+        command, *args = sys.argv[1:]
+        details = {}
         try:
-            if len(sys.argv) not in (4, 5) or any(x.startswith("--") for x in sys.argv[2:]):
+            counts = (2, 3) if command == "--check-seeds" else (1,)
+            if len(args) not in counts or any(x.startswith("--") for x in args):
                 result = dict(ok=False, status="usage")
+            elif command == "--check-seeds":
+                result = check_seeds(read_document(args[0]), *args[1:], diagnostics=details)
             else:
-                result = check_seeds(read_document(sys.argv[2]), *sys.argv[3:])
+                fn = digest_document if command == "--digest" else commit_seeds
+                result = fn(read_document(args[0]))
         except OSError:
             result = dict(ok=False, status="unavailable")
+        if details:
+            print(json.dumps(details), file=sys.stderr)
         print(json.dumps(result))
-        sys.exit(int("steps" not in result))
+        sys.exit(int("error" in result or result.get("ok") is False))
     if sys.argv[1:] == ["batch"]:
         plan_batch()
     elif sys.argv[1:] == ["--check"]:
@@ -1813,7 +1902,11 @@ def main():
         sys.exit(int(not r["ok"]))
     elif len(sys.argv) == 2 and not sys.argv[1].startswith("--"):
         try:
-            result = evaluate(read_document(sys.argv[1]))
+            details = {}
+            result = evaluate(read_document(sys.argv[1]), diagnostics=details)
+            notices = {k: details[k] for k in ("addressOrder", "addressTies", "diagnostic") if k in details}
+            if notices:
+                print(json.dumps(notices), file=sys.stderr)
         except OSError:
             print(json.dumps(dict(ok=False, status="unavailable")))
             sys.exit(1)

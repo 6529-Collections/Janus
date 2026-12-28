@@ -1,5 +1,7 @@
 # Janus WD19 cross-language trial
 
+This historical trial covers WD19. Use its recorded revision to reproduce the commands below.
+
 A fresh GPT-6.3 Astra agent at high reasoning effort wrote a JavaScript reader from the [six normative texts](standard.json) alone. The command interface is part of the standard. The agent had no access to another reader, schemas, fixtures or previous comparisons. It froze the reader and tests before the first exchange.
 
 ## Reproduction

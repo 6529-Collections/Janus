@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md, 6529CHAIN.md and EXTERNAL.md.",
-  "title": "Janus WD19 carried claim",
+  "title": "Janus WD20 carried claim",
   "$defs": {
     "id": {
       "type": "string",
@@ -47,53 +47,96 @@
       "type": "object",
       "properties": {
         "janus": {
-          "const": "2.0-wd19"
+          "const": "2.0-wd20"
         },
-        "planHash": {
+        "bookHash": {
           "$ref": "#/$defs/digest"
         },
-        "resultHash": {
-          "$ref": "#/$defs/digest"
-        },
-        "journalHash": {
-          "$ref": "#/$defs/digest"
-        },
-        "routes": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "phase": {
-                "$ref": "#/$defs/id"
-              },
-              "subject": {
-                "$ref": "#/$defs/address"
-              },
-              "address": {
-                "$ref": "#/$defs/address"
-              },
-              "at": {
-                "$ref": "#/$defs/uint"
-              },
-              "evidence": {
-                "$ref": "#/$defs/digest"
-              },
-              "amount": {
-                "$ref": "#/$defs/positive"
+        "receipt": {
+          "type": "object",
+          "properties": {
+            "janus": {
+              "const": "2.0-wd20"
+            },
+            "planHash": {
+              "$ref": "#/$defs/digest"
+            },
+            "resultHash": {
+              "$ref": "#/$defs/digest"
+            },
+            "journalHash": {
+              "$ref": "#/$defs/digest"
+            },
+            "routes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "phase": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "subject": {
+                    "$ref": "#/$defs/address"
+                  },
+                  "address": {
+                    "$ref": "#/$defs/address"
+                  },
+                  "at": {
+                    "$ref": "#/$defs/uint"
+                  },
+                  "evidence": {
+                    "$ref": "#/$defs/digest"
+                  },
+                  "amount": {
+                    "$ref": "#/$defs/positive"
+                  }
+                },
+                "required": [
+                  "phase",
+                  "subject",
+                  "address",
+                  "at",
+                  "evidence",
+                  "amount"
+                ],
+                "additionalProperties": false
               }
             },
-            "required": [
-              "phase",
-              "subject",
-              "address",
-              "at",
-              "evidence",
-              "amount"
-            ],
-            "additionalProperties": false
-          }
+            "unclaimed": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "phase": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "recipient": {
+                    "$ref": "#/$defs/address"
+                  },
+                  "amount": {
+                    "$ref": "#/$defs/positive"
+                  }
+                },
+                "required": [
+                  "phase",
+                  "recipient",
+                  "amount"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "janus",
+            "planHash",
+            "resultHash",
+            "journalHash",
+            "routes",
+            "unclaimed"
+          ],
+          "additionalProperties": false
         },
-        "unclaimed": {
+        "outstanding": {
           "type": "array",
           "items": {
             "type": "object",
@@ -106,12 +149,24 @@
               },
               "amount": {
                 "$ref": "#/$defs/positive"
+              },
+              "released": {
+                "$ref": "#/$defs/uint"
+              },
+              "remaining": {
+                "$ref": "#/$defs/uint"
+              },
+              "blockedByRelease": {
+                "$ref": "#/$defs/uint"
               }
             },
             "required": [
               "phase",
               "recipient",
-              "amount"
+              "amount",
+              "released",
+              "remaining",
+              "blockedByRelease"
             ],
             "additionalProperties": false
           }
@@ -119,11 +174,9 @@
       },
       "required": [
         "janus",
-        "planHash",
-        "resultHash",
-        "journalHash",
-        "routes",
-        "unclaimed"
+        "bookHash",
+        "receipt",
+        "outstanding"
       ],
       "additionalProperties": false
     },

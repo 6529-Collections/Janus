@@ -1,4 +1,4 @@
-"""Janus WD19 declared source, CSV and deferred routing tools. Offline only."""
+"""Janus WD20 declared source, CSV and deferred routing tools. Offline only."""
 
 import csv
 import io
@@ -11,7 +11,7 @@ from pathlib import Path
 from replay import (
     read_document,
     MAX, source_rows, review_scope,
-    Integrity, compare_receipt, content, pin_options, pinned,
+    Usage, Integrity, compare_receipt, content, pin_options, pinned,
     VERSION,
     Reject,
     digest,
@@ -190,7 +190,7 @@ def main(args):
     if args[:1] == ["verify-claims"]:
         try:
             return review_scope("claims", **_main(args))
-        except ValueError:
+        except Usage:
             return review_scope("claims", ok=False, status="usage")
     counts = {"claims": 3, "extend-claims": 4, "csv": 4, "check-csv": 4}
     if not args or len(args) != counts.get(args[0]) or any(a.startswith("--") for a in args):
@@ -235,7 +235,7 @@ if __name__ == "__main__":
         response = main(sys.argv[1:])
     except (RecursionError, MemoryError):
         response = dict(ok=False, status="limit")
-    except ValueError:
+    except Usage:
         response = dict(ok=False, status="usage")
     except OSError:
         response = {"ok": False, "status": "unavailable"}

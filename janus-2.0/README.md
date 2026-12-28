@@ -2,15 +2,15 @@
 
 A plan records the inputs and rules of a distribution. Its result identifies the plan by digest and states who earned what in each phase. A verification report tells you which parts of that decision a reader reproduced and which still need evidence.
 
-Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD19 JavaScript trial](STRESS.md#wd19-independent-trial) compares their answers with a reader written from the six normative texts alone.
+Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD20 JavaScript trial](STRESS.md#wd20-independent-trial) compares their answers with a reader written from the six normative texts alone.
 
-**Working Draft 19** · `2.0-wd19` · 28 December 2026 · Experimental
+**Working Draft 20** · `2.0-wd20` · 28 December 2026 · Experimental
 
 [Read the standard](STANDARD.md) · [Find a profile](#specification)
 
 [Check a publication](#check-a-publication) · [Run the full test suite](STRESS.md)
 
-[Migrate from WD18](#migrating-from-working-draft-18)
+[Migrate from WD19](#migrating-from-working-draft-19)
 
 ## Check a sale and its follow-up
 
@@ -49,7 +49,7 @@ A record can state `expectedUnit`. The [correct expectation](vectors/expected-un
 
 ## Specification
 
-Six normative texts define WD19. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
+Six normative texts define WD20. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
 
 | For this task | Read |
 | --- | --- |
@@ -163,8 +163,9 @@ On failure, the reference reader’s `stage` field identifies where processing s
 | [Plan schema](schema/plan.schema.json) | [Result schema](schema/result.schema.json) |
 | [Book schema](schema/book.schema.json) | [Book receipt schema](schema/book-result.schema.json) |
 | [Claim journal schema](schema/journal.schema.json) | [Claim receipt schema](schema/claim-result.schema.json) |
-| [Replacement report](schema/replacement.schema.json) | [Carried claim receipt](schema/carry.schema.json) |
-| [Seed commitment](schema/seeds.schema.json) | [Seed projection](STANDARD.md#checking-a-seed-commitment) |
+| [Replacement report](schema/replacement.schema.json) | [Carry report](schema/carry.schema.json) |
+| [Canonical digest](schema/digest.schema.json) | [Seed projection](schema/commit-seeds.schema.json) |
+| [Seed verification receipt](schema/seeds.schema.json) | [Commitment rules](STANDARD.md#checking-a-seed-commitment) |
 | [CSV import schema](schema/import.schema.json) | [Schema source](schema_source.py) |
 | [Verification report schema](schema/verification.schema.json) | [Report requirements](STANDARD.md#verification-reports) |
 | [Plan evaluator](replay.py) | [Plan cases](vectors/index.json) |
@@ -181,14 +182,23 @@ For books, pass `--book-hash` and `--receipt-hash` to `inventory.py --verify`. F
 
 ## Using the migration notes
 
-The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD19 plan.
+The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD20 plan.
+
+## Migrating from Working Draft 19
+
+Keep the original WD19 artifacts. Rebuild linked documents in dependency order and obtain fresh approval for their digests. Preserve a prior draw under its original commitment.
+
+1. Use `digest FILE` to reproduce a canonical digest and `commit-seeds PLAN` to prepare the [zero-seed projection](../EXAMPLES.md#check-a-draw-against-an-earlier-commitment). Publish the projection and digest before the event.
+2. Require `continuity` equal to `unchecked` on a successful `verify-book`. Check a transition separately with `verify-replacement`.
+3. Read the original journal receipt under `receipt` in [carry reports](INVENTORY.md#7-claiming-a-carried-award). Check `bookHash` and inspect `outstanding` for released, remaining and blocked quantities.
+4. The reference reader writes priority notices, missing observations and seed failure reasons to standard error for direct execution. Verification reports carry local diagnostics separately from the compared results. A declared list preserves the issuer’s chosen priority.
 
 ## Migrating from Working Draft 18
 
-Preserve the WD18 documents and approvals. Rebuild new plans, links and receipts in dependency order with `2.0-wd19`. New digests require fresh approval.
+Preserve the WD18 documents and approvals. Rebuild new plans, links and receipts in dependency order with `2.0-wd20`. New digests require fresh approval.
 
 1. Read `blockedByRelease` on every award in a [handover report](INVENTORY.md). A partial release closes the original claim route. The unreleased balance still counts against inventory. Arrange fulfillment separately before promising delivery.
-2. Review any `addressTies` or `addressOrder` notices before approving a plan. The reference reader reports the affected `take` steps. For `E_BINDING` during a shared data check, inspect `diagnostic.plans` for plan digests and input IDs. A bounded search narrows the sources and can leave additional candidates. A different tie rule can change the recipients. Notices stay outside the result.
+2. Review any `addressTies` or `addressOrder` notices before approving a plan. The reference reader reports the affected `take` steps. For `E_BINDING` during a shared data check, inspect `diagnostic.plans` for plan digests and input IDs. The reader tests smaller groups of declarations and confirms the conflict before listing them. A different tie rule can change the recipients. Notices stay outside the result.
 3. Check how the plan handles an absent balance. The [three-source example](../EXAMPLES.md#combine-three-sources) limits the register to holders before testing the balance. Use this rule only when absence means no qualifying holding.
 
 ## Migrating from Working Draft 17
@@ -202,7 +212,7 @@ Keep each original plan, approval and reader. Rebuild linked documents in depend
 ```sh
 python inventory.py --verify-replacement books/festival.book.json books/linked-release.book.json books/linked-release.replacement.json external/festival-1.journal.json
 python inventory.py --carry books/linked-release.book.json vectors/festival.plan.json external/festival-1.journal.json
-python replay.py --check-seeds vectors/computed-weight.plan.json a7366cf5ee8399790c15df4435dee0c227dfdf2bfd707ecc5409f4dfac71aa70
+python replay.py --check-seeds vectors/dated-draw.plan.json ffc820824e5445d88aeb28f337c46b07b2dca2a466cf4e32b2716f4f0d7be224 4
 ```
 
 ## Migrating from Working Draft 16

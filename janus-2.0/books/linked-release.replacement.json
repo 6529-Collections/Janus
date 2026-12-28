@@ -1,7 +1,7 @@
 {
-  "janus": "2.0-wd19",
-  "previousHash": "4901556a940a56f305120703c34a0999c55a5cc37ba175ee15689b83475f6947",
-  "bookHash": "f7871bec9dde815acb71fd96e24643408cad00a7cc6ef115a300026ccf211148",
+  "janus": "2.0-wd20",
+  "previousHash": "ca79082ad4fdec21ca23263511beca8f1f2b175820418b7838e0c938e142198b",
+  "bookHash": "3ab5f49e8cce13cc1f0ac695e16170c4609f9ef5e821a2df2a7d42f5b6156eda",
   "lineage": true,
   "reserves": true,
   "awards": [
@@ -9,7 +9,7 @@
       "phase": "early",
       "recipient": "x:0000000000000000000000000000000000000000000000000000000000000001",
       "amount": "2",
-      "planHash": "ce4d5282198fa6d6ba32d7c59663ae46cba4e41a64ff5bc699c88efb21fa97bd",
+      "planHash": "80885287bc68e9a1b4f7377260a58884b5c18fcbc058a2e27bb8814d5c8da46b",
       "before": "0",
       "after": "0",
       "routed": true,
@@ -21,7 +21,7 @@
       "phase": "early",
       "recipient": "x:0000000000000000000000000000000000000000000000000000000000000003",
       "amount": "2",
-      "planHash": "ce4d5282198fa6d6ba32d7c59663ae46cba4e41a64ff5bc699c88efb21fa97bd",
+      "planHash": "80885287bc68e9a1b4f7377260a58884b5c18fcbc058a2e27bb8814d5c8da46b",
       "before": "0",
       "after": "2",
       "routed": false,

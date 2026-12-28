@@ -1,4 +1,4 @@
-"""Pure offline allocation engine for Janus 2.0 WD19."""
+"""Pure offline allocation engine for Janus 2.0 WD20."""
 from collections import Counter, defaultdict, deque
 from hashlib import sha256
 from math import isqrt, prod

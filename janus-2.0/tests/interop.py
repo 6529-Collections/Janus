@@ -1,4 +1,4 @@
-"""Compare a separate JSONL reader against WD19 documents and required report fields."""
+"""Compare a separate JSONL reader against WD20 documents and required report fields."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -19,6 +19,7 @@ import handover
 import wd17
 import wd18
 import wd19
+import wd20
 
 
 def reference(argv):
@@ -31,6 +32,11 @@ def reference(argv):
                 return {"ok": False, "status": "usage"}
         if mode == "plan":
             return replay.evaluate(replay.read_document(args[0]))
+        if mode in ("digest", "commit-seeds"):
+            if len(args) != 1 or args[0].startswith("--"):
+                return {"ok": False, "status": "usage"}
+            fn = replay.digest_document if mode == "digest" else replay.commit_seeds
+            return fn(replay.read_document(args[0]))
         if mode == "book":
             return inventory.check(replay.read_document(args[0]))
         if mode in ("carry", "replace", "check-seeds"):
@@ -58,7 +64,7 @@ def reference(argv):
             return inventory.report_book(lambda: replay.read_document(args[0]),
                                          lambda: replay.read_document(args[1]), **pins)
         return external.main(argv)
-    except ValueError:
+    except replay.Usage:
         if mode == "verify-book":
             return replay.review_scope("book", ok=False, status="usage")
         raise
@@ -94,7 +100,7 @@ def difference(mode, expected, got):
     fields = {"ok", "status", "authority", "settlement", "supplyEvidence",
               "authorization", "fulfillment", "concurrentAcceptance", "error",
               "planHash", "resultHash", "previousHash", "bookHash", "receiptHash", "journalHash",
-              "suppliedHash", "comparison", "entry", "parentHashes", "parents",
+              "suppliedHash", "comparison", "continuity", "entry", "parentHashes", "parents",
               "unused", "successorSources", "unmergedSubjects", "winnersOnly", "undated", "uncheckedUnits", "failedLink", "ancestry",
               "sharedPositions", "openingEvidence", "unlistedEvidence", "planWarnings"}
     # Before comparison or traversal readers may leave the source rows empty.
@@ -154,6 +160,7 @@ def requests(directory):
     yield from wd17.requests(directory, reference)
     yield from wd18.requests(directory, reference)
     yield from wd19.requests(directory, reference)
+    yield from wd20.requests(directory, reference)
     bad = "bad\0path"
     plan = str(ROOT / "vectors" / "consolation.plan.json")
     for cmd in (["verify", bad, "--links"], ["verify", plan, bad], ["verify", plan, "--links", bad],

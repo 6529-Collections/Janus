@@ -1,7 +1,7 @@
 {
-  "janus": "2.0-wd19",
-  "planHash": "e917eda58beeaf12407b1a383a1188b81993ff44af9df1e87a5f8a2d7310f90e",
-  "resultHash": "8f04e9859fcfe7c396b7af8528eba3097adb052783cf145c785f3638cd710dd3",
+  "janus": "2.0-wd20",
+  "planHash": "a653f123f3b8b7866a4ac374e441faef0f53297eaf1dcb8937b33aec022b8f33",
+  "resultHash": "6f779062b9797816449068cfd5ec7100e21cb76c4c0a891556fd3e878b80718d",
   "claims": [
     {
       "phase": "first",

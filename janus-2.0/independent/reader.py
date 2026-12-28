@@ -1,14 +1,14 @@
-"""Janus 2.0 WD19 single-command and JSON Lines interfaces."""
+"""Janus 2.0 WD20 single-command and JSON Lines interfaces."""
 import json
 import sys
 
-from engine import Allocation, plan_warnings
+from engine import Allocation, Inputs, plan_warnings
 from external import check_csv, claims, extend_claims, import_csv
 from identity import bindings, decisions, entry_status, shared
 from inventory import Book
 from wire import uint, Reject, Stop, digest, parse, read, records, require
 
-COMMANDS = {"carry": 3, "check-seeds": 2, "verify-replacement": 3, "plan": 1, "book": 1, "extend": 2, "csv": 3, "check-csv": 3,
+COMMANDS = {"digest": 1, "commit-seeds": 1, "carry": 3, "check-seeds": 2, "verify-replacement": 3, "plan": 1, "book": 1, "extend": 2, "csv": 3, "check-csv": 3,
             "claims": 2, "extend-claims": 3, "verify": 2, "verify-book": 2, "verify-claims": 3}
 PINS = {"verify-replacement": ("previous", "book", "receipt"),
         "verify": ("plan", "result"), "verify-book": ("book", "receipt"),
@@ -77,8 +77,12 @@ def execute(cmd, docs):
     if cmd == "extend":
         candidate = Book(load(docs[1]))
         return candidate.extend(Book(load(docs[0])))
-    plan = Allocation(load(docs[0]))
-    if cmd == "check-seeds":
+    if cmd == "digest":
+        value = digest(load(docs[0]))
+        require(value is not None, "E_DIGEST")
+        return {"digest": value}
+    plan = (Inputs if cmd == "commit-seeds" else Allocation)(load(docs[0]))
+    if cmd in ("commit-seeds", "check-seeds"):
         ids = []
         projected = []
         for operation in plan.p["steps"]:
@@ -88,7 +92,12 @@ def execute(cmd, docs):
                 ids.append(item["id"])
                 item[seed] = "0" * 64
             projected.append(item)
-        require(ids and digest(dict(plan.p, steps=projected)) == docs[1], "E_SEED")
+        require(ids, "E_SEED")
+        projection = dict(plan.p, steps=projected)
+        commitment = digest(projection)
+        if cmd == "commit-seeds":
+            return dict(janus=plan.p["janus"], projection=projection, commitment=commitment, steps=ids)
+        require(commitment == docs[1], "E_SEED")
         receipt = dict(janus=plan.p["janus"], planHash=plan.hash, commitment=docs[1], steps=ids)
         if len(docs) == 3:
             try:
@@ -247,7 +256,7 @@ def verify(cmd, docs, pins, pool, report):
         if plan.entrants:
             report["ancestry"] = "verified"
     if book_mode:
-        report.update(book.details())
+        report.update(book.details(), continuity="unchecked")
     return dict(report, ok=True, status="linked" if links_only else "matched")
 
 

@@ -57,7 +57,7 @@ def requests(directory, reference):
         journal["claims"][1]["at"] = str(second_at)
         item = case(f"route-{second_at}", result, "carry", second, original, journal)
         if result == "ok":
-            assert len(item[2]["routes"]) == 2 and item[2]["unclaimed"] == []
+            assert len(item[2]["receipt"]["routes"]) == 2 and item[2]["receipt"]["unclaimed"] == []
         yield item
     yield case("missing-head", "unavailable", "carry", second, original, unavailable)
     yield case("not-carried", "E_REF", "carry", second, other, unavailable)

@@ -2,7 +2,7 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 19** · `2.0-wd19` · Experimental
+**Janus 2.0 · Working Draft 20** · `2.0-wd20` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
@@ -21,12 +21,6 @@ Each successful result includes the SHA-256 digest of the [canonical plan](janus
 [Specification](janus-2.0/STANDARD.md) · [Worked examples](EXAMPLES.md)
 
 [Formal proofs and model checking](#formal-verification) · [Property register](janus-2.0/formal/PROPERTIES.md)
-
-## Why Janus?
-
-[Janus](https://ogcma.byu.edu/Janus1.0000_Reid.htm) was the Roman god of gates, doorways and beginnings. The Romans depicted him with two faces, one looking forward and the other back.
-
-An allowlist gives the gatekeeper a list of names. A Janus plan gives everyone the rule for putting a name on that list. Before a distribution, participants can inspect the rule. Afterwards, they can replay the decision and check who received what.
 
 ## Replay a distribution
 
@@ -50,7 +44,7 @@ The [next plan](janus-2.0/vectors/consolation.plan.json) gives a spot to each qu
 Run the [standalone reader](janus-2.0/independent/README.md) from the repository root with Python 3.12. It uses the standard library.
 
 ```sh
-python janus-2.0/independent/reader.py verify janus-2.0/vectors/consolation.plan.json janus-2.0/vectors/consolation.result.json --plan-hash 967b96037af06fe0b50c14f9635fce09a82f067e01c83c56e7043cc9a9e3e026 --links janus-2.0/vectors/holder-roster.plan.json
+python janus-2.0/independent/reader.py verify janus-2.0/vectors/consolation.plan.json janus-2.0/vectors/consolation.result.json --plan-hash 4c070d9d69728522703a0c99387c1fbfa648ee5155792083d9475b66b3c31dbf --links janus-2.0/vectors/holder-roster.plan.json
 ```
 
 The report includes these fields.
@@ -60,6 +54,12 @@ The report includes these fields.
 ```
 
 The digest pins this example to a particular plan. For a live sale, obtain it from an independent record of approval. The reader reproduced the earlier sale and the award to the one eligible entrant who lost. See the [worked comparison](EXAMPLES.md#who-gets-a-second-chance) for a changed roster and a mismatched award unit.
+
+## Why Janus?
+
+[Janus](https://ogcma.byu.edu/Janus1.0000_Reid.htm) was the Roman god of gates, doorways and beginnings. The Romans depicted him with two faces, one looking forward and the other back.
+
+An allowlist gives the gatekeeper a list of names. A Janus plan gives everyone the rule for putting a name on that list. Before a distribution, participants can inspect the rule. Afterwards, they can replay the decision and check who received what.
 
 ## Language scope
 
@@ -127,7 +127,7 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 | Method | Evidence | Boundary |
 | --- | --- | --- |
 | Proved in Lean | Decoded awards satisfy the budget and recipient ceilings. Each grant accounts for its input cap. | Successful execution of the model on prepared data |
-| Model-checked with TLC | Competing claims, corrections, expiry and reuse of released supply | Seven finite configurations with a single authority |
+| Model-checked with TLC | Competing claims, corrections, expiry and reuse of released supply | Eight finite configurations with a single authority |
 | Tested across implementations | Results, errors, digests and verification reports | Published examples and generated cases |
 
 ### Lean proofs of allocation properties
@@ -142,7 +142,7 @@ The proofs start with prepared observations. Tests compare two independent prepa
 
 ### TLA+ model of concurrent claims
 
-Two requests can compete for the same last spot. The [lifecycle model](janus-2.0/formal/tla/Lifecycle.tla) checks acceptance against the current state. The [handover model](janus-2.0/formal/tla/Handover.tla) checks that a correction preserves the original deadline for an intact award. TLC explores finite configurations. An issuer must enforce these checks when committing a live decision.
+Two requests can compete for the same last spot. The [lifecycle model](janus-2.0/formal/tla/Lifecycle.tla) checks acceptance against the current state and preserves the original claim window across corrections. The [handover model](janus-2.0/formal/tla/Handover.tla) checks cumulative releases and the cutoff for new routes. The [two-journal model](janus-2.0/formal/tla/Journals.tla) checks that a correction uses both current journal heads. TLC explores finite configurations. An issuer must enforce these checks when committing a live decision.
 
 [Reproduce the Lean proofs](janus-2.0/formal/README.md#run-the-allocation-checks) · [Run the TLA+ checks](janus-2.0/formal/README.md#run-the-acceptance-checks)
 
@@ -153,11 +153,23 @@ Two requests can compete for the same last spot. The [lifecycle model](janus-2.0
 Anyone can create and verify a Janus plan without a 6529 account. You need access to the source data, a way to write JSON and an implementation of the profiles your plan uses.
 
 1. **Collect the inputs.** Query a node or indexer at a specified block, export a register or obtain the original records of earlier decisions. Preserve the source identifiers and the method used to derive each table.
-2. **Write the plan.** Generate JSON with a script or adapt the [complete holder plan](janus-2.0/STANDARD.md#1-a-holder-allowlist-in-one-file). Specify the destination, award unit, eligibility rules and allocation steps. For an independent draw, publish the [dated plan with zero seeds and its digest](janus-2.0/STANDARD.md#checking-a-seed-commitment) and the selection procedure before the outcome becomes knowable. If it arrives after the decision deadline, cancel or commit again to a future event.
-3. **Execute and publish.** Run the [standalone reader](janus-2.0/independent/README.md) with Python 3.12 or use another conforming implementation. Publish the plan, result and their digests with the [evidence required for review](janus-2.0/STANDARD.md#9-publishing-an-allocation).
+2. **Write the plan.** Generate JSON with a script or adapt the [complete holder plan](janus-2.0/STANDARD.md#1-a-holder-allowlist-in-one-file). Specify the destination, award unit, eligibility rules and allocation steps. For an independent draw, run `commit-seeds PLAN`. Publish the [dated plan with zero seeds and its digest](janus-2.0/STANDARD.md#checking-a-seed-commitment) and the selection procedure before the outcome becomes knowable. If it arrives after the decision deadline, cancel or commit again to a future event.
+3. **Execute and publish.** Run the [standalone reader](janus-2.0/independent/README.md) with Python 3.12 or use another conforming implementation. Use `digest PLAN` and `digest RESULT` to compute the two digests. Publish the plan, result and their digests with the [evidence required for review](janus-2.0/STANDARD.md#9-publishing-an-allocation).
 4. **Verify independently.** Obtain the approved digests and replay the published files, including any parent plans. Replay works offline. Checking the original observations can require historical chain data or access to the source register.
 
 The [three-source example](EXAMPLES.md#combine-three-sources) combines ERC-20 balances, reputation on 6529chain and a bank register. Other examples cover a two-round sale, a disputed roster and a reconciliation of shared supply.
+
+### Command reference
+
+Run the [standalone reader](janus-2.0/independent/README.md) or the [reference reader](janus-2.0/README.md) from `janus-2.0/`. Replace uppercase arguments with file paths, except for the digest and event second.
+
+| Task | `python independent/reader.py` | `python replay.py` |
+| --- | --- | --- |
+| Calculate awards | `plan PLAN` | `PLAN` |
+| Compute a canonical digest | `digest FILE` | `--digest FILE` |
+| Prepare a draw | `commit-seeds PLAN` | `--commit-seeds PLAN` |
+| Check the draw and its time | `check-seeds PLAN DIGEST EVENT_AT` | `--check-seeds PLAN DIGEST EVENT_AT` |
+| Compare awards | `verify PLAN RESULT` | `--verify PLAN RESULT` |
 
 ### 6529 applications
 
@@ -175,7 +187,7 @@ The [operations](janus-2.0/OPERATIONS.md) and [identity](janus-2.0/IDENTITY.md) 
 
 - Compare the [reference reader](janus-2.0/replay.py) and [second Python implementation](janus-2.0/independent/README.md). Use the [JSON schemas](janus-2.0/schema) to check document structure. Test behavior against the [plan examples](janus-2.0/vectors/index.json) and [inventory examples](janus-2.0/books/index.json).
 - Run the [interoperability suite](janus-2.0/STRESS.md#independent-and-formal-checks). Compare successful results, rejection codes, digests and required report fields.
-- Review the [cross-language evidence](janus-2.0/STRESS.md#wd19-independent-trial). A separate coding agent wrote the JavaScript reader from the six normative texts alone. The formal workflow compares Lean with both Python readers and the JavaScript reader.
+- Review the [cross-language evidence](janus-2.0/STRESS.md#wd20-independent-trial). A separate coding agent wrote the JavaScript reader from the six normative texts alone. The formal workflow compares Lean with both Python readers and the JavaScript reader.
 
 For each comparison, record the exact revision of both readers and the profiles under test. The [review record](janus-2.0/PROCESS.md) distinguishes independent implementations from revisions of an earlier reader.
 

@@ -1,4 +1,4 @@
-"""WD19 cross-reader cases. Expected failure labels are independent of reader output."""
+"""WD20 cross-reader cases. Expected failure labels are independent of reader output."""
 from copy import deepcopy
 from itertools import combinations, permutations
 import json
@@ -50,7 +50,7 @@ def book_errors():
         stock = b["inventory"][0]
         child = b["plans"][0]
         if "VERSION" in faults:
-            b["janus"] = "2.0-wd18"
+            b["janus"] = "2.0-wd19"
         if "SCHEMA" in faults:
             b["surplus"] = True
         if "STOCK" in faults:

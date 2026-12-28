@@ -1,4 +1,4 @@
-"""Build Lean inputs with the second WD19 reader, without executing any steps."""
+"""Build Lean inputs with the second WD20 reader, without executing any steps."""
 from collections import Counter, defaultdict
 from pathlib import Path
 import sys
@@ -65,6 +65,8 @@ def observation(ctx, name, t):
                    past=ctx.group_table(t.get("historicalGroups")), successor=ctx.successor)
         if "bindings" in t:
             row["calendar"] = ctx.attribution[name]
+            row["changesByWallet"] = ctx.calendars[t["bindings"]]
+            row["position"] = dict(at=t["at"], index=t["index"])
         return row
     if kind == "history":
         return dict(id=name, start=t["start"], end=t["end"], pool=project_history(ctx, t))

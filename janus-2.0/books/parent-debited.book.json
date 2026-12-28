@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd19",
+  "janus": "2.0-wd20",
   "id": "example",
   "source": "Synthetic opening register before these plans",
   "inventory": [
@@ -25,7 +25,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd19",
+      "janus": "2.0-wd20",
       "id": "invite",
       "chain": "1",
       "unit": {
@@ -41,9 +41,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "10",
           "result": {
-            "janus": "2.0-wd19",
+            "janus": "2.0-wd20",
             "chain": "1",
-            "planHash": "74099fd358827074a5d296c7e050c2ab0095e6031c03e3c6d2882f673f8d821e",
+            "planHash": "a290e0ee04431e966d8dcf19d6cf52fd4c053fcb900641a29a5da3c804ac6c32",
             "allocations": [
               {
                 "phase": "early",
@@ -68,7 +68,7 @@
               "index": "0"
             }
           },
-          "resultHash": "599a1663dd06ebcda9dcc36065f681fe308068e2be7f071af426daa2985301b4"
+          "resultHash": "73d51e5a78c0e61d4484385f67668c228ab691df23da276c67e41e835e62543b"
         }
       ],
       "steps": [
@@ -90,7 +90,7 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd19",
+      "janus": "2.0-wd20",
       "id": "invite",
       "chain": "1",
       "unit": {

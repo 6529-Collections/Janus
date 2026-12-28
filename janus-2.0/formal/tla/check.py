@@ -13,6 +13,7 @@ if hashlib.sha256(JAR.read_bytes()).hexdigest() != "660e7b331afbf57249801377f835
     raise ValueError("Expected tla2tools.jar from TLA+ tools 1.8.0")
 BASE = (ROOT / "Lifecycle.cfg").read_text(encoding="utf8")
 CONFIGS = {
+    "journals": (ROOT / "Journals.cfg").read_text(encoding="utf8"),
     "combined": (ROOT / "Handover.cfg").read_text(encoding="utf8"),
     "release": (ROOT / "Release.cfg").read_text(encoding="utf8"),
     "two": BASE,
@@ -22,6 +23,7 @@ CONFIGS = {
     "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
 }
 EXPECTED = {
+    "journals": (375, 10),
     "generations": (505262, 20),
     "combined": (1049, 12),
     "release": (54, 6),
@@ -50,6 +52,10 @@ ACTIONS = {
 def cases():
     for profile in CONFIGS:
         yield profile, "none", ""
+    for fault, check in (("missing", "Complete"), ("oneHead", "Current"), ("lateWrite", "Current"),
+                         ("swapped", "Bound"), ("none", "NoInterleaving"), ("none", "NoStale"),
+                         ("none", "NoBoth")):
+        yield "journals", fault, check
     yield "clock", "stock", "Supply"
     for fault, check in (("stale", "CurrentHead"), ("window", "Window"), ("routed", "Binding"),
                          ("prefix", "Prefix"), ("partial", "Binding"), ("none", "NoFresh"),
@@ -79,7 +85,7 @@ def cases():
 
 def run(case):
     profile, fault, check = case
-    module = {"release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
+    module = {"journals": "Journals", "release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
     config = CONFIGS[profile].replace('"none"', f'"{fault}"')
     if check:
         kind = "PROPERTY" if check in ACTIONS else "INVARIANT"

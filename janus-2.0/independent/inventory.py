@@ -207,7 +207,14 @@ class Book:
         for r in self.doc.get("releases", []):
             if r["planHash"] == plan.hash:
                 require((r["phase"], r["recipient"]) not in used, "E_RELEASED")
-        return receipt
+        releases = {(r["phase"], r["recipient"]): int(r["amount"])
+                    for r in self.doc.get("releases", []) if r["planHash"] == plan.hash}
+        rows = []
+        for row in receipt["unclaimed"]:
+            n = releases.get((row["phase"], row["recipient"]), 0)
+            remaining = str(int(row["amount"]) - n)
+            rows.append(dict(row, released=str(n), remaining=remaining, blockedByRelease=remaining if n else "0"))
+        return dict(janus=self.doc["janus"], bookHash=self.receipt["bookHash"], receipt=receipt, outstanding=rows)
 
     def replace(self, old, paths):
         prior = old.receipt["bookHash"]

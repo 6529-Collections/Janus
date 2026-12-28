@@ -102,15 +102,41 @@ theorem stock_range {s : Stock} (bad : maxUint < s.capacity ∨ maxUint < s.comm
   have h : s.capacity > maxUint ∨ s.committed > s.capacity := by omega
   simp [Stock.reconcile, h]
 
-def accountStock (j : J) : Run J := do
-  let capacity ← stockAmount j "capacity"
-  let committed ← stockAmount j "committed"
+def stockRows (j : J) : Run (List (Nat × Nat) × List Nat) := do
   let .arr evidence := field j "evidence" | throw "E_SCHEMA"
   let .arr entries := field j "entries" | throw "E_SCHEMA"
   let awards ← evidence.toList.mapM fun r => do
     return (← stockEntry r "award", ← stockEntry r "released")
   let debits ← entries.toList.mapM fun r => stockEntry r "awarded"
+  return (awards, debits)
+
+def accountStock (j : J) : Run J := do
+  let capacity ← stockAmount j "capacity"
+  let committed ← stockAmount j "committed"
+  let (awards, debits) ← stockRows j
   let s : Stock := ⟨capacity, committed, awards, debits⟩
   return .str (toString (← s.reconcile))
+
+theorem account_bad_capacity {j} (bad : stockAmount j "capacity" = .error "E_SCHEMA") :
+    accountStock j = .error "E_SCHEMA" := by
+  simp [accountStock, bad, bind, Except.bind]
+
+theorem account_bad_committed {j n} (cap : stockAmount j "capacity" = .ok n)
+    (bad : stockAmount j "committed" = .error "E_SCHEMA") :
+    accountStock j = .error "E_SCHEMA" := by
+  simp [accountStock, cap, bad, bind, Except.bind]
+
+theorem account_reconcile {j n m a d} (cap : stockAmount j "capacity" = .ok n)
+    (used : stockAmount j "committed" = .ok m) (rowsOk : stockRows j = .ok (a, d)) :
+    accountStock j = (do
+      let left ← Stock.reconcile ⟨n, m, a, d⟩
+      return .str (toString left)) := by
+  simp [accountStock, cap, used, rowsOk, bind, Except.bind]
+
+theorem account_range {j n m a d} (cap : stockAmount j "capacity" = .ok n)
+    (used : stockAmount j "committed" = .ok m) (rowsOk : stockRows j = .ok (a, d))
+    (bad : maxUint < n ∨ maxUint < m) : accountStock j = .error "E_STOCK" := by
+  rw [account_reconcile cap used rowsOk, stock_range (s := ⟨n, m, a, d⟩) bad]
+  rfl
 
 end Janus

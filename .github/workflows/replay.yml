@@ -21,6 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install jsonschema==4.25.1
+      - run: python tests/standard.py
       - run: python replay.py --check
       - run: python tests/stress.py
       - run: python tests/scale.py
@@ -37,11 +38,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22.12.0"
-      - name: Compare the WD19 JavaScript implementation
+      - name: Compare the WD20 JavaScript implementation
         run: |
           node --version
-          python tests/interop.py trials/wd19/reader.cjs
-          python tests/stock_matrix.py trials/wd19/reader.cjs
+          python tests/interop.py trials/wd20/reader.cjs
+          python tests/stock_matrix.py trials/wd20/reader.cjs
           python tests/reciprocal.py
 
   formal:
@@ -63,6 +64,11 @@ jobs:
           else
             echo 'check=true' >> "$GITHUB_OUTPUT"
           fi
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && git diff --quiet HEAD^1 HEAD -- janus-2.0/formal/tla; then
+            echo 'tlc=false' >> "$GITHUB_OUTPUT"
+          else
+            echo 'tlc=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         if: steps.scope.outputs.check == 'true'
         with:
@@ -77,8 +83,8 @@ jobs:
           echo 'b14f5e5159219dd1a1956c3b806813319f5e94ccd5bdfd56f54520609a5bb5ec  lean.tar.zst' | sha256sum --check
           tar --zstd -xf lean.tar.zst
           echo "$RUNNER_TEMP/lean-4.24.0-linux/bin" >> "$GITHUB_PATH"
-      - name: Install TLC for manual checks
-        if: github.event_name == 'workflow_dispatch'
+      - name: Install TLC for model changes or manual checks
+        if: steps.scope.outputs.tlc == 'true'
         working-directory: ${{ runner.temp }}
         run: |
           curl -fsSL --retry 3 -o tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
@@ -90,7 +96,7 @@ jobs:
         if: steps.scope.outputs.check == 'true'
         with:
           node-version: "22.12.0"
-      - run: python formal/check.py --reader trials/wd19/reader.cjs
+      - run: python formal/check.py --reader trials/wd20/reader.cjs
         if: steps.scope.outputs.check == 'true'
       - run: python formal/tla/check.py
-        if: github.event_name == 'workflow_dispatch'
+        if: steps.scope.outputs.tlc == 'true'
