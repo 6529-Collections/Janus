@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 24** · `2.0-wd23`
+**Working Draft 25** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -57,7 +57,7 @@ Lean checks these statements over the model functions for all inputs satisfying 
 | A39 | A successful draw creates a table of the requested size with distinct members from its source. A successful match creates the recipient table of a certified maximum matching. | [draw_rows and match_rows](lean/Origin.lean) apply to the actual steps, conditional on success. |
 | A40 | The same execution path supplies those step results and the serialized allocations and grant summaries. | [execute_effects](lean/Origin.lean) follows every step from prepared tables and an empty ledger. |
 | A41 | With a declared population, every allocation recipient appears in the returned `decision.entered` array. | [execute_covered](lean/Coverage.lean) reads the serialized recipients and entrant names. The issuer must establish that the population is complete. |
-| A42 | With a delivery list, the returned delivery subjects equal the sorted list of distinct allocation recipients. | [execute_covered](lean/Coverage.lean) proves coverage and order. It cannot establish control of a destination. |
+| A42 | With a delivery list, the returned delivery subjects equal the sorted list of distinct allocation recipients. | [execute_covered](lean/Coverage.lean) proves coverage, order and membership of every returned row in the supplied delivery list, including the wallet. It cannot establish control of a destination. |
 
 The proofs cover the numeric ledger and its allocation field in Lean. The two [adapters](README.md#where-the-proof-begins) check input preparation by comparison. Tests compare the rendered JSON, the error codes and the order in which the reader applies the rules.
 
@@ -87,6 +87,7 @@ The [release model](tla/Release.tla) checks a replacement with one two-unit hist
 
 | Invariant | Condition |
 | --- | --- |
+| `Captured` | The registrar captures claim status before releasing units. |
 | `Dated` | A replacement uses evidence with a recorded decision. |
 | `Authorized` | The quantity agrees with approval and the award remains unclaimed and undisputed. |
 | `Single` | One historical row has at most one release. |

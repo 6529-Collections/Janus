@@ -63,11 +63,17 @@ def load(path, pin=None, publication=False):
     return obj
 
 
-def execute(cmd, docs):
+def execute(cmd, docs, notices=None):
     if cmd == "csv":
         return import_csv(*docs)
     if cmd == "book":
-        return Book(load(docs[0])).receipt
+        book = Book(load(docs[0]))
+        if notices is not None:
+            if "releases" in book.doc and "closing" not in book.doc:
+                notices["missingClosing"] = True
+            if "supersedes" in book.doc and "opening" not in book.doc:
+                notices["missingOpening"] = True
+        return book.receipt
     if cmd == "carry":
         current = Book(load(docs[0]))
         return current.carry(Allocation(load(docs[1])), docs[2])
@@ -96,6 +102,10 @@ def execute(cmd, docs):
         projection = dict(plan.p, steps=projected)
         commitment = digest(projection)
         if cmd == "commit-seeds":
+            if notices is not None:
+                notices["seedOutcomes"] = "unchecked"
+                if "decision" not in plan.p:
+                    notices["undated"] = True
             return dict(janus=plan.p["janus"], projection=projection, commitment=commitment, steps=ids)
         require(commitment == docs[1], "E_SEED")
         receipt = dict(janus=plan.p["janus"], planHash=plan.hash, commitment=docs[1], steps=ids)
@@ -108,6 +118,8 @@ def execute(cmd, docs):
             receipt["eventAt"] = docs[2]
         return receipt
     if cmd == "plan":
+        if notices is not None:
+            notices.update(plan.warnings())
         return plan.result
     if cmd == "check-csv":
         return check_csv(plan, *docs[1:])
@@ -260,7 +272,7 @@ def verify(cmd, docs, pins, pool, report):
     return dict(report, ok=True, status="linked" if links_only else "matched")
 
 
-def request(argv):
+def request(argv, notices=None):
     cmd = argv[0] if isinstance(argv, list) and argv and isinstance(argv[0], str) else ""
     report = scope(cmd) if cmd in PINS else {}
     try:
@@ -268,7 +280,7 @@ def request(argv):
         docs, pins, pool = options(cmd, argv[1:])
         if cmd in PINS:
             return verify(cmd, docs, pins, pool, report)
-        return execute(cmd, docs)
+        return execute(cmd, docs, notices)
     except Stop as e:
         return dict(report, ok=False, status=str(e))
     except Reject as e:
@@ -291,7 +303,10 @@ def main(argv):
             except LIMIT_ERRORS:
                 emit({"ok": False, "status": "limit"})
         return 0
-    response = request(argv)
+    notices = {}
+    response = request(argv, notices)
+    if notices:
+        print(json.dumps(notices), file=sys.stderr)
     emit(response)
     return int("error" in response or not response.get("ok", True) or response.get("status") == "disagreement")
 

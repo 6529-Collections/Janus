@@ -21,7 +21,7 @@ Capture ==
     /\ ~captured /\ captured' = TRUE
     /\ UNCHANGED <<bound, signed, claimed, disputed, rows, freed, closed, committed, debit>>
 Release(n) ==
-    /\ captured /\ ~closed /\ (rows = 0 \/ (Fault = "twice" /\ rows = 1))
+    /\ (captured \/ Fault = "noCapture") /\ ~closed /\ (rows = 0 \/ (Fault = "twice" /\ rows = 1))
     /\ (~claimed \/ Fault = "claimed") /\ (~disputed \/ Fault = "disputed")
     /\ (n = signed \/ Fault \in {"unsigned", "excess"}) /\ (n <= 2 \/ Fault = "excess")
     /\ rows' = rows + 1 /\ freed' = freed + n
@@ -37,6 +37,7 @@ Append ==
 Next == Claim \/ Dispute \/ Capture \/ (\E n \in 1..3 : Release(n)) \/ Replace \/ Append
 Spec == Init /\ [][Next]_vars
 
+Captured == rows > 0 => captured
 Dated == closed => bound
 Authorized == rows = 0 \/ (freed = signed /\ ~claimed /\ ~disputed)
 Single == rows <= 1

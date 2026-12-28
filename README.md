@@ -2,7 +2,7 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 24** · `2.0-wd23` · Experimental
+**Janus 2.0 · Working Draft 25** · Document format `2.0-wd23` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
@@ -141,6 +141,8 @@ For a successful execution, [execute_accounting](janus-2.0/formal/lean/Output.le
 - **Budget.** The sum of `A(p, r)` over all phases and recipients is at most the plan budget.
 - **Individual ceiling.** For every recipient `r`, the sum of `A(p, r)` across phases is at most the personal ceiling.
 
+Where the plan permits omission of either limit, the model uses 2²⁵⁶ − 1 for the missing limit.
+
 The [execution proof](janus-2.0/formal/lean/Origin.lean) connects each successful round or split to its payment calculation. A draw returns the requested number of distinct source members. A successful match installs the recipients from a certified maximum matching.
 
 The model bounds the allocations it returns when execution succeeds. [Property A16](janus-2.0/formal/PROPERTIES.md#allocation-proofs) gives conditions under which fair rounds and funded splits can record a payment. The [recipient proof](janus-2.0/formal/lean/Origin.lean) shows that checking recipient eligibility cannot change a calculation with valid caps. The [comparison suite](janus-2.0/STRESS.md) also tests plans that must fail and checks which error each reader reports.
@@ -166,6 +168,8 @@ Anyone can create and verify a Janus plan without a 6529 account. You need acces
 
 The [three-source example](EXAMPLES.md#combine-three-sources) combines ERC-20 balances, reputation on 6529chain and a bank register. Other examples cover a two-round sale, a disputed roster and a reconciliation of shared supply.
 
+**Before approval.** Run `python replay.py PLAN` from `janus-2.0/` for the reference reader’s selection notices. Run `python independent/reader.py verify PLAN --links` and append each required parent path. Inspect the [roster and identity warnings](janus-2.0/README.md#which-entrants-count) and check the evidence for every exclusion. A draw commitment leaves [outcome-dependent failures](janus-2.0/STANDARD.md#checking-a-seed-commitment) unchecked.
+
 ### Command reference
 
 Run the [standalone reader](janus-2.0/independent/README.md) or the [reference reader](janus-2.0/README.md) from `janus-2.0/`. Replace uppercase arguments with file paths, except for the digest and event second.
@@ -180,6 +184,13 @@ Run the [standalone reader](janus-2.0/independent/README.md) or the [reference r
 | Check a pinned plan and its ancestry | `verify PLAN RESULT --plan-hash DIGEST --links PARENT` | `python replay.py --verify PLAN RESULT --plan-hash DIGEST --links PARENT` |
 | Check shared supply | `book BOOK` | `python inventory.py BOOK` |
 | Route claims | `claims PLAN JOURNAL` | `python external.py claims PLAN JOURNAL` |
+| Reconcile a replacement | `replace OLD NEW JOURNAL` | `python portable.py replace OLD NEW JOURNAL` |
+| Check carried claims | `carry BOOK PLAN JOURNAL` | `python portable.py carry BOOK PLAN JOURNAL` |
+| Compare a book receipt | `verify-book BOOK RECEIPT` | `python portable.py verify-book BOOK RECEIPT` |
+| Compare a claim receipt | `verify-claims PLAN JOURNAL RECEIPT` | `python portable.py verify-claims PLAN JOURNAL RECEIPT` |
+| Compare a replacement | `verify-replacement OLD NEW REPORT JOURNAL` | `python portable.py verify-replacement OLD NEW REPORT JOURNAL` |
+
+The replacement commands here show one journal. Supply all required [closing journals](janus-2.0/INVENTORY.md#predecessor-and-journal-checks) in order, possibly none. A matching book or claim receipt alone cannot establish continuity or permission to route an award after a release.
 
 The [portable reference interface](janus-2.0/portable.py) accepts the commands in the middle column. Both Python readers accept [batch requests](janus-2.0/STANDARD.md#portable-command-interface) for all profiles.
 
@@ -199,7 +210,7 @@ The [operations](janus-2.0/OPERATIONS.md) and [identity](janus-2.0/IDENTITY.md) 
 
 - Compare the [reference reader](janus-2.0/replay.py) and [second Python implementation](janus-2.0/independent/README.md). Use the [JSON schemas](janus-2.0/schema) to check document structure. Test behavior against the [plan examples](janus-2.0/vectors/index.json) and [inventory examples](janus-2.0/books/index.json).
 - Run the [interoperability suite](janus-2.0/STRESS.md#independent-and-formal-checks). Compare successful results, rejection codes, digests and required report fields.
-- Review the [cross-language evidence](janus-2.0/STRESS.md#wd23-independent-trial). The [WD23 JavaScript reader](janus-2.0/trials/wd23/README.md) matched on its first submission from the six normative texts alone. The [WD22 record](janus-2.0/trials/wd22/README.md) documents the earlier correction to coin identity. The formal workflow compares Lean with both Python readers and the JavaScript reader. WD22 corrects a [WD21 verification error](janus-2.0/trials/wd21/README.md#later-findings). See the [WD20 discrepancies](janus-2.0/trials/wd20/README.md#later-findings) on scores and asset histories and the [WD21 resource boundary](janus-2.0/trials/wd21/README.md#file-size-limit).
+- Review the [cross-language evidence](janus-2.0/STRESS.md#wd23-independent-trial). A coding agent built the [WD23 JavaScript reader](janus-2.0/trials/wd23/README.md) from the six WD23 normative texts alone. Its first submission matched on the tested cases. The [WD22 record](janus-2.0/trials/wd22/README.md) documents the earlier correction to coin identity. The formal workflow compares Lean with both Python readers and the JavaScript reader. WD22 corrects a [WD21 verification error](janus-2.0/trials/wd21/README.md#later-findings). See the [WD20 discrepancies](janus-2.0/trials/wd20/README.md#later-findings) on scores and asset histories and the [WD21 resource boundary](janus-2.0/trials/wd21/README.md#file-size-limit).
 
 For each comparison, record the exact revision of both readers and the profiles under test. The [review record](janus-2.0/PROCESS.md) distinguishes independent implementations from revisions of an earlier reader.
 

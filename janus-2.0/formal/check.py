@@ -110,7 +110,7 @@ def cap_checks(d):
             bad["steps"][0]["cap"] = cap
         controls.append(bad)
     data = "".join(json.dumps(plan) + "\n" for plan in controls)
-    outputs = lean(d, "--run", "Main.lean", data=data).splitlines()
+    outputs = lean(d, "--run", "Main.lean", "plan", data=data).splitlines()
     equal("prepared cap controls", [json.loads(row).get("error") for row in outputs],
           [None] + ["invalid award"] * 6)
     print("6 invalid prepared caps detected", flush=True)
@@ -129,8 +129,12 @@ def calendar_checks(d):
     table = next(t for t in plan["tables"] if "calendar" in t)
     table["calendar"][table["entrants"][0]] = "wrong"
     cases.append(plan)
+    plan = json.loads(json.dumps(original))
+    table = next(t for t in plan["tables"] if "calendar" in t and t["awards"])
+    table["entrants"].remove(table["awards"][0]["recipient"])
+    cases.append(plan)
     data = "".join(json.dumps(p) + "\n" for p in cases)
-    outputs = lean(d, "--run", "Main.lean", data=data).splitlines()
+    outputs = lean(d, "--run", "Main.lean", "plan", data=data).splitlines()
     equal("calendar projection controls", [json.loads(r) for r in outputs],
           [{"error": "adapter calendar mismatch"}] * len(cases))
     print(len(cases), "incorrect calendar projections detected", flush=True)
@@ -150,7 +154,7 @@ def run(d, plans):
     count = 128
     while pending:
         lines = "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in pending.values())
-        answers = lean(d, "--run", "Main.lean", data=lines).splitlines()
+        answers = lean(d, "--run", "Main.lean", "plan", data=lines).splitlines()
         retry = {}
         count *= 2
         for name, line in zip(pending, answers, strict=True):
@@ -238,7 +242,7 @@ def stock_checks(d):
             data = dict(capacity="5", committed="0", evidence=[dict(award="0", released="0")],
                         entries=[dict(awarded="3")])
             row = data if key in data else data["entries" if key == "awarded" else "evidence"][0]
-            if bad is None and key != "capacity":
+            if bad is None:
                 del row[key]
             else:
                 row[key] = bad
@@ -249,14 +253,17 @@ def stock_checks(d):
     for capacity, committed, expected in boundaries():
         probes.append((dict(capacity=capacity, committed=committed, evidence=[],
                             entries=[dict(awarded="60"), dict(awarded="30")]), expected))
+    probes.append((dict(capacity=None, committed="0", evidence=[], entries=[]), {"error": "E_SCHEMA"}))
+    limits = []
     for field in ("budget", "perRecipient"):
         for malformed in ("", "01", "unreadable", "2.3", 7, "-1", str(2**256)):
-            probes.append(({field: malformed}, {"error": "E_SCHEMA"}))
-    lines = "".join(json.dumps(doc) + "\n" for doc, _ in probes)
-    results = lean(d, "--run", "Main.lean", data=lines).splitlines()
-    for (doc, expected), line in zip(probes, results, strict=True):
-        equal(doc, json.loads(line), expected)
-    print(len(probes), "stock and limit comparisons passed", flush=True)
+            limits.append(({field: malformed}, {"error": "E_SCHEMA"}))
+    for mode, cases in (("stock", probes), ("plan", limits)):
+        lines = "".join(json.dumps(doc) + "\n" for doc, _ in cases)
+        results = lean(d, "--run", "Main.lean", mode, data=lines).splitlines()
+        for (doc, expected), line in zip(cases, results, strict=True):
+            equal(doc, json.loads(line), expected)
+    print(len(probes) + len(limits), "stock and limit comparisons passed", flush=True)
 
 
 def fixtures(d, reader):
@@ -306,7 +313,7 @@ def fixtures(d, reader):
 
 def stress(d, reader):
     plans = {k: json.dumps(p).encode() for k, p in generate()}
-    equal("stress count", len(plans), 980)
+    equal("stress count", len(plans), 982)
     failures = {}
     for k, p, error in rejections():
         plans[k] = json.dumps(p).encode()

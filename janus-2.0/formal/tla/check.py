@@ -56,7 +56,7 @@ def cases():
                          ("rollback", "Cumulative"), ("sum", "Capacity"),
                          ("none", "NoSecond"), ("none", "NoRace"), ("none", "NoCarry")):
         yield "combined", fault, check
-    for fault, check in (("undated", "Dated"), ("twice", "Single"), ("unsigned", "Authorized"),
+    for fault, check in (("noCapture", "Captured"), ("undated", "Dated"), ("twice", "Single"), ("unsigned", "Authorized"),
                          ("claimed", "Authorized"), ("disputed", "Authorized"),
                          ("excess", "Quantity"), ("excessDebit", "Conserved"),
                          ("none", "NoPartialReuse"), ("none", "NoFullReuse")):

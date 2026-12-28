@@ -17,6 +17,22 @@ theorem route_subjects (rs : List J) (xs : Names) (acc out : List J)
       have eq : text d "subject" = a := beq_iff_eq.mp found
       simpa [eq] using ih (d :: acc) ok
 
+theorem route_origin (rs : List J) (xs : Names) (acc out : List J)
+    (ok : selectRoutes rs xs acc = some out)
+    (prior : ∀ r ∈ acc, r ∈ rs) : ∀ r ∈ out, r ∈ rs := by
+  induction xs generalizing acc with
+  | nil => simp [selectRoutes] at ok; subst out; simpa using prior
+  | cons a xs ih =>
+    simp only [selectRoutes] at ok
+    split at ok
+    · contradiction
+    next d hd =>
+      apply ih (d :: acc) ok
+      intro r hr
+      rcases List.mem_cons.mp hr with h | h
+      · subst r; exact List.mem_of_find?_eq_some hd
+      · exact prior r h
+
 theorem names_json (xs : Names) :
     (items (toJson xs)).map str = xs := by
   change (xs.toArray.map (fun x => Json.str x)).toList.map str = xs
@@ -26,7 +42,8 @@ theorem names_json (xs : Names) :
 def Covered (j out : J) : Prop :=
   (has j "delivery" = true →
     (rows out "deliveries").map (text · "subject") =
-      byAddr (unique ((rows out "allocations").map (text · "recipient")))) ∧
+      byAddr (unique ((rows out "allocations").map (text · "recipient"))) ∧
+    ∀ r ∈ rows out "deliveries", r ∈ rows j "delivery") ∧
   (has j "decision" = true → has (field j "decision") "population" = true →
     ∀ r ∈ rows out "allocations", text r "recipient" ∈ names (field out "decision") "entered")
 
@@ -49,7 +66,7 @@ theorem fields_covered {u c} {j} {m : Machine u c} {fs}
     simp [hd,hj,hp] at ok ⊢
   all_goals repeat' first | contradiction | split at ok
   all_goals try cases ok
-  all_goals try constructor
+  all_goals repeat' apply And.intro
   all_goals
     first
     | (intro r hr
@@ -62,6 +79,11 @@ theorem fields_covered {u c} {j} {m : Machine u c} {fs}
        change (items (toJson delivered)).map (text · "subject") = winnerNames m.batches
        rw [json_items]
        simpa using h)
+    | (expose_names
+       change ∀ r ∈ items (toJson delivered), r ∈ rows j "delivery"
+       rw [json_items]
+       exact route_origin (rows j "delivery") (winnerNames m.batches) [] delivered
+         (by assumption) (by simp))
 theorem execute_covered {j out} (ok : execute j = .ok out) : Covered j out := by
   unfold execute at ok
   split at ok

@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 24** · Normative profile · `2.0-wd23`
+**Janus 2.0 · Working Draft 25** · Normative profile · `2.0-wd23`
 
 ## 1. One inventory book per supply
 
@@ -151,6 +151,8 @@ Apply the same rule to an award funded by another treasury with the same asset k
 ## 6. Reconciling a replacement
 
 A book receipt establishes the balance within one book. The separate `replace OLD NEW [JOURNAL ...]` operation checks continuity across a handover. A shared inventory checker `MUST` support it for the profiles it implements. A book or append check alone makes no continuity claim. It checks the envelope of `supersedes` and `closing` only. For an append to a replacement, retain both fields unchanged. Reconcile the original handover before relying on the append.
+
+**When a standalone check is insufficient.** A book can balance with releases but no closing journals, or name a predecessor without an opening. Neither case establishes an authorized transition. Do not accept a claim or reissue supply on that basis. For example, removing `supersedes` and `closing` from the [release book](books/linked-release.book.json) leaves its arithmetic intact. A separate claim check can still route the original award because it sees no release. Require a reconciled replacement with the current closing evidence before relying on the release, then check later routes with `carry`. Preserve both input digests and the command when recording an extension. Its receipt alone does not identify which predecessor the reader checked.
 
 ### Predecessor and journal checks
 

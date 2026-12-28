@@ -6,25 +6,25 @@ Two issuers can each see one place left. The TLA+ model specifies how a single a
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 24** · `2.0-wd23`
+**Working Draft 25** · `2.0-wd23`
 
 ## Results
 
-TLC completed nine state spaces with 1,948,268 distinct states summed across configurations, 53 negative controls and 35 witness checks. The [WD23 reader](../trials/wd23/README.md) used the previous edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow or `formal/tla/` and on manual dispatch.
+TLC completed nine state spaces with 1,948,268 distinct states summed across configurations, 54 negative controls and 35 witness checks. The [WD23 reader](../trials/wd23/README.md) used an earlier edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow, `formal/tla/`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch.
 
-The plan comparisons cover 361 examples, 122 distinct plans from books and 1,028 generated plans. Together they account for the 1,511 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
+The plan comparisons cover 361 examples, 122 distinct plans from books and 1,030 generated plans. Together they account for the 1,513 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
 | Check | Observed result |
 | --- | --- |
-| Lean | Compiled all modules and checked the axiom dependencies of 117 declarations. |
+| Lean | Compiled all modules and checked the axiom dependencies of 118 declarations. |
 | [Matching](lean/MatchingChecks.lean) | Lean certified all 149,926 small graphs and group variants. |
 | [Plan examples](../vectors/index.json) | All 361 matched. Both adapters rejected 123 during validation. Lean evaluated 238 covering all 17 operations. |
 | [Inventory books](../books/index.json) | All 104 receipts matched. Of 122 distinct embedded plan inputs, both adapters rejected four and Lean evaluated 118. |
 | [Claim journals](../external/) | All 14 receipts matched. |
-| [Generated plans](cases.py) | All 1,028 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,016 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
-| Second reader | Both the second Python reader and the independent JavaScript reader agreed on all 1,511 plan comparisons, including embedded and generated cases. |
-| [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases, 54 amount and limit checks and 64 stock boundary pairs matched. |
-| [Opening releases](tla/Release.tla) | Five invariants held across 54 distinct states. Seven faulty variants failed and two examples reached reuse after a release. |
+| [Generated plans](cases.py) | All 1,030 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,018 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
+| Second reader | Both the second Python reader and the independent JavaScript reader agreed on all 1,513 plan comparisons, including embedded and generated cases. |
+| [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases, 55 amount and limit checks and 64 stock boundary pairs matched. |
+| [Opening releases](tla/Release.tla) | Six invariants held across 54 distinct states. Eight faulty variants failed and two examples reached reuse after a release. |
 | [Successive replacements](tla/Handover.tla) | Six invariants held across 1,049 states. Seven controls and four witness histories reached their targets. |
 | [Competing proposals](tla/Joint.tla) | Six invariants and a release preservation property held across 19,118 states. Eleven faulty variants failed and ten witness histories reached their targets. |
 | [Two journals](tla/Journals.tla) | Three invariants held across 7,062 states. Five controls and four witness histories reached their targets. |
@@ -46,9 +46,9 @@ A run without `--reader` compares the model against the checked-in examples and 
 
 ### Where the proof begins
 
-The [reference adapter](bridge.py) and a [second adapter](independent_bridge.py) each prepare all 1,511 plans. The first uses the reference reader’s tables. The second uses the other reader’s parser and reconstructs historical balances by recounting the wallets at each event. The runner requires both to produce the same prepared input or the same preflight rejection. It also confirms that disabling grouping or calendar projection in one adapter causes a mismatch.
+The [reference adapter](bridge.py) and a [second adapter](independent_bridge.py) each prepare all 1,513 plans. The first uses the reference reader’s tables. The second uses the other reader’s parser and reconstructs historical balances by recounting the wallets at each event. The runner requires both to produce the same prepared input or the same preflight rejection. It also confirms that disabling grouping or calendar projection in one adapter causes a mismatch.
 
-Across these cases, 139 plans failed during preparation. The [Lean evaluator](lean/Engine.lean) ran on the remaining 1,372 agreed inputs. Python supplies the plan digest and SHA-256 samples. The proofs assume validated inputs. Lean now independently checks the projected calendar for recorded entrants. Two adapters help detect errors in that step, but agreement on a finite test set cannot establish its correctness for every input.
+Across these cases, 139 plans failed during preparation. The [Lean evaluator](lean/Engine.lean) ran on the remaining 1,374 agreed inputs. Python supplies the plan digest and SHA-256 samples. The proofs assume validated inputs. Lean checks the projected calendar for recorded entrants and requires each dated award recipient to appear among them. Two adapters help detect errors in that step, but agreement on a finite test set cannot establish its correctness for every input.
 
 The [preparation check](lean/Preparation.lean) reads each recorded entrant’s opening subject and ordered changes. It includes events at the exact decision second and index. A later change leaves the decision unchanged. Before execution the runner checks every supplied entrant projection. Removing a calendar entry, removing its underlying schedule or substituting an incorrect subject causes a model disagreement. The proof assumes complete, ordered changes and the correct decision position. Source selection and historical balance aggregation remain outside it.
 
@@ -68,7 +68,7 @@ On the same path, a successful draw installs a table of distinct source members 
 
 The [matching checks](lean/MatchingChecks.lean) enumerate every adjacency matrix with zero to four seats and zero to four people. Each runs once with separate groups and once with identical rows grouped. Each search returned a maximum matching certified by an equal-size vertex cover. A proof that search always produces such a certificate for arbitrary graphs remains open.
 
-The [inventory model](lean/Inventory.lean) receives rows grouped by stock key. Each historical allocation has a release amount, zero when absent. For every accepted key, committed units plus new debits plus the remaining balance equal capacity. The proof also relates gross awards to released and outstanding quantities. Python checks dependencies, recipients and unit identity before supplying these rows. The model cannot establish the issuer's authority to release them.
+The [runner](lean/Main.lean) takes `plan` or `stock` explicitly. The stock path rejects an absent capacity as well as a null one. The [inventory model](lean/Inventory.lean) receives rows grouped by stock key. Each historical allocation has a release amount, zero when absent. For every accepted key, committed units plus new debits plus the remaining balance equal capacity. The proof also relates gross awards to released and outstanding quantities. Python checks dependencies, recipients and unit identity before supplying these rows. The model cannot establish the issuer's authority to release them.
 
 Lean can ask for more draw samples. The runner starts at 128 per draw and doubles the stream up to 8,192. Exhaustion at that limit stops the test. It produces no allocation verdict. The model favors readable lists and small inputs. Use the [scale checks](../STRESS.md) to assess the Python implementation.
 
@@ -132,7 +132,7 @@ The shared window tests decisions at times 0 through 3. The [issuer handover](..
 
 The separate [release configuration](tla/Release.cfg) models two tickets awarded together and one other committed ticket. The registrar captures the closing state before recording a release. One released ticket permits one replacement. Releasing both permits two. Both outcomes are reachable. TLC explored 54 states to depth six.
 
-The model varies the presence of a decision and the number of units authorized for release. Its seven controls admit undated evidence, repeated releases, an unsigned release, a release after a claim, a release during a dispute, excess release or excess debit. Each violates its target invariant. The model abstracts the authority record to a quantity.
+The model varies the presence of a decision and the number of units authorized for release. Its eight controls admit release before capture, undated evidence, repeated releases, an unsigned release, a release after a claim, a release during a dispute, excess release or excess debit. Each violates its target invariant. The model abstracts the authority record to a quantity.
 
 ### Claims across successive replacements
 
@@ -148,7 +148,7 @@ TLC reached 7,062 states to depth 11. It reached an accepted interleaving, a sta
 
 ### Competing replacements
 
-[Joint](tla/Joint.tla) models two issuers proposing changes to one book with two journals. A proposal binds its predecessor book and both journal heads. A competing proposal can advance the book without changing either journal. After closure, a second acceptance must still check the book. Reapproval can then bind a new proposal to the updated state.
+[Joint](tla/Joint.tla) models two issuers proposing changes to one book with two journals. This model permits approval before intake closes. The lifecycle model requires closure first. Both require closure at acceptance. A proposal binds its predecessor book and both journal heads. A competing proposal can advance the book without changing either journal. After closure, a second acceptance must still check the book. Reapproval can then bind a new proposal to the updated state.
 
 One pending claim can compete with either proposal or an immediate write. The pending claim records its target journal, the current head of that journal and the book revision. At commit, the issuer must still be taking claims and both recorded values must match. A write to the other journal alone leaves the request valid.
 

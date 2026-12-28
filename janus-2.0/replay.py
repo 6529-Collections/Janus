@@ -319,7 +319,13 @@ def numeric_refs(s):
     )
 
 
-def refs(plan):
+def refs(plan, diagnostics=None):
+    def require_ref(ok):
+        if not ok:
+            if diagnostics is not None:
+                diagnostics["diagnostic"] = dict(pointer=pointer, reason="E_REF")
+            raise Reject("E_REF")
+
     inputs, steps = plan["inputs"], plan["steps"]
     unique([x["id"] for x in inputs + steps], "ID")
     table = {x["id"]: x["kind"] for x in inputs}
@@ -330,40 +336,45 @@ def refs(plan):
     }
     seqs = nums | {k for k, v in table.items() if v in ("set", "list")}
     holdings = {k for k, v in table.items() if v in ("holdings", "nft6529")}
-    for x in inputs:
+    for i, x in enumerate(inputs):
+        pointer = f"/inputs/{i}"
         if "bindings" in x:
-            need(table.get(x["bindings"]) == "bindings", "REF")
+            require_ref(table.get(x["bindings"]) == "bindings")
         if "historicalGroups" in x:
-            need(table.get(x["historicalGroups"]) == "groups", "REF")
+            require_ref(table.get(x["historicalGroups"]) == "groups")
+    pointer = "/successor"
     if "successor" in plan:
-        need(table.get(plan["successor"])=="groups","REF")
+        require_ref(table.get(plan["successor"])=="groups")
+    pointer = "/groups"
     if "groups" in plan:
-        need(table.get(plan["groups"]) == "groups", "REF")
-    need(any(s["op"] in ("grant", "split") for s in steps), "REF")
-    for s in steps:
+        require_ref(table.get(plan["groups"]) == "groups")
+    pointer = "/steps"
+    require_ref(any(s["op"] in ("grant", "split") for s in steps))
+    for i, s in enumerate(steps):
+        pointer = f"/steps/{i}"
         op = s["op"]
         if "from" in s:
-            need(s["from"] in (holdings if op == "measure" else seqs), "REF")
+            require_ref(s["from"] in (holdings if op == "measure" else seqs))
         for v in (
             s.get("sources", [])
             + s.get("remove", [])
             + [g["input"] for g in s.get("groups", [])]
         ):
-            need(v in seqs, "REF")
+            require_ref(v in seqs)
             if op == "portfolio":
-                need(table.get(v) in ("balances", "coin6529"), "REF")
+                require_ref(table.get(v) in ("balances", "coin6529"))
         for v in numeric_refs(s):
-            need(v in nums, "REF")
+            require_ref(v in nums)
         if op == "time":
-            need(table.get(s["history"]) == "history", "REF")
+            require_ref(table.get(s["history"]) == "history")
         if op == "participation":
-            need(all(table.get(k) == "record" for k in s["records"]), "REF")
+            require_ref(all(table.get(k) == "record" for k in s["records"]))
         if s.get("remaining") or (op == "account" and s["metric"] == "remaining"):
-            need("budget" in plan, "REF")
+            require_ref("budget" in plan)
         if op == "account" and s["metric"] == "room":
-            need("perRecipient" in plan, "REF")
+            require_ref("perRecipient" in plan)
         if op == "split":
-            need(plan["unit"]["kind"] in ("coin6529", "native", "erc20"), "REF")
+            require_ref(plan["unit"]["kind"] in ("coin6529", "native", "erc20"))
         seqs.add(s["id"])
         if op in (
             "measure",
@@ -376,7 +387,8 @@ def refs(plan):
         ):
             nums.add(s["id"])
     if "population" in plan.get("decision", {}):
-        need(plan["decision"]["population"] in seqs, "REF")
+        pointer = "/decision/population"
+        require_ref(plan["decision"]["population"] in seqs)
 
 
 def result_shape(result):
@@ -864,9 +876,11 @@ def tables(plan, diagnostics=None):
         if s["op"] in ("portfolio", "breadth"):
             unique(s["sources"])
         unique([z["input"] for z in s.get("groups", [])])
-    for x in inputs:
-        if "mapping" in x:
-            need(set(maps[x["id"]]) == {address(r) for r in x["rows"]}, "MAP")
+    for i, x in enumerate(inputs):
+        if "mapping" in x and set(maps[x["id"]]) != {address(r) for r in x["rows"]}:
+            if diagnostics is not None:
+                diagnostics["diagnostic"] = dict(pointer=f"/inputs/{i}/mapping", reason="E_MAP")
+            raise Reject("E_MAP")
     schedules = timeline_index(inputs, idx)
     for x in inputs:
         if x["kind"]=="history" and "network" in x:
@@ -934,11 +948,14 @@ def tables(plan, diagnostics=None):
             nums[name] = defaultdict(int)
             for v, r in zip(recipients, rows):
                 nums[name][v] += int(r["value"])
-    for x in inputs:
+    for i, x in enumerate(inputs):
         if x["kind"] == "record":
-            check_record(
-                x, idx[x["bindings"]]["network"] if "bindings" in x else plan["chain"]
-            )
+            try:
+                check_record(x, idx[x["bindings"]]["network"] if "bindings" in x else plan["chain"])
+            except Reject as exc:
+                if diagnostics is not None:
+                    diagnostics["diagnostic"] = dict(pointer=f"/inputs/{i}", reason=str(exc))
+                raise
             subjects = (
                 historical[x["id"]]
                 if "bindings" in x
@@ -1203,8 +1220,14 @@ def evaluate(raw, *, diagnostics=None):
                     and all(len(plan["decision"][k]) <= 78 for k in ("at", "index"))
                     and not ordered(plan, plan["decision"])):
                 diagnostics["diagnostic"] = dict(pointer="/decision", reason="Decision precedes an input cutoff or does not follow a record.")
+            elif diagnostics is not None:
+                issue = next(PLAN.iter_errors(plan), None)
+                if issue is not None:
+                    pointer = "".join("/" + str(i).replace("~", "~0").replace("/", "~1")
+                                      for i in issue.absolute_path)
+                    diagnostics["diagnostic"] = dict(pointer=pointer, reason=issue.validator)
             raise
-        refs(plan)
+        refs(plan, diagnostics)
         seq, num, pools, idx = tables(plan, diagnostics)
         warnings = {}
         order = {k: None if idx[k]["kind"] == "list" else "address" for k in seq}
@@ -1909,6 +1932,10 @@ def main():
             else:
                 fn = digest_document if command == "--digest" else commit_seeds
                 result = fn(read_document(args[0]))
+                if "projection" in result:
+                    details["seedOutcomes"] = "unchecked"
+                    if "decision" not in result["projection"]:
+                        details["undated"] = True
         except OSError:
             result = dict(ok=False, status="unavailable")
         if details:
@@ -1938,7 +1965,10 @@ def main():
         try:
             details = {}
             result = evaluate(read_document(sys.argv[1]), diagnostics=details)
-            notices = {k: details[k] for k in ("addressOrder", "addressTies", "roundPriority", "splitPriority", "matchPriority", "diagnostic") if k in details}
+            notices = {k: details[k] for k in (
+                "addressOrder", "addressTies", "roundPriority", "splitPriority", "matchPriority",
+                "successorSources", "unmergedSubjects", "winnersOnly", "uncheckedUnits", "undated",
+                "diagnostic") if k in details}
             if notices:
                 print(json.dumps(notices), file=sys.stderr)
         except OSError:

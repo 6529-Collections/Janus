@@ -29,7 +29,9 @@ theorem last_effective (cut opening xs e ys)
   simp [subjectAt, List.foldl_append, now]
 
 def calendarAgrees (t : J) : Bool :=
-  !has t "calendar" || (names t "entrants").all fun a =>
+  !has t "calendar" ||
+    (rows t "awards").all (fun r => (names t "entrants").contains (text r "recipient")) &&
+    (names t "entrants").all fun a =>
     let row := field (field t "changesByWallet") a
     has (field t "changesByWallet") a && has (field t "calendar") a &&
       mapping (field t "calendar") a ==
@@ -52,7 +54,7 @@ theorem calendar_owner {t a} (valid : calendarAgrees t = true)
     mapping (field t "calendar") a =
       subjectAt (field t "position") (text row "openingSubject") (rows row "changes") := by
   simp only [calendarAgrees, dated, Bool.not_true, Bool.false_or] at valid
-  have h := List.all_eq_true.mp valid a member
+  have h := List.all_eq_true.mp (Bool.and_eq_true_iff.mp valid).2 a member
   exact eq_of_beq (Bool.and_eq_true_iff.mp h).2
 
 def owner (t : J) (a : Addr) :=

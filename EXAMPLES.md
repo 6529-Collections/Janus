@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 24** · `2.0-wd23`
+**Working Draft 25** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -254,17 +254,21 @@ Publish one approved notice before the event. Replace each value below with the 
 | Event | We use round 17 of the example beacon. Round 17 follows the block 100 snapshot and publication of this notice, all in second 4. The simulated event log orders those actions in that sequence. |
 | Conversion | Read the 32 bytes of the round’s output in published order. Encode each byte as two lowercase hexadecimal digits, preserving leading zeros. Use those 64 characters without a prefix as `invited.seed`. Change no other field. |
 | Verification | Publish the event record, its observed time, the final plan, the seed check and the allocation. Verify the round independently and compare the projection digest with this notice. |
-| Failure policy | Cancel if the output is late, unavailable, disputed or malformed, or if any later step fails. Do not retry with another seed. A new draw requires fresh approval and publication before a new event. |
+| Failure policy | Cancel on late, missing, disputed or malformed output or any later failure. Never retry with another seed. A new draw requires fresh approval and publication before a new event. |
+
+The example grants one spot each to two winners with a cap of two. Check the largest possible total, each recipient’s available room, the roster and any required delivery routes before publication. If one holder requests five units and another requests one under a cap of three, retrying after a failure can leave only the smaller holder able to win.
 
 In the rehearsal, round 17 produced 32 copies of byte `0x22`. The conversion gives the [final seed](janus-2.0/vectors/dated-draw.plan.json). The matching projection confirms that the committed fields stayed fixed. The event record must establish the source, sequence and time.
 
 ### Auditing a cancellation
 
+If the event never occurs or its output cannot produce a valid seed, there is no final plan to replay. Run `digest` on the published projection and compare the digest with the notice. Preserve the original event evidence, any raw output and the failed conversion. Record why the policy required cancellation. Do not invent a seed.
+
 If the final plan fails, `check-seeds` returns the execution error first. A grant that exceeds its cap gives `E_CAP` even with a wrong commitment or a late event. To audit a cancellation after the event, use the [portable commands](janus-2.0/STANDARD.md#portable-command-interface) in this order.
 
 1. Run `commit-seeds FINAL_PLAN`. Compare both the projection and its digest with the original notice.
 2. Authenticate the event record. Check publication order, finality, availability time and the conversion of every seed. A matching digest leaves all seed values open.
-3. Run `plan FINAL_PLAN` to reproduce the failure. Publish both command outputs, the event evidence and the decision under the announced policy. If the event never arrived, document its absence. Never substitute a different event for the approved one.
+3. Run `plan FINAL_PLAN` to reproduce the failure. Publish both command outputs, the event evidence and the decision under the announced policy. Never substitute a different event for the approved one.
 
 ## Combine three sources
 

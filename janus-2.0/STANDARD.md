@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD24.** This edition explains how to check a cancelled draw and preserve evidence for later rounds. Plans, results, books and claims retain the `2.0-wd23` format. Existing commitments and approvals still cover the same bytes.
+**New in WD25.** This edition clarifies the evidence for timed draws, simultaneous changes and released awards. The `2.0-wd23` document format and both interface revisions remain unchanged.
 
-**Working Draft 24** · `2.0-wd23` · 28 December 2026
+**Working Draft 25** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -106,9 +106,9 @@ Janus 2.0 has one mandatory core, including time, records, decision rosters and 
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 and WD24 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD25 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD24 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
+**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD25 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
 
 Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import a decision from a different format, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified `2.0-wd23` parent. An imported roster requires its own evidenced `2.0-wd23` decision before it can support loss credit.
 
@@ -649,6 +649,10 @@ Core readers `MUST` support `commit-seeds PLAN`. Apply all static checks in sect
 
 Core readers `MUST` support `check-seeds PLAN DIGEST [EVENT_AT]`. The optional final argument is a literal second, not a file. Execute the final plan first and propagate any error. Return `{"error":"E_SEED"}` if there are no seed fields or the literal DIGEST differs from the commitment. On success return exactly `janus`, `planHash` (final plan digest), `commitment` (projection digest) and `steps` (array of seeded step IDs in execution order). Zero is a valid final seed. Verify the commitment’s prior publication, the event, conversion rule, failure policy and resulting seeds separately. This check alone cannot show how the issuer chose them.
 
+**Outcome-dependent failure.** A commitment fixes the rules. It cannot establish that every possible outcome permits execution. Before claiming that every selected entrant can receive an award, account for all possible winners, grant caps, budget, personal limits, roster and delivery coverage. For example, in a single draw of K distinct accounts followed by an exact quantity grant, compare the sum of the K largest eligible requests with the cap and available budget. Check each request against the recipient’s available room. More complex plans need a separate argument covering later steps. Repeating a draw until execution succeeds can exclude certain winners. A fresh commitment alone cannot correct that bias.
+
+**Unavailable or malformed outcome.** If there is no valid final seed, compare the digest of the published projection with the announcement. Preserve evidence of the missing outcome or the raw event and failed conversion. Record the decision under the announced policy. A final plan with an invalid seed cannot reproduce the projection through `commit-seeds`.
+
 **Cancelled draws.** A plan error from `check-seeds` gives no verdict on commitment or time. For a cancellation after seed substitution, run `commit-seeds` on the final plan and compare the projection and digest with the original publication. Check availability, order and conversion of each event against independent evidence. Run `plan` separately to reproduce the error. Preserve both outputs and the event record with the decision under the announced failure policy.
 
 ### Event time and delay
@@ -682,7 +686,9 @@ Missing evidence limits a historical claim to the archived result. A project’s
 - Pointer syntax and hashing · [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) and [SHA-256](https://doi.org/10.6028/NIST.FIPS.180-4)
 - Network and fungible token identifiers · [EIP-155 chain IDs](https://eips.ethereum.org/EIPS/eip-155) and [ERC-20](https://eips.ethereum.org/EIPS/eip-20)
 - NFT interfaces · [ERC-721](https://eips.ethereum.org/EIPS/eip-721) and [ERC-1155](https://eips.ethereum.org/EIPS/eip-1155)
-- Native profile when used · [6529chain annex](6529CHAIN.md)
+- Core and asset rules · [Operations](OPERATIONS.md) and [Identity](IDENTITY.md)
+- Native state and assets · [6529chain](6529CHAIN.md)
+- Additional profiles when used · [External](EXTERNAL.md) and [Inventory](INVENTORY.md)
 
 **Informative references**
 

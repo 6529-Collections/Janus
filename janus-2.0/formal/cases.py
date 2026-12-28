@@ -10,7 +10,22 @@ def load(name):
     return json.loads((VECTORS / (name + ".plan.json")).read_bytes())
 
 
+def output_cases():
+    crossed = load("shared-delegate")
+    second = crossed["delivery"][1]
+    second["wallet"] = "0x" + "02".zfill(40)
+    crossed["delivery"].append(dict(subject="3" * 64, wallet="0x" + "03".zfill(40)))
+    crossed["inputs"][0]["rows"].append("3" * 64)
+    crossed["steps"].insert(0, {"op": "take", "id": "picked", "from": "voters", "count": "2"})
+    crossed["steps"][1]["from"] = "picked"
+    yield "crossed-wallets", crossed
+    paired = load("overlap-match")
+    paired["steps"].insert(1, dict(op="match", id="again", groups=[dict(input="new", seats="1")]))
+    yield "two-matches", paired
+
+
 def generate():
+    yield from output_cases()
     # Every nonempty subset of the same three people at each of three seats.
     people = [f"0x{i:040x}" for i in range(1, 4)]
     for masks in product(range(1, 8), repeat=3):

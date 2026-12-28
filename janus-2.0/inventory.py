@@ -158,18 +158,25 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
     latest={key:positions[key] for key in active}
     used=set()
     for j,(key,p) in enumerate(zip(hashes,documents)):
-        deps=links(p,known,units)
+        pointer = f"/evidence/{j}" if j < n else f"/plans/{j - n}"
+        try:
+            deps = links(p, known, units)
+        except Reject:
+            fail("LINK", pointer + "/inputs", "missing or inconsistent parent")
         used.update(deps)
-        need(deps<=latest.keys(),"LINK")
+        if not deps <= latest.keys():
+            fail("LINK", pointer + "/inputs", "evidence references a later parent")
         last=max((latest[k] for k in deps),default=-1)
         if j<n:
             latest[key]=last
-        else:
-            need(last<j,"LINK")
+        elif last >= j:
+            fail("LINK", pointer + "/inputs", "active dependency out of order")
     if "supersedes" in book:
         used.update(k for k, p in zip(hashes, book["evidence"])
                     if known[k]["allocations"] and identity(p["chain"], p["unit"]) in stocks)
-    need(set(hashes[:n]) <= used, "LINK")
+    for i, key in enumerate(hashes[:n]):
+        if key not in used:
+            fail("LINK", f"/evidence/{i}", "unused evidence")
     times = check_views(documents, report)
     check_decisions(documents, times)
     releasable = {}
@@ -241,9 +248,10 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
         report["sharedPositions"] = shared_positions(documents)
         report["entry"] = entry_status(documents)
     balances = []
-    for key, stock in stocks.items():
+    for i, (key, stock) in enumerate(stocks.items()):
         left = int(stock["capacity"]) - int(stock["committed"]) - totals[key]
-        need(left >= 0, "INVENTORY")
+        if left < 0:
+            fail("INVENTORY", f"/inventory/{i}", "capacity exceeded", shortfall=str(-left))
         balances.append({**stock, "awarded": str(totals[key]), "remaining": str(left)})
     return {
         "janus": VERSION,
@@ -258,6 +266,11 @@ def check(raw, previous=None, *, unlisted=None, report=None):
         book = parse(raw)
         charged = set()
         result = replay_book(book, charged=charged, unlisted=unlisted, report=report)
+        if report is not None:
+            if "releases" in book and "closing" not in book:
+                report["missingClosing"] = True
+            if "supersedes" in book and "opening" not in book:
+                report["missingOpening"] = True
         if previous is not None:
             old = parse(content(previous))
             previous_charges = set()
@@ -500,6 +513,10 @@ def main(args):
         raise Usage("Invalid command")
     if "error" in r and "diagnostic" in details:
         print(json.dumps(details["diagnostic"]), file=sys.stderr)
+    if "error" not in r:
+        notices = {k: details[k] for k in ("missingClosing", "missingOpening") if k in details}
+        if notices:
+            print(json.dumps(notices), file=sys.stderr)
     RECEIPT.validate(r)
     print(json.dumps(r, indent=2))
     sys.exit(int("error" in r))

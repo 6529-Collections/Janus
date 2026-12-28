@@ -124,6 +124,7 @@ private def singleCap := Lean.Json.mkObj [("cap", .str "1")]
 #print axioms Janus.ordered_split
 #print axioms Janus.match_rows
 #print axioms Janus.route_subjects
+#print axioms Janus.route_origin
 #print axioms Janus.names_json
 #print axioms Janus.winner_member
 #print axioms Janus.fields_covered

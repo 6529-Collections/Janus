@@ -4,7 +4,7 @@ A festival can reserve tickets for members before anyone connects a wallet. The 
 
 A creator can also combine that audience with NFT holders. An offline executor never signs in, calls an issuer or treats a downloaded contact list as verified.
 
-**Janus 2.0 · Working Draft 24** · Normative profile · `2.0-wd23`
+**Janus 2.0 · Working Draft 25** · Normative profile · `2.0-wd23`
 
 ## 1. Identity scope and rights
 
@@ -101,6 +101,8 @@ The issuer must authenticate the claimant, verify control of the target, bind th
 ## 5. Conformance
 
 An implementation of this profile `MUST` support external subjects, rights, declared snapshots, CSV import and verification, journal replay, extension and receipt comparison. Report failed execution, missing evidence and unsupported profiles separately. Issuer adapters can use [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability) or other login mechanisms. No particular sign-in product is required.
+
+A successful `verify-claims` compares the claim receipt against a single plan and journal. It cannot check releases or a superseding book. Before accepting a route, establish the current award under the following procedure.
 
 ## 6. Current awards and corrections
 

@@ -6,7 +6,7 @@ Every step has an ID in `id` and the specified `op`. Each operation below define
 
 Every step produces an immutable result. Numeric steps return a table and a sequence of its keys. An omitted value never means zero except where an operation explicitly defines that default.
 
-**Janus 2.0 · Working Draft 24** · Normative annex · `2.0-wd23`
+**Janus 2.0 · Working Draft 25** · Normative annex · `2.0-wd23`
 
 ## 1. Calculate a score
 
@@ -77,6 +77,8 @@ A row has `address`, `opening` (Uint balance immediately before the interval's f
 
 Group rows using the selected group table. Sum opening balances by representative. At each distinct (at, index), apply all its member changes together. The net effect of an internal transfer can be zero. Check the opening total and every resulting total against Uint during each consuming `time` step in execution order. Validate shape, bindings and coverage even for unused histories. An unused history has no aggregate range check. The issuer `MUST` assign the same event key only to changes that are simultaneous for this rule. With a `bindings` reference apply the [time-varying binding rules](IDENTITY.md) instead of fixed grouping. Supply the ordering and evidence needed to reproduce simultaneous changes.
 
+**Deriving event positions.** The issuer chooses the observation unit. Report it in `method` with the rule for deriving each index. For an EVM log history, order blocks by height within each second and logs by transaction and log order within each block. Number the ordered events from zero within the second. Keep both sides of one transfer at the same position. For transaction or block histories, group changes by transaction or block first and report the final balances for that unit. Keep indices consistent across wallets, assets and overlapping windows. Retain the source positions and the mapping to event keys. A plan using end-of-block balances cannot support a claim about uninterrupted ownership between logs. The [internal transfer](vectors/internal-transfer.plan.json) preserves the group balance. With [separate positions](vectors/brief-interruption.plan.json) the group briefly falls below the threshold.
+
 `time` requires `history` (reference to the history input) and `metric`. Only duration and continuous require the additional `threshold` (positive Uint). Emit in ascending recipient order.
 
 | Metric | Exact result |
@@ -113,7 +115,7 @@ When replaying links or an inventory book, compare each expectation against the 
 2. For an embedded match row, test the syntax of its recipient against the union of the three address forms first. Malformed syntax gives `E_SCHEMA`. A valid address from the wrong domain for the recorded chain gives `E_RECORD` during consistency checks, even when the digest is correct.
 3. An ordinary record can supply `historicalGroups`, an ID naming a `groups` input in this plan. The input can appear anywhere in the input array. An unknown or wrong-kind ID gives `E_REF`. Combining `historicalGroups` and `bindings` on one record gives `E_SCHEMA`. The plan root cannot supply `historicalGroups`. A record cannot supply `entered` outside the embedded decision. Either misplaced field gives `E_SCHEMA`.
 4. A bad sum of individually valid scalars is a consistency failure, `E_RECORD`. Apply the repeated decision rule in [historical attribution](IDENTITY.md#3-earlier-rounds-and-linked-awards). Verify the digest. Check sorted unique (phase, recipient) pairs and every winner's presence in the embedded roster when present. Check award and grant sums agree within Uint, each grant's awarded plus unused fits Uint, and all match and grant step IDs are distinct. Where present, delivery subjects equal the sorted distinct winners. Each match uses distinct recipients on the same network. Treat these consistency failures as `E_RECORD`.
-5. For ordinary records apply that record’s `historicalGroups` once if specified, keeping any address absent from that table. Otherwise keep the original address. For dated records, use the subject at the specified event instead. Sum awards by representative and deduplicate entrants. Each representative has at most one win and one entry for each record.
+5. For ordinary records apply that record’s `historicalGroups` once if specified, keeping any address absent from that table. Otherwise keep the original address. For dated records, use the subject at the specified event instead. Sum awards by representative and deduplicate entrants. Each representative has at most one win and one entry for each record. A later inventory release does not rewrite the result. Counting both the original win and a separate reissue can count two wins. Choose and disclose the records that define the intended history.
 
 An embedded decision requires Uint `at` and `index`. Only `entered` is optional. When present it is an array, possibly empty, of addresses in the embedded chain domain. Shape violations give `E_SCHEMA`. Match the decision second and effective index to the record even without a roster. When the embedded decision includes entrants, require them in strictly ascending order. Violations give `E_RECORD`.
 
