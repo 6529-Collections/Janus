@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 21** · `2.0-wd21`
+**Working Draft 22** · `2.0-wd22`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -83,7 +83,7 @@ Use `--links` to check the follow-up against the first sale. In PowerShell, join
 ```sh
 python ../independent/reader.py verify \
   consolation.plan.json consolation.result.json \
-  --plan-hash 450af5b8fa4f6a2ece79209a19705f56bd4de8a44899561d3c5b40f6643f72c6 \
+  --plan-hash 92d477a2a51db900ec5d4e5d14bec5aa7be34aebd47f957bcb9be440d4082245 \
   --links holder-roster.plan.json
 ```
 
@@ -193,7 +193,7 @@ The [festival plan](janus-2.0/vectors/festival.plan.json) ranks students by [att
 python ../independent/reader.py book ../books/full.book.json
 ```
 
-The [inventory book](janus-2.0/books/full.book.json) starts with 100 units. Earlier commitments account for 10. The plans award 60 and 30. In the [receipt](janus-2.0/books/full.receipt.json), `entries` gives each plan’s debit and `balances` reconciles the supply. The closing balance is **100 − 10 − 60 − 30 = 0**.
+The [inventory book](janus-2.0/books/full.book.json) starts with 100 units. Both decisions fall in second 1. Their indices, 0 and 1, record the order. Without either position the book fails with `E_COMMITTED`. Earlier commitments account for 10. The plans award 60 and 30. In the [receipt](janus-2.0/books/full.receipt.json), `entries` gives each plan’s debit and `balances` reconciles the supply. The closing balance is **100 − 10 − 60 − 30 = 0**.
 
 The [book that awards one extra unit](janus-2.0/books/over-by-one.book.json) fails with `E_INVENTORY`. The issuer must check the entire proposed book before accepting another allocation.
 
@@ -238,10 +238,25 @@ python ../independent/reader.py commit-seeds dated-draw.plan.json
 The projection replaces the seed of `invited` with 64 zero digits. Its digest stays fixed when only the seed changes. The example assumes that the outcome became available at second 4. Check the final plan against the previously published commitment.
 
 ```sh
-python ../independent/reader.py check-seeds dated-draw.plan.json 9ab62df3bad2798b72114a47c3b2285c62c029841a313e3f64d0fa5526a466bb 4
+python ../independent/reader.py check-seeds dated-draw.plan.json bb9e687a806ad9ea67c91a829088c39bb49cfa829d2972ed5b1845386040b792 4
 ```
 
 The receipt identifies the seeded step and returns `eventAt` equal to `"4"`. An outcome at second 6 gives `E_SEED`. The issuer must cancel or commit again to a future event. This synthetic example supplies the time and seed. A real verifier checks the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment) independently.
+
+### Draw announcement template
+
+Publish one approved notice before the event. Replace each value below with the corresponding value for your draw. The example uses a synthetic event and a simulated clock. A real notice needs a source that observers can authenticate independently.
+
+| Field | Example announcement |
+| --- | --- |
+| Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.commitment.json). |
+| Projection digest | `bb9e687a806ad9ea67c91a829088c39bb49cfa829d2972ed5b1845386040b792` |
+| Event | We use round 17 of the example beacon. Round 17 follows the block 100 snapshot and publication of this notice, all in second 4. The simulated event log orders those actions in that sequence. |
+| Conversion | Read the 32 bytes of the round’s output in published order. Encode each byte as two lowercase hexadecimal digits, preserving leading zeros. Use those 64 characters without a prefix as `invited.seed`. Change no other field. |
+| Verification | Publish the event record, its observed time, the final plan, the seed check and the allocation. Verify the round independently and compare the projection digest with this notice. |
+| Failure policy | Cancel if the output is late, unavailable, disputed or malformed, or if any later step fails. Do not retry with another seed. A new draw requires fresh approval and publication before a new event. |
+
+In the rehearsal, round 17 produced 32 copies of byte `0x22`. The conversion gives the [final seed](janus-2.0/vectors/dated-draw.plan.json). The matching projection confirms that the committed fields stayed fixed. The event record must establish the source, sequence and time.
 
 ## Combine three sources
 

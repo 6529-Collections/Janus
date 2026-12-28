@@ -13,6 +13,7 @@ if hashlib.sha256(JAR.read_bytes()).hexdigest() != "660e7b331afbf57249801377f835
     raise ValueError("Expected tla2tools.jar from TLA+ tools 1.8.0")
 BASE = (ROOT / "Lifecycle.cfg").read_text(encoding="utf8")
 CONFIGS = {
+    "joint": (ROOT / "Joint.cfg").read_text(encoding="utf8"),
     "journals": (ROOT / "Journals.cfg").read_text(encoding="utf8"),
     "combined": (ROOT / "Handover.cfg").read_text(encoding="utf8"),
     "release": (ROOT / "Release.cfg").read_text(encoding="utf8"),
@@ -23,6 +24,7 @@ CONFIGS = {
     "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
 }
 EXPECTED = {
+    "joint": (846, 11),
     "journals": (7062, 11),
     "generations": (505262, 20),
     "combined": (1049, 12),
@@ -56,6 +58,11 @@ def cases():
                          ("swapped", "Bound"), ("none", "NoInterleaving"), ("none", "NoStale"),
                          ("none", "NoBoth"), ("lengthOnly", "Current"), ("none", "NoFork")):
         yield "journals", fault, check
+    for fault, check in (("staleBook", "BookCurrent"), ("skipFirst", "JournalsCurrent"),
+                         ("skipSecond", "JournalsCurrent"), ("open", "Sealed"),
+                         ("wrongWinner", "Winner"), ("none", "NoRace"),
+                         ("none", "NoLateClaim"), ("none", "NoSecond")):
+        yield "joint", fault, check
     yield "clock", "stock", "Supply"
     for fault, check in (("stale", "CurrentHead"), ("window", "Window"), ("routed", "Binding"),
                          ("prefix", "Prefix"), ("partial", "Binding"), ("none", "NoFresh"),
@@ -85,7 +92,7 @@ def cases():
 
 def run(case):
     profile, fault, check = case
-    module = {"journals": "Journals", "release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
+    module = {"joint": "Joint", "journals": "Journals", "release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
     config = CONFIGS[profile].replace('"none"', f'"{fault}"')
     if check:
         kind = "PROPERTY" if check in ACTIONS else "INVARIANT"

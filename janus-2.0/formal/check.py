@@ -1,4 +1,4 @@
-"""Compile the model in isolation, audit dependencies and compare WD21 fixtures."""
+"""Compile the model in isolation, audit dependencies and compare WD22 fixtures."""
 import argparse
 import json
 import os
@@ -40,7 +40,7 @@ def build(d):
     if f"version {pin}," not in version:
         raise RuntimeError(version)
     print(version, flush=True)
-    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory", "Preparation", "Trace", "Output"):
+    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory", "Preparation", "Trace", "Origin", "Output"):
         lean(d, "-o", name + ".olean", name + ".lean")
     coverage = lean(d, "--run", "MatchingChecks.lean").strip()
     expected = 2 * sum(2 ** (n * m) for n in range(5) for m in range(5))

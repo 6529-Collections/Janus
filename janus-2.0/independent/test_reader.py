@@ -1,4 +1,4 @@
-"""Synthetic WD21 checks. Run from the parent directory and use a private scratch directory."""
+"""Synthetic WD22 checks. Run from the parent directory and use a private scratch directory."""
 import io
 import json
 import tempfile
@@ -260,6 +260,8 @@ class Tests(unittest.TestCase):
     def test_expected_unit(self):
         parent = fixture(A)
         child = fixture(B, label="later")
+        parent["decision"] = dict(at="1", index="0")
+        child["decision"] = dict(at="2", index="0")
         first = rec(parent, 1)
         repeat = dict(first, id="repeat", expectedUnit=dict(id="pass", kind="spot"))
         child["inputs"].extend([first, repeat])
@@ -328,8 +330,11 @@ class Tests(unittest.TestCase):
         self.reject(b, "E_SCHEMA", Book)
 
     def test_append(self):
-        old = book([fixture(A)])
-        new = book([fixture(A), fixture(B)])
+        self.reject(book([fixture(A)]), "E_COMMITTED", Book)
+        first = dict(fixture(A), decision=dict(at="1", index="0"))
+        second = dict(fixture(B), decision=dict(at="2", index="0"))
+        old = book([first])
+        new = book([first, second])
         self.assertEqual(request(["extend", self.save(old), self.save(new)]), Book(new).receipt)
         self.assertEqual(request(["extend", self.save(old), self.save(old)]), {"error": "E_PREFIX"})
         self.assertEqual(request(["extend", "missing", self.save(b"null")]), {"error": "E_SCHEMA"})

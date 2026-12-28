@@ -1,4 +1,4 @@
-"""Check WD21 verification order, pin roles, attribution and overlapping observations."""
+"""Check WD22 verification order, pin roles, attribution and overlapping observations."""
 
 import json
 import sys
@@ -276,6 +276,7 @@ def run(directory, exchange=None):
         p["inputs"] = [metric_input]
         p["steps"] = [dict(id="award", op="grant", phase="one", cap="3", amount="1",
                            **{"from": metric_input["id"]})]
+        p["decision"] = dict(at="100", index=str(len(pair)))
         pair.append(p)
     pool = dict(id="standing", source="Synthetic", janus=replay.VERSION, plans=pair, evidence=[],
                 inventory=[dict(chain=p["chain"], unit=p["unit"], capacity="6", committed="0")])
@@ -321,8 +322,8 @@ def run(directory, exchange=None):
     source = mapping["rows"][0]["address"]
     x["inputs"].append(deepcopy(mapping))
     x["successor"] = y.pop("successor")
-    rows = [dict(planHash=replay.digest(x), successorSources=[source], undated=True, uncheckedUnits=["past"]),
-            dict(planHash=replay.digest(y), unmergedSubjects=[source], undated=True, uncheckedUnits=["past"])]
+    rows = [dict(planHash=replay.digest(x), successorSources=[source], uncheckedUnits=["past"]),
+            dict(planHash=replay.digest(y), unmergedSubjects=[source], uncheckedUnits=["past"])]
     warnings = check("book-warnings", "verify-book",
                      dict(status="matched", planWarnings=sorted(rows, key=lambda r: r["planHash"])),
                      merged, inventory.check(json.dumps(merged).encode()))
@@ -427,6 +428,7 @@ def run(directory, exchange=None):
     linked = check("winner-parent", "verify", dict(status="matched", entry="committed", ancestry="verified",
                    planWarnings=warning), child, publication, "--links", parent)
     assert "winnersOnly" not in linked
+    child["decision"] = dict(at="7", index="0")
     pair = dict(janus=replay.VERSION, id="sale", source="Synthetic", evidence=[parent], plans=[child],
                 inventory=[dict(chain=child["chain"], unit=child["unit"], capacity="5", committed="0")])
     check("winner-evidence", "verify-book", dict(status="matched", planWarnings=warning),
@@ -582,4 +584,4 @@ def check_commands():
 if __name__ == "__main__":
     print(check_commands(), "invalid commands rejected")
     with TemporaryDirectory() as temp:
-        print(run(Path(temp)), "WD21 checks passed")
+        print(run(Path(temp)), "WD22 checks passed")

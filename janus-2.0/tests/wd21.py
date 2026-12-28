@@ -1,4 +1,4 @@
-"""WD21 cross-domain cases with independent expectations for each axis."""
+"""WD22 cross-domain cases with independent expectations for each axis."""
 from copy import deepcopy
 from itertools import product
 
@@ -47,6 +47,7 @@ def snapshots():
         expected = "E_BINDING" if conflict else "OK"
         yield "plan", p, expected
         # Move the two observations into separate plans in a common inventory.
+        p["decision"] = dict(at="6", index="0")
         a, b = p["inputs"]
         second = dict(p, id="second", inputs=[b], steps=[dict(p["steps"][0], **{"from": b["id"]})])
         stock = dict(chain=chain, unit=p["unit"], capacity="2", committed="0")

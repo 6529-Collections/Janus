@@ -19,7 +19,7 @@ def select(root, event, head="HEAD"):
     changed = git(root, "diff", "--name-only", "--no-renames", "-z", head + "^1", head, "--")
     paths = changed.split(b"\0")
     return (any(p.startswith(b"janus-2.0/") or p == WORKFLOW.encode() for p in paths),
-            any(p.startswith(b"janus-2.0/formal/tla/") for p in paths))
+            any(p.startswith(b"janus-2.0/formal/tla/") or p == WORKFLOW.encode() for p in paths))
 
 
 def test():
@@ -40,7 +40,7 @@ def test():
             pass
         else:
             raise AssertionError("missing parent must fail the job")
-        for path, expected in [("README.md", (False, False)), (WORKFLOW, (True, False)),
+        for path, expected in [("README.md", (False, False)), (WORKFLOW, (True, True)),
                                ("janus-2.0/replay.py", (True, False)),
                                ("janus-2.0/formal/tla/Journals.tla", (True, True))]:
             target = root / path

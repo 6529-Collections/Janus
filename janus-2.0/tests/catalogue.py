@@ -59,6 +59,8 @@ def check_record_units():
     book = json.loads(raw)
     book["plans"][0]["inputs"][0]["expectedUnit"] = book["evidence"][0]["unit"]
     assert book["plans"][0] == json.loads((folder / "expected-unit.plan.json").read_bytes())
+    assert inventory.check(json.dumps(book).encode()) == {"error": "E_COMMITTED"}
+    book["plans"][0]["decision"] = dict(at="6", index="0")
     assert "error" not in inventory.check(json.dumps(book).encode())
 
 
@@ -138,6 +140,12 @@ def tags(document, book):
 def catalogue():
     check_rosters()
     check_record_units()
+    draw = (D / "vectors/dated-draw.plan.json").read_bytes()
+    commitment = json.loads((D / "vectors/dated-draw.commitment.json").read_bytes())
+    assert replay.commit_seeds(draw) == commitment
+    assert replay.digest(commitment["projection"]) == commitment["commitment"]
+    assert commitment["steps"] == ["invited"]
+    assert commitment["commitment"] in (D.parent / "EXAMPLES.md").read_text(encoding="utf8")
     register = {"chain": "1", "inputs": [{"kind": "scores", "snapshot": {
         "kind": "register", "chain": "6529:" + "1" * 64}}]}
     assert tags(register, False)[0] == ["core", "external"]

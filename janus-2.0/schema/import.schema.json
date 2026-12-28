@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md, 6529CHAIN.md and EXTERNAL.md.",
-  "title": "Janus WD21 CSV import",
+  "title": "Janus WD22 CSV import",
   "$defs": {
     "id": {
       "type": "string",

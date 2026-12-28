@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd21",
+  "janus": "2.0-wd22",
   "id": "identity",
   "source": "Synthetic prior decision",
   "inventory": [
@@ -25,7 +25,7 @@
   "evidence": [],
   "plans": [
     {
-      "janus": "2.0-wd21",
+      "janus": "2.0-wd22",
       "id": "native",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "budget": "1",
@@ -52,10 +52,14 @@
           "cap": "1",
           "from": "one"
         }
-      ]
+      ],
+      "decision": {
+        "at": "1",
+        "index": "0"
+      }
     },
     {
-      "janus": "2.0-wd21",
+      "janus": "2.0-wd22",
       "id": "external",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "budget": "1",
@@ -82,7 +86,11 @@
           "cap": "1",
           "from": "one"
         }
-      ]
+      ],
+      "decision": {
+        "at": "1",
+        "index": "1"
+      }
     }
   ]
 }

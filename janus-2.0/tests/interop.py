@@ -1,4 +1,4 @@
-"""Compare a separate JSONL reader against WD21 documents and required report fields."""
+"""Compare a separate JSONL reader against WD22 documents and required report fields."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -20,6 +20,7 @@ import wd18
 import wd19
 import wd20
 import wd21
+import wd22
 
 
 def unique(pairs):
@@ -94,7 +95,7 @@ def check_comparator():
 
 def published_reports():
     rows = (ROOT / "vectors" / "verification.jsonl").read_text(encoding="utf8").splitlines()
-    assert len(rows) == 28
+    assert len(rows) == 32
     for line, raw in enumerate(rows, 1):
         row = json.loads(raw, object_pairs_hook=unique)
         cmd = [str(ROOT / a) if a.endswith(".json") else a for a in row["argv"]]
@@ -112,6 +113,7 @@ def requests(directory):
     yield from wd19.requests(directory, reference)
     yield from wd20.requests(directory, reference)
     yield from wd21.requests(directory, reference)
+    yield from wd22.requests(directory, reference)
     bad = "bad\0path"
     plan = str(ROOT / "vectors" / "consolation.plan.json")
     for cmd in (["verify", bad, "--links"], ["verify", plan, bad], ["verify", plan, "--links", bad],

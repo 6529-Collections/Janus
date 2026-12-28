@@ -2,13 +2,13 @@
 
 Independent readers can agree on every published example and still interpret an untested case differently. The proposed process pairs implementation comparisons with public review, explicit decisions on objections and a record of the evidence for each profile.
 
-Maintainers have yet to approve a release or governance process. The [draft decisions](#wd21-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
+Maintainers have yet to approve a release or governance process. The [draft decisions](#wd22-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
 
-**Working Draft 21** · `2.0-wd21` · Experimental
+**Working Draft 22** · `2.0-wd22` · Experimental
 
 ## Status and scope
 
-The wire value `2.0-wd21` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd22` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -53,6 +53,14 @@ The registry consists of the field names, operations and profile errors in the [
 4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD22 review decisions
+
+A book must preserve the decision position of every active plan from first admission. A replacement needs that evidence to carry earlier awards. Adding the position later changes the plan digest. This rule also covers empty awards so that admission has one test for all active plans. An uncharged historical record can still use an asserted position under the existing evidence rules.
+
+Keep address order for equal split remainders. Seeded ranking changes order within a rank, while splitting recomputes a priority from weights and addresses. A seeded split would change entitlements and require a new commitment rule. Make the existing choice explicit in the plan review.
+
+Keep the common draft identifier while this revision changes book admission. Before a stable release, separate report evolution from changes to allocation semantics and define how readers negotiate report versions. Keep published rule references attached to the exact draft. The [verification matrix](tests/wd22.py) tests valid pin combinations and malformed arguments across all portable commands.
 
 ## WD21 review decisions
 

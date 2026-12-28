@@ -40,11 +40,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22.12.0"
-      - name: Compare the WD21 JavaScript implementation
+      - name: Compare the WD22 JavaScript implementation
         run: |
           node --version
-          python tests/interop.py trials/wd21/reader.cjs
-          python tests/stock_matrix.py trials/wd21/reader.cjs
+          python tests/interop.py trials/wd22/reader.cjs
+          python tests/stock_matrix.py trials/wd22/reader.cjs
           python tests/reciprocal.py
 
   formal:
@@ -76,7 +76,7 @@ jobs:
           echo 'b14f5e5159219dd1a1956c3b806813319f5e94ccd5bdfd56f54520609a5bb5ec  lean.tar.zst' | sha256sum --check
           tar --zstd -xf lean.tar.zst
           echo "$RUNNER_TEMP/lean-4.24.0-linux/bin" >> "$GITHUB_PATH"
-      - name: Install TLC for model changes or manual checks
+      - name: Install TLC for model or workflow changes and manual checks
         if: steps.scope.outputs.tlc == 'true'
         working-directory: ${{ runner.temp }}
         run: |
@@ -89,7 +89,7 @@ jobs:
         if: steps.scope.outputs.check == 'true'
         with:
           node-version: "22.12.0"
-      - run: python formal/check.py --reader trials/wd21/reader.cjs
+      - run: python formal/check.py --reader trials/wd22/reader.cjs
         if: steps.scope.outputs.check == 'true'
       - run: python formal/tla/check.py
         if: steps.scope.outputs.tlc == 'true'

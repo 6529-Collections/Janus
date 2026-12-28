@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 21** · Normative profile · `2.0-wd21`
+**Janus 2.0 · Working Draft 22** · Normative profile · `2.0-wd22`
 
 ## 1. One inventory book per supply
 
@@ -12,7 +12,7 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd21"` |
+| `janus` | `"2.0-wd22"` |
 | `id` | ID preserved on append. A replacement can keep or change it. The predecessor digest establishes continuity. |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |
@@ -66,7 +66,7 @@ Even the same right ID on two domains, or under both `spot` and `right`, has sep
 5. **Charged evidence** means an evidence plan with a listed inventory key and a positive total award. Unlisted or zero awards do not count. Any charged evidence requires the book's `opening` field. Apply the following checks in the E_COMMITTED pass.
    - For each key the sum of charged evidence awards minus valid releases must fit in committed. No charged evidence can depend directly or transitively on an active plan.
    - With an opening, every charged evidence decision must be at or before the cutoff. Require the evidence plan’s own `decision`, even after a full release. A position from a citing record alone is insufficient.
-   - A time-only decision is sufficient. Whenever an opening is present, **every active plan** must declare its own decision strictly after the cutoff, even when the plan awards zero. Compare numeric Unix seconds, then numeric indices within the same second. Use the same event order across networks. Do not infer time from array order.
+   - A time-only decision is sufficient. **Every active plan** must declare its own `decision`, even in the first book, without an opening or when the plan awards zero. If the book has an opening, every active decision must fall strictly after the cutoff. This preserves the position of a positive award when a replacement carries it as charged evidence. Evidence without a charge retains the ordinary record rules. Compare numeric Unix seconds, then numeric indices within the same second. Use the same event order across networks. Do not infer time from array order.
    - Reject violations with `E_COMMITTED`. A malformed opening fails earlier at E_SCHEMA. A book without charged evidence can omit the opening. Other outstanding promises still count in committed and require evidence outside replay.
 6. For each active plan, check the asset family, declared key and exact unit. Debit the sum of positive amounts in its replayed allocation rows, across phases and all recipients. A plan that awards nothing still needs the stock declaration. Count each entitlement once, regardless of the grant ledger or delivery destination.
 7. For each stock row calculate `remaining = capacity − committed − sum(active debits)`. Use unbounded intermediates. If any result is negative, reject the entire book. An accepted book records every stock row, including unused inventory.
@@ -130,7 +130,7 @@ On success return the candidate receipt unchanged. On rejection return the first
 
 ### Concurrent proposals
 
-The accepting system `MUST` compare the digest of the accepted predecessor with the current authoritative digest and commit the replacement as a single serialized decision. A competing proposal based on a stale predecessor must be checked again against the newer book. For example, if two proposals each ask for the last 30 units, both can pass against the same old book. Only one can advance it. The local `--extend` command checks document consistency. It cannot perform that external acceptance.
+The accepting system `MUST` compare the digest of the accepted predecessor with the current authoritative digest and commit the replacement as a single serialized decision. A competing proposal based on a stale predecessor must be checked again against the newer book. For example, if two proposals each ask for the last 30 units, both can pass against the same old book. Only one can advance it. The portable `extend` command checks document consistency. It cannot perform that external acceptance.
 
 ### Replacing the book
 

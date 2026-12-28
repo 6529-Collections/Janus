@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd21",
+  "janus": "2.0-wd22",
   "id": "book",
   "source": "Test",
   "evidence": [
     {
-      "janus": "2.0-wd21",
+      "janus": "2.0-wd22",
       "id": "saturday",
       "chain": "1",
       "unit": {
@@ -26,9 +26,9 @@
           "method": "All Friday entrants",
           "at": "100",
           "result": {
-            "janus": "2.0-wd21",
+            "janus": "2.0-wd22",
             "chain": "1",
-            "planHash": "4a97e07bedbafe98c0ad36c8b2d24a399647f9e6ada0d72dbe66e57d6422b9eb",
+            "planHash": "ae5432dfcc303f9143bde7bc29e046244d12abb98d4dfe91ac31ca321c1eee6c",
             "allocations": [
               {
                 "phase": "doors",
@@ -58,7 +58,7 @@
               ]
             }
           },
-          "resultHash": "fe0ffc1a0f68a91ecda713330f74bd382fcd398b0eebb2372eae79fd3f96cadf"
+          "resultHash": "8ab548c0ef8ffd420094b157a10d32c0986586131c17f00b28a44c2e7fdd65f2"
         },
         {
           "id": "signup",
@@ -113,7 +113,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd21",
+      "janus": "2.0-wd22",
       "id": "friday",
       "decision": {
         "at": "100",
@@ -156,7 +156,7 @@
       ]
     },
     {
-      "janus": "2.0-wd21",
+      "janus": "2.0-wd22",
       "id": "sunday",
       "chain": "1",
       "unit": {
@@ -171,9 +171,9 @@
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd21",
+            "janus": "2.0-wd22",
             "chain": "1",
-            "planHash": "8aa2c148c3affd9113ce58a035bcaa38dc23f3a1e4f486cb8403914d51e250a5",
+            "planHash": "b0ff7ef565310f633c4c2d987fa9c296837c279f5c08e63a255c719127f5e69f",
             "allocations": [
               {
                 "phase": "doors",
@@ -194,7 +194,7 @@
               }
             ]
           },
-          "resultHash": "75c6e5fb7b394299f4abb826da31bf01d355155be158d448dffe7544808a1a85"
+          "resultHash": "e3d6c76fa7dbae290a146c08307a79311fd66919c8283675405c721a85b6af76"
         },
         {
           "kind": "set",
@@ -224,7 +224,11 @@
           "amount": "1",
           "phase": "final"
         }
-      ]
+      ],
+      "decision": {
+        "at": "201",
+        "index": "1"
+      }
     }
   ],
   "inventory": [

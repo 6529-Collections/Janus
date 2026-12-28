@@ -144,6 +144,7 @@ class Book:
                 self.attributed[key(ctx.p)] -= amount
         require(not releases, "E_COMMITTED")
         require(not self.charged or "opening" in b, "E_COMMITTED")
+        require(all("decision" in ctx.p for ctx in active), "E_COMMITTED")
         if "opening" in b:
             cutoff = position(b["opening"])
             for ctx in evidence:
@@ -152,7 +153,7 @@ class Book:
             for row in stocks:
                 require(self.attributed[key(row)] <= int(row["committed"]), "E_COMMITTED")
             for ctx in active:
-                require("decision" in ctx.p and position(ctx.p["decision"]) > cutoff, "E_COMMITTED")
+                require(position(ctx.p["decision"]) > cutoff, "E_COMMITTED")
 
         entries = []
         debits = Counter()

@@ -146,7 +146,7 @@ def clocks(check):
         stock = dict(chain=parent["chain"], unit=parent["unit"], committed="0", capacity="100")
         book = dict(janus=VERSION, id="supply", inventory=[stock], plans=[*active, child],
                     evidence=[], source="Common stock")
-        yield check("book-" + label, error or "ok", "book", book)
+        yield check("book-" + label, error or ("ok" if dated else "E_COMMITTED"), "book", book)
         if early and not dated:
             broken = deepcopy(book)
             for table in broken["plans"][1]["inputs"]:

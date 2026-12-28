@@ -1,4 +1,4 @@
-"""Portable WD21 command line and JSON Lines transport for the reference reader."""
+"""Portable WD22 command line and JSON Lines transport for the reference reader."""
 import json
 import sys
 
@@ -8,9 +8,15 @@ import replay
 
 
 def reference(argv):
-    if not isinstance(argv, list) or not argv or not all(isinstance(a, str) for a in argv):
+    if not isinstance(argv, list) or not argv or not isinstance(argv[0], str):
         return {"ok": False, "status": "usage"}
     mode, *args = argv
+    if not all(isinstance(a, str) for a in args):
+        scope = {"verify": "plan", "verify-claims": "claims", "verify-book": "book",
+                 "verify-replacement": "replacement"}.get(mode)
+        if scope:
+            return replay.review_scope(scope, ok=False, status="usage")
+        return {"ok": False, "status": "usage"}
     try:
         if mode == "verify" and (len(args) < 2 or args[0].startswith("--")):
             return replay.review_scope(ok=False, status="usage")

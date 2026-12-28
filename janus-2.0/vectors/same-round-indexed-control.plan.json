@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd21",
+  "janus": "2.0-wd22",
   "id": "invite",
   "chain": "1",
   "unit": {
@@ -41,9 +41,9 @@
       "method": "Synthetic entrants. Any positive award is a win.",
       "at": "40",
       "result": {
-        "janus": "2.0-wd21",
+        "janus": "2.0-wd22",
         "chain": "1",
-        "planHash": "dbb09cc035c3b5531a17acaf1183f9bb617d4cc6fe830ff9cc665e2870ddf11c",
+        "planHash": "7f06e098b3dd8f3b8f3cb9fb364b0641eb7983571e505bc183d36db16bb6f6eb",
         "allocations": [
           {
             "phase": "early",
@@ -68,7 +68,7 @@
           ]
         }
       },
-      "resultHash": "dad68fab738104085cda7f511a3ced89bcaff48217c1a7636f89dc09e52addad",
+      "resultHash": "d621da83637a6915c2e2d5688f2d456699f1685786a2616335cf5074b099f761",
       "index": "2"
     },
     {
@@ -78,9 +78,9 @@
       "method": "Synthetic entrants. Any positive award is a win.",
       "at": "40",
       "result": {
-        "janus": "2.0-wd21",
+        "janus": "2.0-wd22",
         "chain": "1",
-        "planHash": "dbb09cc035c3b5531a17acaf1183f9bb617d4cc6fe830ff9cc665e2870ddf11c",
+        "planHash": "7f06e098b3dd8f3b8f3cb9fb364b0641eb7983571e505bc183d36db16bb6f6eb",
         "allocations": [
           {
             "phase": "early",
@@ -105,7 +105,7 @@
           ]
         }
       },
-      "resultHash": "dad68fab738104085cda7f511a3ced89bcaff48217c1a7636f89dc09e52addad",
+      "resultHash": "d621da83637a6915c2e2d5688f2d456699f1685786a2616335cf5074b099f761",
       "bindings": "owners",
       "index": "2"
     },
@@ -116,9 +116,9 @@
       "method": "Synthetic entrants. Any positive award is a win.",
       "at": "40",
       "result": {
-        "janus": "2.0-wd21",
+        "janus": "2.0-wd22",
         "chain": "1",
-        "planHash": "5a9f4f3c26defce234dca52070c05b0d01d3c09ab7649c1f6f5301c266135c0f",
+        "planHash": "5757132d144e39426954463e3805a29ab0df26447a73541c2ae33bc15a11eab4",
         "allocations": [
           {
             "phase": "early",
@@ -143,7 +143,7 @@
           ]
         }
       },
-      "resultHash": "135ce4b2a560efcf3b65f9775722847328f414f77950932c4cfd096130ec2052",
+      "resultHash": "121fa6f2eed97d3c8221e7d157e8223ba9827b90caea5c4593f65eaeff3a8fc8",
       "bindings": "owners",
       "index": "1"
     }

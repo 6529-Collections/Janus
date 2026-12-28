@@ -1,9 +1,9 @@
-"""WD21 transport, common scalar rules and inventory identities."""
+"""WD22 transport, common scalar rules and inventory identities."""
 import hashlib
 import json
 import re
 
-VERSION = "2.0-wd21"
+VERSION = "2.0-wd22"
 MAX = (1 << 256) - 1
 U64 = (1 << 64) - 1
 U128 = (1 << 128) - 1

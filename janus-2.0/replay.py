@@ -21,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd21"
+VERSION = "2.0-wd22"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -1816,6 +1816,8 @@ def verification(path, publication, options, *, links_only=False):
             args.remove("--core-only")
             profiles = set()
         pins = pin_options(args, ("plan", "result"))
+        if publication is None and parents is None:
+            raise Usage("Supply a result, --links or both")
     except Usage:
         return review_scope(ok=False, status="usage")
     return report_plan(path, publication, parents=parents, profiles=profiles, **pins)

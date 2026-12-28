@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd21",
+  "janus": "2.0-wd22",
   "id": "example",
   "source": "Synthetic opening register before these plans",
   "inventory": [
@@ -35,7 +35,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd21",
+      "janus": "2.0-wd22",
       "id": "invite",
       "chain": "1",
       "unit": {
@@ -69,10 +69,14 @@
           "cap": "2",
           "amount": "1"
         }
-      ]
+      ],
+      "decision": {
+        "at": "10",
+        "index": "0"
+      }
     },
     {
-      "janus": "2.0-wd21",
+      "janus": "2.0-wd22",
       "id": "invite",
       "chain": "1",
       "unit": {
@@ -88,9 +92,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "10",
           "result": {
-            "janus": "2.0-wd21",
+            "janus": "2.0-wd22",
             "chain": "1",
-            "planHash": "b00214222255f510b883cfebafe6c08b324ed835ac8cb96a42bd9ca15364ee35",
+            "planHash": "72434b84d5b629d17ca53d05cb0f82f823cba181d97c55fc150df2e9457dabbd",
             "allocations": [
               {
                 "phase": "early",
@@ -109,9 +113,13 @@
                 "awarded": "2",
                 "unused": "0"
               }
-            ]
+            ],
+            "decision": {
+              "at": "10",
+              "index": "0"
+            }
           },
-          "resultHash": "a637695e3cd39fca153433a362d623479fd042aa8682122c41acfeb36423ec9e"
+          "resultHash": "6bd8c1b6fd80e6ad7f3357f84c6b4496d51dacbaf44f3aa11428ef1d5e4368cd"
         }
       ],
       "steps": [
@@ -124,10 +132,14 @@
           "amount": "1000"
         }
       ],
-      "budget": "2000"
+      "budget": "2000",
+      "decision": {
+        "at": "11",
+        "index": "1"
+      }
     },
     {
-      "janus": "2.0-wd21",
+      "janus": "2.0-wd22",
       "id": "invite",
       "chain": "1",
       "unit": {
@@ -143,9 +155,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "10",
           "result": {
-            "janus": "2.0-wd21",
+            "janus": "2.0-wd22",
             "chain": "1",
-            "planHash": "b00214222255f510b883cfebafe6c08b324ed835ac8cb96a42bd9ca15364ee35",
+            "planHash": "72434b84d5b629d17ca53d05cb0f82f823cba181d97c55fc150df2e9457dabbd",
             "allocations": [
               {
                 "phase": "early",
@@ -164,9 +176,13 @@
                 "awarded": "2",
                 "unused": "0"
               }
-            ]
+            ],
+            "decision": {
+              "at": "10",
+              "index": "0"
+            }
           },
-          "resultHash": "a637695e3cd39fca153433a362d623479fd042aa8682122c41acfeb36423ec9e"
+          "resultHash": "6bd8c1b6fd80e6ad7f3357f84c6b4496d51dacbaf44f3aa11428ef1d5e4368cd"
         }
       ],
       "steps": [
@@ -179,7 +195,11 @@
           "amount": "1"
         }
       ],
-      "budget": "2"
+      "budget": "2",
+      "decision": {
+        "at": "11",
+        "index": "2"
+      }
     }
   ],
   "evidence": []

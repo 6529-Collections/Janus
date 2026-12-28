@@ -1,3 +1,4 @@
+import Origin
 import Preparation
 import Inventory
 import Output
@@ -78,6 +79,13 @@ import Output
 #print axioms Janus.awarded_sum
 #print axioms Janus.grant_caps
 #print axioms Janus.execute_accounting
+#print axioms Janus.finish_members
+#print axioms Janus.round_members
+#print axioms Janus.split_members
+#print axioms Janus.award_members
+#print axioms Janus.guard_passes
+#print axioms Janus.guard_transparent
+#print axioms Janus.fold_transparent
 #print axioms Janus.step_effect
 #print axioms Janus.grant_exact
 #print axioms Janus.checked_valid

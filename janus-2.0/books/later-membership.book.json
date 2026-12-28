@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd21",
+  "janus": "2.0-wd22",
   "id": "supply",
   "source": "Synthetic stock",
   "plans": [
     {
-      "janus": "2.0-wd21",
+      "janus": "2.0-wd22",
       "id": "native-mint",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -133,10 +133,14 @@
           "amount": "1",
           "cap": "1"
         }
-      ]
+      ],
+      "decision": {
+        "at": "42",
+        "index": "0"
+      }
     },
     {
-      "janus": "2.0-wd21",
+      "janus": "2.0-wd22",
       "id": "native-mint",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -265,7 +269,11 @@
           "amount": "1",
           "cap": "1"
         }
-      ]
+      ],
+      "decision": {
+        "at": "42",
+        "index": "1"
+      }
     }
   ],
   "evidence": [],

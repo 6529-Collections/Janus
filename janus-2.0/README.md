@@ -2,15 +2,15 @@
 
 A plan records the inputs and rules of a distribution. Its result identifies the plan by digest and states who earned what in each phase. A verification report tells you which parts of that decision a reader reproduced and which still need evidence.
 
-Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD21 JavaScript trial](STRESS.md#wd21-independent-trial) compares their answers with a reader written from the six normative texts alone.
+Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD22 JavaScript trial](STRESS.md#wd22-independent-trial) compares their answers with a reader written from the six normative texts alone.
 
-**Working Draft 21** · `2.0-wd21` · 28 December 2026 · Experimental
+**Working Draft 22** · `2.0-wd22` · 28 December 2026 · Experimental
 
 [Read the standard](STANDARD.md) · [Find a profile](#specification)
 
 [Check a publication](#check-a-publication) · [Run the full test suite](STRESS.md)
 
-[Migrate from WD20](#migrating-from-working-draft-20)
+[Migrate from WD21](#migrating-from-working-draft-21)
 
 ## Check a sale and its follow-up
 
@@ -49,7 +49,7 @@ A record can state `expectedUnit`. The [correct expectation](vectors/expected-un
 
 ## Specification
 
-Six normative texts define WD21. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
+Six normative texts define WD22. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
 
 | For this task | Read |
 | --- | --- |
@@ -182,7 +182,13 @@ For books, pass `--book-hash` and `--receipt-hash` to `inventory.py --verify`. F
 
 ## Using the migration notes
 
-The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD21 plan.
+The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD22 plan.
+
+## Migrating from Working Draft 21
+
+1. Preserve WD21 documents, approvals and original digests. For a new distribution, set `decision.at` and `decision.index` on every active plan before issuing the book. This applies even to a first book, a zero award or a book without an opening. A standalone plan can remain undated. Rebuild links and approve the new digests in dependency order.
+2. Recheck any WD21 reference report that says `linked` with `ancestry` equal to `unchecked`. Supply the actual parent plans after `--links`. If you want to compare a publication, supply the result path. A pin alone cannot request either check.
+3. Retain the required review fields on verification usage errors. A batch of malformed arguments must leave later commands usable. The [report examples](vectors/verification.jsonl) include invalid arguments, a successful ancestry check, inconsistent ancestry and a handover comparison.
 
 ## Migrating from Working Draft 20
 
@@ -205,7 +211,7 @@ Keep the original WD19 artifacts. Rebuild linked documents in dependency order a
 
 ## Migrating from Working Draft 18
 
-Preserve the WD18 documents and approvals. Rebuild new plans, links and receipts in dependency order with `2.0-wd21`. New digests require fresh approval.
+Preserve the WD18 documents and approvals. Rebuild new plans, links and receipts in dependency order with `2.0-wd22`. New digests require fresh approval.
 
 1. Read `blockedByRelease` on every award in a [handover report](INVENTORY.md). A partial release closes the original claim route. The unreleased balance still counts against inventory. Arrange fulfillment separately before promising delivery.
 2. Review any `addressTies` or `addressOrder` notices before approving a plan. The reference reader reports the affected `take` steps. For `E_BINDING` during a shared data check, inspect `diagnostic.plans` for plan digests and input IDs. The reader tests smaller groups of declarations and confirms the conflict before listing them. A different tie rule can change the recipients. Notices stay outside the result.
@@ -222,7 +228,7 @@ Keep each original plan, approval and reader. Rebuild linked documents in depend
 ```sh
 python inventory.py --verify-replacement books/festival.book.json books/linked-release.book.json books/linked-release.replacement.json external/festival-1.journal.json
 python inventory.py --carry books/linked-release.book.json vectors/festival.plan.json external/festival-1.journal.json
-python replay.py --check-seeds vectors/dated-draw.plan.json 9ab62df3bad2798b72114a47c3b2285c62c029841a313e3f64d0fa5526a466bb 4
+python replay.py --check-seeds vectors/dated-draw.plan.json bb9e687a806ad9ea67c91a829088c39bb49cfa829d2972ed5b1845386040b792 4
 ```
 
 ## Migrating from Working Draft 16
