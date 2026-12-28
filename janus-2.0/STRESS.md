@@ -2,11 +2,11 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 22** · `2.0-wd22`
+**Working Draft 23** · `2.0-wd23`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
-[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd22-independent-trial)
+[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd23-independent-trial)
 
 ## Run the checks
 
@@ -29,8 +29,8 @@ python independent/test_reader.py
 python tests/interop.py independent/reader.py
 python tests/stock_matrix.py independent/reader.py
 python schema_source.py --check
-python tests/interop.py trials/wd22/reader.cjs
-python tests/stock_matrix.py trials/wd22/reader.cjs
+python tests/interop.py trials/wd23/reader.cjs
+python tests/stock_matrix.py trials/wd23/reader.cjs
 python tests/reciprocal.py
 ```
 
@@ -50,7 +50,7 @@ Each command exits with zero on success. The [Replay workflow](../.github/workfl
 | [Second reader](independent/test_reader.py) | 25 reader tests |
 | [Schema generation](schema_source.py) | All 13 files match the generator |
 | [Inventory matrix](tests/stock_matrix.py) | 768 release cases and 25 timestamp pairs |
-| [Interoperability](tests/interop.py) | 3,865 requests with no required differences |
+| [Interoperability](tests/interop.py) | 3,874 requests with no required differences |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json) list the capabilities and applicable sections for each example. Tags on malformed inputs describe recognizable fields. The error itself follows the validation order. Run `python tests/catalogue.py --write` after changing the examples, then inspect the changed tags.
 
@@ -73,13 +73,24 @@ The [WD18 cases](tests/wd18.py) check expected outcomes before comparing readers
 
 The [WD19 cases](tests/wd19.py) cross eight capacity values with eight opening commitments in a book with two debits. The Lean runner checks the same 64 pairs after preparation. Six malformed book commands must return `usage` before any file access. Local checks also cover selection warnings and conflicting block times.
 
-The [WD20 tests](tests/wd20.py) add 108 comparisons covering digest domains, seed projections, carry reports and book continuity. Local controls distinguish list priority from address ordering, isolate a late conflict among 40 plans and exercise an internal exception. The [manifest check](tests/standard.py) compares all six normative files with the texts supplied to the independent implementation.
+The [WD20 tests](tests/wd20.py) add 108 comparisons covering digest domains, seed projections, carry reports and book continuity. Local controls distinguish list priority from address ordering, isolate a late conflict among 40 plans and exercise an internal exception. WD20 introduced the [manifest check](tests/standard.py). Today it checks the six current texts against the [current manifest](standard.json) and lists differences from the frozen WD23 trial.
 
 The [WD21 tests](tests/wd21.py) add 324 requests. They compare 108 pairs of plans and books across four destination networks, 96 history cases with and without calendars and 12 checks of capacity reports. Local controls exercise address priority in partial rounds, split remainders and matching. The [workflow tests](tests/scope.py) make temporary Git commits to test selection from the repository root, including a file moved out of the model directory.
 
 The [WD22 matrix](tests/wd22.py) adds 545 requests. It checks 410 combinations of pins and verification modes, 126 malformed calls and nine book admission and replacement cases. Each verification mode must retain its own review fields on a usage error. A plan digest without either a result or `--links` must fail before the reader opens the plan. The [32 published reports](vectors/verification.jsonl) include `usage`, `linked`, `inconsistent` and a successful replacement comparison.
 
-The comparison suite includes these cases in its 3,865 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` or `python portable.py batch` for all portable commands.
+The [WD23 cases](tests/wd23.py) add nine requests covering post-step diagnostics, a decision at the cutoff and six append orders. They also check 112 raw lines per reader separately. These include JSON values that a host parser can discard or change before the command handler sees them.
+
+| Section 8 requirement | Checks |
+| --- | --- |
+| 8.1–8.4. Framing, decoding, argument types and completion | [Raw lines and recovery](tests/wd23.py), [command matrix](tests/wd22.py) |
+| 8.5–8.6. Reports and digest roles | [Report comparison](tests/interop.py), [digest cases](tests/wd20.py) |
+| 8.7–8.8. Parent traversal and ancestry | [Roster and parent cases](tests/catalogue.py), [link timing](tests/wd18.py) |
+| 8.9–8.12. Scope, evidence, warnings and outcomes | [Review fields](tests/wd22.py), [evidence](tests/wd21.py), [verification reports](vectors/verification.jsonl) |
+
+In the published reports, `expected` contains the comparison data. The separate `local` object holds optional reference diagnostics such as `addressTies`. A reader can omit those diagnostics. The reference checks them separately.
+
+The comparison suite includes these cases in its 3,874 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` or `python portable.py batch` for all portable commands.
 
 ### Cases where the difference matters
 
@@ -110,6 +121,10 @@ A child can change an embedded result and recalculate its digest. The parent tes
 
 These examples use synthetic data. They do not test a live issuer, network finality, control of an account or settlement. See the [verification limits](../README.md#how-verification-works) before using a replay report.
 
+## WD23 independent trial
+
+The [JavaScript submission](trials/wd23/README.md) agreed on 12,642 requests across four overlapping sets on its first comparison. All 112 raw batch lines and 793 inventory comparisons agreed. Both Python readers also matched the 393 commands from the independent tests. The [trial manifest](trials/wd23/standard.json) records the six texts the author received.
+
 ## WD22 independent trial
 
 The [independent JavaScript reader](trials/wd22/README.md) initially treated two tables for one 6529chain coin as separate assets. That mistake affected five of 12,633 requests across four overlapping sets. After one correction, all requests agreed, as did 793 inventory checks and all 366 commands from the independent tests. The [manifest](trials/wd22/standard.json) pins the six texts the author received.
@@ -120,7 +135,7 @@ The [first JavaScript submission](trials/wd21/README.md) agreed on all 12,084 fo
 
 ## WD20 independent trial
 
-The [first JavaScript submission](trials/wd20/README.md) agreed on the required fields in 11,718 forward requests across four overlapping sets. All 793 stock comparisons and all 569 reverse requests agreed. The [manifest](trials/wd20/standard.json) pins the six texts. The current workflow checks the WD22 manifest.
+The [first JavaScript submission](trials/wd20/README.md) agreed on the required fields in 11,718 forward requests across four overlapping sets. All 793 stock comparisons and all 569 reverse requests agreed. The [manifest](trials/wd20/standard.json) pins the six texts. The workflow checks the current text hashes separately from the WD23 trial manifest.
 
 ## WD19 independent trial
 

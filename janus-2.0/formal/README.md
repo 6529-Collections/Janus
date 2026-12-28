@@ -6,17 +6,17 @@ Two issuers can each see one place left. The TLA+ model specifies how a single a
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 22** · `2.0-wd22`
+**Working Draft 23** · `2.0-wd23`
 
 ## Results
 
-The results cover revision `b9234cd262cb5c1bb7fe936d2f6d4d7a542fd5b1`. TLC completed nine state spaces, 47 negative controls and 28 witness checks. The [WD22 comparison](../trials/wd22/README.md) uses the same normative texts. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow or `formal/tla/` and on manual dispatch.
+TLC completed nine state spaces, 50 negative controls and 32 witness checks. The [WD23 comparison](../trials/wd23/README.md) uses the same normative texts. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow or `formal/tla/` and on manual dispatch.
 
 The plan comparisons cover 361 examples, 122 distinct plans from books and 1,028 generated plans. Together they account for the 1,511 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
 | Check | Observed result |
 | --- | --- |
-| Lean | Compiled all modules and checked the axiom dependencies of 102 declarations. |
+| Lean | Compiled all modules and checked the axiom dependencies of 112 declarations. |
 | [Matching](lean/MatchingChecks.lean) | Lean certified all 149,926 small graphs and group variants. |
 | [Plan examples](../vectors/index.json) | All 361 matched. Both adapters rejected 123 during validation. Lean evaluated 238 covering all 17 operations. |
 | [Inventory books](../books/index.json) | All 104 receipts matched. Of 122 distinct embedded plan inputs, both adapters rejected four and Lean evaluated 118. |
@@ -26,7 +26,7 @@ The plan comparisons cover 361 examples, 122 distinct plans from books and 1,028
 | [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases, 54 amount and limit checks and 64 stock boundary pairs matched. |
 | [Opening releases](tla/Release.tla) | Five invariants held across 54 distinct states. Seven faulty variants failed and two examples reached reuse after a release. |
 | [Successive replacements](tla/Handover.tla) | Six invariants held across 1,049 states. Seven controls and four witness histories reached their targets. |
-| [Competing proposals](tla/Joint.tla) | Four invariants held across 846 states. Five faulty variants failed and three witness histories reached their targets. |
+| [Competing proposals](tla/Joint.tla) | Five invariants held across 4,010 states. Eight faulty variants failed and seven witness histories reached their targets. |
 | [Two journals](tla/Journals.tla) | Three invariants held across 7,062 states. Five controls and four witness histories reached their targets. |
 | [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in five bounded runs. All 23 negative controls detected their target violations across 20 distinct faults. The runner also reached all 15 witness histories. |
 
@@ -37,7 +37,7 @@ Use Python 3.12 and [Lean 4.24.0](https://github.com/leanprover/lean4/releases/t
 ```sh
 python -m pip install jsonschema==4.25.1
 python -B check.py --reader ../independent/reader.py
-python -B check.py --reader ../trials/wd22/reader.cjs
+python -B check.py --reader ../trials/wd23/reader.cjs
 ```
 
 [The runner](check.py) copies the Lean sources and the toolchain pin to a temporary directory. It treats warnings as errors. For the declarations in [Proofs.lean](lean/Proofs.lean), the runner allows Lean’s standard `propext`, `Classical.choice` and `Quot.sound` axioms. Any other axiom fails the check.
@@ -62,13 +62,15 @@ The [eligibility proof](lean/Trace.lean#L221) follows the actual sequence of pre
 
 The [recipient proof](lean/Origin.lean) starts before that check. For an exact grant, a partial round or a split, the sequence of recipient names in a successful batch equals the source sequence, including rows with zero amounts. For every step with a canonical cap in range, the extra check preserves the result of the original step. By induction the checked and original calculations agree on both successes and rejections. This assumes prepared inputs. It does not imply a plan can pay more than its budget.
 
-The [exact grant theorem](lean/Trace.lean#L100) follows the grant calculation directly. Without rounds, a successful step pays each source member the requested amount or the value from the quantities table, in order. For rounds and splits, membership and accounting alone leave the choice of recipients at a tie open. The proofs assume the prepared tables and the interpretation of amount fields.
+The [exact grant theorem](lean/Trace.lean#L100) follows the grant calculation directly. Without rounds, a successful step pays each source member the requested amount or the value from the quantities table, in order. The [execution theorem](lean/Origin.lean) relates the serialized allocations and grant reports to one path of successful steps. For each partial grant, the payment rows equal the round calculation after applying per-recipient room and remaining supply. They satisfy the fairness and band properties. For each split, the rows equal the distribution under the selected ceiling policy. In the uncapped case, the floor calculation follows remainder order and only the first recipients receive a bonus.
+
+On the same path, a successful draw installs a table of distinct source members of the calculated size. A successful match installs the recipients of a certified maximum matching. These statements assume prepared tables, interpreted amounts and the supplied draw samples. They do not show that an arbitrary sample stream suffices or that the search always returns a certificate.
 
 The [matching checks](lean/MatchingChecks.lean) enumerate every adjacency matrix with zero to four seats and zero to four people. Each runs once with separate groups and once with identical rows grouped. Each search returned a maximum matching certified by an equal-size vertex cover. A proof that search always produces such a certificate for arbitrary graphs remains open.
 
 The [inventory model](lean/Inventory.lean) receives rows grouped by stock key. Each historical allocation has a release amount, zero when absent. For every accepted key, committed units plus new debits plus the remaining balance equal capacity. The proof also relates gross awards to released and outstanding quantities. Python checks dependencies, recipients and unit identity before supplying these rows. The model cannot establish the issuer's authority to release them.
 
-Lean can ask for more draw samples. The runner starts at 128 per draw and doubles the stream up to 8,192. Exhaustion at that limit stops the test. It produces no WD22 verdict. The model favors readable lists and small inputs. Use the [scale checks](../STRESS.md) to assess the Python implementation.
+Lean can ask for more draw samples. The runner starts at 128 per draw and doubles the stream up to 8,192. Exhaustion at that limit stops the test. It produces no WD23 verdict. The model favors readable lists and small inputs. Use the [scale checks](../STRESS.md) to assess the Python implementation.
 
 The Python book and claim readers use the model’s allocation results during receipt checks. Python still validates the documents and computes the receipts. Tests compare the full JSON objects. They cannot prove equivalence between the English rules, the adapter and the two implementations.
 
@@ -148,7 +150,11 @@ TLC reached 7,062 states to depth 11. It reached an accepted interleaving, a sta
 
 [Joint](tla/Joint.tla) models two issuers proposing changes to one book with two journals. A proposal binds its predecessor book and both journal heads. A competing proposal can advance the book without changing either journal. After closure, a second acceptance must still check the book. Reapproval can then bind a new proposal to the updated state.
 
-TLC reached 846 states to depth 11. Five controls permitted an outdated book, either stale journal, open intake or the wrong winning proposal. Three witness histories show a losing proposal with current journals, a stale journal with a current book and two successive acceptances. This model bounds the book to two revisions after its initial state and each journal to one append. The separate journal model covers forks.
+One pending claim can compete with either proposal or an immediate write. The pending claim records its target journal, the current head of that journal and the book revision. At commit, the issuer must still be taking claims and both recorded values must match. A write to the other journal alone leaves the request valid.
+
+TLC reached 4,010 states to depth 12. Five controls allowed a stale predecessor, either outdated journal, open intake during replacement or the wrong proposal. Three more permitted a pending claim against an obsolete book, a changed journal or closed intake. The seven witnesses exercise competing approvals, a journal change, two successive replacements, both forms of stale claim, an unrelated write and a fresh claim after two replacements.
+
+The model allows two book revisions after the initial state, one append per journal and one pending claim at a time. The separate journal model covers forks. Testing a live service would also require evidence that its commits implement these transitions.
 
 ### Assumptions about the issuer
 

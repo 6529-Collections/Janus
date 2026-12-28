@@ -1,4 +1,4 @@
-"""Compile the model in isolation, audit dependencies and compare WD22 fixtures."""
+"""Compile the model in isolation, audit dependencies and compare WD23 fixtures."""
 import argparse
 import json
 import os

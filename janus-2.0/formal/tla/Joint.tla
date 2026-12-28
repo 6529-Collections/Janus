@@ -4,29 +4,31 @@ CONSTANT Fault
 
 \* A book head identifies the ordered sequence of accepted proposals.
 \* Each journal has an initial head and one possible append.
-VARIABLES book, heads, offers, closed, last
-vars == <<book, heads, offers, closed, last>>
+VARIABLES book, heads, offers, closed, last, pending, bad
+vars == <<book, heads, offers, closed, last, pending, bad>>
 Ids == {1, 2}
 View == [base |-> book, journals |-> heads]
 Empty == [ready |-> FALSE, view |-> View]
-Init == /\ book = <<>> /\ heads = <<0, 0>> /\ closed = FALSE
+Idle == [target |-> 0, base |-> <<>>, head |-> 0]
+Init == /\ pending = Idle /\ bad = {}
+        /\ book = <<>> /\ heads = <<0, 0>> /\ closed = FALSE
         /\ offers = [p \in Ids |-> Empty]
         /\ last = [used |-> View, current |-> View, sealed |-> TRUE, winner |-> 0]
 
 Write(j) ==
     /\ ~closed /\ heads[j] = 0
     /\ heads' = [heads EXCEPT ![j] = 1]
-    /\ UNCHANGED <<book, offers, closed, last>>
+    /\ UNCHANGED <<book, offers, closed, last, pending, bad>>
 
 \* A fresh approval of a revised proposal replaces the prior approval.
 Approve(p) ==
     /\ Len(book) < 2
     /\ offers' = [offers EXCEPT ![p] = [ready |-> TRUE, view |-> View]]
-    /\ UNCHANGED <<book, heads, closed, last>>
+    /\ UNCHANGED <<book, heads, closed, last, pending, bad>>
 
 Close ==
     /\ ~closed /\ closed' = TRUE
-    /\ UNCHANGED <<book, heads, offers, last>>
+    /\ UNCHANGED <<book, heads, offers, last, pending, bad>>
 
 Accept(p) ==
     LET approved == offers[p].view IN
@@ -39,9 +41,36 @@ Accept(p) ==
     /\ book' = Append(book, IF Fault = "wrongWinner" THEN 3-p ELSE p)
     /\ closed' = FALSE
     /\ offers' = [offers EXCEPT ![p] = Empty]
-    /\ UNCHANGED heads
+    /\ UNCHANGED <<heads, pending, bad>>
 
-Next == Close \/ (\E i \in Ids : Write(i) \/ Approve(i) \/ Accept(i))
+\* One in-flight claim competes with instant writes and both replacements.
+\* A new request can supersede an abandoned or stale request.
+Start(j) ==
+    /\ ~closed /\ heads[j] = 0
+    /\ pending' = [target |-> j, base |-> book, head |-> heads[j]]
+    /\ UNCHANGED <<book, heads, offers, closed, last, bad>>
+
+Commit(j) ==
+    /\ pending.target = j
+    /\ (~closed \/ Fault = "claimClosed")
+    /\ (pending.base = book \/ Fault = "claimBook")
+    /\ (pending.head = heads[j] \/ Fault = "claimHead")
+    /\ bad' = (IF closed THEN {"closed"} ELSE {})
+              \cup (IF pending.base # book THEN {"book"} ELSE {})
+              \cup (IF pending.head # heads[j] THEN {"head"} ELSE {})
+    /\ heads' = [heads EXCEPT ![j] = 1]
+    /\ pending' = Idle
+    /\ UNCHANGED <<book, offers, closed, last>>
+
+ClaimCurrent == bad = {}
+NoStaleBook == ~(~closed /\ Len(book) = 1 /\ pending.target = 1
+    /\ pending.base = <<>> /\ heads[1] = 0 /\ ~ENABLED Commit(1))
+NoStaleHead == ~(~closed /\ pending.target = 2 /\ pending.base = book
+    /\ heads[2] = 1 /\ ~ENABLED Commit(2))
+NoIndependent == ~(pending.target = 1 /\ heads = <<0, 1>> /\ ENABLED Commit(1))
+NoFreshClaim == ~(Len(book) = 2 /\ ENABLED Commit(2))
+
+Next == Close \/ (\E i \in Ids : Write(i) \/ Start(i) \/ Commit(i) \/ Approve(i) \/ Accept(i))
 Spec == Init /\ [][Next]_vars
 BookCurrent == last.used.base = last.current.base
 JournalsCurrent == last.used.journals = last.current.journals

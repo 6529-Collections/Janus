@@ -1,7 +1,7 @@
 {
-  "janus": "2.0-wd22",
+  "janus": "2.0-wd23",
   "projection": {
-    "janus": "2.0-wd22",
+    "janus": "2.0-wd23",
     "id": "dated-draw",
     "chain": "1",
     "unit": {
@@ -75,7 +75,7 @@
       "population": "eligible"
     }
   },
-  "commitment": "bb9e687a806ad9ea67c91a829088c39bb49cfa829d2972ed5b1845386040b792",
+  "commitment": "aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5",
   "steps": [
     "invited"
   ]

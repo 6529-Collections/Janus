@@ -98,6 +98,8 @@ An issuer without a verifiable parent can instead use a separate declaration of 
 | [Attach the original award and its authorized release](books/linked-release.book.json) | 4 original − 2 released = 2 committed. Two new tickets fit. |
 | [Document exclusions independently](books/waitlist-approved.book.json) | 2 committed + 2 new = 4 |
 
+The independent declaration excludes the two recipients selected at second 45. Its opening records the close at 60. The issuer makes the new decision at 61. Check the earlier result digest, exclusion list and release evidence separately. This standalone book can establish its own balance but cannot establish the authority for the release.
+
 In the final case, the registrar must support the exclusions outside the book. A reader can check the new arithmetic. The book cannot certify release authority or the earlier ranking. Keep those limits visible.
 
 ## What a principal change means

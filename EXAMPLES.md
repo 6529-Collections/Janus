@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 22** · `2.0-wd22`
+**Working Draft 23** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -83,7 +83,7 @@ Use `--links` to check the follow-up against the first sale. In PowerShell, join
 ```sh
 python ../independent/reader.py verify \
   consolation.plan.json consolation.result.json \
-  --plan-hash 92d477a2a51db900ec5d4e5d14bec5aa7be34aebd47f957bcb9be440d4082245 \
+  --plan-hash dc74cc3839fee066b5f6e878fb98a2f3f1de4653682f3630286771397600b4da \
   --links holder-roster.plan.json
 ```
 
@@ -238,7 +238,7 @@ python ../independent/reader.py commit-seeds dated-draw.plan.json
 The projection replaces the seed of `invited` with 64 zero digits. Its digest stays fixed when only the seed changes. The example assumes that the outcome became available at second 4. Check the final plan against the previously published commitment.
 
 ```sh
-python ../independent/reader.py check-seeds dated-draw.plan.json bb9e687a806ad9ea67c91a829088c39bb49cfa829d2972ed5b1845386040b792 4
+python ../independent/reader.py check-seeds dated-draw.plan.json aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5 4
 ```
 
 The receipt identifies the seeded step and returns `eventAt` equal to `"4"`. An outcome at second 6 gives `E_SEED`. The issuer must cancel or commit again to a future event. This synthetic example supplies the time and seed. A real verifier checks the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment) independently.
@@ -250,7 +250,7 @@ Publish one approved notice before the event. Replace each value below with the 
 | Field | Example announcement |
 | --- | --- |
 | Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.commitment.json). |
-| Projection digest | `bb9e687a806ad9ea67c91a829088c39bb49cfa829d2972ed5b1845386040b792` |
+| Projection digest | `aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5` |
 | Event | We use round 17 of the example beacon. Round 17 follows the block 100 snapshot and publication of this notice, all in second 4. The simulated event log orders those actions in that sequence. |
 | Conversion | Read the 32 bytes of the round’s output in published order. Encode each byte as two lowercase hexadecimal digits, preserving leading zeros. Use those 64 characters without a prefix as `invited.seed`. Change no other field. |
 | Verification | Publish the event record, its observed time, the final plan, the seed check and the allocation. Verify the round independently and compare the projection digest with this notice. |

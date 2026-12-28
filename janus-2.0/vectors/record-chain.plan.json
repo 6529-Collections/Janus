@@ -23,14 +23,14 @@
             "unused": "0"
           }
         ],
-        "janus": "2.0-wd22",
+        "janus": "2.0-wd23",
         "planHash": "d2bf473e6a25749e36af5376f3bcadd7bfb78fe8a4d806bfce7955c74bd45276"
       },
-      "resultHash": "fdedbff89f80d9e016650d1c7f89a0eaa6512a13ca5689ee845636a8817bd79b",
+      "resultHash": "f0112e20c3c27f14c8be58c28fb7ac25706180ad3f8a0d8992bbf6437df086f8",
       "source": "synthetic"
     }
   ],
-  "janus": "2.0-wd22",
+  "janus": "2.0-wd23",
   "steps": [
     {
       "amount": "1",

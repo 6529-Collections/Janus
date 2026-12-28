@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd22",
+  "janus": "2.0-wd23",
   "id": "example",
   "source": "Synthetic opening",
   "inventory": [
@@ -24,7 +24,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd22",
+      "janus": "2.0-wd23",
       "id": "friday",
       "decision": {
         "at": "100",
@@ -67,7 +67,7 @@
       ]
     },
     {
-      "janus": "2.0-wd22",
+      "janus": "2.0-wd23",
       "id": "saturday",
       "chain": "1",
       "unit": {
@@ -89,9 +89,9 @@
           "method": "All Friday entrants",
           "at": "100",
           "result": {
-            "janus": "2.0-wd22",
+            "janus": "2.0-wd23",
             "chain": "1",
-            "planHash": "ae5432dfcc303f9143bde7bc29e046244d12abb98d4dfe91ac31ca321c1eee6c",
+            "planHash": "8c562808006ae7ab7e66adc4e310d958bf143629a8fd2d03c0cecf762398f83f",
             "allocations": [
               {
                 "phase": "doors",
@@ -121,7 +121,7 @@
               ]
             }
           },
-          "resultHash": "8ab548c0ef8ffd420094b157a10d32c0986586131c17f00b28a44c2e7fdd65f2"
+          "resultHash": "dab728740f38e13e896b0f98dce957586a2f049f4220ad658ad70b13f8e24737"
         },
         {
           "id": "signup",
@@ -178,7 +178,7 @@
       }
     },
     {
-      "janus": "2.0-wd22",
+      "janus": "2.0-wd23",
       "id": "sunday",
       "chain": "1",
       "unit": {
@@ -193,9 +193,9 @@
           "method": "All Saturday entrants",
           "at": "200",
           "result": {
-            "janus": "2.0-wd22",
+            "janus": "2.0-wd23",
             "chain": "1",
-            "planHash": "c8b852aa860f9a368f2d57c3bd2763825fd2f641e2ad1028b6dd7a5522bf164a",
+            "planHash": "da5fcc0cc1e6ad92d66d90dce61bd3a959a716cbb6654b874d7c26d3d4e2e5cf",
             "allocations": [
               {
                 "phase": "doors",
@@ -220,7 +220,7 @@
               "index": "0"
             }
           },
-          "resultHash": "dccd1dfd1cff9291a4994c8743fe98e69d531028aeba57d629ef2907bd6e926c"
+          "resultHash": "d4ed68803ba3af076cca6a2ce38d3f5dedc744d8adbaff77239cad7506ce8d85"
         },
         {
           "kind": "set",

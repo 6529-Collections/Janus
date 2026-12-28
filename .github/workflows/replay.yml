@@ -43,8 +43,8 @@ jobs:
       - name: Compare the WD22 JavaScript implementation
         run: |
           node --version
-          python tests/interop.py trials/wd22/reader.cjs
-          python tests/stock_matrix.py trials/wd22/reader.cjs
+          python tests/interop.py trials/wd23/reader.cjs
+          python tests/stock_matrix.py trials/wd23/reader.cjs
           python tests/reciprocal.py
 
   formal:
@@ -89,7 +89,7 @@ jobs:
         if: steps.scope.outputs.check == 'true'
         with:
           node-version: "22.12.0"
-      - run: python formal/check.py --reader trials/wd22/reader.cjs
+      - run: python formal/check.py --reader trials/wd23/reader.cjs
         if: steps.scope.outputs.check == 'true'
       - run: python formal/tla/check.py
         if: steps.scope.outputs.tlc == 'true'

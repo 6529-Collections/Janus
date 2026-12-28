@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 22** · Normative profile · `2.0-wd22`
+**Janus 2.0 · Working Draft 23** · Normative profile · `2.0-wd23`
 
 ## 1. One inventory book per supply
 
@@ -12,7 +12,7 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd22"` |
+| `janus` | `"2.0-wd23"` |
 | `id` | ID preserved on append. A replacement can keep or change it. The predecessor digest establishes continuity. |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |
@@ -123,6 +123,8 @@ The envelope requires the declared top-level fields, array lengths and stock obj
 For stock, check field names and variants, address and ID syntax and the standard decimal spelling at the envelope stage. EVM chain and class index must use positive spelling. Stock decimals must be in 0–255 at this stage, so 256 gives `E_SCHEMA`. Other stock integer fields use canonical unsigned spelling with no digit limit at this stage. Then check the actual numeric limits, including the 18-decimal limit for 6529chain coins, chain and unit compatibility and the opening balance with `E_STOCK`. For example, `coin6529` scale 19 gives `E_STOCK`. External stock supports only spots and rights.
 
 ## 5. Accepting a new plan
+
+An append preserves acceptance order. Decision positions describe when the issuer made each award. These orders can differ. A reader `MAY` warn if an appended active decision precedes a previously accepted active decision. Compare the pair `(at, index)` numerically. A warning alone changes neither validity nor the receipt. All opening, record and prefix rules still apply.
 
 A standalone book check can only compare the plans it receives. For an extension, first validate the candidate and then the previously accepted book. Require the same ID, source, inventory, opening, releases, supersedes and closing, including field presence and array order. The old evidence and active arrays `MUST` each remain exact prefixes of the corresponding new arrays. Compare canonical values. Require at least one new active plan. Appending any charged evidence as defined in section 3 gives E_PREFIX, even if it fits in the original commitment. A previously unlisted or zero award can be appended subject to the usual rules.
 

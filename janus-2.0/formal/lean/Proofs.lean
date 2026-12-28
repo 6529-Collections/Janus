@@ -112,3 +112,13 @@ private def emptyMachine : Machine 1 1 := ⟨[], [], .empty, [], by simp⟩
 private def singleCap := Lean.Json.mkObj [("cap", .str "1")]
 #guard conforms emptyMachine singleCap ⟨"g", "early", 1, []⟩
 #guard !(conforms emptyMachine singleCap ⟨"g", "early", 1, [("outsider", 1)]⟩)
+#print axioms Janus.grant_round_rows
+#print axioms Janus.split_rows
+#print axioms Janus.draw_rows_aux
+#print axioms Janus.draw_rows
+#print axioms Janus.step_exact_effect
+#print axioms Janus.exact_effects
+#print axioms Janus.execute_effects
+#print axioms Janus.ordered_rounds
+#print axioms Janus.ordered_split
+#print axioms Janus.match_rows

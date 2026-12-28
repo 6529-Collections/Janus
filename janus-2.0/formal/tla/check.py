@@ -24,7 +24,7 @@ CONFIGS = {
     "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
 }
 EXPECTED = {
-    "joint": (846, 11),
+    "joint": (4010, 12),
     "journals": (7062, 11),
     "generations": (505262, 20),
     "combined": (1049, 12),
@@ -60,7 +60,10 @@ def cases():
         yield "journals", fault, check
     for fault, check in (("staleBook", "BookCurrent"), ("skipFirst", "JournalsCurrent"),
                          ("skipSecond", "JournalsCurrent"), ("open", "Sealed"),
-                         ("wrongWinner", "Winner"), ("none", "NoRace"),
+                         ("claimClosed", "ClaimCurrent"), ("claimBook", "ClaimCurrent"),
+                         ("claimHead", "ClaimCurrent"), ("none", "NoStaleBook"),
+                         ("none", "NoStaleHead"), ("none", "NoIndependent"),
+                         ("none", "NoFreshClaim"), ("wrongWinner", "Winner"), ("none", "NoRace"),
                          ("none", "NoLateClaim"), ("none", "NoSecond")):
         yield "joint", fault, check
     yield "clock", "stock", "Supply"
@@ -121,6 +124,11 @@ def run(case):
 
 
 if __name__ == "__main__":
+    if CONFIGS.keys() != EXPECTED.keys():
+        raise ValueError("Missing state space count")
+    readme = (ROOT.parents[2] / "README.md").read_text(encoding="utf8")
+    if f"| {len(CONFIGS)} finite configurations" not in readme:
+        raise ValueError("Update the TLC configuration count in the root README")
     with ThreadPoolExecutor(max_workers=3) as executor:
         for result in executor.map(run, cases()):
             print(*result, flush=True)

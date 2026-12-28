@@ -1,4 +1,4 @@
-"""WD22 cross-domain cases with independent expectations for each axis."""
+"""WD23 cross-domain cases with independent expectations for each axis."""
 from copy import deepcopy
 from itertools import product
 

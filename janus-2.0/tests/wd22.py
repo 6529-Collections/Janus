@@ -1,4 +1,4 @@
-"""WD22 verification modes, malformed command scope and inventory admission."""
+"""WD23 verification modes, malformed command scope and inventory admission."""
 from copy import deepcopy
 from itertools import permutations
 

@@ -1,9 +1,9 @@
-"""WD22 transport, common scalar rules and inventory identities."""
+"""WD23 transport, common scalar rules and inventory identities."""
 import hashlib
 import json
 import re
 
-VERSION = "2.0-wd22"
+VERSION = "2.0-wd23"
 MAX = (1 << 256) - 1
 U64 = (1 << 64) - 1
 U128 = (1 << 128) - 1
@@ -28,10 +28,16 @@ def require(ok, code="E_SCHEMA"):
 def read(path):
     try:
         with open(path, "rb") as stream:
-            data = stream.read(LIMIT + 1)
-        if len(data) > LIMIT:
+            # Bound each allocation as well as the total for small batch inputs.
+            parts = []
+            remaining = LIMIT + 1
+            while remaining:
+                part = stream.read(min(65536, remaining))
+                if not part:
+                    return b"".join(parts)
+                parts.append(part)
+                remaining -= len(part)
             raise Stop("limit")
-        return data
     except (ValueError, OSError):
         raise Stop("unavailable") from None
 
@@ -44,32 +50,36 @@ def pairs(items):
     return dict(items)
 
 
-def validate_unicode(obj, depth=0):
+def validate_unicode(obj, depth=0, *, batch=False):
     if isinstance(obj, (list, dict)):
-        require(depth < 128, "E_JSON")
+        require(batch or depth < 128, "E_JSON")
     if isinstance(obj, str):
         obj.encode("utf-8")
     elif isinstance(obj, dict):
         for k, v in obj.items():
             validate_unicode(k)
-            validate_unicode(v, depth + 1)
+            validate_unicode(v, depth + 1, batch=batch)
     elif isinstance(obj, list):
         for v in obj:
-            validate_unicode(v, depth + 1)
+            validate_unicode(v, depth + 1, batch=batch)
 
 
 def invalid_constant(_):
     raise Reject("E_JSON")
 
 
-def parse(data):
+def parse(data, *, batch=False):
     try:
         doc = json.loads(data.decode("utf-8"), object_pairs_hook=pairs,
                          parse_constant=invalid_constant, parse_float=lambda _: INVALID_NUMBER,
                          parse_int=lambda _: INVALID_NUMBER)
-        validate_unicode(doc)
+        validate_unicode(doc, batch=batch)
         return doc
-    except (ValueError, RecursionError):
+    except RecursionError:
+        if batch:
+            raise
+        raise Reject("E_JSON") from None
+    except ValueError:
         raise Reject("E_JSON") from None
 
 

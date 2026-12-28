@@ -2,13 +2,13 @@
 
 The [standard](../STANDARD.md) defines conformance. This register distinguishes three kinds of evidence.
 
-- **Allocation and inventory proofs `A1`–`A36`** apply to the Lean functions under the hypotheses of each theorem. The proofs begin with [prepared inputs](README.md#where-the-proof-begins).
+- **Allocation and inventory proofs `A1`–`A40`** apply to the Lean functions under the hypotheses of each theorem. The proofs begin with [prepared inputs](README.md#where-the-proof-begins).
 - **Acceptance invariants `P1`–`P7` and `Shape`** hold over the reachable states of the [five checked configurations](README.md#state-space). Each deliberate change in the table below gives the model checker a way to detect a violation.
 - **Checks `C1` and `C2`** identify what still depends on implementation comparisons and the issuer’s evidence.
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 22** · `2.0-wd22`
+**Working Draft 23** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -25,7 +25,7 @@ Lean checks these statements over the model functions for all inputs satisfying 
 | A7 | Fair rounds spend the smaller of the cap and bounded demand. Nobody exceeds demand. | [rounds_exact, rounds_band and rounds_fair](lean/Distribution.lean) establish a common level. Unfilled demands receive that level or one more. A later award cannot exceed an earlier unsatisfied award. |
 | A8 | A certified match uses eligible recipients and seats at most once and fills the maximum possible number of seats. | [certified and maximum](lean/Matching.lean) require a covering set of people and seats as small as the assignment. The search can report certificate failure. The proof covers accepted answers on the expanded graph. Tests check search order. |
 | A9 | A successful draw returns the requested number of distinct candidates from the input. | [draw_valid](lean/Selection.lean) assumes a supplied list of samples. It makes no distributional claim. |
-| A10 | The Lean functions terminate for finite inputs and a finite stream. | Lean checks recursive definitions. [draw](lean/Selection.lean) can request more samples. No bound on WD22 rejection sampling or host resources follows. |
+| A10 | The Lean functions terminate for finite inputs and a finite stream. | Lean checks recursive definitions. [draw](lean/Selection.lean) can request more samples. No bound on WD23 rejection sampling or host resources follows. |
 | A11 | Every stored member sequence has distinct addresses. Reordering split results preserves their total. | [table_unique](lean/Engine.lean) checks the table invariant. [listed_split](lean/Settlement.lean) proves coverage and conservation after reordering. |
 | A12 | Successful settlement of a split or round payment adds its certified total. | [paid_exact](lean/Engine.lean) transfers [splitPayment and roundPayment](lean/Settlement.lean) to the accepted ledger. |
 | A13 | Ranking preserves the input multiset and orders every pair by the specified keys, digest and address. Filtering uses inclusive bounds. | [ranked_sorted and filter_exact](lean/Order.lean) operate on supplied scores and digests. |
@@ -52,6 +52,10 @@ Lean checks these statements over the model functions for all inputs satisfying 
 | A34 | A successful exact grant appends the requested rows in source order. | [grant_exact](lean/Trace.lean#L100) proves the result directly for a constant amount or prepared quantities without rounds. |
 | A35 | Before the eligibility check, a successful grant or split returns exactly the source names in order, including zero rows. | [award_members](lean/Origin.lean) covers exact grants, partial rounds and both split variants. |
 | A36 | With canonical in-range award caps, checking recipient origin and cap spelling leaves the calculation unchanged, including errors. | [guard_passes, guard_transparent and fold_transparent](lean/Origin.lean) compare the raw and checked steps and their folds from any prepared state. |
+| A37 | A successful grant with rounds pays the ordered rows calculated from individual demand, remaining room and supply. | [grant_round_rows and ordered_rounds](lean/Origin.lean) identify the actual batch and establish fairness and a common payment band. |
+| A38 | A successful split pays the distribution under its ceiling policy. Without a ceiling, the bonus goes to a prefix in remainder order. | [split_rows and ordered_split](lean/Origin.lean) connect the batch to the sorted floors and bonus calculation. |
+| A39 | A successful draw creates a table of the requested size with distinct members from its source. A successful match creates the recipient table of a certified maximum matching. | [draw_rows and match_rows](lean/Origin.lean) apply to the actual steps, conditional on success. |
+| A40 | The same execution path supplies those step results and the serialized allocations and grant summaries. | [execute_effects](lean/Origin.lean) follows every step from prepared tables and an empty ledger. |
 
 The proofs cover the numeric ledger and its allocation field in Lean. The two [adapters](README.md#where-the-proof-begins) check input preparation by comparison. Tests compare the rendered JSON, the error codes and the order in which the reader applies the rules.
 
@@ -97,9 +101,9 @@ The [two-journal model](tla/Journals.tla) checks three properties. `Complete` re
 
 ### Competing replacements
 
-The [joint model](tla/Joint.tla) checks the state immediately before acceptance. `BookCurrent` compares the predecessor with the book head. `JournalsCurrent` compares both journal heads. `Sealed` requires closed intake and `Winner` checks the identity of the accepted proposal. Two approvals can name the same predecessor, but only the first can advance it. A second acceptance requires a new approval against the changed book.
+The [joint model](tla/Joint.tla) checks the state immediately before acceptance. `BookCurrent` compares the predecessor with the book head. `JournalsCurrent` compares both journal heads. `Sealed` requires closed intake and `Winner` checks the identity of the accepted proposal. Two approvals can name the same predecessor, but only the first can advance it. A second acceptance requires a new approval against the changed book. `ClaimCurrent` checks that intake was open and a pending claim still named the current book and its own journal head at commit.
 
 ## Evidence outside the proofs
 
-- **C1.** [Replay](check.py) compares complete results with WD22 examples and the reference reader. The optional second reader exercises a separate implementation. Finite agreement leaves other inputs open.
+- **C1.** [Replay](check.py) compares complete results with WD23 examples and the reference reader. The optional second reader exercises a separate implementation. Finite agreement leaves other inputs open.
 - **C2.** Issuers must establish balances, participation, identity, approval, supply and settlement from original evidence. A recipient can check the calculation even when the issuer has yet to supply that evidence.

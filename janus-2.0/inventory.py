@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD22. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD23. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -250,7 +250,12 @@ def check(raw, previous=None, *, unlisted=None, report=None):
             for key in ("plans", "evidence"):
                 need(book[key][: len(old[key])] == old[key], "PREFIX")
             need(len(book["plans"]) > len(old["plans"]), "PREFIX")
-            # Imported evidence must never replace a previous debit.
+            if report is not None:
+                high = max(position(p["decision"]) for p in old["plans"])
+                earlier = [p["id"] for p in book["plans"][len(old["plans"]):]
+                           if position(p["decision"]) < high]
+                if earlier:
+                    report["earlierDecisions"] = earlier
         return result
     except Reject as e:
         return {"error": str(e)}
@@ -462,7 +467,10 @@ def main(args):
     if len(args) == 1 and not args[0].startswith("--"):
         r = check(read_document(args[0]))
     elif len(args) == 3 and args[0] == "--extend" and not any(v.startswith("--") for v in args[1:]):
-        r = check(read_document(args[2]), lambda: read_document(args[1]))
+        details = {}
+        r = check(read_document(args[2]), lambda: read_document(args[1]), report=details)
+        if "earlierDecisions" in details:
+            print(json.dumps({"earlierDecisions": details["earlierDecisions"]}), file=sys.stderr)
     elif len(args) >= 3 and args[0] == "--verify":
         pins = pin_options(args[3:], ("book", "receipt"))
         r = report_book(lambda: read_document(args[1]), lambda: read_document(args[2]), **pins)

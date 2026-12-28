@@ -1,4 +1,4 @@
-"""Portable WD22 command line and JSON Lines transport for the reference reader."""
+"""Portable WD23 command line and JSON Lines transport for the reference reader."""
 import json
 import sys
 
@@ -70,8 +70,8 @@ def reference(argv):
 def batch():
     for line in sys.stdin.buffer:
         try:
-            request = json.loads(line.decode("utf8"))
-        except (ValueError, UnicodeError):
+            request = replay.parse(line, batch=True)
+        except replay.Reject:
             request = None
         except (RecursionError, MemoryError):
             result = {"ok": False, "status": "limit"}

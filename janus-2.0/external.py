@@ -1,4 +1,4 @@
-"""Janus WD22 declared source, CSV and deferred routing tools. Offline only."""
+"""Janus WD23 declared source, CSV and deferred routing tools. Offline only."""
 
 import csv
 import io

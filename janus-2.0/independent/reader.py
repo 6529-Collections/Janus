@@ -1,4 +1,4 @@
-"""Janus 2.0 WD22 single-command and JSON Lines interfaces."""
+"""Janus 2.0 WD23 single-command and JSON Lines interfaces."""
 import json
 import sys
 
@@ -285,7 +285,7 @@ def main(argv):
     if argv == ["batch"]:
         for line in sys.stdin.buffer:
             try:
-                emit(request(parse(line)))
+                emit(request(parse(line, batch=True)))
             except Reject:
                 emit({"ok": False, "status": "usage"})
             except LIMIT_ERRORS:

@@ -4,7 +4,7 @@ On 6529chain, wallets hold assets and principals carry standing. An issuer can c
 
 A project can award mint rights, units of a native coin or copies of a native NFT. An Ethereum mint can also use 6529chain inputs. No Janus plan authorizes a transfer.
 
-**Janus 2.0 · Working Draft 22** · Normative profile · `2.0-wd22`
+**Janus 2.0 · Working Draft 23** · Normative profile · `2.0-wd23`
 
 ## 1. Identity and state
 

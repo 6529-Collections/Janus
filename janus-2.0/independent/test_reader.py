@@ -1,4 +1,4 @@
-"""Synthetic WD22 checks. Run from the parent directory and use a private scratch directory."""
+"""Synthetic WD23 checks. Run from the parent directory and use a private scratch directory."""
 import io
 import json
 import tempfile

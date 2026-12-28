@@ -1,4 +1,4 @@
-"""Checks for Janus WD22 preparation, priority, commitments and handovers."""
+"""Checks for Janus WD23 preparation, priority, commitments and handovers."""
 from copy import deepcopy
 from hashlib import sha256
 import json

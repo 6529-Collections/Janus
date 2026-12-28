@@ -1,4 +1,4 @@
-"""Compare a separate JSONL reader against WD22 documents and required report fields."""
+"""Compare a separate JSONL reader against WD23 documents and required report fields."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -21,6 +21,7 @@ import wd19
 import wd20
 import wd21
 import wd22
+import wd23
 
 
 def unique(pairs):
@@ -100,7 +101,10 @@ def published_reports():
         row = json.loads(raw, object_pairs_hook=unique)
         cmd = [str(ROOT / a) if a.endswith(".json") else a for a in row["argv"]]
         expected = row["expected"]
-        assert not difference(cmd[0], expected, reference(cmd)), line
+        actual = reference(cmd)
+        assert not difference(cmd[0], expected, actual), line
+        assert row["local"] == {k: actual[k] for k in ("addressTies", "diagnostic") if k in actual}
+        assert not row["local"].keys() & expected.keys()
         yield f"report-{line}", cmd, expected
 
 
@@ -114,6 +118,7 @@ def requests(directory):
     yield from wd20.requests(directory, reference)
     yield from wd21.requests(directory, reference)
     yield from wd22.requests(directory, reference)
+    yield from wd23.requests(directory, reference)
     bad = "bad\0path"
     plan = str(ROOT / "vectors" / "consolation.plan.json")
     for cmd in (["verify", bad, "--links"], ["verify", plan, bad], ["verify", plan, "--links", bad],
@@ -175,4 +180,6 @@ if __name__ == "__main__":
     if len(sys.argv) != 2 or not __debug__:
         raise SystemExit("Use python tests/interop.py READER with assertions enabled")
     with tempfile.TemporaryDirectory() as tmp:
-        compare(Path(sys.argv[1]).resolve(), list(requests(Path(tmp))))
+        reader = Path(sys.argv[1]).resolve()
+        wd23.transport(reader)
+        compare(reader, list(requests(Path(tmp))))

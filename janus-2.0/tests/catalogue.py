@@ -69,7 +69,11 @@ def tags(document, book):
     clauses = {"STANDARD 3", "STANDARD 7"}
     if book:
         profiles.add("inventory")
-        clauses.add("INVENTORY 3")
+        clauses.update({"INVENTORY 1", "INVENTORY 2", "INVENTORY 3", "INVENTORY 4"})
+        if isinstance(document, dict) and ("supersedes" in document or "closing" in document):
+            clauses.add("INVENTORY 6")
+            if any(p.get("claim") for p in document.get("evidence", []) if isinstance(p, dict)):
+                clauses.add("INVENTORY 7")
     if not isinstance(document, dict):
         return sorted(profiles), sorted(clauses)
     plans = document.get("plans", []) + document.get("evidence", []) if book else [document]
@@ -150,6 +154,8 @@ def catalogue():
         "kind": "register", "chain": "6529:" + "1" * 64}}]}
     assert tags(register, False)[0] == ["core", "external"]
     assert "OPERATIONS 4.2" in tags({"steps": [{"op": "match"}]}, False)[1]
+    linked = json.loads((D / "books/linked-release.book.json").read_bytes())
+    assert {"INVENTORY 3", "INVENTORY 6", "INVENTORY 7"} <= set(tags(linked, True)[1])
     for directory, kind in (("vectors", "plan"), ("books", "book")):
         folder = D / directory
         rows = {}

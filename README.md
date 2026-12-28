@@ -2,7 +2,7 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 22** · `2.0-wd22` · Experimental
+**Janus 2.0 · Working Draft 23** · `2.0-wd23` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
@@ -24,7 +24,7 @@ Each successful result includes the SHA-256 digest of the [canonical plan](janus
 
 ## Replay a distribution
 
-The [sale plan](janus-2.0/vectors/holder-roster.plan.json) awards two spots. Its `steps` array selects holders with at least 100 million base units, ranks them by balance and awards one spot to each of the first two. Two holders tie at exactly 100 million. With no `tieSeed`, the lower address (`0x22…`) takes the last place ahead of `0x33…`.
+The [sale plan](janus-2.0/vectors/holder-roster.plan.json) awards two spots. Its `steps` array selects holders with at least 100 million base units, ranks them by balance and awards one spot to each of the first two. Two holders tie at exactly 100 million. With no `tieSeed`, the lower address (`0x22…`) takes the second spot ahead of `0x33…`.
 
 ```json
 [
@@ -44,7 +44,7 @@ The [next plan](janus-2.0/vectors/consolation.plan.json) gives a spot to each qu
 Run the [standalone reader](janus-2.0/independent/README.md) from the repository root with Python 3.12. It uses the standard library.
 
 ```sh
-python janus-2.0/independent/reader.py verify janus-2.0/vectors/consolation.plan.json janus-2.0/vectors/consolation.result.json --plan-hash 92d477a2a51db900ec5d4e5d14bec5aa7be34aebd47f957bcb9be440d4082245 --links janus-2.0/vectors/holder-roster.plan.json
+python janus-2.0/independent/reader.py verify janus-2.0/vectors/consolation.plan.json janus-2.0/vectors/consolation.result.json --plan-hash dc74cc3839fee066b5f6e878fb98a2f3f1de4653682f3630286771397600b4da --links janus-2.0/vectors/holder-roster.plan.json
 ```
 
 The report includes these fields.
@@ -127,8 +127,9 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 | Method | Evidence | Boundary |
 | --- | --- | --- |
 | Proved in Lean | Decoded awards satisfy the budget and recipient ceilings. Each grant accounts for its input cap. | Successful execution of the model on prepared data |
-| Model-checked with TLC | Competing claims, corrections, expiry and reuse of released supply | Eight finite configurations with a single authority |
+| Model-checked with TLC | Competing claims, corrections, expiry and reuse of released supply | 9 finite configurations with a single authority |
 | Tested across implementations | Results, errors, digests and verification reports | Published examples and generated cases |
+| Awaiting external review | Independent implementations and an issuer rehearsal | [Promotion criteria](janus-2.0/PROCESS.md#promotion-criteria) |
 
 ### Lean proofs of allocation properties
 
@@ -139,13 +140,15 @@ For a successful execution, [execute_accounting](janus-2.0/formal/lean/Output.le
 - **Budget.** The sum of `A(p, r)` over all phases and recipients is at most the plan budget.
 - **Individual ceiling.** For every recipient `r`, the sum of `A(p, r)` across phases is at most the personal ceiling.
 
+The [execution proof](janus-2.0/formal/lean/Origin.lean) connects each successful round or split to its payment calculation. A draw returns the requested number of distinct source members. A successful match installs the recipients from a certified maximum matching.
+
 The model bounds the allocations it returns when execution succeeds. [Property A16](janus-2.0/formal/PROPERTIES.md#allocation-proofs) gives conditions under which fair rounds and funded splits can record a payment. The [recipient proof](janus-2.0/formal/lean/Origin.lean) shows that checking recipient eligibility cannot change a calculation with valid caps. The [comparison suite](janus-2.0/STRESS.md) also tests plans that must fail and checks which error each reader reports.
 
 The proofs assume that the supplied observations have already passed preparation. Tests compare two independent preparations and the readers’ outputs. The [property register](janus-2.0/formal/PROPERTIES.md) identifies the assumptions behind each theorem.
 
 ### TLA+ model of concurrent claims
 
-Two requests can compete for the same last spot. The [lifecycle model](janus-2.0/formal/tla/Lifecycle.tla) checks acceptance against the current state and preserves the original claim window across corrections. The [handover model](janus-2.0/formal/tla/Handover.tla) checks cumulative releases and the cutoff for new routes. The [two-journal model](janus-2.0/formal/tla/Journals.tla) checks that a correction uses both current journal heads. The [joint model](janus-2.0/formal/tla/Joint.tla) checks two competing proposals against the current book and both journals. TLC explores finite configurations. An issuer must enforce these checks when committing a live decision.
+Two requests can compete for the same last spot. The [lifecycle model](janus-2.0/formal/tla/Lifecycle.tla) checks acceptance against the current state and preserves the original claim window across corrections. The [handover model](janus-2.0/formal/tla/Handover.tla) checks cumulative releases and the cutoff for new routes. The [two-journal model](janus-2.0/formal/tla/Journals.tla) checks that a correction uses both current journal heads. The [joint model](janus-2.0/formal/tla/Joint.tla) checks two competing proposals against the current book and both journals. A pending claim must still name the current book and its target journal when the issuer accepts it. TLC explores finite configurations. An issuer must enforce these checks when committing a live decision.
 
 [Reproduce the Lean proofs](janus-2.0/formal/README.md#run-the-allocation-checks) · [Run the TLA+ checks](janus-2.0/formal/README.md#run-the-acceptance-checks)
 
@@ -193,7 +196,7 @@ The [operations](janus-2.0/OPERATIONS.md) and [identity](janus-2.0/IDENTITY.md) 
 
 - Compare the [reference reader](janus-2.0/replay.py) and [second Python implementation](janus-2.0/independent/README.md). Use the [JSON schemas](janus-2.0/schema) to check document structure. Test behavior against the [plan examples](janus-2.0/vectors/index.json) and [inventory examples](janus-2.0/books/index.json).
 - Run the [interoperability suite](janus-2.0/STRESS.md#independent-and-formal-checks). Compare successful results, rejection codes, digests and required report fields.
-- Review the [cross-language evidence](janus-2.0/STRESS.md#wd22-independent-trial). A separate coding agent wrote the JavaScript reader from the six normative texts alone. The formal workflow compares Lean with both Python readers and the JavaScript reader. WD22 corrects a [WD21 verification error](janus-2.0/trials/wd21/README.md#later-findings). See the [WD20 discrepancies](janus-2.0/trials/wd20/README.md#later-findings) on scores and asset histories and the [WD21 resource boundary](janus-2.0/trials/wd21/README.md#file-size-limit).
+- Review the [cross-language evidence](janus-2.0/STRESS.md#wd23-independent-trial). The [WD23 JavaScript reader](janus-2.0/trials/wd23/README.md) matched on its first submission from the six normative texts alone. The [WD22 record](janus-2.0/trials/wd22/README.md) documents the earlier correction to coin identity. The formal workflow compares Lean with both Python readers and the JavaScript reader. WD22 corrects a [WD21 verification error](janus-2.0/trials/wd21/README.md#later-findings). See the [WD20 discrepancies](janus-2.0/trials/wd20/README.md#later-findings) on scores and asset histories and the [WD21 resource boundary](janus-2.0/trials/wd21/README.md#file-size-limit).
 
 For each comparison, record the exact revision of both readers and the profiles under test. The [review record](janus-2.0/PROCESS.md) distinguishes independent implementations from revisions of an earlier reader.
 

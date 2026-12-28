@@ -21,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd22"
+VERSION = "2.0-wd23"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -45,7 +45,7 @@ def invalid(_):
     raise Reject("E_JSON")
 
 
-def parse(data):
+def parse(data, *, batch=False):
     try:
         plan = json.loads(
             data.decode("utf8"),
@@ -53,6 +53,10 @@ def parse(data):
             parse_constant=invalid,
             parse_int=lambda s: 0,
         )
+        if batch:
+            # Check Unicode across the whole line, even inside an invalid argument.
+            json.dumps(plan, ensure_ascii=False).encode("utf8")
+            return plan
         pending = [(plan, 0)]
         while pending:
             item, level = pending.pop()
@@ -62,7 +66,11 @@ def parse(data):
                 pending.extend((v, level + 1) for v in values if isinstance(v, (dict, list)))
         json.dumps(plan, ensure_ascii=False).encode("utf8")
         return plan
-    except (UnicodeError, json.JSONDecodeError, RecursionError):
+    except RecursionError:
+        if batch:
+            raise
+        raise Reject("E_JSON") from None
+    except (UnicodeError, json.JSONDecodeError):
         raise Reject("E_JSON")
 
 
@@ -1185,6 +1193,7 @@ def priority(order, num, source, a, b):
 
 def evaluate(raw, *, diagnostics=None):
     step_index = None
+    final_pointer = None
     try:
         plan = parse(raw)
         try:
@@ -1428,7 +1437,9 @@ def evaluate(raw, *, diagnostics=None):
         }
         if matches:
             result["matches"] = matches
+        step_index = None
         if "delivery" in plan:
+            final_pointer = "/delivery"
             routes = {r["subject"]: r["wallet"] for r in plan["delivery"]}
             need(set(previous) <= routes.keys(), "DELIVERY")
             result["deliveries"] = [
@@ -1438,6 +1449,7 @@ def evaluate(raw, *, diagnostics=None):
             d=plan["decision"]
             result["decision"] = dict(at=d["at"], index=d["index"])
             if "population" in d:
+                final_pointer = "/decision/population"
                 entered = sorted(seq[d["population"]])
                 need(set(previous) <= set(entered), "RECORD")
                 result["decision"]["entered"] = entered
@@ -1453,6 +1465,8 @@ def evaluate(raw, *, diagnostics=None):
             diagnostics.update(warnings)
         return result
     except Reject as e:
+        if diagnostics is not None and final_pointer is not None:
+            diagnostics["diagnostic"] = dict(pointer=final_pointer, reason=str(e))
         if diagnostics is not None and step_index is not None:
             detail = dict(step=name, pointer=f"/steps/{step_index}", reason=str(e))
             if str(e) == "E_MISSING":

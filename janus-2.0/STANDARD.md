@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD22.** Every active plan in a [shared inventory book](INVENTORY.md#3-replay-and-debit) needs a decision time and index. Section 8 makes the verification modes explicit and specifies how to report malformed batch requests.
+**New in WD23.** Section 8 defines how to decode a batch line before checking the type of each argument. This distinction preserves the review fields on a recognizable verification request. Allocation rules remain unchanged.
 
-**Working Draft 22** · `2.0-wd22` · 28 December 2026
+**Working Draft 23** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -24,7 +24,7 @@ Janus ends at the entitlement. An allocation of one mint spot means one use of a
 
 ```json
 {
-  "janus": "2.0-wd22",
+  "janus": "2.0-wd23",
   "id": "holder-sale",
   "decision": {"at": "5", "index": "0"},
   "chain": "1",
@@ -100,13 +100,13 @@ Profiles compose when a plan uses more than one. A checker must support all the 
 
 ### Profile selection and version policy
 
-WD22 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
+WD23 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Only WD22 documents can appear inside a WD22 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Only WD23 documents can appear inside a WD23 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD22 parent. An imported roster requires its own evidenced WD22 decision before it can support loss credit.
+Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD23 parent. An imported roster requires its own evidenced WD23 decision before it can support loss credit.
 
 **Profile requirements.** Core includes ordinary EVM wallet tables and calendars. A native destination, native state input, native calendar network or native stock requires the 6529chain profile. An EVM asset award or EVM asset stock requires asset output. The shared inventory profile governs books and their receipts. An external destination or stock, a right, any declared snapshot, CSV import or deferred claim requires the external profile. This includes checking the address syntax of **all** declared snapshot domains and claim targets. A native claim target or a native domain on a declared register alone does not require native state support.
 
@@ -141,7 +141,7 @@ All other parsed values have a digest even if validation later fails. Compute it
 
 | Field | Meaning |
 |---|---|
-| `janus` | Exact string `"2.0-wd22"` |
+| `janus` | Exact string `"2.0-wd23"` |
 | `id` | ID chosen by the author. Use the digest to distinguish revisions. |
 | `chain` | Output Chain, also the default domain for rows without a snapshot |
 | `unit` | One output unit object for the entire plan |
@@ -362,7 +362,7 @@ Only actual awards consume the plan budget. Empty capacity is neither reserved n
 
 ```json
 {
-  "janus": "2.0-wd22",
+  "janus": "2.0-wd23",
   "id": "pool",
   "chain": "1",
   "unit": {
@@ -396,7 +396,7 @@ A success object has five mandatory fields. The final three fields are condition
 
 | Field | Value |
 |---|---|
-| `janus` | `"2.0-wd22"` |
+| `janus` | `"2.0-wd23"` |
 | `chain` | The plan’s destination chain |
 | `planHash` | Digest of the entire plan |
 | `allocations` | Array of `{phase,recipient,amount}` sorted by phase ID then recipient Address, both ascending. One row per pair, positive Uint sum. |
@@ -414,7 +414,7 @@ A rejected plan returns only `{"error":"CODE"}` using the first applicable code.
 | Code | Condition |
 |---|---|
 | `E_JSON` | Transport or JSON parsing failure under [section 3](#3-encoding-and-identifiers), including duplicate member names |
-| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd22"` |
+| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd23"` |
 | `E_SCHEMA` | Any remaining shape, variant, syntax or scalar constraint failure, including missing version, forbidden mapping, invalid quantity or reversed filter bounds |
 | `E_ID` | Repeated input or step ID across the shared namespace |
 | `E_REF` | Unknown, forward or mistyped reference, no award operation, split on an incompatible unit or access to a required undeclared budget or ceiling |
@@ -482,13 +482,21 @@ batch
 
 Core readers `MUST` support `digest FILE`. Apply the JSON transport rules in section 3. Return `{"error":"E_JSON"}` on a parse failure and `{"error":"E_DIGEST"}` for a parsed value containing any number or null, including at the root. Otherwise return exactly `{"digest":"…"}` with the canonical digest from section 3, including for strings and Booleans. This command does no schema validation, version check or execution. It does not hash raw file bytes.
 
-In `batch` mode, read one UTF-8 JSON array of argument strings per line, beginning with the command name and omitting the executable. Write one compact JSON object per line in the same order. For example, `["plan","sale.json"]` executes a plan. A batch request names a single command. If the decoded array starts with `verify`, `verify-book`, `verify-claims` or `verify-replacement`, preserve that command’s [review scope](#review-scope) even when a later argument has the wrong type. Return `usage` with `ok` false, an empty `sources` array and every applicable scope field set to `unchecked`. For example, `["verify",7]` gives `{"ok":false,"status":"usage","sources":[],"authority":"unchecked","settlement":"unchecked"}`. A malformed request with no identifiable command gives `{"ok":false,"status":"usage"}`. Use this interface for reader comparisons. Applications can provide additional transports.
+### Batch transport
 
-For single commands exit zero only for successful execution or verification. Emit one JSON response per batch request. A rejected request or usage error must not interrupt subsequent batch requests. A batch can exit zero after emitting all responses. An unexpected implementation exception gives no verdict. Report it separately as a reader failure or stop the process with a nonzero exit. Reserve `limit` for an actual resource limit.
+**8.1. Framing.** In `batch` mode, read one UTF-8 JSON array per line. Each line names one command followed by its arguments, omitting the executable. Write one compact JSON object per line in the same order. For example, `["plan","sale.json"]` executes a plan.
+
+**8.2. Decoding.** Decode the entire line before recognizing the command. Apply the UTF-8, JSON syntax, duplicate name and Unicode rules of section 3. Reject a byte order mark, an unpaired surrogate, duplicate object names after decoding, trailing data, `NaN`, `Infinity` and `-Infinity`. A decoding failure gives exactly `{"ok":false,"status":"usage"}`, even if the line begins with a known command. A blank line gives the same response.
+
+The 128-container document limit, digest rules and schema checks do not apply to the line or any value inside it. Validate the syntax of a JSON number without requiring conversion to a machine number. A 5,000-digit integer and `1e9999` are valid JSON numbers. A decoder can discard their values after parsing. A resource limit that prevents decoding gives `{"ok":false,"status":"limit"}`. Continue with the next line.
+
+**8.3. Arguments.** Require a nonempty array of strings. A non-array, an empty array, an unknown command or a non-string command gives exactly `{"ok":false,"status":"usage"}`. Check argument types before file access. If the decoded array starts with `verify`, `verify-book`, `verify-claims` or `verify-replacement`, preserve that command’s [review scope](#review-scope) even when a later argument has the wrong type. Return `usage` with `ok` false, an empty `sources` array and every applicable scope field set to `unchecked`. For example, `["verify",7]` gives `{"ok":false,"status":"usage","sources":[],"authority":"unchecked","settlement":"unchecked"}`. The same response applies when the second element is a valid JSON number of 5,000 digits or an empty array inside 127 more arrays. For other commands a non-string argument gives exactly `{"ok":false,"status":"usage"}`.
+
+**8.4. Completion.** For single commands exit zero only for successful execution or verification. Emit one JSON response per batch request. A rejected request or usage error must not interrupt subsequent batch requests. A batch can exit zero after emitting all responses. An unexpected implementation exception gives no verdict. Report it separately as a reader failure or stop the process with a nonzero exit. Reserve `limit` for an actual resource limit.
 
 ### Verification reports
 
-Every plan, book and claim verification report contains Boolean `ok` and a `status` from the table. Only a successful match or a successful links-only check gives true. Keep implementation diagnostics separate from wire results. Additional report fields are allowed. The following order resolves multiple faults. Stop at the first decisive failure.
+**8.5.** Every plan, book and claim verification report contains Boolean `ok` and a `status` from the table. Only a successful match or a successful links-only check gives true. Keep implementation diagnostics separate from wire results. Additional report fields are allowed. The following order resolves multiple faults. Stop at the first decisive failure.
 
 | Order | Action | Failure or output |
 | --- | --- | --- |
@@ -502,7 +510,7 @@ Every plan, book and claim verification report contains Boolean `ok` and a `stat
 
 #### Computed digests
 
-A verifier records the digests it computes during successful execution. Include each digest listed for the report type.
+**8.6.** A verifier records the digests it computes during successful execution. Include each digest listed for the report type.
 
 | Report | Required digests |
 | --- | --- |
@@ -516,7 +524,7 @@ For comparisons a result pin names the published plan result. A receipt pin name
 
 #### Replaying parent plans
 
-In link mode use the supplied files as a pool indexed by computed digest. Index only objects that have a digest under section 3. Ignore missing, unreadable, malformed, duplicate and irrelevant candidates, including documents containing JSON numbers or null.
+**8.7.** In link mode use the supplied files as a pool indexed by computed digest. Index only objects that have a digest under section 3. Ignore missing, unreadable, malformed, duplicate and irrelevant candidates, including documents containing JSON numbers or null.
 
 Visit every record edge in input order, depth first, including unused inputs. For each edge check for a cycle, find the parent, replay it and compare the whole embedded result **before** descending into the parent. On every edge with `expectedUnit`, compare the entire unit object with the parent plan’s `unit` at this same point, before descending. A cycle, rejected parent, result mismatch or unit mismatch gives `disagreement`.
 
@@ -540,7 +548,7 @@ Check graph snapshot bindings before decision consistency and chronology. A conf
 
 ### Ancestry status
 
-After successful execution of a root plan with at least one `record` input, a plan or claim verifier `MUST` include `ancestry` even if a later operation fails. Count unused records too. Omit this field for books, before successful root execution and for roots without records.
+**8.8.** After successful execution of a root plan with at least one `record` input, a plan or claim verifier `MUST` include `ancestry` even if a later operation fails. Count unused records too. Omit this field for books, before successful root execution and for roots without records.
 
 | Value | Meaning |
 | --- | --- |
@@ -552,7 +560,7 @@ A verifier checks claims against the supplied allocation. To check the earlier d
 
 ### Review scope
 
-Every verification response, including failure, `MUST` include `sources` (array), `authority` and `settlement`. Book verification also requires `supplyEvidence` and `concurrentAcceptance`. Claim verification also requires `authorization`, `fulfillment` and `concurrentAcceptance`. Use these exact top-level names. Each status uses the source review vocabulary above. Offline readers without separate evidence return `unchecked` for each. A syntax or execution rejection makes no positive review claim.
+**8.9.** Every verification response, including failure, `MUST` include `sources` (array), `authority` and `settlement`. Book verification also requires `supplyEvidence` and `concurrentAcceptance`. Claim verification also requires `authorization`, `fulfillment` and `concurrentAcceptance`. Use these exact top-level names. Each status uses the source review vocabulary above. Offline readers without separate evidence return `unchecked` for each. A syntax or execution rejection makes no positive review claim.
 
 For a successful execution reaching comparison, or a successful link check, give one source row per input, including unused inputs. Each row has exactly `planHash`, input `id` and review `status`. Use the root plan for plan and claim reports. Include all book evidence and active plans. When link traversal completes include the root and each reached parent once, even on a graph conflict. Sort by planHash then input ID ascending. If traversal starts but stops before visiting the complete graph, report exactly the root inputs. This includes a missing parent or a disagreement on an edge. On failures before traversal or comparison use the rows available or an empty array.
 
@@ -560,7 +568,7 @@ For each source with status `partial`, `matched within scope` or `contradicted`,
 
 #### Evidence across plans
 
-Every successful `verify-book` report (`ok` true and `status` equal to `matched`) `MUST` include `continuity` equal to `"unchecked"`, even for an initial book. Omit `continuity` from all other verification reports. This command compares one receipt. Use `verify-replacement` to reconcile a transition. The book receipt itself stays unchanged.
+**8.10.** Every successful `verify-book` report (`ok` true and `status` equal to `matched`) `MUST` include `continuity` equal to `"unchecked"`, even for an initial book. Omit `continuity` from all other verification reports. This command compares one receipt. Use `verify-replacement` to reconcile a transition. The book receipt itself stays unchanged.
 
 Every matched book report `MUST` include `entry` using the link rule over all records in evidence and active plans. Every completed link traversal, including one with a graph conflict or zero edges, `MUST` include `sharedPositions` and `planWarnings` as defined below. For these arrays consider the root and each distinct reached parent once. Omit both arrays in plan reports without a completed traversal. A traversal that stops at a missing or mismatched parent is incomplete. Claim reports omit both arrays.
 
@@ -575,7 +583,7 @@ Use empty arrays when no rows qualify.
 
 #### Warnings about identity and entry
 
-After successful root execution, a plan verifier `MUST` include each applicable root warning at the top level, even on a links-only request or a later failure. Omit every inapplicable warning. Apply the same rules to each plan in `planWarnings`, including the root when checking links. A claim verifier omits these warnings.
+**8.11.** After successful root execution, a plan verifier `MUST` include each applicable root warning at the top level, even on a links-only request or a later failure. Omit every inapplicable warning. Apply the same rules to each plan in `planWarnings`, including the root when checking links. A claim verifier omits these warnings.
 
 - `successorSources` lists successor source keys that remain among the current candidates. Apply the [candidate rules](IDENTITY.md#later-consolidation).
 - `unmergedSubjects` lists record subjects that remain source keys of the current groups table after historical attribution and successor lookup. Include committed entrants who lost. Inspect every record.
@@ -587,7 +595,7 @@ Each address list contains distinct addresses in ascending order. Warnings leave
 
 ### Verification outcomes
 
-A capability refusal or local limit gives no execution verdict. Where the input is well formed, check recognized profiles before running the affected plan. A malformed document outside the supported profiles need not receive a validation code from a partial reader.
+**8.12.** A capability refusal or local limit gives no execution verdict. Where the input is well formed, check recognized profiles before running the affected plan. A malformed document outside the supported profiles need not receive a validation code from a partial reader.
 
 | Outcome | Status |
 |---|---|
