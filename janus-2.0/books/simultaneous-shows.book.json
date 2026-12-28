@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd11",
+  "janus": "2.0-wd12",
   "id": "history",
   "source": "Synthetic invitations for two shows.",
   "inventory": [
@@ -15,7 +15,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "invite",
       "chain": "1",
       "unit": {
@@ -104,7 +104,7 @@
       }
     },
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "separate",
       "chain": "1",
       "unit": {

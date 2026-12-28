@@ -1,4 +1,4 @@
-"""Additional WD11 checks. Run python tests/stress.py from any directory (no network)."""
+"""Additional WD12 checks. Run python tests/stress.py from any directory (no network)."""
 
 import json
 import random
@@ -232,7 +232,7 @@ def stress():
     with tempfile.TemporaryDirectory() as tmp:
         claim = vector("linked-coins")
         record = claim["inputs"][0]
-        record["result"]["allocations"][1]["recipient"] = record["entered"][2]
+        record["result"]["allocations"][1]["recipient"] = "0x" + "0" * 39 + "2"
         record["resultHash"] = sha256(
             json.dumps(record["result"], sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest()

@@ -1,0 +1,45 @@
+{
+  "janus": "2.0-wd12",
+  "bookHash": "73612ad93893e267dbbfd54210f5639fb1b4bfd46857ab1f831c4deddbc99338",
+  "entries": [
+    {
+      "planHash": "89d743949884037f33f74d4d51f6a3c188eb8a493877f1349a4c737de93e8bd3",
+      "resultHash": "2f19fd218bf343231529ccd25ee2a0da648d0fc76f678add9673b362d45016c3",
+      "awarded": "1"
+    },
+    {
+      "planHash": "e05afda35ff199d59d7702856f467abc04bdfe671fe661621e34c75b69f97d3c",
+      "resultHash": "24591e040297b0e87363e89246ed2acb97734049436745e9c1c855e9a5cf3bc4",
+      "awarded": "1"
+    },
+    {
+      "planHash": "e32f177cb7db8740008c5a65e9317a4d0d241f1094fe8c875df4f037e1eb8f44",
+      "resultHash": "01f23f44014cf6290969f72f3b7df8e8ec909ce578f9410651daace412c0140c",
+      "awarded": "2"
+    }
+  ],
+  "balances": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "reserve"
+      },
+      "capacity": "100",
+      "committed": "0",
+      "awarded": "2",
+      "remaining": "98"
+    },
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "next"
+      },
+      "capacity": "100",
+      "committed": "0",
+      "awarded": "2",
+      "remaining": "98"
+    }
+  ]
+}

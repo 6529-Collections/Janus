@@ -1649,5 +1649,107 @@
       "STANDARD 7"
     ],
     "expected": "OK"
+  },
+  "csv-rows-order": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "INVENTORY 3",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "csv-rows-same": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "INVENTORY 3",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "claim-assertion-200": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "claim-assertion-201": {
+    "profiles": [
+      "core",
+      "external",
+      "inventory"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
+  },
+  "two-historical-groups": {
+    "profiles": [
+      "core",
+      "inventory"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
   }
 }

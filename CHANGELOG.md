@@ -1,7 +1,7 @@
 # Janus documentation history
 
 Janus 1.0 describes the historical JavaScript operations. Janus 2.0
-Working Draft 11 proposes a wire format for offline replay. Neither a
+Working Draft 12 proposes a wire format for offline replay. Neither a
 protocol release nor a change to an existing distribution follows from
 publishing the draft.
 
@@ -11,6 +11,19 @@ The [operation reference](janus-1.0/README.md) groups the 26 operations
 from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md)
 by task. It retains the parameter names and the historical TDH reference.
 Consult the original engine when checking the result of an earlier plan.
+
+## Janus 2.0 · Working Draft 12 · 28 December 2026
+
+[WD12](janus-2.0/PROCESS.md#wd12-review-decisions) attaches historical
+groups to each record and accepts rosters only from the original decision.
+It checks asserted decisions against claim openings and compares repeated
+CSV declarations. Verification reports preserve computed hashes on local
+limits and identify each opening stock by chain and unit.
+
+The [formal checks](janus-2.0/formal/README.md) extend the allocation
+proofs and model separate approval of a correction. The
+[independent reader](janus-2.0/independent/README.md) and
+[comparison suite](janus-2.0/tests/interop.py) support offline reproduction.
 
 ## Janus 2.0 · Working Draft 11 · 28 December 2026
 

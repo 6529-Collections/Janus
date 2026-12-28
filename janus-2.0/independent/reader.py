@@ -1,0 +1,240 @@
+"""Janus 2.0 WD12 single-command and JSON Lines interfaces."""
+import json
+import sys
+
+from engine import Allocation
+from external import check_csv, claims, extend_claims, import_csv
+from identity import bindings, decisions, entry_status, shared
+from inventory import Book
+from wire import Reject, Stop, digest, parse, read, records, require
+
+COMMANDS = {"plan": 1, "book": 1, "extend": 2, "csv": 3, "check-csv": 3,
+            "claims": 2, "extend-claims": 3, "verify": 2, "verify-book": 2, "verify-claims": 3}
+PINS = {"verify": ("plan", "result"), "verify-book": ("book", "receipt"),
+        "verify-claims": ("plan", "result", "journal", "receipt")}
+LIMIT_ERRORS = (RecursionError, OverflowError, MemoryError)
+
+
+def check_usage(ok):
+    if not ok:
+        raise Stop("usage")
+
+
+def options(cmd, args):
+    check_usage(cmd in COMMANDS)
+    pool = None
+    if "--links" in args:
+        check_usage(cmd == "verify")
+        i = args.index("--links")
+        args, pool = args[:i], args[i+1:]
+        check_usage(all(not p.startswith("--") for p in pool))
+    i = next((i for i, v in enumerate(args) if v.startswith("--")), len(args))
+    check_usage(i == COMMANDS[cmd] or (i == 1 and pool is not None))
+    docs = args[:i]
+    pins = {}
+    allowed = {"--" + key + "-hash": key for key in PINS.get(cmd, ())}
+    while i < len(args):
+        flag = args[i]
+        check_usage(flag in allowed and i+1 < len(args) and not args[i+1].startswith("--"))
+        pins[allowed.pop(flag)] = args[i+1]
+        i += 2
+    return docs, pins, pool
+
+
+def check_pin(actual, pin):
+    if pin is not None and actual != pin:
+        raise Stop("integrity")
+
+
+def load(path, pin=None, publication=False):
+    try:
+        obj = parse(read(path))
+    except Reject:
+        if pin is not None or publication:
+            raise Stop("integrity") from None
+        raise
+    if pin is not None:
+        check_pin(digest(obj), pin)
+    return obj
+
+
+def execute(cmd, docs):
+    if cmd == "csv":
+        return import_csv(*docs)
+    if cmd == "book":
+        return Book(load(docs[0])).receipt
+    if cmd == "extend":
+        candidate = Book(load(docs[1]))
+        return candidate.extend(Book(load(docs[0])))
+    plan = Allocation(load(docs[0]))
+    if cmd == "plan":
+        return plan.result
+    if cmd == "check-csv":
+        return check_csv(plan, *docs[1:])
+    require("claim" in plan.p, "E_REF")
+    candidate = load(docs[-1])
+    receipt = claims(plan, candidate)
+    if cmd == "extend-claims":
+        extend_claims(plan, candidate, load(docs[1]))
+    return receipt
+
+
+def scope(cmd):
+    report = {"sources": [], "authority": "unchecked", "settlement": "unchecked"}
+    if cmd == "verify-book":
+        report.update(supplyEvidence="unchecked", concurrentAcceptance="unchecked")
+    if cmd == "verify-claims":
+        report.update(authorization="unchecked", fulfillment="unchecked", concurrentAcceptance="unchecked")
+    return report
+
+
+def sources(contexts):
+    return [{"planHash": ctx.hash, "id": name, "status": "unchecked"}
+            for ctx in sorted(contexts, key=lambda c: c.hash) for name in sorted(ctx.inputs)]
+
+
+def link_check(root, paths, report):
+    candidates = {}
+    incomplete = False
+    for path in paths:
+        try:
+            p = load(path)
+            if isinstance(p, dict):
+                h = digest(p)
+                if h:
+                    candidates[h] = p
+        except Stop as e:
+            incomplete |= str(e) == "limit"
+        except LIMIT_ERRORS:
+            incomplete = True
+        except Reject:
+            pass
+
+    reached = {root.hash: root}
+    stack = [(root.hash, records(root.p))]
+    visiting = {root.hash}
+    while stack:
+        current, edges = stack[-1]
+        t = next(edges, None)
+        if t is None:
+            visiting.remove(current)
+            stack.pop()
+            continue
+        h = t["result"]["planHash"]
+        if h in visiting:
+            raise Stop("disagreement")
+        if h not in candidates:
+            raise Stop("limit" if incomplete else "unavailable")
+        parent = reached.get(h)
+        if parent is None:
+            try:
+                parent = Allocation(candidates[h])
+            except Reject:
+                raise Stop("disagreement") from None
+        if t["result"] != parent.result:
+            raise Stop("disagreement")
+        if h not in reached:
+            reached[h] = parent
+            visiting.add(h)
+            stack.append((h, records(parent.p)))
+
+    parents = sorted(reached.keys() - {root.hash})
+    contexts = list(reached.values())
+    report.update(parentHashes=parents, parents=len(parents), unused=len(paths)-len(parents),
+                  sources=sources(contexts), sharedPositions=shared(contexts))
+    try:
+        bindings([ctx.p for ctx in contexts])
+        decisions(contexts, linked=True)
+    except Reject as e:
+        report["error"] = str(e)
+        raise Stop("inconsistent") from None
+    report["entry"] = entry_status(contexts)
+
+
+def verify(cmd, docs, pins, pool, report):
+    links_only = len(docs) == 1
+    book_mode = cmd == "verify-book"
+    claim_mode = cmd == "verify-claims"
+    try:
+        if book_mode:
+            book = Book(load(docs[0], pins.get("book")))
+            expected = book.receipt
+            report.update(bookHash=expected["bookHash"], receiptHash=digest(expected))
+            report["sources"] = sources(book.contexts)
+        else:
+            plan = Allocation(load(docs[0], pins.get("plan")))
+            expected = plan.result
+            report.update(planHash=plan.hash, resultHash=plan.result_hash)
+            report["sources"] = sources([plan])
+            if claim_mode:
+                check_pin(plan.result_hash, pins.get("result"))
+                require("claim" in plan.p, "E_REF")
+                expected = claims(plan, load(docs[1], pins.get("journal")))
+                report.update(journalHash=expected["journalHash"], receiptHash=digest(expected))
+            else:
+                warning = sorted(plan.current.intersection(plan.successor))
+                if warning:
+                    report["successorSources"] = warning
+    except Reject as e:
+        report["error"] = str(e)
+        expected = {"error": str(e)}
+    if not links_only:
+        supplied = load(docs[-1], pins.get("result" if cmd == "verify" else "receipt"), True)
+        if expected == supplied:
+            report["comparison"] = "matched"
+        else:
+            report["comparison"] = "disagreement"
+            h = digest(supplied)
+            if h:
+                report["suppliedHash"] = h
+    if "error" in report:
+        raise Stop("rejected")
+    if report.get("comparison") == "disagreement":
+        raise Stop("disagreement")
+    if links_only:
+        check_pin(plan.result_hash, pins.get("result"))
+    if pool is not None:
+        link_check(plan, pool, report)
+    if book_mode:
+        report.update(book.details())
+    return dict(report, ok=True, status="linked" if links_only else "matched")
+
+
+def request(argv):
+    cmd = argv[0] if isinstance(argv, list) and argv and isinstance(argv[0], str) else ""
+    report = scope(cmd) if cmd in PINS else {}
+    try:
+        check_usage(isinstance(argv, list) and all(isinstance(a, str) for a in argv))
+        docs, pins, pool = options(cmd, argv[1:])
+        if cmd in PINS:
+            return verify(cmd, docs, pins, pool, report)
+        return execute(cmd, docs)
+    except Stop as e:
+        return dict(report, ok=False, status=str(e))
+    except Reject as e:
+        return {"error": str(e)}
+    except LIMIT_ERRORS:
+        return dict(report, ok=False, status="limit")
+
+
+def emit(obj):
+    print(json.dumps(obj, ensure_ascii=True, separators=(",", ":")), flush=True)
+
+
+def main(argv):
+    if argv == ["batch"]:
+        for line in sys.stdin.buffer:
+            try:
+                emit(request(parse(line)))
+            except Reject:
+                emit({"ok": False, "status": "usage"})
+            except LIMIT_ERRORS:
+                emit({"ok": False, "status": "limit"})
+        return 0
+    response = request(argv)
+    emit(response)
+    return int("error" in response or not response.get("ok", True))
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

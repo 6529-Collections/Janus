@@ -1,4 +1,4 @@
-# Check Working Draft 11 offline
+# Check Working Draft 12 offline
 
 The Python reader compares each plan with its recorded result or expected
 error. The tests also check how awards change when a wallet changes hands,
@@ -29,20 +29,42 @@ input and expected value at the reported line before editing either one.
 
 | Check | Expected result on the supplied data |
 | --- | --- |
-| [Plan replay](replay.py) | `330 cases agree with recorded results` |
+| [Plan replay](replay.py) | `346 cases agree with recorded results` |
 | [Stress cases](tests/stress.py) | `Passed 6735 checks`, including comparisons with separate calculations for splits, fair rounds, history and matching |
-| [Scale](tests/scale.py) | 204, 900 and 250 winners across the three examples. Timings vary. |
-| [Inventory and bindings](tests/extensions.py) | 1,656 checks including 85 books, followed by simultaneous wallet changes and a 100-plan book |
+| [Scale](tests/scale.py) | 10,000 direct grants, one chain of 100 plans and examples with 204, 900 and 250 winners. Timings vary. |
+| [Inventory and bindings](tests/extensions.py) | 1,661 checks including 90 books, followed by simultaneous wallet changes and a 100-plan book |
 | [External sources](tests/external_cases.py) | 314 checks on imports, evidence and claims |
 | [Closeout](tests/closeout.py) | 12 serialized histories and two admissible successor books |
-| [WD11 comparisons](tests/revision.py) | 129 checks on decisions, histories, review fields, digests and error order, plus six invalid commands |
-| [Profile catalogue](tests/catalogue.py) | 330 plans and 85 books |
+| [WD12 comparisons](tests/revision.py) | 135 checks on decisions, histories, review fields, digests and error order, plus six invalid commands |
+| [Profile catalogue](tests/catalogue.py) | 346 plans and 90 books |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json)
 list the capabilities and applicable sections for each example. Tags on
 malformed inputs describe recognizable fields. The error itself follows
 the validation order. Run `python tests/catalogue.py --write` after changing
 the examples, then inspect the changed tags.
+
+### Independent and formal checks
+
+The index counts allocation rows. A recipient in two phases contributes two
+rows. Replay checks every count and verdict. The profile catalogue also checks
+them against the stored results.
+
+Run these additional checks by hand or dispatch the Replay workflow.
+Its extended job runs only on manual requests. The [formal setup](formal/README.md)
+lists the Lean and Java requirements.
+
+```sh
+python independent/test_reader.py
+python tests/interop.py independent/reader.py
+python formal/check.py --reader independent/reader.py
+python formal/tla/check.py
+```
+
+The comparison suite checks 1,323 requests for results, errors and required report
+fields. Readers can differ on local diagnostics and optional details of
+failed comparisons. Both readers accept a line containing `["plan","path"]`
+in batch mode. Use `python replay.py batch` for allocation requests alone.
 
 The [opening book](books/opening-fixed.book.json) leaves two badges
 reserved. The [proposed extension](books/opening-backfill.book.json)
@@ -89,7 +111,7 @@ python replay.py vectors/unearned-loss.plan.json
 python replay.py vectors/absent-player.plan.json
 ```
 
-The first plan adds `44` as an entrant. The second adds `55`.
+The first plan lacks a committed roster. The second omits a winner.
 The suite counts each expected rejection as a pass.
 
 A child can change an embedded result and recalculate its digest.

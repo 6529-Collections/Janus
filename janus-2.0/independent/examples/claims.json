@@ -1,0 +1,14 @@
+{
+  "janus": "2.0-wd12",
+  "planHash": "386e58803885c00d5fa256ed8ac31189bc907cfe0c36bee820c78cfb4e59fd16",
+  "resultHash": "85ba1a33efb2af61ae8c9214c505561a8c1e0f1e577166c3a71372d67f72b54f",
+  "claims": [
+    {
+      "phase": "first",
+      "subject": "0x3333333333333333333333333333333333333333",
+      "address": "0x4444444444444444444444444444444444444444",
+      "at": "101",
+      "evidence": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}

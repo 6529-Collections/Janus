@@ -8,7 +8,8 @@ from time import perf_counter
 if not __debug__:
     raise SystemExit("Assertions required")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from replay import RESULT, VERSION, evaluate
+from replay import RESULT, VERSION, evaluate, verify_links, digest
+from tempfile import TemporaryDirectory
 
 
 def who(n):
@@ -52,7 +53,31 @@ def grant(src, n):
     }
 
 
+def ancestry():
+    with TemporaryDirectory() as temp:
+        files = []
+        for i in range(100):
+            if i == 0:
+                source = dict(kind="list", id="people", rows=[who(0)], source="Synthetic")
+            else:
+                source = dict(kind="record", id="people", at=str(i), source="Synthetic",
+                              method="Last winner", result=last, resultHash=digest(last))
+            p = dict(janus=VERSION, id="chain", chain="1", unit=dict(kind="spot", id="mint"),
+                     inputs=[source], steps=[grant("people", 1)])
+            path = Path(temp) / f"{i}.json"
+            path.write_bytes(json.dumps(p).encode())
+            last = evaluate(path.read_bytes())
+            assert last["allocations"] == [dict(phase="early", recipient=who(0), amount="1")]
+            files.append(path)
+        assert verify_links(files[-1], files[:-1]) == 99
+        print("100 plans in one chain")
+
+
 def main():
+    ancestry()
+    addresses = [who(j) for j in range(10000)]
+    test("ten-thousand", [dict(kind="list", id="line", source="Synthetic", rows=addresses)],
+         [grant("line", len(addresses))], dict.fromkeys(addresses, 1))
     # Each collector j supports exactly (j modulo 100) + 1 distinct artists.
     ins = [
         {

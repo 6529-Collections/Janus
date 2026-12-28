@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd11",
+  "janus": "2.0-wd12",
   "id": "award",
   "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "unit": {
@@ -13,14 +13,10 @@
       "source": "Synthetic branches",
       "method": "Prior recipients",
       "at": "55",
-      "entered": [
-        "1111111111111111111111111111111111111111111111111111111111111111",
-        "2222222222222222222222222222222222222222222222222222222222222222"
-      ],
       "result": {
-        "janus": "2.0-wd11",
+        "janus": "2.0-wd12",
         "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "planHash": "f00e6b36bd4e9ca9dbea030322533a151d3ccb3661f47df6faa734d63c77f860",
+        "planHash": "05c41d71750d211af2c2a932e18ff6e3fdae2faf254c43d8116a5d6747a59bcf",
         "allocations": [
           {
             "phase": "early",
@@ -36,7 +32,7 @@
           }
         ]
       },
-      "resultHash": "983003ac325eec7a0e92b2f669dea3b6e02151366655153bb07378a738f499b9"
+      "resultHash": "bbc6469b17e11b416fb18e1d83fc4421446214aa7274be6c12d8e4e7e19d970e"
     },
     {
       "kind": "record",
@@ -44,14 +40,10 @@
       "source": "Synthetic branches",
       "method": "Prior recipients",
       "at": "55",
-      "entered": [
-        "1111111111111111111111111111111111111111111111111111111111111111",
-        "2222222222222222222222222222222222222222222222222222222222222222"
-      ],
       "result": {
-        "janus": "2.0-wd11",
+        "janus": "2.0-wd12",
         "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "planHash": "62d81c8779849a635ab7cd8e69fb06ece2f848f341fbd491e5785279901b1888",
+        "planHash": "1ec25ae26584faf2e93ceba478319fe1e0c1171c5f7dac8c05da698b154082f8",
         "allocations": [
           {
             "phase": "early",
@@ -67,7 +59,7 @@
           }
         ]
       },
-      "resultHash": "ba53e344e13c32785c66c95888731b5a12bda866a5942d313f40053136b7befd"
+      "resultHash": "16a92594387126795bca247f5eaa69751a572314fd8c1740543a36126091cee0"
     }
   ],
   "steps": [

@@ -1,0 +1,111 @@
+{
+  "janus": "2.0-wd12",
+  "id": "saturday",
+  "chain": "1",
+  "unit": {
+    "kind": "right",
+    "id": "badge"
+  },
+  "budget": "2",
+  "claim": {
+    "chain": "1",
+    "opens": "200",
+    "until": "300",
+    "method": "Synthetic in-person claim at the desk"
+  },
+  "inputs": [
+    {
+      "id": "early",
+      "kind": "record",
+      "source": "Friday allocation",
+      "method": "All Friday entrants",
+      "at": "100",
+      "result": {
+        "janus": "2.0-wd12",
+        "chain": "1",
+        "planHash": "521e5099da6affeb4b5da72c3d9ce7e361df27185f2aa1436c456bf8cea1c775",
+        "allocations": [
+          {
+            "phase": "doors",
+            "recipient": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "amount": "1"
+          },
+          {
+            "phase": "doors",
+            "recipient": "0xcccccccccccccccccccccccccccccccccccccccc",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "badges",
+            "awarded": "2",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "100",
+          "index": "0",
+          "entered": [
+            "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "0xcccccccccccccccccccccccccccccccccccccccc"
+          ]
+        }
+      },
+      "resultHash": "6ccf76d51a313aa66a2308645f22a9d68553b25ac148396859d984192800ee72"
+    },
+    {
+      "id": "signup",
+      "kind": "list",
+      "source": "queue.csv",
+      "method": "Synthetic list in arrival order",
+      "rows": [
+        "0xcccccccccccccccccccccccccccccccccccccccc",
+        "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "snapshot": {
+        "kind": "csv",
+        "at": "190",
+        "chain": "1",
+        "evidence": "01d776ede5ef3f678e533537f8022a9939529531c7706384415a0d4db4258f50"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "op": "participation",
+      "id": "waiting",
+      "from": "signup",
+      "records": [
+        "early"
+      ],
+      "metric": "losses"
+    },
+    {
+      "op": "rank",
+      "id": "priority",
+      "from": "signup",
+      "by": [
+        {
+          "input": "waiting",
+          "direction": "desc"
+        }
+      ]
+    },
+    {
+      "op": "grant",
+      "id": "issue",
+      "from": "priority",
+      "rounds": true,
+      "cap": "2",
+      "amount": "1",
+      "phase": "doors"
+    }
+  ],
+  "decision": {
+    "at": "200",
+    "index": "0"
+  }
+}

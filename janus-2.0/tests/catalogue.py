@@ -90,12 +90,16 @@ def catalogue():
     for directory, kind in (("vectors", "plan"), ("books", "book")):
         folder = D / directory
         rows = {}
-        for name, outcome, *_ in json.loads((folder / "index.json").read_bytes()):
+        for name, outcome, *counts in json.loads((folder / "index.json").read_bytes()):
             path = folder / f"{name}.{kind}.json"
             try:
                 doc = json.loads(path.read_bytes())
             except ValueError:
                 doc = None
+            if kind == "plan":
+                result = json.loads((folder / f"{name}.result.json").read_bytes())
+                assert outcome == result.get("error", "OK"), name
+                assert counts == [len(result.get("allocations", []))], name
             profiles, clauses = tags(doc, kind == "book")
             assert name not in rows
             rows[name] = dict(profiles=profiles, clauses=clauses, expected=outcome)

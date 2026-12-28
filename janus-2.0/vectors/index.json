@@ -1207,7 +1207,7 @@
   [
     "wallet-after",
     "OK",
-    1
+    0
   ],
   [
     "two-native-assets",
@@ -1270,7 +1270,7 @@
     1
   ],
   [
-    "loser-conflict",
+    "uncommitted-loser",
     "OK",
     1
   ],
@@ -1647,6 +1647,86 @@
   [
     "wd11-grouped-early-credit",
     "E_BINDING",
+    0
+  ],
+  [
+    "csv-rows-same",
+    "OK",
+    2
+  ],
+  [
+    "csv-rows-order",
+    "E_BINDING",
+    0
+  ],
+  [
+    "csv-rows-changed",
+    "E_BINDING",
+    0
+  ],
+  [
+    "csv-rows-later",
+    "E_BINDING",
+    0
+  ],
+  [
+    "csv-rows-distinct",
+    "OK",
+    2
+  ],
+  [
+    "claim-decision-200",
+    "OK",
+    2
+  ],
+  [
+    "claim-decision-201",
+    "E_SCHEMA",
+    0
+  ],
+  [
+    "badge-after-opening",
+    "OK",
+    1
+  ],
+  [
+    "attribution-round-1",
+    "OK",
+    1
+  ],
+  [
+    "attribution-round-2",
+    "OK",
+    1
+  ],
+  [
+    "two-historical-groups",
+    "OK",
+    2
+  ],
+  [
+    "record-roster",
+    "E_SCHEMA",
+    0
+  ],
+  [
+    "wrong-group",
+    "E_REF",
+    0
+  ],
+  [
+    "dated-group",
+    "E_SCHEMA",
+    0
+  ],
+  [
+    "root-historical-group",
+    "E_SCHEMA",
+    0
+  ],
+  [
+    "conflicting-representative",
+    "E_RECORD",
     0
   ]
 ]

@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd11",
+  "janus": "2.0-wd12",
   "id": "weekend",
   "source": "Synthetic badge supply with two opening reservations.",
   "inventory": [
@@ -16,7 +16,7 @@
   "evidence": [],
   "plans": [
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "next",
       "decision": {
         "at": "100",

@@ -1,4 +1,4 @@
-"""Prepare WD11 observations. Do not call the reference step evaluator here."""
+"""Prepare WD12 observations. Do not call the reference step evaluator here."""
 from hashlib import sha256
 import replay
 
@@ -14,9 +14,9 @@ def prepare(raw, sample_count=128):
     tables = data["tables"] = []
     subjects = {a for members in seq.values() for a in members}
 
-    def groups(key):
+    def groups(key, owner=plan):
         return {r["address"]: r["representative"]
-                for r in idx.get(plan.get(key), {}).get("rows", [])}
+                for r in idx.get(owner.get(key), {}).get("rows", [])}
 
     for name, x in idx.items():
         kind = x["kind"]
@@ -24,7 +24,7 @@ def prepare(raw, sample_count=128):
         tables.append(t)
         if kind == "record":
             t.update(awards=x["result"]["allocations"], entrants=sorted(replay.record_people(x)),
-                     past=groups("historicalGroups"), successor=groups("successor"))
+                     past=groups("historicalGroups", x), successor=groups("successor"))
             if "bindings" in x:
                 schedules = replay.timeline_index(plan["inputs"], idx)
                 t["calendar"] = replay.record_subjects(x, schedules, {})

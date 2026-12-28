@@ -338,5 +338,25 @@
   [
     "wd11-two-destinations",
     "OK"
+  ],
+  [
+    "csv-rows-order",
+    "E_BINDING"
+  ],
+  [
+    "csv-rows-same",
+    "OK"
+  ],
+  [
+    "claim-assertion-200",
+    "OK"
+  ],
+  [
+    "claim-assertion-201",
+    "E_RECORD"
+  ],
+  [
+    "two-historical-groups",
+    "OK"
   ]
 ]

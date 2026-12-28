@@ -1,0 +1,171 @@
+{
+  "janus": "2.0-wd12",
+  "id": "follow",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "next"
+  },
+  "inputs": [
+    {
+      "id": "show0",
+      "kind": "record",
+      "method": "All participants",
+      "source": "Synthetic",
+      "at": "10",
+      "result": {
+        "janus": "2.0-wd12",
+        "chain": "1",
+        "planHash": "89d743949884037f33f74d4d51f6a3c188eb8a493877f1349a4c737de93e8bd3",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x0000000000000000000000000000000000000001",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "1",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "10",
+          "index": "0",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002"
+          ]
+        }
+      },
+      "resultHash": "2f19fd218bf343231529ccd25ee2a0da648d0fc76f678add9673b362d45016c3",
+      "historicalGroups": "map0"
+    },
+    {
+      "id": "show1",
+      "kind": "record",
+      "method": "All participants",
+      "source": "Synthetic",
+      "at": "11",
+      "result": {
+        "janus": "2.0-wd12",
+        "chain": "1",
+        "planHash": "e05afda35ff199d59d7702856f467abc04bdfe671fe661621e34c75b69f97d3c",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x0000000000000000000000000000000000000001",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "1",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "11",
+          "index": "0",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002"
+          ]
+        }
+      },
+      "resultHash": "24591e040297b0e87363e89246ed2acb97734049436745e9c1c855e9a5cf3bc4",
+      "historicalGroups": "map1"
+    },
+    {
+      "kind": "groups",
+      "id": "map0",
+      "method": "At the decision",
+      "source": "Synthetic",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "representative": "0x0000000000000000000000000000000000000003"
+        }
+      ]
+    },
+    {
+      "kind": "groups",
+      "id": "map1",
+      "method": "At the decision",
+      "source": "Synthetic",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "representative": "0x0000000000000000000000000000000000000004"
+        }
+      ]
+    },
+    {
+      "id": "repeat",
+      "kind": "record",
+      "method": "All participants",
+      "source": "Synthetic",
+      "at": "10",
+      "result": {
+        "janus": "2.0-wd12",
+        "chain": "1",
+        "planHash": "89d743949884037f33f74d4d51f6a3c188eb8a493877f1349a4c737de93e8bd3",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x0000000000000000000000000000000000000001",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "1",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "10",
+          "index": "0",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002"
+          ]
+        }
+      },
+      "resultHash": "2f19fd218bf343231529ccd25ee2a0da648d0fc76f678add9673b362d45016c3",
+      "historicalGroups": "map1"
+    }
+  ],
+  "steps": [
+    {
+      "op": "union",
+      "id": "pool",
+      "sources": [
+        "show0",
+        "show1"
+      ]
+    },
+    {
+      "op": "participation",
+      "id": "counts",
+      "metric": "wins",
+      "records": [
+        "show0",
+        "show1"
+      ],
+      "from": "pool"
+    },
+    {
+      "op": "grant",
+      "id": "places",
+      "cap": "2",
+      "phase": "next",
+      "quantities": "counts",
+      "from": "pool"
+    }
+  ]
+}

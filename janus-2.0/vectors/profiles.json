@@ -4169,7 +4169,7 @@
     ],
     "expected": "OK"
   },
-  "loser-conflict": {
+  "uncommitted-loser": {
     "profiles": [
       "core"
     ],
@@ -5442,5 +5442,275 @@
       "STANDARD 7"
     ],
     "expected": "E_BINDING"
+  },
+  "csv-rows-same": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "csv-rows-order": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "csv-rows-changed": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "csv-rows-later": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "csv-rows-distinct": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "claim-decision-200": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "claim-decision-201": {
+    "profiles": [
+      "core",
+      "external"
+    ],
+    "clauses": [
+      "EXTERNAL",
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "badge-after-opening": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "attribution-round-1": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "attribution-round-2": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "two-historical-groups": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "record-roster": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "wrong-group": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_REF"
+  },
+  "dated-group": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "root-historical-group": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_SCHEMA"
+  },
+  "conflicting-representative": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_RECORD"
   }
 }

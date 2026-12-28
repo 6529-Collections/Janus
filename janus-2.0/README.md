@@ -1,12 +1,12 @@
 # Janus 2.0
 
-Working Draft 11 proposes a format for replaying an allocation offline.
+Working Draft 12 proposes a format for replaying an allocation offline.
 A plan contains the inputs and the steps that select recipients. The result
 records how much each recipient earned in each phase. The examples use the
-proposed wire version `2.0-wd11` dated 28 December 2026.
+proposed wire version `2.0-wd12` dated 28 December 2026.
 
 > [!WARNING]
-> WD11 is experimental. Replay checks declared dates, overlapping observations
+> WD12 is experimental. Replay checks declared dates, overlapping observations
 > and inventory dependencies. Check the original evidence for missing awards,
 > omitted entrants and the dates of opening commitments. A matching result
 > cannot establish who approved a plan or whether anyone received an award.
@@ -14,11 +14,32 @@ proposed wire version `2.0-wd11` dated 28 December 2026.
 See the [formal checks](formal/README.md) for proofs of the allocation limits
 and examples of competing claims during a correction.
 
-## What changed in WD11
+## What changed in WD12
+
+A wallet represented one group on Friday and another on Saturday. A
+[follow-up plan](vectors/two-historical-groups.plan.json) can now give
+each group credit for its own round. Each record selects its own mapping.
+The original decision supplies the entrant roster.
+
+Claims for a badge open at second 200. A later plan can place the original
+decision [at 200](books/claim-assertion-200.book.json). A decision
+[at 201](books/claim-assertion-201.book.json) fails the book check.
+Verifying the child alone cannot establish that upper bound.
+
+Two tables citing the same CSV digest, table kind and source chain must
+agree on the [order and values](vectors/csv-rows-order.plan.json).
+Use the [CSV importer](EXTERNAL.md#3-csv-import-and-evidence-checks) to
+check the file itself.
+
+The [independent reader](independent/README.md) implements WD12 using
+the Python standard library. [Compare both readers](STRESS.md) on the
+same documents.
+
+### Which account gets credit?
 
 A wallet won a place. A month later, two wallets join one account.
-Who gets credit for last month’s win? WD11 separates the original
-[award](vectors/wd11-current-only.plan.json) from a later merger.
+Who gets credit for last month’s win? WD12 keeps the original
+[award](vectors/wd11-current-only.plan.json) separate from a later merger.
 Use `groups` for current balances, `historicalGroups` for ordinary
 records at the original event and `successor` to move credit afterward.
 Adding an [empty successor table](vectors/wd11-empty-successor.plan.json)
@@ -75,7 +96,7 @@ Only the installation needs a package source.
 
 ## Specification
 
-The six normative texts define WD11. The [review proposal](PROCESS.md)
+The six normative texts define WD12. The [review proposal](PROCESS.md)
 describes the evidence needed for a release.
 
 | For this task | Read |
@@ -178,13 +199,27 @@ digest. The result digest identifies the allocation, even when a later
 claim fails. See the [report schema](schema/verification.schema.json)
 and [comparison order](STANDARD.md#verification-reports).
 
+## Migrating from Working Draft 11
+
+Keep the original bytes with the approvals for that version. Move the
+plan’s `historicalGroups` reference to each ordinary record that used it.
+Leave calendar records alone. Remove `entered` from the record itself.
+Preserve `result.decision.entered` exactly. A missing roster cannot support
+a loss award.
+
+Check each asserted decision time against the original claim opening. Reconcile conflicting CSV
+rows with their sources. Rebuild results, dependent records, books and
+journals in order and obtain fresh approval. A version edit alone breaks
+the digest chain. Book review tools now have `chain` and `unit` on each
+`openingEvidence` row.
+
 ## Migrating from Working Draft 10
 
 Preserve earlier approvals and rebuild dependencies from the original plans.
 If an ordinary WD10 record used current groups for historical credit, name
-the approved table explicitly in `historicalGroups`. Check the original
-event evidence first. Review every uncommitted roster. Only winners carry
-credit from it. Recheck calendar and token history overlaps in evidence
+the approved table in each ordinary record’s `historicalGroups`. Check the original
+event evidence first. Without a committed roster, only winners receive
+credit. Recheck calendar and token history overlaps in evidence
 plans. Put any pins before parent paths when using `--links`.
 
 ## Migrating from Working Draft 9

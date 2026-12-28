@@ -4,6 +4,7 @@ import json
 import sys
 from collections import Counter, defaultdict, deque
 from hashlib import sha256
+from functools import cache
 from math import isqrt
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from jsonschema import Draft202012Validator
 HOME = Path(__file__).resolve().parent
 
 
+@cache
 def validator(kind):
     spec = json.loads((HOME / "schema" / (kind + ".schema.json")).read_bytes())
     Draft202012Validator.check_schema(spec)
@@ -19,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd11"
+VERSION = "2.0-wd12"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -210,7 +212,7 @@ def check_shape(plan):
             need(int(x["at"]) <= MAX)
             need("bindings" not in x or "index" in x)
             need(int(x.get("index", 0)) <= MAX)
-            need(all(in_domain(v, raw_chain) for v in x.get("entered", [])))
+            need("bindings" not in x or "historicalGroups" not in x)
         if k in NATIVE:
             need(int(x["state"]["height"]) < 2**64)
         if k == "metric6529":
@@ -295,8 +297,8 @@ def refs(plan):
     for x in inputs:
         if "bindings" in x:
             need(table.get(x["bindings"]) == "bindings", "REF")
-    if "historicalGroups" in plan:
-        need(table.get(plan["historicalGroups"]) == "groups", "REF")
+        if "historicalGroups" in x:
+            need(table.get(x["historicalGroups"]) == "groups", "REF")
     if "successor" in plan:
         need(table.get(plan["successor"])=="groups","REF")
     if "groups" in plan:
@@ -534,12 +536,15 @@ def check_views(plans):
     if len(plans) > 1:
         joint_bindings(plans)
     check_asset_facts(plans)
-    views, bindings, facts = {}, {}, {}
+    views, bindings, facts, csv_rows = {}, {}, {}, {}
     for p in plans:
         for x in p["inputs"]:
             at=x.get("state",x.get("snapshot"))
             if not at:
                 continue
+            if at.get("kind") == "csv":
+                key = (at["evidence"], x["kind"], at["chain"])
+                need(csv_rows.setdefault(key, x["rows"]) == x["rows"], "BINDING")
             v=view_key(at)
             if v[0]!="declared":
                 need(views.setdefault(v[:-1],v[-1])==v[-1],"BINDING")
@@ -556,8 +561,7 @@ def check_decisions(plans):
     parents = {digest(p): p for p in plans} if len(plans) > 1 else {}
     for plan in plans:
         inputs = plan["inputs"]
-        groups = {r["address"]: r["representative"] for x in inputs
-                  if x["id"] == plan.get("historicalGroups") for r in x["rows"]}
+        groups = {x["id"]: group_map(x) for x in inputs if x["kind"] == "groups"}
         calendars = {x["id"]: {r["address"]: r for r in x["rows"]}
                      for x in inputs if x["kind"] == "bindings"}
         for row in inputs:
@@ -567,8 +571,11 @@ def check_decisions(plans):
             facts = (row["resultHash"], row["at"], row.get("index", "0"), frozenset(record_people(row)))
             need(decisions.setdefault(key, facts) == facts, "RECORD")
             if key in parents and "decision" not in parents[key]:
-                need(ordered(parents[key], row), "RECORD")
-            subjects = record_subjects(row, calendars, groups)
+                parent = parents[key]
+                need(ordered(parent, row), "RECORD")
+                if "claim" in parent:
+                    need(int(row["at"]) <= int(parent["claim"]["opens"]), "RECORD")
+            subjects = record_subjects(row, calendars, groups.get(row.get("historicalGroups"), {}))
             domain = (key, plan["chain"])
             need(owners.setdefault(domain, subjects) == subjects, "RECORD")
 
@@ -579,16 +586,12 @@ def check_record(x, chain):
     keys = [(a["phase"], a["recipient"]) for a in r["allocations"]]
     need(sorted(set(keys)) == keys, "RECORD")
     winners = {k[1] for k in keys}
-    if "entered" in x:
-        need(winners <= set(x["entered"]), "RECORD")
     if "decision" in r:
         decision = r["decision"]
         need((decision["at"], decision["index"]) == (x["at"], x.get("index", "0")), "RECORD")
         if "entered" in decision:
             roster = record_people(x)
             need(winners <= roster and decision["entered"] == sorted(roster), "RECORD")
-            if "entered" in x:
-                need(roster == set(x["entered"]), "RECORD")
     cost = sum(int(v["amount"]) for v in r["allocations"])
     need(cost <= MAX and cost == sum(int(g["awarded"]) for g in r["grants"]), "RECORD")
     unique([g["id"] for g in r["grants"]], "RECORD")
@@ -714,6 +717,10 @@ def historical_rows(table, schedule):
     return converted
 
 
+def group_map(x):
+    return {r["address"]: r["representative"] for r in x["rows"]}
+
+
 def record_subjects(x, schedules, g):
     if "bindings" not in x:
         return {v: g.get(v, v) for v in record_people(x)}
@@ -741,7 +748,6 @@ def tables(plan):
             return address(r)
 
         unique([key(r) for r in rows])
-        unique(x.get("entered", []))
         mapping = {r["address"]: r["recipient"] for r in x.get("mapping", [])}
         need(len(mapping) == len(x.get("mapping", [])), "DUPLICATE")
         maps[x["id"]] = mapping
@@ -771,12 +777,11 @@ def tables(plan):
     past = {}
     for x in inputs:
         if x["kind"] == "groups":
-            groups = {r["address"]: r["representative"] for r in x["rows"]}
+            groups = group_map(x)
             need(not set(groups).intersection(groups.values()), "GROUP")
             if x["id"] == plan.get("groups"):
                 g = groups
-            if x["id"] == plan.get("historicalGroups"):
-                past = groups
+            past[x["id"]] = groups
     for x in inputs:
         k, name = x["kind"], x["id"]
         if k == "bindings":
@@ -829,7 +834,7 @@ def tables(plan):
             subjects = (
                 historical[x["id"]]
                 if "bindings" in x
-                else record_subjects(x, schedules, past)
+                else record_subjects(x, schedules, past.get(x.get("historicalGroups"), {}))
             )
             name = x["id"]
             if "successor" in plan:
@@ -1352,19 +1357,6 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
     return len(seen)
 
 
-def verify_result(raw, supplied):
-    result = evaluate(raw)
-    try:
-        claim = parse(supplied)
-    except Reject:
-        raise ValueError("Unreadable result") from None
-    if not RESULT.is_valid(claim) or claim != result:
-        raise ValueError("Result mismatch")
-    if "error" in result:
-        raise ValueError("Matched rejection: " + result["error"])
-    return result
-
-
 class Unsupported(Exception):
     pass
 
@@ -1466,14 +1458,14 @@ def compare_receipt(result, supplied, receipt_hash, **fields):
         fields["receiptHash"] = digest(result)
     try:
         expected = parse(pinned(supplied, receipt_hash))
+        equal = expected == result
+        status = "matched" if equal else "disagreement"
+        if not equal and (supplied_hash := document_hash(expected)) is not None:
+            fields["suppliedHash"] = supplied_hash
     except (OSError, Integrity, Reject, RecursionError, MemoryError) as exc:
         status = ("unavailable" if isinstance(exc, OSError) else
                   "limit" if isinstance(exc, (RecursionError, MemoryError)) else "integrity")
         return dict(ok=False, status=status, **(result if "error" in result else {}), **fields)
-    equal = expected == result
-    status = "matched" if equal else "disagreement"
-    if not equal and (supplied_hash := document_hash(expected)) is not None:
-        fields["suppliedHash"] = supplied_hash
     if "error" in result:
         return dict(ok=False, status="rejected", comparison=status, **result, **fields)
     return dict(ok=equal, status=status, comparison=status,
@@ -1540,8 +1532,15 @@ def check_vectors():
     paths = sorted((HOME / "vectors").glob("*.plan.json"))
     if not paths:
         raise SystemExit("No cases found")
+    index = json.loads((HOME / "vectors" / "index.json").read_bytes())
+    expected_index = {name: (status, count) for name, status, count in index}
+    if len(index) != len(paths) or len(expected_index) != len(index):
+        raise SystemExit("Missing or duplicate vector index entries")
     for path in paths:
         result = evaluate(path.read_bytes())
+        facts = result.get("error", "OK"), len(result.get("allocations", []))
+        if expected_index.get(path.name.removesuffix(".plan.json")) != facts:
+            raise SystemExit("Index mismatch: " + path.name)
         RESULT.validate(result)
         expected = json.loads(
             path.with_name(path.name.replace(".plan.", ".result.")).read_bytes()
@@ -1584,8 +1583,28 @@ def verification(path, publication, options, *, links_only=False):
     return report_plan(path, publication, parents=parents, profiles=profiles, **pins)
 
 
+def plan_batch():
+    """Read one ["plan", path] request per line for cross-reader comparisons."""
+    for line in sys.stdin.buffer:
+        try:
+            request = json.loads(line)
+            if not (isinstance(request, list) and len(request) == 2 and
+                    request[0] == "plan" and isinstance(request[1], str)):
+                raise ValueError
+            result = evaluate(Path(request[1]).read_bytes())
+        except ValueError:
+            result = {"ok": False, "status": "usage"}
+        except OSError:
+            result = {"ok": False, "status": "unavailable"}
+        except (RecursionError, MemoryError):
+            result = {"ok": False, "status": "limit"}
+        print(json.dumps(result), flush=True)
+
+
 def main():
-    if sys.argv[1:] == ["--check"]:
+    if sys.argv[1:] == ["batch"]:
+        plan_batch()
+    elif sys.argv[1:] == ["--check"]:
         check_vectors()
     elif sys.argv[1:2] in (["--verify"], ["--links"]):
         if sys.argv[2:] == ["--help"]:

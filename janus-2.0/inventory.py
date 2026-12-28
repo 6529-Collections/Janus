@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD11. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD12. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -10,8 +10,7 @@ from replay import (
     Integrity, compare_receipt, content, pin_options, pinned,
     VERSION,
     Reject,
-    binding_key,
-    check_decisions, check_views, joint_bindings, shared_positions, entry_status,
+    check_decisions, check_views, shared_positions, entry_status,
     digest,
     evaluate,
     external,
@@ -20,8 +19,6 @@ from replay import (
     parse,
     unique,
     validator,
-    view_key,
-    wallet_at,
 )
 
 BOOK = validator("book")
@@ -189,7 +186,7 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
     if report is not None:
         report["sources"] = source_rows(documents)
         report["openingEvidence"] = [
-            dict(committed=s["committed"], attributed=str(imported[key]),
+            dict(chain=s["chain"], unit=s["unit"], committed=s["committed"], attributed=str(imported[key]),
                  unattributed=str(int(s["committed"]) - imported[key]))
             for key, s in stocks.items()
         ]
@@ -229,23 +226,13 @@ def check(raw, previous=None, *, unlisted=None, report=None):
         return {"error": str(e)}
 
 
-def verify_receipt(raw, receipt):
-    r = check(raw)
-    try:
-        supplied = parse(receipt)
-    except Reject:
-        raise ValueError("Unreadable receipt") from None
-    if "error" in r or not RECEIPT.is_valid(supplied) or r != supplied:
-        raise ValueError("Receipt mismatch or rejected book")
-    return r
-
-
 def report_book(raw, receipt, *, book_hash=None, receipt_hash=None):
     fields = _report_book(raw, receipt, book_hash, receipt_hash)
     return review_scope("book", **fields)
 
 
 def _report_book(raw, receipt, book_hash, receipt_hash):
+    fields = {}
     try:
         unlisted = []
         details = {}
@@ -253,7 +240,7 @@ def _report_book(raw, receipt, book_hash, receipt_hash):
         fields = {} if "error" in result else {"bookHash": result["bookHash"], "unlistedEvidence": unlisted, **details}
         return compare_receipt(result, receipt, receipt_hash, **fields)
     except (RecursionError, MemoryError):
-        return dict(ok=False, status="limit")
+        return dict(ok=False, status="limit", **fields)
     except (Integrity, Reject):
         return dict(ok=False, status="integrity")
     except OSError:

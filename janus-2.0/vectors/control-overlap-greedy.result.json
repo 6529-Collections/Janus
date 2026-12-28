@@ -1,6 +1,6 @@
 {
-  "janus": "2.0-wd11",
-  "planHash": "ce1f79a4e9c8be5822462aed07d0611109864eeb9b8d3a928ed3d2be6b3e923b",
+  "janus": "2.0-wd12",
+  "planHash": "afafefacc9a96484fd2e871ff7bfb786c1a52dc780f645c7523dc2058df36b36",
   "allocations": [
     {
       "phase": "early",

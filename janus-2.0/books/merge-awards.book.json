@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd11",
+  "janus": "2.0-wd12",
   "id": "book",
   "source": "Test",
   "evidence": [
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "sale-1",
       "chain": "1",
       "unit": {
@@ -48,7 +48,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "x",
       "chain": "1",
       "unit": {
@@ -60,17 +60,12 @@
           "id": "past",
           "kind": "record",
           "at": "1",
-          "entered": [
-            "0x0000000000000000000000000000000000000001",
-            "0x0000000000000000000000000000000000000002",
-            "0x0000000000000000000000000000000000000003"
-          ],
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd11",
+            "janus": "2.0-wd12",
             "chain": "1",
-            "planHash": "c13f438457bf2a29ff604b0cf18fbd7321d4400029ac0d467a0e12f884ac130e",
+            "planHash": "891daeb789f1969b495d264f9c2daf1f02f981efc469fc63647134a4c5061f28",
             "allocations": [
               {
                 "phase": "early",
@@ -95,7 +90,7 @@
               ]
             }
           },
-          "resultHash": "4cf4567827c11d86e59acb5195a94795c71c20c88f2364763125590e1d3091d2"
+          "resultHash": "61ae1f93a6ed826eea4f412c61e187386edc754169df1893a81f3a8a8947339c"
         },
         {
           "kind": "list",
@@ -129,7 +124,7 @@
       ]
     },
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "y",
       "chain": "1",
       "unit": {
@@ -141,17 +136,12 @@
           "id": "past",
           "kind": "record",
           "at": "1",
-          "entered": [
-            "0x0000000000000000000000000000000000000001",
-            "0x0000000000000000000000000000000000000002",
-            "0x0000000000000000000000000000000000000003"
-          ],
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd11",
+            "janus": "2.0-wd12",
             "chain": "1",
-            "planHash": "c13f438457bf2a29ff604b0cf18fbd7321d4400029ac0d467a0e12f884ac130e",
+            "planHash": "891daeb789f1969b495d264f9c2daf1f02f981efc469fc63647134a4c5061f28",
             "allocations": [
               {
                 "phase": "early",
@@ -176,7 +166,7 @@
               ]
             }
           },
-          "resultHash": "4cf4567827c11d86e59acb5195a94795c71c20c88f2364763125590e1d3091d2"
+          "resultHash": "61ae1f93a6ed826eea4f412c61e187386edc754169df1893a81f3a8a8947339c"
         },
         {
           "id": "coin",

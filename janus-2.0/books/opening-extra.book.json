@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd11",
+  "janus": "2.0-wd12",
   "id": "weekend",
   "source": "Synthetic badge supply with two opening reservations.",
   "inventory": [
@@ -15,7 +15,7 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "friday",
       "decision": {
         "at": "100",
@@ -60,7 +60,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "saturday",
       "chain": "1",
       "unit": {
@@ -79,17 +79,12 @@
           "id": "early",
           "kind": "record",
           "at": "100",
-          "entered": [
-            "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-            "0xcccccccccccccccccccccccccccccccccccccccc"
-          ],
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd11",
+            "janus": "2.0-wd12",
             "chain": "1",
-            "planHash": "b1ff9da52c462ef94ce93538948f780d9046c0382cbf4020aaff273f993404f2",
+            "planHash": "891cc49910f5e6a60540d185502ca558ec465ca20a77ba38773b0dee08d5d275",
             "allocations": [
               {
                 "phase": "doors",
@@ -119,7 +114,7 @@
               ]
             }
           },
-          "resultHash": "70d714f885e1f46234fcb13063f7c6f7804a9a5dc2b89239bf3ff877bfafd5d6",
+          "resultHash": "258120bc31772aa1148ff990de8fd444d8ac7d0e37b7c68157fa0b8e1cca8dc6",
           "index": "1"
         },
         {
@@ -178,7 +173,7 @@
       }
     },
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "next",
       "decision": {
         "at": "100",

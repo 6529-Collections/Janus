@@ -1,4 +1,4 @@
-# WD11 property register
+# WD12 property register
 
 The [standard](../STANDARD.md) defines conformance. This register records what
 each check establishes and where its assumptions enter.
@@ -16,11 +16,16 @@ axioms the test runner inspects.
 | A3 | Each recipient stays within one ceiling across all phases. | [ledger_balance](lean/Ledger.lean) preserves each balance through aggregation and removal of zeros. [ledger_ceiling](lean/Engine.lean) transfers the batch limit to the ledger. |
 | A4 | Relabeling preserves total quantity. Deduplication keeps exactly the original members, each once. | [credit_conserves, unique_mem and unique_once](lean/Core.lean) concern lists. Python prepares current source groups. |
 | A5 | Dated attribution ignores static groups. An identity successor leaves historical credit intact. | [dated_ignores_static and empty_successor](lean/Core.lean) concern supplied functions. The model applies the successor after attribution. The source dates and mappings need separate evidence. |
-| A6 | A split with positive total weight spends its cap. With positive individual weights, a capped split spends the smaller of the cap and total room. | [split_exact, constrained_exact, redistribute_bound and saturation_paid](lean/Distribution.lean) also bound each returned row by room and give a saturated row its full room. Interpret row bounds as personal bounds on a unique candidate list. Examples check which tied remainders win. |
+| A6 | A split with positive total weight spends its cap. With positive individual weights, a capped split spends the smaller of the cap and total room. | [split_exact, constrained_exact, redistribute_bound and saturation_paid](lean/Distribution.lean) bound each row by room and fill saturated rows. Personal bounds assume unique candidates. [remainder_order and bonus_prefix](lean/Settlement.lean) check the sort order and prefix receiving extra units. |
 | A7 | Fair rounds spend the smaller of the cap and bounded demand. Nobody exceeds demand. | [rounds_exact, rounds_band and rounds_fair](lean/Distribution.lean) establish a common level. Unfilled demands receive that level or one more. A later award cannot exceed an earlier unsatisfied award. |
 | A8 | A certified match uses eligible recipients and seats at most once and fills the maximum possible number of seats. | [certified and maximum](lean/Matching.lean) require a covering set of people and seats as small as the assignment. The search can report certificate failure. The proof covers accepted answers on the expanded graph. Tests check search order. |
 | A9 | A successful draw returns the requested number of distinct candidates from the input. | [draw_valid](lean/Selection.lean) assumes a supplied list of samples. It makes no distributional claim. |
-| A10 | The Lean functions terminate for finite inputs and a finite stream. | Lean checks recursive definitions. [draw](lean/Selection.lean) can request more samples. No bound on WD11 rejection sampling or host resources follows. |
+| A10 | The Lean functions terminate for finite inputs and a finite stream. | Lean checks recursive definitions. [draw](lean/Selection.lean) can request more samples. No bound on WD12 rejection sampling or host resources follows. |
+| A11 | Every stored member sequence has distinct addresses. Reordering split results preserves their total. | [table_unique](lean/Engine.lean) checks the table invariant. [listed_split](lean/Settlement.lean) proves coverage and conservation after reordering. |
+| A12 | Successful settlement of a split or round payment adds its certified total. | [paid_exact](lean/Engine.lean) transfers [splitPayment and roundPayment](lean/Settlement.lean) to the accepted ledger. |
+| A13 | Ranking preserves the input multiset and orders every pair by the specified keys, digest and address. Filtering uses inclusive bounds. | [ranked_sorted and filter_exact](lean/Order.lean) operate on supplied scores and digests. |
+| A14 | Continuous holding time never exceeds total qualifying time. Both fit the observation window. | [tick_bounds](lean/Selection.lean) covers each accepted update through the final endpoint. The calendar projection and raw observations need separate checks. |
+| A15 | Wins plus consecutive losses never exceed entries. A win resets the streak. Absence changes no counters. | [participation_bound, streak_reset and absent_unchanged](lean/Engine.lean) apply to the supplied event sequence. |
 
 The proofs stop at the numeric ledger. Tests compare the rendered JSON,
 the error codes and the order in which the reader applies the rules.
@@ -38,17 +43,18 @@ the error codes and the order in which the reader applies the rules.
 | `P2` | `Once` permits one accepted claim route per key. | Commit a second claim for the same key. |
 | `P3` | `Current` compares the predecessor of a committed write with the head at commit time. | Accept a request prepared before a correction. |
 | `P4` | `Serialized` keeps both captured heads stable during closure. | Commit a claim while intake is closed. |
-| `P5` | `Carry` preserves obligations through a correction except for explicit releases. Claimed and disputed keys stay charged. | Drop the old book. |
-| `P6` | `Authorized` requires one approval for each new revision. | Advance the revision on publication alone. |
+| `P5` | `Carry` preserves obligations through a correction except for explicit releases. Claimed and disputed keys stay charged. | Drop the old book or ignore approved releases. |
+| `P6` | `Authorized` requires one approval for each new revision. | Advance on publication alone or approve a stale predecessor. |
 
 `Shape` also checks that the book has distinct known keys, that released keys
-occur in the book and that revisions stay in range. The model assumes a
-serialized authority and an atomic approval step. It cannot establish that a
+occur in the book and that revisions stay in range. Its control appends a
+duplicate key. The model assumes a serialized authority. Approval and
+application are separate steps. It cannot establish that a
 real operator followed those rules.
 
 ## Evidence outside the proofs
 
-- **C1.** [Replay](check.py) compares complete results with WD11 examples and
+- **C1.** [Replay](check.py) compares complete results with WD12 examples and
   the reference reader. The optional second reader exercises a separate
   implementation. Finite agreement leaves other inputs open.
 - **C2.** Issuers must establish balances, participation, identity, approval,

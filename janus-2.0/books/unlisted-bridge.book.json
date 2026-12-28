@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd11",
+  "janus": "2.0-wd12",
   "id": "book",
   "source": "Test",
   "evidence": [
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "saturday",
       "chain": "1",
       "unit": {
@@ -24,16 +24,11 @@
           "kind": "record",
           "source": "Friday allocation",
           "method": "All Friday entrants",
-          "entered": [
-            "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-            "0xcccccccccccccccccccccccccccccccccccccccc"
-          ],
           "at": "100",
           "result": {
-            "janus": "2.0-wd11",
+            "janus": "2.0-wd12",
             "chain": "1",
-            "planHash": "d6fcccf99e034355d814f818d763faa5dff619f26a9603571cb92f141c94ac70",
+            "planHash": "521e5099da6affeb4b5da72c3d9ce7e361df27185f2aa1436c456bf8cea1c775",
             "allocations": [
               {
                 "phase": "doors",
@@ -63,7 +58,7 @@
               ]
             }
           },
-          "resultHash": "a8092581f97fa220f5f6bba804d82886bb418edbaeabeabd93723951c4edc09f"
+          "resultHash": "6ccf76d51a313aa66a2308645f22a9d68553b25ac148396859d984192800ee72"
         },
         {
           "id": "signup",
@@ -118,7 +113,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "friday",
       "decision": {
         "at": "100",
@@ -161,7 +156,7 @@
       ]
     },
     {
-      "janus": "2.0-wd11",
+      "janus": "2.0-wd12",
       "id": "sunday",
       "chain": "1",
       "unit": {
@@ -173,17 +168,12 @@
           "id": "second",
           "kind": "record",
           "at": "200",
-          "entered": [
-            "0xcccccccccccccccccccccccccccccccccccccccc",
-            "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-            "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-          ],
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd11",
+            "janus": "2.0-wd12",
             "chain": "1",
-            "planHash": "1f66f633d52b1ae1c697b7dfa3be286127dbe53c1209a7d378de34d5cdddfad0",
+            "planHash": "db870f30f8982c04fff723ec1d955687f4cdb2269377e2ac73081402beaf906e",
             "allocations": [
               {
                 "phase": "doors",
@@ -204,7 +194,7 @@
               }
             ]
           },
-          "resultHash": "457f7d02d28b094fe5736dfca663bce64bac1ad4fb9e318abc4f54417910d595"
+          "resultHash": "c10cbd3029e9c9f5e2ee761b082039e14e3d0ccabad49a663269a3f2bd7da30b"
         },
         {
           "kind": "set",

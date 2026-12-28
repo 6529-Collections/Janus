@@ -4,7 +4,7 @@ Janus 2.0 is a working draft. The criteria below are proposals. Maintainers have
 
 ## Status and scope
 
-The wire value `2.0-wd11` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd12` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -42,10 +42,43 @@ The registry consists of the field names, operations and profile errors in the [
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
 
+## WD12 review decisions
+
+The same wallet can represent different groups in [two rounds](books/two-historical-groups.book.json).
+Moving the mapping to each record allows both attributions. Repeated
+citations of the same parent still have to agree. Removing the record’s
+extra entrant list leaves one source of roster evidence.
+
+One issuer can open claims before a second issuer publishes a follow-up.
+Check an asserted decision against the original claim opening whenever
+the original plan is available. Readers can also detect inconsistent
+CSV declarations before they obtain the original bytes.
+
+These changes affect document shape and acceptance. The
+[migration steps](README.md#migrating-from-working-draft-11) require new
+approvals. The [formal checks](formal/README.md) document proof boundaries
+and test competing decisions. The [second reader](independent/README.md)
+started from the six WD12 texts and the command interface.
+
+### WD12 independent implementation
+
+The second reader received the six texts and the command interface.
+Its first submission passed 22 local tests. It agreed with the reference
+reader on allocation amounts and rejection codes. Three failed book
+comparisons omitted optional details. Three rejected claims listed source
+rows that the reference report omitted. The reference reader now includes
+the source rows once the underlying claim plan succeeds.
+
+The [comparison suite](tests/interop.py) checks 1,323 requests, including
+examples from both implementations. It checks required report fields
+and compares optional book details when both readers supply them. The
+[formal run](formal/README.md) separately checks the 1,467 plan results
+against the second reader. The suites overlap.
+
 ## WD11 review decisions
 
-A past award can support a win count without a roster. Two records can
-disagree about [unconfirmed entrants](vectors/missing-loser.plan.json).
+A past award can support a win count without a roster. WD11 allowed
+records to disagree about unconfirmed entrants.
 They must agree on the attribution of every [committed entrant](vectors/wd11-committed-conflict.plan.json).
 An ordinary record uses `historicalGroups` only when named. A calendar
 record uses the event binding. Both precede any successor lookup.

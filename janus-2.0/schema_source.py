@@ -227,7 +227,7 @@ for mode in ["take", "draw"]:
                 **({"seed": h, "weights": i} if mode == "draw" else {}),
             )
         )
-version = const("2.0-wd11")
+version = const("2.0-wd12")
 matchlog = obj(id=i, rows=arr(obj(group=i, recipient=a), True))
 success = obj(
     ["matches", "deliveries", "decision"],
@@ -265,7 +265,7 @@ defs["input"]["oneOf"].append(
 defs["input"]["oneOf"].extend(
     [
         obj(
-            ["bindings", "index", "entered"],
+            ["bindings", "index", "historicalGroups"],
             id=i,
             kind=const("record"),
             bindings=i,
@@ -273,7 +273,7 @@ defs["input"]["oneOf"].extend(
             source=t,
             method=t,
             at=u,
-            entered=arr(a, True),
+            historicalGroups=i,
             resultHash=h,
             result=ref("success"),
         ),
@@ -331,15 +331,19 @@ ops.extend(
         obj(id=i, op=const("match"), groups=arr(obj(input=i, seats=u))),
     ]
 )
+for variant in defs["input"]["oneOf"]:
+    if variant.get("properties", {}).get("kind") == const("record"):
+        variant["not"] = {"required": ["bindings", "historicalGroups"]}
+
 defs["step"] = anyof(*ops)
 write(
     "plan",
     doc(
-        "Janus WD11 plan",
+        "Janus WD12 plan",
         defs,
         obj(
-            ["groups", "budget", "perRecipient", "delivery", "claim","decision","successor","historicalGroups"],
-            decision=obj(["population"], at=u,index=u,population=i), successor=i, historicalGroups=i,
+            ["groups", "budget", "perRecipient", "delivery", "claim","decision","successor"],
+            decision=obj(["population"], at=u,index=u,population=i), successor=i,
             janus=version,
             id=i,
             chain=ref("chain"),
@@ -380,7 +384,7 @@ res = anyof(ref("success"), obj(error=enum(*["E_" + x for x in codes])))
 write(
     "result",
     doc(
-        "Janus WD11 result",
+        "Janus WD12 result",
         {
             k: defs[k]
             for k in [
@@ -417,7 +421,7 @@ book = obj(
 write(
     "book",
     doc(
-        "Janus WD11 book envelope",
+        "Janus WD12 book envelope",
         {
             k: stock_defs[k]
             for k in (
@@ -475,7 +479,7 @@ book_result = anyof(
 write(
     "book-result",
     doc(
-        "Janus WD11 inventory receipt",
+        "Janus WD12 inventory receipt",
         {
             k: defs[k]
             for k in (
@@ -503,7 +507,7 @@ common = {
 write(
     "journal",
     doc(
-        "Janus WD11 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
+        "Janus WD12 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
     ),
 )
 
@@ -515,7 +519,7 @@ def err(*more):
 write(
     "claim-result",
     doc(
-        "Janus WD11 claim receipt",
+        "Janus WD12 claim receipt",
         common,
         anyof(
             obj(
@@ -531,7 +535,7 @@ write(
 write(
     "import",
     doc(
-        "Janus WD11 CSV import",
+        "Janus WD12 CSV import",
         common,
         anyof(
             obj(
@@ -557,7 +561,7 @@ report = {
         "reviews": arr(obj(planHash=h, id=i, reviewer=t, scope=t, method=t, evidence=h)),
         **{k: review_status for k in ("authority", "settlement", "supplyEvidence", "authorization",
                                       "fulfillment", "concurrentAcceptance")},
-        "openingEvidence": arr(obj(committed=u, attributed=u, unattributed=u)),
+        "openingEvidence": arr(obj(chain=ref("chain"), unit=ref("unit"), committed=u, attributed=u, unattributed=u)),
         "sharedPositions": arr(obj(at=u,index=u,planHashes={**arr(h),"minItems":2,"uniqueItems":True}),True),
         "status": enum("matched", "linked", "integrity", "unavailable", "unsupported",
                        "limit", "rejected", "disagreement", "inconsistent", "usage"),
@@ -608,4 +612,4 @@ report["allOf"].extend([
     {"if": {"properties": {"status": const("matched")}, "required": ["parentHashes"]},
      "then": {"required": ["parents", "unused", "entry"]}}
 ])
-write("verification", doc("Janus WD11 verification report", {**common, "text": defs["text"]}, report))
+write("verification", doc("Janus WD12 verification report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, report))

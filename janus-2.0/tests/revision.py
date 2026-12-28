@@ -1,4 +1,4 @@
-"""Check WD11 verification order, pin roles, attribution and overlapping observations."""
+"""Check WD12 verification order, pin roles, attribution and overlapping observations."""
 
 import json
 import sys
@@ -281,7 +281,7 @@ def run(directory, exchange=None):
             check(f"long-{field}-{size}", "book", dict(error="E_SCHEMA"), bad_book)
     for label, amount in (("opening-fixed", 0), ("evidence-at-opening", 2)):
         b = book(label)
-        totals = [dict(committed="2", attributed=str(amount), unattributed=str(2 - amount))]
+        totals = [dict(chain=b["inventory"][0]["chain"], unit=b["inventory"][0]["unit"], committed="2", attributed=str(amount), unattributed=str(2 - amount))]
         response = check("scope-" + label, "verify-book", dict(openingEvidence=totals, sharedPositions=[]),
                          b, read(label, "books", "receipt"))
         assert response["sources"] == replay.source_rows(b["evidence"] + b["plans"])
@@ -401,6 +401,30 @@ def run(directory, exchange=None):
     assert type(counts["parents"]) is type(counts["unused"]) is int
     assert not schema.is_valid(dict(counts, parents="1", unused="1"))
 
+    for name, status in [("badge-third", "matched"), ("badge-after-opening", "inconsistent")]:
+        expected = dict(status=status)
+        if status == "inconsistent":
+            expected.update(error="E_RECORD")
+        check(name + "-links", "verify", expected, read(name), result(name), "--links",
+              read("badge-second"), read("badge-first"))
+    check("per-record", "verify", dict(status="linked", parents=2), read("two-historical-groups"),
+          "--links", read("attribution-round-2"), read("attribution-round-1"))
+    for change, status in ((False, "linked"), (True, "inconsistent")):
+        leaf = read("badge-third")
+        declaration = deepcopy(read("badge-second")["inputs"][1])
+        declaration["id"] = "again"
+        if change:
+            declaration["rows"].reverse()
+        leaf["inputs"].append(declaration)
+        expected = dict(status=status)
+        if change:
+            expected["error"] = "E_BINDING"
+        check("csv-graph-" + str(change), "verify", expected, leaf, "--links",
+              read("badge-second"), read("badge-first"))
+    late = read("badge-after-opening")
+    late["inputs"][0]["index"] = "7"
+    check("late-index", "verify", dict(status="inconsistent", error="E_RECORD"),
+          late, "--links", read("badge-second"), read("badge-first"))
     # Exercise limits without large files or machine-dependent recursion depths.
     from unittest.mock import patch
     with patch.object(replay, "parse", side_effect=RecursionError):
@@ -421,6 +445,30 @@ def run(directory, exchange=None):
     with patch.object(replay, "parse", side_effect=bounded):
         assert replay.report_plan(raw_plan, published, parents=[ignored])["status"] == "limit"
         assert replay.report_plan(raw_plan, published, parents=[ignored, *jobs[0][4:6]])["ok"]
+    def data(name):
+        return (D / name).read_bytes()
+
+    def limit():
+        raise RecursionError
+
+    festival = data("vectors/festival.plan.json")
+    journal = data("external/festival-0.journal.json")
+    claim = data("external/festival-0.receipt.json")
+    opening = data("books/opening.book.json")
+    control = external.verify_claims(festival, journal, claim)
+    book_control = inventory.report_book(opening, data("books/opening.receipt.json"))
+
+    def retained(report, good, *keys):
+        assert good["ok"] and not report["ok"] and report["status"] == "limit"
+        schema.validate(report)
+        for k in keys:
+            assert report[k] == good[k]
+
+    retained(external.verify_claims(festival, limit, claim), control, "planHash", "resultHash")
+    with patch.object(replay, "document_hash", side_effect=RecursionError):
+        retained(external.verify_claims(festival, journal, b"{}"), control,
+                 "planHash", "resultHash", "journalHash", "receiptHash")
+        retained(inventory.report_book(opening, b"{}"), book_control, "bookHash", "receiptHash")
     if exchange:
         exchange(jobs, reports)
     return len(jobs)
@@ -452,4 +500,4 @@ def check_commands():
 if __name__ == "__main__":
     print(check_commands(), "invalid commands rejected")
     with TemporaryDirectory() as temp:
-        print(run(Path(temp)), "WD11 checks passed")
+        print(run(Path(temp)), "WD12 checks passed")

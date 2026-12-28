@@ -1,53 +1,97 @@
-import Selection
-import Ledger
+import Order
+import Settlement
 
 namespace Janus
 open Lean
 
-def standings (ts : Tables) (s : J) (a : Addr) : Int := Id.run do
-  let mut wins := 0
-  let mut entries := 0
-  let mut losses := 0
-  for k in names s "records" do
-    let t := tab ts k
-    if t.entrants.contains a then
-      entries := entries + 1
-      if t.members.contains a then
-        wins := wins + 1
-        losses := 0
-      else losses := losses + 1
-  return if text s "metric" == "wins" then wins else
-    if text s "metric" == "entries" then entries else losses
+structure RecordStats where
+  wins : Nat
+  entries : Nat
+  losses : Nat
+  valid : wins + losses ≤ entries
 
-def precedes (s : J) (ts : Tables) (v w : Addr) : Bool := Id.run do
-  for rule in rows s "by" do
-    let key := text rule "input"
-    let x := value ts key v
-    let y := value ts key w
-    if x != y then return if text rule "direction" == "desc" then x > y else x < y
-  let x := text (field s "ties") v
-  let y := text (field s "ties") w
-  return x < y || (x == y && v ≤ w)
+def recordEvent (state : RecordStats) (entered won : Bool) : RecordStats :=
+  if entered then
+    if won then ⟨state.wins+1,state.entries+1,0,by have := state.valid; omega⟩
+    else ⟨state.wins,state.entries+1,state.losses+1,by have := state.valid; omega⟩
+  else state
+
+def participation (ts : Tables) (rs : Names) (a : Addr) :=
+  rs.foldl (fun state k =>
+    let t := tab ts k
+    recordEvent state (t.entrants.contains a) (t.members.contains a)) (⟨0,0,0,by decide⟩ : RecordStats)
+
+theorem participation_bound (ts rs a) :
+    let z := participation ts rs a
+    z.wins + z.losses ≤ z.entries := (participation ts rs a).valid
+
+theorem streak_reset (state) : (recordEvent state true true).losses = 0 := rfl
+theorem absent_unchanged (state won) : recordEvent state false won = state := rfl
+
+def standings (ts : Tables) (s : J) (a : Addr) : Int :=
+  let z := participation ts (names s "records") a
+  Int.ofNat (if text s "metric" == "wins" then z.wins else
+    if text s "metric" == "entries" then z.entries else z.losses)
 
 structure Machine (u c : Nat) where
   tables : Tables
   batches : List Batch
   valid : Accepted u c batches
   pairings : List J
+  distinct : ∀ t ∈ tables, t.members.Nodup
 
-def put {u c} (m : Machine u c) (key : String) (ns : Names) (vs : Values := []) :=
-  {m with tables := {key, members := ns, values := vs} :: m.tables}
+theorem table_unique {u c} (m : Machine u c) (key : String) :
+    (tab m.tables key).members.Nodup := by
+  unfold tab
+  cases h : m.tables.find? (·.key == key) with
+  | none => exact List.nodup_nil
+  | some t => exact m.distinct t (List.mem_of_find?_eq_some h)
+
+def put {u c} (m : Machine u c) (key : String) (ns : Names) (vs : Values := []) :
+    Run (Machine u c) :=
+  if h : ns.Nodup then
+    .ok {m with tables := {key, members := ns, values := vs} :: m.tables
+                distinct := by
+                  intro t ht
+                  rcases List.mem_cons.mp ht with rfl|old
+                  · exact h
+                  · exact m.distinct t old}
+  else .error "duplicate table member"
 
 def numeric {u c} (m : Machine u c) (key : String) (vs : Values) : Run (Machine u c) := do
   ensure (vs.all fun r => r.2.natAbs ≤ maxUint) "E_OVERFLOW"
-  return put m key (vs.map Prod.fst) vs
+  put m key (vs.map Prod.fst) vs
 
 def settle {u c} (m : Machine u c) (b : Batch) : Run (Machine u c) :=
   match h : post u c m.batches b with
   | .error e => .error e
   | .ok bs =>
-    let next : Machine u c := ⟨m.tables,bs,.step m.valid h,m.pairings⟩
-    .ok (put next b.name ((b.rows.filter (·.2 > 0)).map Prod.fst))
+    let next : Machine u c := ⟨m.tables,bs,.step m.valid h,m.pairings,m.distinct⟩
+    put next b.name ((b.rows.filter (·.2 > 0)).map Prod.fst)
+
+def pay {u c expected} (m : Machine u c) (s : J) (p : Payment expected) :=
+  settle m ⟨text s "id",text s "phase",num s "cap",p.rows⟩
+
+theorem paid_exact {u c expected} (m next : Machine u c) (s : J) (p : Payment expected)
+    (success : pay m s p = .ok next) :
+    total (flatten next.batches) = expected + total (flatten m.batches) := by
+  unfold pay settle at success
+  split at success
+  · contradiction
+  next bs h =>
+    unfold put at success
+    split at success
+    · cases success
+      unfold post at h
+      simp only at h
+      split at h <;> try contradiction
+      split at h <;> try contradiction
+      split at h <;> try contradiction
+      split at h <;> try contradiction
+      cases h
+      change total (p.rows ++ flatten m.batches) = _
+      rw [total_append,p.exactCost]
+    · contradiction
 
 def quantity (s : J) (n remaining : Nat) :=
   if has s "remaining" then min remaining n
@@ -63,7 +107,7 @@ def fill {u c} (m : Machine u c) (s : J) : Run (Machine u c) := do
     Json.mkObj [("group", .str (seats[i]?.getD ("",[])).1),("recipient",.str a)]
   let key := text s "id"
   let report := Json.mkObj [("id",.str key),("rows",toJson pairs)]
-  return put {m with pairings := m.pairings ++ [report]} key (result.rows.map Prod.snd)
+  put {m with pairings := m.pairings ++ [report]} key (result.rows.map Prod.snd)
 
 def step {u c} (ceiling : Bool) (m : Machine u c) (s : J) : Run (Machine u c) := do
   let op := text s "op"
@@ -105,43 +149,47 @@ def step {u c} (ceiling : Bool) (m : Machine u c) (s : J) : Run (Machine u c) :=
       let n := if op == "breadth" then Int.ofNat (sources.countP (·.members.contains a))
         else sources.foldl (fun t r => t + value ts r.key a * (10 : Int)^(scale-r.scale)) 0
       (a,n))
-  | "union" => pure (put m key (unique (sources.flatMap Table.members)))
+  | "union" => put m key (unique (sources.flatMap Table.members))
   | "intersect" =>
     let first := (sources.headD default).members
-    pure (put m key (first.filter fun a => sources.all (·.members.contains a)))
+    put m key (first.filter fun a => sources.all (·.members.contains a))
   | "exclude" =>
     let remove := (names s "remove").flatMap fun k => (tab ts k).members
-    pure (put m key (ns.filter (!remove.contains ·)))
-  | "filter" =>
-    pure (put m key (ns.filter fun v =>
-      let n := value ts (text s "input") v
-      signed s "min" ≤ n && n ≤ signed s "max" (Int.ofNat maxUint)))
-  | "rank" => pure (put m key (ns.mergeSort (precedes s ts)))
-  | "take" => pure (put m key (ns.take (quantity s ns.length remaining)))
+    put m key (ns.filter (!remove.contains ·))
+  | "filter" => put m key (qualified s ts ns)
+  | "rank" => put m key (ranked s ts ns)
+  | "take" => put m key (ns.take (quantity s ns.length remaining))
   | "draw" =>
     let stream := (names s "samples").map (fun x => x.toNat?.getD 0)
     let k := quantity s ns.length remaining
     let some selected := draw stream k (weights.mergeSort fun a b => a.1 ≤ b.1)
       | throw "more samples required"
-    pure (put m key selected)
+    put m key selected
   | "grant" =>
     let amounts := ns.map fun a =>
       (a, if has s "amount" then signed s "amount" else value ts (text s "quantities") a)
     ensure (amounts.all (·.2 ≥ 0)) "E_DOMAIN"
     let exactRows := amounts.map (fun (a,n) => (a,n.toNat))
-    let result := if yes s "rounds" then
-        rounds (exactRows.map fun r => (r.1,min r.2 (room r.1))) (min cap remaining)
-      else exactRows
-    settle m ⟨key,text s "phase",cap,result⟩
+    if yes s "rounds" then
+      if bound : c ≤ maxUint then
+        pay m s (roundPayment (min cap remaining) room exactRows
+          (fun a => Nat.le_trans (Nat.sub_le _ _) bound))
+      else throw "E_OVERFLOW"
+    else settle m ⟨key,text s "phase",cap,exactRows⟩
   | "split" =>
-    let counts := if ceiling then constrained cap room weights else split cap weights
-    let ordered := ns.map fun a => (a,balance a counts)
-    settle m ⟨key,text s "phase",cap,ordered⟩
+    have nd : (weights.map Prod.fst).Nodup := by
+      simpa [weights,ws,Function.comp_def] using table_unique m (text s "from")
+    if pos : ∀ r ∈ weights, 0 < r.2 then
+      pay m s (splitPayment ceiling cap room weights nd pos)
+    else throw "E_WEIGHT"
   | _ => throw "unknown operation"
 
 def evaluate (j : J) (u c : Nat) : Run (Machine u c) :=
-  let start : Machine u c := ⟨(rows j "tables").map initial,[],.empty,[]⟩
-  (rows j "steps").foldlM (step (has j "perRecipient")) start
+  let ts := (rows j "tables").map initial
+  if distinct : ∀ t ∈ ts, t.members.Nodup then
+    let start : Machine u c := ⟨ts,[],.empty,[],distinct⟩
+    (rows j "steps").foldlM (step (has j "perRecipient")) start
+  else .error "duplicate initial member"
 
 theorem evaluation_safe {u c} (m : Machine u c) : Safe u c m.batches :=
   accepted_safe m.valid

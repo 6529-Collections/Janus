@@ -163,6 +163,41 @@ def measure (s : J) (t : Table) : Values := Id.run do
     out := (a,Int.ofNat count) :: out
   return out.reverse
 
+-- Seconds already held and the uninterrupted suffix are accumulated
+-- separately. A dip at a zero-length interval still breaks the suffix.
+structure Window (opening : Nat) where
+  atTime : Nat
+  continuous : Nat
+  duration : Nat
+  valid : continuous ≤ duration ∧ duration ≤ atTime - opening
+
+def advance {opening} (w : Window opening) (t : Nat) (before after : Bool)
+    (h : w.atTime ≤ t) (start : opening ≤ w.atTime) : Window opening :=
+  let elapsed := t - w.atTime
+  let held := w.duration + if before then elapsed else 0
+  let suffix := if before && after then w.continuous + elapsed else 0
+  ⟨t,suffix,held,by
+    have := w.valid
+    dsimp [elapsed,held,suffix]
+    cases before <;> cases after <;> simp <;> omega⟩
+
+theorem time_bounds {opening} (w : Window opening) :
+    w.continuous ≤ w.duration ∧ w.duration ≤ w.atTime - opening := w.valid
+
+def tick {opening} (w : Window opening) (t : Nat) (before after : Bool) :
+    Run (Window opening) :=
+  if h : w.atTime ≤ t ∧ opening ≤ w.atTime then
+    .ok (advance w t before after h.1 h.2)
+  else .error "E_TIMELINE"
+
+theorem tick_bounds {opening t before after} {w next : Window opening}
+    (h : tick w t before after = .ok next) :
+    next.continuous ≤ next.duration ∧ next.duration ≤ t - opening := by
+  unfold tick at h
+  split at h
+  · cases h; exact time_bounds _
+  · contradiction
+
 def history (s : J) (t : Table) : Run Values := do
   let mut out := []
   let minimum := num s "threshold" 1
@@ -178,30 +213,27 @@ def history (s : J) (t : Table) : Run Values := do
         old := fresh
     let mut low := bal
     let mut high := bal
-    let mut prev := t.start
-    let mut since := prev
+    let mut clock : Window t.start := ⟨t.start,0,0,by omega⟩
     let mut area := 0
-    let mut duration := 0
     let times := (events.map Prod.fst).eraseDups.mergeSort fun p q => p.1 < q.1 || (p.1 == q.1 && p.2 ≤ q.2)
     for pos in times do
       let delta := events.foldl (fun acc e => if e.1 == pos then acc + e.2 else acc) 0
-      let elapsed := pos.1-prev
+      let elapsed := pos.1-clock.atTime
       area := area + elapsed*bal
-      if bal ≥ minimum then duration := duration + elapsed
       let newBal := (Int.ofNat bal + delta).toNat
-      if bal < minimum || newBal < minimum then since := pos.1
+      clock ← tick clock pos.1 (bal ≥ minimum) (newBal ≥ minimum)
       bal := newBal
       low := min low bal
       high := max high bal
-      prev := pos.1
     ensure (high ≤ maxUint) "E_OVERFLOW"
-    let tail := t.stop-prev
+    let tail := t.stop-clock.atTime
+    let final ← tick clock t.stop (bal ≥ minimum) (bal ≥ minimum)
     let n ← match text s "metric" with
       | "min" => pure low
       | "max" => pure high
       | "average" => pure ((area+tail*bal)/(t.stop-t.start))
-      | "duration" => pure (duration + if bal ≥ minimum then tail else 0)
-      | "continuous" => pure (if bal ≥ minimum then t.stop-since else 0)
+      | "duration" => pure final.duration
+      | "continuous" => pure final.continuous
       | _ => throw "unknown metric"
     out := (a,Int.ofNat n) :: out
   return out.reverse

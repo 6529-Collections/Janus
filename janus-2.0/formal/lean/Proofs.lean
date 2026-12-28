@@ -1,6 +1,19 @@
 import Engine
 
 #print axioms Janus.execute
+#print axioms Janus.listed_split
+#print axioms Janus.round_order
+#print axioms Janus.paid_exact
+#print axioms Janus.table_unique
+#print axioms Janus.ranked_sorted
+#print axioms Janus.filter_exact
+#print axioms Janus.time_bounds
+#print axioms Janus.tick_bounds
+#print axioms Janus.remainder_order
+#print axioms Janus.bonus_prefix
+#print axioms Janus.participation_bound
+#print axioms Janus.streak_reset
+#print axioms Janus.absent_unchanged
 #print axioms Janus.deterministic
 #print axioms Janus.accepted_safe
 #print axioms Janus.evaluation_safe

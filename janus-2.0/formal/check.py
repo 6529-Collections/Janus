@@ -1,4 +1,4 @@
-"""Compile the model in isolation, audit dependencies and compare WD11 fixtures."""
+"""Compile the model in isolation, audit dependencies and compare WD12 fixtures."""
 import argparse
 import json
 import os
@@ -17,7 +17,7 @@ import external
 import inventory
 import replay
 from bridge import prepare
-from cases import generate
+from cases import generate, rejections
 
 
 def lean(folder, *args, data=""):
@@ -39,7 +39,7 @@ def build(d):
     if f"version {pin}," not in version:
         raise RuntimeError(version)
     print(version, flush=True)
-    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Engine"):
+    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine"):
         lean(d, "-o", name + ".olean", name + ".lean")
     report = lean(d, "Proofs.lean")
     names = re.findall(r"\bJanus\.\w+", (d / "Proofs.lean").read_text(encoding="utf8"))
@@ -107,7 +107,7 @@ def fixtures(d, reader):
     for f in sorted((ROOT / "vectors").glob("*.plan.json")):
         plans[f.name] = f.read_bytes()
         expected[f.name] = json.loads(f.with_name(f.name.replace(".plan.", ".result.")).read_bytes())
-    equal("plan count", len(plans), 330)
+    equal("plan count", len(plans), 346)
     actual = run(d, plans)
     for key, raw in plans.items():
         equal(key, actual[key], expected[key])
@@ -125,7 +125,7 @@ def fixtures(d, reader):
         equal(f.name, receipt, json.loads(f.with_name(f.name.replace(".journal.", ".receipt.")).read_bytes()))
     print(len(journals), "claim receipts matched")
     books = sorted((ROOT / "books").glob("*.book.json"))
-    equal("book count", len(books), 85)
+    equal("book count", len(books), 90)
     embedded = {}
     for f in books:
         try:
@@ -149,11 +149,15 @@ def fixtures(d, reader):
 
 def stress(d, reader):
     plans = {k: json.dumps(p).encode() for k, p in generate()}
-    equal("stress count", len(plans), 839)
+    equal("stress count", len(plans), 980)
+    failures = {}
+    for k, p, error in rejections():
+        plans[k] = json.dumps(p).encode()
+        failures[k] = error
+    equal("expected rejection count", len(failures), 48)
     actual = run(d, plans)
     for k, raw in plans.items():
-        if "error" in actual[k]:
-            raise ValueError((k, actual[k]))
+        equal(k, actual[k].get("error"), failures.get(k))
         equal(k, actual[k], replay.evaluate(raw))
     print(len(plans), "generated plans matched", flush=True)
     compare(d, reader, plans, actual)

@@ -1,4 +1,4 @@
-"""Small WD11 plans for cross-reader comparison. All are expected to succeed."""
+"""Small WD12 plans for cross-reader comparison. Include positive and negative cases."""
 from itertools import product
 import json
 from pathlib import Path
@@ -46,3 +46,57 @@ def generate():
         p = load("draw-retry")
         p["steps"][0].update(seed=f"{i:064x}", count=str(1 + i % 3))
         yield f"draw-{i}", p
+
+    for second, index, metric in product((0, 1, 43, 44, 45, 99), (2, 3, 4),
+                                         ("duration", "continuous", "min", "average", "max")):
+        p = load("wd11-bound-transfer")
+        recipient = p["inputs"][1]["rows"][1]
+        recipient["changes"] = [dict(at=str(second), index=str(index), subject=people[1])]
+        p["steps"][0]["metric"] = metric
+        if metric in ("duration", "continuous"):
+            p["steps"][0]["threshold"] = "1"
+        yield f"calendar-{second}-{index}-{metric}", p
+
+    for left, right, metric in product((2, 3, 4), (2, 3, 4), ("wins", "entries", "losses")):
+        p = load("two-historical-groups")
+        for group, target in zip(p["inputs"][2:], (left, right)):
+            group["rows"][0]["representative"] = f"0x{target:040x}"
+        p["steps"][1]["metric"] = metric
+        p["steps"][-1]["cap"] = "4"
+        yield f"credit-{left}-{right}-{metric}", p
+
+    # A scores input is unsigned. Subtraction creates a signed column.
+    for n, direction in product(range(12), ("asc", "desc")):
+        p = load("redistribute")
+        p["steps"] = [
+            {"id": "signed", "op": "calc", "from": "weights", "fn": "sub",
+             "args": [{"input": "weights"}, {"constant": str(n)}]},
+            {"id": "ordered", "op": "rank", "from": "signed", "tieSeed": f"{n:064x}",
+             "by": [{"input": "signed", "direction": direction}]},
+            {"id": "best", "op": "take", "from": "ordered", "count": "1"},
+            {"id": "give", "op": "grant", "from": "best", "phase": "final", "amount": "1", "cap": "1"},
+        ]
+        yield f"signed-{n}-{direction}", p
+
+
+def rejections():
+    for n in range(2, 14):
+        p = load("redistribute")
+        p["inputs"][0]["rows"][1]["value"] = "0"
+        p["steps"][0]["cap"] = str(n)
+        yield f"weight-{n}", p, "E_WEIGHT"
+        p = load("fair-rounds")
+        p["steps"][0].update(rounds=False, cap=str(n-1))
+        p["inputs"][1]["rows"][0]["value"] = str(n)
+        yield f"cap-{n}", p, "E_CAP"
+        p = load("two-historical-groups")
+        p["inputs"][1]["historicalGroups"] = f"unknown{n}"
+        yield f"ref-{n}", p, "E_REF"
+        p = load("redistribute")
+        p["steps"] = [
+            {"id": "signed", "op": "calc", "from": "weights", "fn": "sub",
+             "args": [{"input": "weights"}, {"constant": str(n)}]},
+            {"id": "pay", "op": "grant", "from": "signed", "phase": "final",
+             "quantities": "signed", "cap": "100"},
+        ]
+        yield f"negative-{n}", p, "E_DOMAIN"

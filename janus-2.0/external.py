@@ -1,4 +1,4 @@
-"""Janus WD11 declared source, CSV and deferred routing tools. Offline only."""
+"""Janus WD12 declared source, CSV and deferred routing tools. Offline only."""
 
 import csv
 import io
@@ -164,6 +164,7 @@ def _verified(raw, data, supplied, plan_hash, result_hash, journal_hash, receipt
     def note(result):
         actual = digest(result)
         fields.update(planHash=result["planHash"], resultHash=actual)
+        fields["sources"] = source_rows([parse(body)])
         if result_hash is not None and actual != result_hash:
             raise Integrity
 
@@ -171,10 +172,10 @@ def _verified(raw, data, supplied, plan_hash, result_hash, journal_hash, receipt
         body = pinned(raw, plan_hash)
         result = claims(body, lambda: pinned(data, journal_hash), note=note)
         if "error" not in result:
-            fields.update(journalHash=result["journalHash"], sources=source_rows([parse(body)]))
+            fields["journalHash"] = result["journalHash"]
         return compare_receipt(result, supplied, receipt_hash, **fields)
     except (RecursionError, MemoryError):
-        return dict(ok=False, status="limit")
+        return dict(ok=False, status="limit", **fields)
     except (Integrity, Reject):
         return dict(ok=False, status="integrity", **fields)
     except OSError:

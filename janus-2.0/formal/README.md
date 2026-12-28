@@ -9,20 +9,20 @@ The accepting authority compares the current head and commits in one action.
 The second issuer must then check the request against the updated register.
 
 The [property register](PROPERTIES.md) links each claim to its evidence.
-The [WD11 text](../STANDARD.md) governs conformance. These checks use
-`2.0-wd11` at commit `b43e8296b7662890c4b0933518172ae411383236`.
+The [WD12 text](../STANDARD.md) governs conformance. These checks use
+the proposed wire version `2.0-wd12`.
 
 ## Results
 
 | Check | Observed result |
 | --- | --- |
-| Lean | Compiled all modules and checked the axiom dependencies of 23 declarations. |
-| [Plan examples](../vectors/index.json) | All 330 matched. Python rejected 109 during validation. Lean evaluated 221 covering all 17 operations. |
-| [Inventory books](../books/index.json) | All 85 receipts matched. Of 87 distinct embedded plan inputs, Python rejected four and Lean evaluated 83. |
+| Lean | Compiled all modules and checked the axiom dependencies of 36 declarations. |
+| [Plan examples](../vectors/index.json) | All 346 matched. Python rejected 118 during validation. Lean evaluated 228 covering all 17 operations. |
+| [Inventory books](../books/index.json) | All 90 receipts matched. Of 93 distinct embedded plan inputs, Python rejected four and Lean evaluated 89. |
 | [Claim journals](../external/) | All 14 receipts matched. |
-| [Generated plans](cases.py) | All 839 matched. They include 343 three-group overlaps, 216 capped splits, 216 repeated grant plans and 64 weighted draws. |
-| Second reader | The independent WD11 reader agreed on all 1,256 plan comparisons, including embedded and generated cases. |
-| [Lifecycle](tla/Lifecycle.tla) | TLC explored 19,890 distinct states to depth 13. All seven invariants held. Six deliberate changes each broke the expected invariant. |
+| [Generated plans](cases.py) | All 1,028 matched. Python rejected 12 unknown references. Lean evaluated 1,016 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
+| Second reader | The independent WD12 reader agreed on all 1,467 plan comparisons, including embedded and generated cases. |
+| [Lifecycle](tla/Lifecycle.tla) | TLC explored 97,856 distinct states to depth 15 with two revisions and 354,598 to depth 19 with three. All seven invariants held. Nine deliberate changes each broke the expected invariant. |
 
 ## Run the allocation checks
 
@@ -31,7 +31,7 @@ Run these commands from `janus-2.0/formal/` with `lean` on the path.
 
 ```sh
 python -m pip install jsonschema==4.25.1
-python -B check.py
+python -B check.py --reader ../independent/reader.py
 ```
 
 [The runner](check.py) copies the Lean sources and the toolchain pin to a
@@ -39,16 +39,15 @@ temporary directory. It treats warnings as errors. For the declarations in
 [Proofs.lean](lean/Proofs.lean), the runner allows Lean’s standard `propext`,
 `Classical.choice` and `Quot.sound` axioms. Any other axiom fails the check.
 
-The default run compares the model against the checked-in examples and
+A run without `--reader` compares the model against the checked-in examples and
 [Python reader](../replay.py). To repeat the additional comparison, pass a
 separate Python reader with `--reader path/to/reader.py`. The runner invokes
 it with `batch` and sends one JSON array `["plan", "path"]` per line. Each
-response is one complete result or error object on its own line. The separate
-reader used for this review lives outside this repository.
+response is one complete result or error object on its own line. The [second reader](../independent/README.md) uses only the Python standard library.
 
 ### Where the proof begins
 
-[The adapter](bridge.py) uses the WD11 reader for wire validation, references,
+[The adapter](bridge.py) uses the WD12 reader for wire validation, references,
 source tables, wallet calendars and the plan digest. Python supplies SHA-256
 values for ties and draws. The [Lean evaluator](lean/Engine.lean) starts from
 these observations. It calculates historical credit, executes the steps and
@@ -56,7 +55,7 @@ builds the result. The reference evaluator supplies comparison results only.
 
 Lean can ask for more draw samples. The runner starts at 128 per draw and
 doubles the stream up to 8,192. Exhaustion at that limit stops the test.
-It produces no WD11 verdict. The model favors readable lists and small inputs.
+It produces no WD12 verdict. The model favors readable lists and small inputs.
 Use the [scale checks](../STRESS.md) to assess the Python implementation.
 
 The Python book and claim readers use the model’s allocation results during
@@ -77,19 +76,25 @@ python -B tla/check.py
 ```
 
 The [configuration](tla/Lifecycle.cfg) has one supply pool, three distinct
-one-unit obligations, capacity two and up to two revisions. One request can
-pause between reading and committing while other transactions complete.
+one-unit obligations and capacity two. The runner checks both two and three
+revisions. A paused request can span several completed transactions.
 A key identifies an obligation across revisions. A claim records an accepted
 route. It says nothing about payment.
 
-[The runner](tla/check.py) also looks for two specific histories. In one,
-a claim already exists when a second claim pauses and a correction releases
-the second key. In the other, a correction puts the paused claim’s key in
-dispute. TLC reached both. These runs establish that the model can reach
-the races it needs to check.
+A proposal specifies the current heads, releases and disputed keys. Intake
+closes before approval. If the heads have changed, the issuer must replace
+the stale proposal. Approval binds the proposed terms to the captured heads.
+The correction consumes that approval and reopens intake.
 
-The model abstracts approval, release and the identity of the current head.
-It assumes one authority can serialize writes. It does not check consensus,
-signatures, progress, partial payments or a deployed service. No change to
-WD11 followed from this review. Run these checks manually when the allocation
-or acceptance rules change.
+[The runner](tla/check.py) checks the jar digest, state counts and depths.
+Separate runs confirm that four histories are reachable.
+
+- A claim already exists when another claim pauses and a correction releases its key.
+- A correction puts a paused claim’s key in dispute.
+- An offer goes stale before closure.
+- Three corrections dispute a key, resolve the dispute and release the key.
+
+The model assumes one authority can serialize writes. It abstracts each head
+as a revision and append counts along a single history. It does not check
+consensus, signatures, progress, partial payments or a deployed service.
+Run these checks manually when allocation or acceptance rules change.

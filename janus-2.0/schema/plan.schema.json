@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md 6529CHAIN.md and EXTERNAL.md.",
-  "title": "Janus WD11 plan",
+  "title": "Janus WD12 plan",
   "$defs": {
     "id": {
       "type": "string",
@@ -1076,11 +1076,8 @@
             "at": {
               "$ref": "#/$defs/uint"
             },
-            "entered": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/address"
-              }
+            "historicalGroups": {
+              "$ref": "#/$defs/id"
             },
             "resultHash": {
               "$ref": "#/$defs/digest"
@@ -1098,7 +1095,13 @@
             "resultHash",
             "result"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "not": {
+            "required": [
+              "bindings",
+              "historicalGroups"
+            ]
+          }
         },
         {
           "type": "object",
@@ -1273,7 +1276,7 @@
           "additionalProperties": false
         },
         "janus": {
-          "const": "2.0-wd11"
+          "const": "2.0-wd12"
         },
         "chain": {
           "$ref": "#/$defs/chain"
@@ -2134,11 +2137,8 @@
     "successor": {
       "$ref": "#/$defs/id"
     },
-    "historicalGroups": {
-      "$ref": "#/$defs/id"
-    },
     "janus": {
-      "const": "2.0-wd11"
+      "const": "2.0-wd12"
     },
     "id": {
       "$ref": "#/$defs/id"

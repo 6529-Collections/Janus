@@ -1,6 +1,6 @@
 # External identities, imports and deferred claims
 
-A festival can reserve tickets for members before anyone connects a wallet. A creator can combine that same audience with NFT holders. The optional external profile in Janus 2.0 Working Draft 11 defines the data both calculations require. An offline executor never signs in, calls an issuer, or treats a downloaded contact list as verified.
+A festival can reserve tickets for members before anyone connects a wallet. A creator can combine that same audience with NFT holders. The optional external profile in Janus 2.0 Working Draft 12 defines the data both calculations require. An offline executor never signs in, calls an issuer, or treats a downloaded contact list as verified.
 
 ## 1. Identity scope and rights
 
@@ -25,6 +25,8 @@ Only `set`, `list` and `scores` inputs can replace their ordinary block snapshot
 | `evidence` | Digest of the exact source file. For CSV use the original bytes. For SSO or another register use the issuer's frozen, pseudonymized export. |
 
 A declaration about an EVM or native population uses wallet or principal rows respectively. It makes no statement about a block. Apply [section 5.2](STANDARD.md#52-snapshot-and-cross-chain-selection) mapping exactly when the declared source domain differs from the destination. Compare mapping consistency for a given destination across all declared sources by (source domain, at, raw address), even across kinds and evidence files. Keep this key separate from native and block views. Apply it to all active plans and all evidence plans in a book, and to the root and all reachable plans in an ancestry check. A conflict gives `E_BINDING`. As elsewhere, distinct cutoffs or source domains do not share a mapping key. Different source domains require independent mappings even when two aliases look identical.
+
+**CSV consistency.** Within a plan, across all evidence and active plans in a book and across the root and all reachable parents in link mode, compare every CSV snapshot, including unused inputs. The key is (evidence digest, table kind, snapshot chain). Equal keys require identical raw `rows` in the same order. Compare decoded values before mapping, grouping or filtering. A difference gives `E_BINDING` in the snapshot binding pass, even with different cutoffs, IDs, destinations or methods. This comparison needs no source file. The [import check](#3-csv-import-and-evidence-checks) separately checks the bytes.
 
 The issuer checks sign-in and membership outside Janus. For OpenID Connect use the validated issuer and subject within the intended relying-party context, respecting pairwise identifiers. Never join accounts by email, display name or shared device. A membership decision needs explicit evidence beyond successful sign-in. Freeze eligibility once. A later sign-in can prove control for a claim but cannot recalculate the population. Evidence availability and source accuracy have separate review statuses under [section 8](STANDARD.md#8-reproduction-and-proof).
 
@@ -55,7 +57,7 @@ For physical attendance define the treatment of re-entry, duplicate scans, repla
 
 A plan `MAY` include `claim` only for `spot` or `right` and only without `delivery`. The object contains `chain` (any single target Chain), `opens` (Uint Unix second, inclusive), `until` (positive Uint Unix second, exclusive) and `method` (Text describing authorization, cutoff, routing and fulfillment). Require `opens` strictly below `until` and at least every declared `snapshot.at` second from [section 2](#2-declared-sources-and-sso), every history `end`, every record `at` and the optional decision `at` in this plan, even for unused inputs. Missing, reversed or earlier openings give `E_SCHEMA`. No timestamp is inferred from a block number. A claim routes **all** units of one awarded phase and subject. The target can be a wallet on an EVM chain, a 6529chain principal or an external alias. Several subjects can choose one target. An issuer delivering to a native wallet must separately establish the correct wallet and permission at fulfillment.
 
-Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd11`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
+Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd12`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
 
 | Field | Rule |
 |---|---|
