@@ -51,4 +51,4 @@ def checks(directory):
         assert run.returncode == int(not ok)
         result = json.loads(run.stdout)
         assert result["projectionMatches"] == ok
-        assert result["approval"] == result["eventEvidence"] == "unchecked"
+        assert all(result[k] == "unchecked" for k in ("approval", "eventEvidence", "fixedSeeds", "schedule"))

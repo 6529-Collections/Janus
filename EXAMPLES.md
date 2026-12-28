@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 35** · `2.0-wd23`
+**Working Draft 36** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -249,7 +249,7 @@ Publish one approved notice before the event. Replace each value below with the 
 
 | Field | Example announcement |
 | --- | --- |
-| Standard | Janus 2.0 WD35, document format `2.0-wd23`. |
+| Standard | Janus 2.0 WD36, document format `2.0-wd23`. |
 | Issuer and distribution | Example issuer, `dated-draw`. This is the sole authorized attempt. |
 | Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.projection.json). |
 | Projection digest | `aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5` |
@@ -285,7 +285,7 @@ For a different notice that permits replacement, compare the two projections usi
 
 From `janus-2.0/vectors/` run `python ../compare_draw.py ORIGINAL_PROJECTION NEW_PROJECTION` with the two published zero-seed plans. The [local tool](janus-2.0/compare_draw.py) requires the decision second to advance by at least two. If the plans include claims, each window must open at least three seconds after its decision. Both boundaries must shift by exactly the change in decision seconds. The tool checks the remaining fields for equality.
 
-These are minimum intervals. Verify the actual cutoff and schedule against the notices. Wait until the previous cutoff second ends, verify the published cancellation and obtain fresh approval before issuing a new notice. Check publication order, distribution identity and fixed seeds separately.
+These are minimum intervals. Verify the actual cutoff and schedule against the notices. Wait until the previous cutoff second ends, verify the published cancellation and obtain fresh approval before issuing a new notice. Check the fallback notice deadline, publication order, distribution identity and fixed seeds separately. A missed notice deadline ends the distribution without a replacement.
 
 ### Auditing an execution error
 

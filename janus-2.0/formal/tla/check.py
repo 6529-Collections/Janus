@@ -54,7 +54,9 @@ def cases():
                          ("substitute", "Bound"), ("retry", "NoRetry"),
                          ("afterReport", "NoRetry"), ("afterLapse", "NoRetry"),
                          ("early", "Timely"), ("freeEarly", "Held"), ("afterGap", "NoRetry"),
-                         ("none", "NoGap"), ("none", "NoMixedGap"),
+                         ("none", "NoGap"), ("none", "NoMixedGap"), ("none", "NoExpiry"),
+                         ("ignoreGap", "Cancellation"), ("earlyGap", "GapClosed"), ("falseGap", "GapClosed"),
+                         ("lateNotice", "Scheduled"), ("earlyExpiry", "Scheduled"), ("atCutoff", "Advance"),
                          ("sameDecision", "Advance"), ("noEvidence", "Cancellation"), ("lateCancel", "Cancellation"), ("none", "NoDeferred"),
                          ("unobserved", "Published"), ("none", "NoSecondFailure"),
                          ("none", "NoInvalidRecovery"), ("misreport", "Published"), ("none", "NoLateReport"), ("none", "NoInvalid"),
@@ -96,9 +98,9 @@ def run(case):
     module = {"draw": "Draw", "joint": "Joint", "journals": "Journals", "release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
     config = CONFIGS[profile].replace('"none"', f'"{fault}"')
     if check:
-        action = check in ACTIONS or check in {"KeepReleases", "NoRetry", "NoDiscard", "CheckDispute", "Cancellation", "NoDeferred", "Advance"} or (profile, check) == ("draw", "Timely")
+        action = check in ACTIONS or check in {"KeepReleases", "NoRetry", "NoDiscard", "CheckDispute", "Cancellation", "NoDeferred", "Advance", "Scheduled"} or (profile, check) == ("draw", "Timely")
         kind = "PROPERTY" if action else "INVARIANT"
-        config = config.replace("PROPERTY CheckDispute", "").replace("PROPERTY KeepReleases", "").replace("PROPERTIES NoRetry NoDiscard Timely Cancellation Advance", "")
+        config = config.replace("PROPERTY CheckDispute", "").replace("PROPERTY KeepReleases", "").replace("PROPERTIES NoRetry NoDiscard Timely Cancellation Advance Scheduled", "")
         config = re.sub(r"INVARIANTS .*", f"{kind} {check}", config)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)

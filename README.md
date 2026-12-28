@@ -2,7 +2,7 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 35** · Document format `2.0-wd23` · Experimental
+**Janus 2.0 · Working Draft 36** · Document format `2.0-wd23` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
@@ -143,7 +143,7 @@ For a successful execution, [execute_accounting](janus-2.0/formal/lean/Output.le
 
 Where the plan permits omission of either limit, the model uses 2²⁵⁶ − 1 for the missing limit.
 
-The [execution proof](janus-2.0/formal/lean/Origin.lean) connects each successful round or split to its payment calculation. A draw returns the requested number of distinct source members. A successful match installs the recipients from a certified maximum matching.
+The [execution proof](janus-2.0/formal/lean/Origin.lean) connects each successful round or split to its payment calculation. A draw returns distinct members up to the requested count or the size of the source, whichever is smaller. A successful match installs the recipients from a certified maximum matching.
 
 The model bounds the allocations it returns when execution succeeds. [Property A16](janus-2.0/formal/PROPERTIES.md#allocation-proofs) gives conditions under which fair rounds and funded splits can record a payment. The [recipient proof](janus-2.0/formal/lean/Origin.lean) shows that checking recipient eligibility cannot change a calculation with valid caps. The [comparison suite](janus-2.0/STRESS.md) also tests plans that must fail and checks which error each reader reports.
 
@@ -151,7 +151,7 @@ The proofs assume that the supplied observations have already passed preparation
 
 ### TLA+ model of concurrent claims
 
-The [draw model](janus-2.0/formal/tla/Draw.tla) checks two events, an evidence cutoff and a supply hold. An unresolved event prevents a retry even if the other event failed. A second commitment requires a timely cancellation and prior permission. The model assumes authentic positions, verified dispositions and a fixed execution verdict. It cannot compel publication or authenticate an event.
+The [draw model](janus-2.0/formal/tla/Draw.tla) checks two events, an evidence cutoff and a supply hold. An unresolved event prevents a retry even if the other event failed. A second commitment requires a timely cancellation and prior permission. The model assumes authentic positions, verified dispositions and a fixed execution verdict. It tracks a single reserve in isolation from the inventory book. It cannot compel publication or authenticate an event.
 
 Two requests can compete for the same last spot. The [lifecycle model](janus-2.0/formal/tla/Lifecycle.tla) checks acceptance against the current state and preserves the original claim window across corrections. The [handover model](janus-2.0/formal/tla/Handover.tla) checks cumulative releases and the cutoff for new routes. The [two-journal model](janus-2.0/formal/tla/Journals.tla) checks that a correction uses both current journal heads. The [joint model](janus-2.0/formal/tla/Joint.tla) checks two competing proposals against the current book and both journals. The model prevents routing a released award and preserves releases across successive corrections. A pending claim must still name the current book and its target journal when the issuer accepts it. TLC explores finite configurations. An issuer must enforce these checks when committing a live decision.
 
@@ -172,7 +172,7 @@ The reference tools require Python 3.12 and `jsonschema`. Run `python -m pip ins
 3. **For a draw with future events, publish a commitment.** Before any new outcome is available, fix the inputs, reserve supply and run `commit-seeds PLAN`. Publish the [dated projection and digest](janus-2.0/STANDARD.md#checking-a-seed-commitment) with the [notice](EXAMPLES.md#draw-announcement-template).
 
    - Identify the edition and the awards each future event can change. List every fixed seed and its source. For each future seed specify the event and conversion. State the failure policy and decision position. Choose strictly increasing seconds for the decision, evidence cutoff, publication deadline and, if applicable, claim opening.
-   - After the cutoff second ends, inspect the record frozen at that boundary. A valid value of uncertain timing binds the issuer without supporting endorsement. An unresolved value closes the draw without an award or retry. A replacement requires an authorized fallback, fresh approval and unchanged allocation rules.
+   - After the cutoff second ends, inspect the record frozen at that boundary. A valid value of uncertain timing binds the issuer without supporting endorsement. An unresolved value closes the draw without an award or retry. A replacement requires a timely fallback notice, fresh approval and unchanged allocation rules. Expiry ends the distribution.
    - Publish the result, execution error, cancellation or unresolved closure by the end of the deadline second. Include supporting evidence. Keep supply on hold until independent verification. When all outcomes bind, an execution error ends the draw.
 
 4. **For a plan with all inputs fixed, execute and publish.** Run the [standalone reader](janus-2.0/independent/README.md) with Python 3.12 or use another conforming implementation. Use `digest PLAN` and `digest RESULT` to compute the two digests. Before publication, check whether combining tables can link people to wallets or disclose membership of a group. Omit confidential evidence. If a public plan would expose participants, publish a narrower declaration and identify what others can verify. Publish the approved plan, result and their digests with the [evidence required for review](janus-2.0/STANDARD.md#9-publishing-an-allocation).

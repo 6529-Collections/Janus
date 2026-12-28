@@ -48,7 +48,8 @@ def main(paths):
         report = {"difference": "Cannot read projection"}
     except (RecursionError, MemoryError):
         report = {"difference": "Local resource limit"}
-    report.update(projectionMatches="difference" not in report, approval="unchecked", eventEvidence="unchecked")
+    report.update(projectionMatches="difference" not in report, approval="unchecked", eventEvidence="unchecked",
+                  fixedSeeds="unchecked", schedule="unchecked")
     print(json.dumps(report))
     return int(not report["projectionMatches"])
 

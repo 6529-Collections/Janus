@@ -764,6 +764,31 @@
         {
           "if": {
             "required": [
+              "comparison",
+              "ancestry"
+            ],
+            "properties": {
+              "status": {
+                "const": "limit"
+              }
+            },
+            "not": {
+              "required": [
+                "authorization"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "ancestry": {
+                "const": "incomplete"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
               "comparison"
             ],
             "properties": {

@@ -4,7 +4,7 @@ A plan records the inputs and rules of a distribution. Its result identifies the
 
 Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD23 trial](STRESS.md#wd23-independent-trial) compares their answers with a separate JavaScript reader. The [WD22 record](trials/wd22/README.md) distinguishes the original submission from the corrected reader.
 
-**Working Draft 35** · `2.0-wd23` · 28 December 2026 · Experimental
+**Working Draft 36** · `2.0-wd23` · 28 December 2026 · Experimental
 
 [Read the standard](STANDARD.md) · [Find a profile](#specification)
 
@@ -49,7 +49,7 @@ A record can state `expectedUnit`. The [correct expectation](vectors/expected-un
 
 ## Specification
 
-Six normative texts define WD35. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
+Six normative texts define WD36. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
 
 | For this task | Read |
 | --- | --- |
@@ -97,6 +97,8 @@ An ERC-721 can [change hands](vectors/wd11-transfer.plan.json) at one event. The
 Check the complete entrant list against the signups before approval. A `winnersOnly` warning means the nonempty roster equals the winners. Its absence cannot rule out a partial roster. In a dated record, verify the historical mapping for every recorded entrant, even a loser in a later wins-only calculation. An unbound entrant can cause `E_TIMELINE`.
 
 For single commands, the two Python readers and `portable.py` print local notices to standard error. Use `replay.py PLAN` or `portable.py plan PLAN` to inspect local selection, priority, grouping, timing and CSV notices. The standalone reader omits the reference checks for address priority, `csvConflicts`, `selectedPopulation`, `matchOrder`, `laterBindings` and `staticGroups`. Batch mode omits this stream. Verification reports can include local diagnostics. A successful seed commitment prints `seedOutcomes: unchecked`. An undated projection also prints `undated`. Add the decision before announcing a timed draw. In the reference reader, `selectedPopulation` names selection or payment steps upstream of the declared population. Check who the roster excludes. When reversing address priority preserves assignments but changes their order, `matchOrder` identifies the match. Inspect any later step that uses this order. Review `staticGroups` for retrospective grouping and `laterBindings` for calendar changes after the decision. These local notices cover the submitted plan. Inspect linked evidence separately. For a binding draw, `claimOpensTooEarly` means the claim window leaves no room for the required evidence cutoff and publication deadline. Check the actual schedule separately. This warning does not affect replay.
+
+The projection comparison leaves `fixedSeeds` and `schedule` unchecked. Inspect those fields in both approved notices.
 
 Both Python readers flag `classifySeeds` for multiple seeded steps. Compare each value against the approved notice. For `commit-seeds` and successful `check-seeds`, `noAwardPath` lists seeded steps without an explicit dependency path to a grant or split. A path alone cannot prove a change in awards. Check for a tied rank that never cuts the roster, a draw of the entire population or a later offsetting payment.
 
@@ -197,7 +199,7 @@ The notes below describe successive changes. Start with the draft that produced 
 
 ## Using Working Draft 23 documents
 
-WD24 through WD35 retain `2.0-wd23`. Keep existing documents, approvals, parent links and commitments. Report the [edition and interface revisions](STANDARD.md#profile-selection-and-version-policy) separately. A content change, including adding a roster or renaming a step, still changes the digest.
+WD24 through WD36 retain `2.0-wd23`. Keep existing documents, approvals, parent links and commitments. Report the [edition and interface revisions](STANDARD.md#profile-selection-and-version-policy) separately. A content change, including adding a roster or renaming a step, still changes the digest.
 
 The reference command `python inventory.py BOOK` writes local diagnostics to standard error. For `E_PLAN`, look for the plan pointer and inner code. For `E_COMMITTED`, check the decision, opening, release or commitment at the indicated location. The portable error stays the same.
 

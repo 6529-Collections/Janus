@@ -8,16 +8,20 @@ vars == <<stage, now, attempt, publication, terms, used, decisionAt, prior, perm
 Events == 1..8
 Init == /\ supply = "held" /\ permits \in BOOLEAN /\ stage = "ready" /\ now = 0 /\ attempt = 0 /\ publication = 0
         /\ terms = {} /\ used = {} /\ decisionAt = 0 /\ prior = {}
+\* In this schedule the fallback notice is due by the end of the cancellation deadline.
+NoticeCutoff == decisionAt + 2
 Publish(pair, due) ==
     /\ stage = "ready" /\ attempt < 2
     /\ (now > 0 \/ Fault = "unfixed")
     /\ (\A e \in pair : now < e \/ Fault = "known")
     /\ (pair \cap prior = {} \/ Fault = "known")
-    /\ (due > now \/ (Fault = "sameDecision" /\ attempt = 1 /\ due = decisionAt))
+    /\ (attempt = 0 \/ now <= NoticeCutoff \/ Fault = "lateNotice")
+    /\ (due > now \/ (Fault = "atCutoff" /\ attempt = 1 /\ due = decisionAt + 1) \/ (Fault = "sameDecision" /\ attempt = 1 /\ due = decisionAt))
     /\ stage' = "committed" /\ publication' = now /\ terms' = pair
     /\ decisionAt' = due /\ attempt' = attempt + 1
     /\ UNCHANGED <<now, used, prior, permits, supply>>
 Tick == /\ now < 11 /\ stage \in {"ready","committed","awarded","failed"}
+        /\ ~(stage = "ready" /\ attempt = 1 /\ now > NoticeCutoff)
         /\ now' = now + 1
         /\ UNCHANGED <<stage, attempt, publication, terms, used, decisionAt, prior, permits, supply>>
 Observe(e) ==
@@ -51,7 +55,7 @@ Report ==
     /\ supply' = IF stage' = "publishedAward" THEN "charged" ELSE "free"
     /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits>>
 Cancel ==
-    /\ stage = "committed" /\ now > Cutoff /\ ~Gap
+    /\ stage = "committed" /\ now > Cutoff /\ (~Gap \/ Fault = "ignoreGap")
     /\ (~Usable \/ Fault = "discard")
     /\ (~OnTime \/ 2 \in used \/ Fault \in {"discard","noEvidence"})
     /\ stage' = IF attempt < 2 /\ (now = Deadline \/ Fault = "lateCancel") /\ (permits \/ Fault = "policy") THEN "ready" ELSE "closed"
@@ -59,8 +63,12 @@ Cancel ==
     /\ supply' = IF stage' = "ready" THEN "held" ELSE "free"
     /\ UNCHANGED <<now, attempt, publication, decisionAt, permits>>
 Unresolved ==
-    /\ stage = "committed" /\ now > Cutoff /\ Gap
+    /\ stage = "committed" /\ (now > Cutoff \/ Fault = "earlyGap") /\ (Gap \/ Fault = "falseGap")
     /\ stage' = "unresolved" /\ supply' = "free"
+    /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits>>
+Expire ==
+    /\ stage = "ready" /\ attempt = 1 /\ (now > NoticeCutoff \/ Fault = "earlyExpiry")
+    /\ stage' = "expired" /\ supply' = "free"
     /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits>>
 FreeEarly ==
     /\ Fault = "freeEarly" /\ stage = "committed"
@@ -76,7 +84,7 @@ Retry == /\ \/ (Fault = "retry" /\ stage = "failed")
             \/ (Fault = "afterLapse" /\ stage = "lapsed")
          /\ stage' = "ready"
          /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits, supply>>
-Next == FreeEarly \/ Unresolved \/ Lapse \/ Tick \/ Decide \/ Report \/ Cancel \/ Retry \/ (\E e \in Events : Observe(e))
+Next == Expire \/ FreeEarly \/ Unresolved \/ Lapse \/ Tick \/ Decide \/ Report \/ Cancel \/ Retry \/ (\E e \in Events : Observe(e))
         \/ (\E a,b,d \in Events : a < b /\ Publish({a,b},d))
 Spec == Init /\ [][Next]_vars
 Fixed == attempt > 0 => publication > 0
@@ -89,19 +97,22 @@ Policy == attempt = 2 => permits
 Timely == [][(stage = "committed" /\ stage' \in {"awarded","failed"}) => now = Deadline]_vars
 Cancellation == [][(stage = "committed" /\ stage' \in {"ready","closed"}) =>
     (now > Cutoff /\ ~Gap /\ (~OnTime \/ 2 \in used) /\ (stage' = "ready" => now = Deadline))]_vars
-Advance == [][(attempt = 1 /\ attempt' = 2) => decisionAt' > decisionAt]_vars
+Advance == [][(attempt = 1 /\ attempt' = 2) => decisionAt' > Cutoff]_vars
+Scheduled == [][(stage = "ready" /\ attempt = 1) =>
+    ((stage' = "committed" => now <= NoticeCutoff) /\ (stage' = "expired" => now > NoticeCutoff))]_vars
 NoDeferred == [][~(stage = "committed" /\ stage' = "awarded" /\ now = Deadline /\ publication = 1 /\ terms = {3,5} /\ decisionAt = 5)]_vars
-Final == {"unresolved","closed","publishedAward","publishedError","lapsed","awarded","failed"}
+Final == {"expired","unresolved","closed","publishedAward","publishedError","lapsed","awarded","failed"}
 NoRetry == [][(stage \in Final) => (stage' \in Final /\ attempt' = attempt /\ terms' = terms)]_vars
 NoDiscard == [][(stage = "committed" /\ stage' \in {"ready","closed"}) => ~Usable]_vars
 NoLapse == ~(stage = "lapsed" /\ used = terms /\ Outcome = "awarded")
 NoClosure == ~(stage = "closed" /\ attempt = 2)
 Held == supply = CASE stage = "publishedAward" -> "charged"
-                   [] stage \in {"publishedError","closed","unresolved"} -> "free"
+                   [] stage \in {"publishedError","closed","unresolved","expired"} -> "free"
                    [] OTHER -> "held"
 GapClosed == stage = "unresolved" => Gap /\ now > Cutoff
 NoGap == ~(stage = "unresolved" /\ OnTime)
-NoMixedGap == ~(stage = "unresolved" /\ ~OnTime)
+NoMixedGap == ~(stage = "unresolved" /\ terms = {6,8} /\ decisionAt = 5)
+NoExpiry == ~(stage = "expired" /\ prior = {6,7} /\ decisionAt = 5)
 NoBoundary == ~(stage = "publishedAward" /\ now = Deadline)
 NoRecovery == ~(attempt = 2 /\ stage = "publishedAward" /\ Outcome = "awarded")
 NoFailure == stage # "publishedError"

@@ -1,12 +1,18 @@
 # Janus documentation history
 
-This history tracks the [JavaScript operation reference](janus-1.0/README.md) and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md). Working Draft 35 remains experimental. Publishing a draft leaves existing distributions and their approvals unchanged.
+This history tracks the [JavaScript operation reference](janus-1.0/README.md) and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md). Working Draft 36 remains experimental. Publishing a draft leaves existing distributions and their approvals unchanged.
 
 For a historical check, use the revision in force at the time. Links to examples and tools in this checkout lead to the current edition. The [review record](janus-2.0/PROCESS.md) explains the decisions behind each draft.
 
 ## Janus 1.0
 
 The [operation reference](janus-1.0/README.md) groups the 26 operations from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md) by task. It retains the parameter names and the historical TDH reference. Consult the original engine when checking the result of an earlier plan.
+
+## Janus 2.0 · Working Draft 36 · 28 December 2026
+
+- Define when an authorized fallback starts and when it expires. Check the cutoff, hold and unresolved closure in the draw model.
+- Exclude unrelated parent candidates from profile checks. Test matched results interrupted by a resource limit during ancestry checks.
+- List unchecked fixed seeds and schedule in the local projection report.
 
 ## Janus 2.0 · Working Draft 35 · 28 December 2026
 

@@ -48,6 +48,17 @@ def checks(reference):
     limited = replay.report_plan(plan, result, parents=parents, profiles=set())
     assert (limited["comparison"], limited["status"], limited["ancestry"]) == ("matched", "unsupported", "incomplete")
     schema.validate(limited)
+    with patch.object(replay, "verify_links", side_effect=MemoryError):
+        exhausted = replay.report_plan(plan, result, parents=parents)
+    assert (exhausted["comparison"], exhausted["status"], exhausted["ancestry"]) == ("matched", "limit", "incomplete")
+    schema.validate(exhausted)
+    assert not schema.is_valid(dict(exhausted, ancestry="unchecked"))
+    unrelated = ROOT / "vectors/badge-first.plan.json"
+    simple = ROOT / "vectors/dated-draw.plan.json"
+    published = ROOT / "vectors/dated-draw.result.json"
+    assert replay.report_plan(unrelated, profiles=set())["status"] == "unsupported"
+    unused = replay.report_plan(simple, published, parents=[unrelated], profiles=set())
+    assert unused["status"] == "matched" and unused["unused"] == 1, unused
     assert not schema.is_valid(dict(limited, ancestry="verified"))
     assert not schema.is_valid(dict(limited, comparison="disagreement"))
     schema.validate(replay.report_plan(plan, parents=parents, profiles=set()))

@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 35** · `2.0-wd23`
+**Working Draft 36** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -83,7 +83,7 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 
 ### Draw timing and finality
 
-In the [draw model](tla/Draw.tla), `Fixed` and `Future` order inputs, publication and events. `Bound` and `Fresh` constrain observations and separate attempts. `Timely` checks the decision transition after the evidence cutoff. `Cancellation` requires failure evidence, excludes gaps and limits restarts to timely cancellations. `Policy` requires prior permission and `Advance` checks that the decision second increases. `Determined` and `Published` check the verdict and its report. `NoDiscard` protects usable pairs. `NoRetry` prevents restarts after a decision, lapse, closure or publication. `Held` checks reserve status at every stage. `GapClosed` requires a gap and a completed cutoff for unresolved closure. A successful `check-seeds` alone establishes none of the actual event times.
+In the [draw model](tla/Draw.tla), `Fixed` and `Future` order inputs, publication and events. `Bound` and `Fresh` constrain observations and separate attempts. `Timely` checks the decision transition after the evidence cutoff. `Cancellation` requires failure evidence, excludes gaps and limits restarts to timely cancellations. `Policy` requires prior permission and `Advance` puts the second decision after the first evidence cutoff. `Scheduled` checks the deadline for the second notice and the timing of expiry. `Determined` and `Published` check the verdict and its report. `NoDiscard` protects usable pairs. `NoRetry` prevents restarts after a decision, lapse, closure or publication. `Held` checks reserve status at every stage. `GapClosed` requires a gap and a completed cutoff for unresolved closure. A successful `check-seeds` alone establishes none of the actual event times.
 
 ### Opening release model
 
