@@ -1,21 +1,12 @@
 # Janus documentation history
 
-This history tracks the [JavaScript operation reference](janus-1.0/README.md)
-and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md).
-Working Draft 18 remains experimental. Publishing a draft leaves existing
-distributions and their approvals unchanged.
+This history tracks the [JavaScript operation reference](janus-1.0/README.md) and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md). Working Draft 18 remains experimental. Publishing a draft leaves existing distributions and their approvals unchanged.
 
-For a historical check, use the revision in force at the time. Links to
-examples and tools in this checkout lead to the current edition. The
-[review record](janus-2.0/PROCESS.md) explains the decisions behind each
-draft.
+For a historical check, use the revision in force at the time. Links to examples and tools in this checkout lead to the current edition. The [review record](janus-2.0/PROCESS.md) explains the decisions behind each draft.
 
 ## Janus 1.0
 
-The [operation reference](janus-1.0/README.md) groups the 26 operations
-from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md)
-by task. It retains the parameter names and the historical TDH reference.
-Consult the original engine when checking the result of an earlier plan.
+The [operation reference](janus-1.0/README.md) groups the 26 operations from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md) by task. It retains the parameter names and the historical TDH reference. Consult the original engine when checking the result of an earlier plan.
 
 ## Janus 2.0 · Working Draft 18 · 28 December 2026
 
@@ -58,80 +49,39 @@ The interoperability suite compares the new report fields in both directions acr
 
 ## Janus 2.0 · Working Draft 12 · 28 December 2026
 
-[WD12](janus-2.0/PROCESS.md#wd12-review-decisions) attaches historical
-groups to each record and accepts rosters only from the original decision.
-It checks asserted decisions against claim openings and compares repeated
-CSV declarations. Verification reports preserve computed hashes on local
-limits and identify each opening stock by chain and unit.
+[WD12](janus-2.0/PROCESS.md#wd12-review-decisions) attaches historical groups to each record and accepts rosters only from the original decision. It checks asserted decisions against claim openings and compares repeated CSV declarations. Verification reports preserve computed hashes on local limits and identify each opening stock by chain and unit.
 
-The [formal checks](janus-2.0/formal/README.md) extend the allocation
-proofs and model separate approval of a correction. The
-[independent reader](janus-2.0/independent/README.md) and
-[comparison suite](janus-2.0/tests/interop.py) support offline reproduction.
+The [formal checks](janus-2.0/formal/README.md) extend the allocation proofs and model separate approval of a correction. The [independent reader](janus-2.0/independent/README.md) and [comparison suite](janus-2.0/tests/interop.py) support offline reproduction.
 
 ## Janus 2.0 · Working Draft 11 · 28 December 2026
 
-[WD11](janus-2.0/PROCESS.md#wd11-review-decisions) separates current
-grouping, historical ownership and later mergers. A missing roster
-leaves wins intact. Linked evidence must agree on wallet calendars,
-currency scales and the owner of each ERC-721 at each event.
-The [offline checks](janus-2.0/STRESS.md) cover 330 plans and 85 books.
+[WD11](janus-2.0/PROCESS.md#wd11-review-decisions) separates current grouping, historical ownership and later mergers. A missing roster leaves wins intact. Linked evidence must agree on wallet calendars, currency scales and the owner of each ERC-721 at each event. The [offline checks](janus-2.0/STRESS.md) cover 330 plans and 85 books.
 
 ## Janus 2.0 · Working Draft 10 · 27 December 2026
 
-The [WD10 proposal](janus-2.0/PROCESS.md#wd10-review-decisions)
-separates the time of an award from the entrant roster. A timed award
-can establish a win. Entry and loss counts require a roster.
+The [WD10 proposal](janus-2.0/PROCESS.md#wd10-review-decisions) separates the time of an award from the entrant roster. A timed award can establish a win. Entry and loss counts require a roster.
 
-The reader checks currency scales and overlapping EVM asset histories.
-[Verification reports](janus-2.0/STANDARD.md#review-scope) include source
-review, external decisions and opening commitments. The
-[offline checks](janus-2.0/STRESS.md) cover 310 plans and 82 books.
+The reader checks currency scales and overlapping EVM asset histories. [Verification reports](janus-2.0/STANDARD.md#review-scope) include source review, external decisions and opening commitments. The [offline checks](janus-2.0/STRESS.md) cover 310 plans and 82 books.
 
 ## Janus 2.0 · Working Draft 9 · 27 December 2026
 
-The [WD9 proposal](janus-2.0/PROCESS.md#wd9-review-decisions) adds a cutoff
-for opening commitments. Books with charged evidence must date the opening
-and all active decisions. Extensions preserve the opening charges.
+The [WD9 proposal](janus-2.0/PROCESS.md#wd9-review-decisions) adds a cutoff for opening commitments. Books with charged evidence must date the opening and all active decisions. Extensions preserve the opening charges.
 
-The current TDH and level must agree on the applied day at one state.
-The [verification rules](janus-2.0/STANDARD.md#verification-options)
-define how readers handle unsupported options, repeated pins and limits.
-The [offline suite](janus-2.0/STRESS.md) covers 299 plans and 80 books.
+The current TDH and level must agree on the applied day at one state. The [verification rules](janus-2.0/STANDARD.md#verification-options) define how readers handle unsupported options, repeated pins and limits. The [offline suite](janus-2.0/STRESS.md) covers 299 plans and 80 books.
 
 ## Janus 2.0 · Working Draft 8 · 27 December 2026
 
-The [WD8 proposal](janus-2.0/PROCESS.md#wd8-review-decisions) checks
-decision dates, inventory dependencies and conflicting observations.
-It separates current balance grouping from earlier attribution and
-defines the fields in [verification reports](janus-2.0/STANDARD.md#verification-reports).
-The [offline suite](janus-2.0/STRESS.md) includes 294 plans and 67 books.
+The [WD8 proposal](janus-2.0/PROCESS.md#wd8-review-decisions) checks decision dates, inventory dependencies and conflicting observations. It separates current balance grouping from earlier attribution and defines the fields in [verification reports](janus-2.0/STANDARD.md#verification-reports). The [offline suite](janus-2.0/STRESS.md) includes 294 plans and 67 books.
 
-For the [previous draft](https://github.com/6529-Collections/Janus/tree/f6f16ecb46e10e03e98365b6c79ffc836c22e157/janus-2.0),
-use the original files together. A WD8 digest cannot authenticate a WD7 plan.
+For the [previous draft](https://github.com/6529-Collections/Janus/tree/f6f16ecb46e10e03e98365b6c79ffc836c22e157/janus-2.0), use the original files together. A WD8 digest cannot authenticate a WD7 plan.
 
 ## Janus 2.0 · Working Draft 7 · 27 December 2026
 
-The [specification](janus-2.0/README.md#specification) uses the final
-`2.0-wd7` texts. They include two clarifications made after the initial
-implementation trial. Readers compare external register mappings across
-the full evidence graph. Successful claim reports include the underlying
-award digest. See the [draft decisions](janus-2.0/PROCESS.md#wd7-review-decisions).
+The [specification](janus-2.0/README.md#specification) uses the final `2.0-wd7` texts. They include two clarifications made after the initial implementation trial. Readers compare external register mappings across the full evidence graph. Successful claim reports include the underlying award digest. See the [draft decisions](janus-2.0/PROCESS.md#wd7-review-decisions).
 
-The repository edition links section references, edits prose and
-distinguishes the [runnable Python checks](janus-2.0/STRESS.md) from the
-earlier trial. The trial implementations and reports are outside this
-edition. The Python reader, its included tests, schemas and examples retain
-their original bytes, apart from one added entry in the plan index.
-The [later merger](janus-2.0/vectors/later-merger.plan.json) and its
-[result](janus-2.0/vectors/later-merger.result.json) illustrate the
-existing `successor` rule. Compare the same inputs under the
-[static grouping example](janus-2.0/vectors/successor-group.plan.json).
-The editorial changes introduce no new wire version,
-operation or allocation rule.
+The repository edition links section references, edits prose and distinguishes the [runnable Python checks](janus-2.0/STRESS.md) from the earlier trial. The trial implementations and reports are outside this edition. The Python reader, its included tests, schemas and examples retain their original bytes, apart from one added entry in the plan index. The [later merger](janus-2.0/vectors/later-merger.plan.json) and its [result](janus-2.0/vectors/later-merger.result.json) illustrate the existing `successor` rule. Compare the same inputs under the [static grouping example](janus-2.0/vectors/successor-group.plan.json). The editorial changes introduce no new wire version, operation or allocation rule.
 
-The SHA-256 digests below identify the six input texts before the editorial
-changes. Use the Git revision to identify the edited text you read.
+The SHA-256 digests below identify the six input texts before the editorial changes. Use the Git revision to identify the edited text you read.
 
 | Source file | SHA-256 before editing |
 | --- | --- |
@@ -144,15 +94,11 @@ changes. Use the Git revision to identify the edited text you read.
 
 ## Writing checks
 
-[6529 Writer](https://github.com/6529-Collections/6529-writer/tree/c4367d585cea663be630b97356a8654455a3b3ab)
-v0.10.2 checks every Markdown file on pull requests. To match the
-[workflow](.github/workflows/writing.yml), use Python 3.12 and Git
-from the repository root.
+[6529 Writer](https://github.com/6529-Collections/6529-writer/tree/c4367d585cea663be630b97356a8654455a3b3ab) v0.10.2 checks every Markdown file on pull requests. To match the [workflow](.github/workflows/writing.yml), use Python 3.12 and Git from the repository root.
 
 ```sh
 python -m pip install "git+https://github.com/6529-Collections/6529-writer@c4367d585cea663be630b97356a8654455a3b3ab"
 6529-writer check
 ```
 
-A strict finding fails the check. Review the reported line against
-the source before changing a term, field or requirement.
+A strict finding fails the check. Review the reported line against the source before changing a term, field or requirement.

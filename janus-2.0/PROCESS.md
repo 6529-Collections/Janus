@@ -118,111 +118,53 @@ The [proofs](formal/PROPERTIES.md) now cover successful settlement under stated 
 
 ## WD12 review decisions
 
-The same wallet can represent different groups in [two rounds](books/two-historical-groups.book.json).
-Moving the mapping to each record allows both attributions. Repeated
-citations of the same parent still have to agree. Removing the record’s
-extra entrant list leaves one source of roster evidence.
+The same wallet can represent different groups in [two rounds](books/two-historical-groups.book.json). Moving the mapping to each record allows both attributions. Repeated citations of the same parent still have to agree. Removing the record’s extra entrant list leaves one source of roster evidence.
 
-One issuer can open claims before a second issuer publishes a follow-up.
-Check an asserted decision against the original claim opening whenever
-the original plan is available. Readers can also detect inconsistent
-CSV declarations before they obtain the original bytes.
+One issuer can open claims before a second issuer publishes a follow-up. Check an asserted decision against the original claim opening whenever the original plan is available. Readers can also detect inconsistent CSV declarations before they obtain the original bytes.
 
-These changes affect document shape and acceptance. The
-[migration steps](README.md#migrating-from-working-draft-11) require new
-approvals. The [formal checks](formal/README.md) document proof boundaries
-and test competing decisions. The [second reader](independent/README.md)
-started from the six WD12 texts and the command interface.
+These changes affect document shape and acceptance. The [migration steps](README.md#migrating-from-working-draft-11) require new approvals. The [formal checks](formal/README.md) document proof boundaries and test competing decisions. The [second reader](independent/README.md) started from the six WD12 texts and the command interface.
 
 ### WD12 independent implementation
 
-The second implementer received the six texts and the command interface.
-The submitted reader passed 22 local tests. It agreed with the reference
-reader on allocation amounts and rejection codes. Three failed book
-comparisons omitted optional details. Three rejected claims listed source
-rows that the reference report omitted. The reference reader now includes
-the source rows once the underlying claim plan succeeds.
+The second implementer received the six texts and the command interface. The submitted reader passed 22 local tests. It agreed with the reference reader on allocation amounts and rejection codes. Three failed book comparisons omitted optional details. Three rejected claims listed source rows that the reference report omitted. The reference reader now includes the source rows once the underlying claim plan succeeds.
 
-The WD12 [comparison suite](tests/interop.py) checked 1,323 requests, including
-examples from both implementations. It checked required report fields
-and compared optional book details when both readers supply them. The
-[formal run](formal/README.md) separately checked the 1,467 plan results
-against the second reader. The suites overlap.
+The WD12 [comparison suite](tests/interop.py) checked 1,323 requests, including examples from both implementations. It checked required report fields and compared optional book details when both readers supply them. The [formal run](formal/README.md) separately checked the 1,467 plan results against the second reader. The suites overlap.
 
 ## WD11 review decisions
 
-A past award can support a win count without a roster. WD11 allowed
-records to disagree about unconfirmed entrants.
-They must agree on the attribution of every [committed entrant](vectors/wd11-committed-conflict.plan.json).
-An ordinary record uses `historicalGroups` only when named. A calendar
-record uses the event binding. Both precede any successor lookup.
+A past award can support a win count without a roster. WD11 allowed records to disagree about unconfirmed entrants. They must agree on the attribution of every [committed entrant](vectors/wd11-committed-conflict.plan.json). An ordinary record uses `historicalGroups` only when named. A calendar record uses the event binding. Both precede any successor lookup.
 
-Check overlapping calendars, structured histories, token scales and
-ERC-721 owners across all linked evidence. Keep the evidence behind a
-review separate from the replayed result. A [CSV check](EXTERNAL.md)
-identifies the plan and input that matched the submitted rows.
+Check overlapping calendars, structured histories, token scales and ERC-721 owners across all linked evidence. Keep the evidence behind a review separate from the replayed result. A [CSV check](EXTERNAL.md) identifies the plan and input that matched the submitted rows.
 
 ### WD11 independent implementation
 
-The independent reader initially interpreted two verification report
-counts as strings. Section 8 specifies JSON integers for those counts.
-The reader also counted input IDs after building a dictionary, so it
-missed duplicate names. The [revision tests](tests/revision.py) check
-both rules. The comparison copy now keeps computed inventory details
-on a failed publication check. Those extra details are optional.
+The independent reader initially interpreted two verification report counts as strings. Section 8 specifies JSON integers for those counts. The reader also counted input IDs after building a dictionary, so it missed duplicate names. The [revision tests](tests/revision.py) check both rules. The comparison copy now keeps computed inventory details on a failed publication check. Those extra details are optional.
 
 ## WD10 review decisions
 
-The [dated sale](vectors/sale-time-only.plan.json) records two awards
-without claiming the winners were the only entrants. The second plan
-can count wins. A loss requires a [committed roster](vectors/holder-roster.plan.json).
-Verify roster completeness and publication time separately.
+The [dated sale](vectors/sale-time-only.plan.json) records two awards without claiming the winners were the only entrants. The second plan can count wins. A loss requires a [committed roster](vectors/holder-roster.plan.json). Verify roster completeness and publication time separately.
 
-[Asset histories](OPERATIONS.md#asset-histories) identify raw EVM holdings.
-Check the balances at the start of an overlap and the events that change
-them. A history without an asset can describe a derived quantity.
-[Book reports](STANDARD.md#review-scope) distinguish commitments attributed
-to recorded awards from reservations still requiring an explanation.
+[Asset histories](OPERATIONS.md#asset-histories) identify raw EVM holdings. Check the balances at the start of an overlap and the events that change them. A history without an asset can describe a derived quantity. [Book reports](STANDARD.md#review-scope) distinguish commitments attributed to recorded awards from reservations still requiring an explanation.
 
 ### Source lists on incomplete ancestry
 
-In the WD10 trial, one reader listed inputs from a parent whose result
-failed comparison. Report only the root
-inputs if traversal stops early. Report the complete set after traversal,
-including when the subsequent graph checks find a conflict.
+In the WD10 trial, one reader listed inputs from a parent whose result failed comparison. Report only the root inputs if traversal stops early. Report the complete set after traversal, including when the subsequent graph checks find a conflict.
 
 ## WD9 review decisions
 
-The [opening cutoff](INVENTORY.md#3-replay-and-debit) applies even when an
-award has no dependency on the first active plan. The issuer must establish
-the underlying obligations independently. Check that the cutoff and the
-charged evidence remain fixed when appending plans.
+The [opening cutoff](INVENTORY.md#3-replay-and-debit) applies even when an award has no dependency on the first active plan. The issuer must establish the underlying obligations independently. Check that the cutoff and the charged evidence remain fixed when appending plans.
 
-The [TDH and level example](vectors/level-day-before.plan.json) fails
-because the same view cannot both precede the first TDH day and represent
-day 48. [Verification options](STANDARD.md#verification-options) now have
-explicit failure behavior. The checker distinguishes local resource limits
-from missing documents and reports awards on unlisted stock separately.
+The [TDH and level example](vectors/level-day-before.plan.json) fails because the same view cannot both precede the first TDH day and represent day 48. [Verification options](STANDARD.md#verification-options) now have explicit failure behavior. The checker distinguishes local resource limits from missing documents and reports awards on unlisted stock separately.
 
 ## WD8 review decisions
 
-A decision cannot predate its cited observations. A positive award on listed
-stock that depends on an active plan cannot count toward the opening balance.
-Two observations at the same view must agree where they overlap.
+A decision cannot predate its cited observations. A positive award on listed stock that depends on an active plan cannot count toward the opening balance. Two observations at the same view must agree where they overlap.
 
-The [indexed control](vectors/same-round-indexed-control.plan.json) now
-compares an ordinary record with a calendar record at the same position.
-The [two grouping rules](ISSUER.md#current-balances-and-earlier-wins)
-separate an earlier winner from a later merger. The
-[verification rules](STANDARD.md#verification-reports) define which
-digest a report names, including after disagreement.
+The [indexed control](vectors/same-round-indexed-control.plan.json) now compares an ordinary record with a calendar record at the same position. The [two grouping rules](ISSUER.md#current-balances-and-earlier-wins) separate an earlier winner from a later merger. The [verification rules](STANDARD.md#verification-reports) define which digest a report names, including after disagreement.
 
 ### Clarifications after the WD8 implementation trial
 
-A well-formed ordinary record on the wrong chain gives `E_RECORD`.
-A conflict with the selected calendar network gives `E_TIMELINE`.
-A document containing null or JSON numbers has no Janus digest.
-The [regression checks](tests/revision.py) exercise both distinctions.
+A well-formed ordinary record on the wrong chain gives `E_RECORD`. A conflict with the selected calendar network gives `E_TIMELINE`. A document containing null or JSON numbers has no Janus digest. The [regression checks](tests/revision.py) exercise both distinctions.
 
 ## WD7 review decisions
 

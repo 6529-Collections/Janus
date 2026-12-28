@@ -30,8 +30,7 @@ The plan comparisons cover 359 examples, 106 distinct plans from books and 1,028
 
 ## Run the allocation checks
 
-Use Python 3.12 and [Lean 4.24.0](https://github.com/leanprover/lean4/releases/tag/v4.24.0).
-Run these commands from `janus-2.0/formal/` with `lean` on the path.
+Use Python 3.12 and [Lean 4.24.0](https://github.com/leanprover/lean4/releases/tag/v4.24.0). Run these commands from `janus-2.0/formal/` with `lean` on the path.
 
 ```sh
 python -m pip install jsonschema==4.25.1
@@ -39,16 +38,9 @@ python -B check.py --reader ../independent/reader.py
 python -B check.py --reader ../trials/wd18/reader.cjs
 ```
 
-[The runner](check.py) copies the Lean sources and the toolchain pin to a
-temporary directory. It treats warnings as errors. For the declarations in
-[Proofs.lean](lean/Proofs.lean), the runner allows Lean’s standard `propext`,
-`Classical.choice` and `Quot.sound` axioms. Any other axiom fails the check.
+[The runner](check.py) copies the Lean sources and the toolchain pin to a temporary directory. It treats warnings as errors. For the declarations in [Proofs.lean](lean/Proofs.lean), the runner allows Lean’s standard `propext`, `Classical.choice` and `Quot.sound` axioms. Any other axiom fails the check.
 
-A run without `--reader` compares the model against the checked-in examples and
-[Python reader](../replay.py). To repeat the additional comparison, pass a
-separate Python or Node.js reader with `--reader path/to/reader.py`. The runner invokes
-it with `batch` and sends one JSON array `["plan", "path"]` per line. Each
-response is one complete result or error object on its own line. The [second reader](../independent/README.md) uses only the Python standard library.
+A run without `--reader` compares the model against the checked-in examples and [Python reader](../replay.py). To repeat the additional comparison, pass a separate Python or Node.js reader with `--reader path/to/reader.py`. The runner invokes it with `batch` and sends one JSON array `["plan", "path"]` per line. Each response is one complete result or error object on its own line. The [second reader](../independent/README.md) uses only the Python standard library.
 
 ### Where the proof begins
 
@@ -64,37 +56,21 @@ The [matching checks](lean/MatchingChecks.lean) enumerate every adjacency matrix
 
 The [inventory model](lean/Inventory.lean) receives rows grouped by stock key. Each historical allocation has a release amount, zero when absent. For every accepted key, committed units plus new debits plus the remaining balance equal capacity. The proof also relates gross awards to released and outstanding quantities. Python checks dependencies, recipients and unit identity before supplying these rows. The model cannot establish the issuer's authority to release them.
 
-Lean can ask for more draw samples. The runner starts at 128 per draw and
-doubles the stream up to 8,192. Exhaustion at that limit stops the test.
-It produces no WD18 verdict. The model favors readable lists and small inputs.
-Use the [scale checks](../STRESS.md) to assess the Python implementation.
+Lean can ask for more draw samples. The runner starts at 128 per draw and doubles the stream up to 8,192. Exhaustion at that limit stops the test. It produces no WD18 verdict. The model favors readable lists and small inputs. Use the [scale checks](../STRESS.md) to assess the Python implementation.
 
-The Python book and claim readers use the model’s allocation results during
-receipt checks. Python still validates the documents and computes the receipts.
-Tests compare the full JSON objects. They cannot prove equivalence between the
-English rules, the adapter and the two implementations.
+The Python book and claim readers use the model’s allocation results during receipt checks. Python still validates the documents and computes the receipts. Tests compare the full JSON objects. They cannot prove equivalence between the English rules, the adapter and the two implementations.
 
 ## Run the acceptance checks
 
-Use Java 21 and the `tla2tools.jar` asset from
-[TLA+ tools 1.8.0](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0).
-The SHA-256 digest of the jar used here was
-`660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8`.
-Verify the digest before use. The runner refuses a different binary. Set `TLA2TOOLS` to the jar’s absolute path, then run the following command.
+Use Java 21 and the `tla2tools.jar` asset from [TLA+ tools 1.8.0](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0). The SHA-256 digest of the jar used here was `660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8`. Verify the digest before use. The runner refuses a different binary. Set `TLA2TOOLS` to the jar’s absolute path, then run the following command.
 
 ```sh
 python -B tla/check.py
 ```
 
-The [base configuration](tla/Lifecycle.cfg) has one supply pool, three distinct
-one-unit obligations and capacity two. The runner also varies the bound on corrections and the claim windows. A paused request can span several completed transactions.
-A key identifies an obligation across revisions. A claim records an accepted
-route. It says nothing about payment.
+The [base configuration](tla/Lifecycle.cfg) has one supply pool, three distinct one-unit obligations and capacity two. The runner also varies the bound on corrections and the claim windows. A paused request can span several completed transactions. A key identifies an obligation across revisions. A claim records an accepted route. It says nothing about payment.
 
-A proposal specifies the current heads, releases and disputed keys. Intake
-closes before approval. If the heads have changed, the issuer must replace
-the stale proposal. Approval binds the proposed terms to the captured heads.
-The correction consumes that approval and reopens intake. An issuer can withdraw an unapproved proposal and reopen intake without advancing the revision.
+A proposal specifies the current heads, releases and disputed keys. Intake closes before approval. If the heads have changed, the issuer must replace the stale proposal. Approval binds the proposed terms to the captured heads. The correction consumes that approval and reopens intake. An issuer can withdraw an unapproved proposal and reopen intake without advancing the revision.
 
 ### State space
 
@@ -112,8 +88,7 @@ The last configuration tracks the revision that granted each key. TLC reached a 
 
 The shared window tests decisions at times 0 through 3. The [issuer handover](../ISSUER.md) uses times 49, 50, 99, 100, 101, 199 and 200. It combines competition for a final place with a change of windows. A carried award keeps the window of its original grant. A request prepared under an earlier revision fails even within that window. The disjoint schedule also records the cutoff second. Claims on carried awards must come strictly later. The fixed and shared schedules abstract that cutoff.
 
-[The runner](tla/check.py) checks the jar digest, state counts and depths.
-Separate runs confirm that 11 histories are reachable.
+[The runner](tla/check.py) checks the jar digest, state counts and depths. Separate runs confirm that 11 histories are reachable.
 
 ### Competing requests and corrections
 
@@ -146,7 +121,4 @@ TLC reached 1,049 states to depth 12. Seven mutations allow stale intake, a rout
 
 ### Assumptions about the issuer
 
-The model assumes one authority can serialize writes. It abstracts each head
-as a revision and append counts along a single history. It does not check
-consensus, signatures, progress, partial payments or a deployed service.
-Run these checks manually when allocation or acceptance rules change.
+The model assumes one authority can serialize writes. It abstracts each head as a revision and append counts along a single history. It does not check consensus, signatures, progress, partial payments or a deployed service. Run these checks manually when allocation or acceptance rules change.

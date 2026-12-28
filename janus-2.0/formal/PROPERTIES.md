@@ -12,8 +12,7 @@ Here *settlement* in a Lean claim means recording an amount in the allocation le
 
 ## Allocation proofs
 
-Lean checks these statements over the model functions for all inputs satisfying
-their hypotheses. The test runner inspects the axiom dependencies of each declaration in [Proofs.lean](lean/Proofs.lean).
+Lean checks these statements over the model functions for all inputs satisfying their hypotheses. The test runner inspects the axiom dependencies of each declaration in [Proofs.lean](lean/Proofs.lean).
 
 | ID | Claim | Evidence and scope |
 | --- | --- | --- |
@@ -44,8 +43,7 @@ their hypotheses. The test runner inspects the axiom dependencies of each declar
 | A25 | Reading a natural number from its decimal representation recovers the original amount. The decoders recover each emitted allocation and grant. | [decimal_roundtrip](lean/Output.lean#L39), [decode_allocation](lean/Output.lean#L63) and [decode_grant](lean/Output.lean#L77) apply to model output. |
 | A26 | Decoded allocations respect both limits and sum to the total granted. Each grant and its unused amount sum to the step cap. | [execute_accounting](lean/Output.lean#L106) assumes a successful execution and reads fields from Lean JSON. |
 
-The proofs cover the numeric ledger and its allocation field in Lean. The two [adapters](README.md#where-the-proof-begins) check input preparation by comparison. Tests compare the rendered JSON,
-the error codes and the order in which the reader applies the rules.
+The proofs cover the numeric ledger and its allocation field in Lean. The two [adapters](README.md#where-the-proof-begins) check input preparation by comparison. Tests compare the rendered JSON, the error codes and the order in which the reader applies the rules.
 
 The [settlement theorems](lean/Engine.lean#L132) apply to payment within an award step. They leave open whether the enclosing step or the complete plan succeeds.
 
@@ -53,10 +51,7 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 
 ## Acceptance model
 
-[TLC](tla/Lifecycle.cfg) checks each reachable state of the finite
-[model](tla/Lifecycle.tla). The rules cover
-[inventory acceptance](../INVENTORY.md#5-accepting-a-new-plan) and
-[claim corrections](../EXTERNAL.md#6-current-awards-and-corrections).
+[TLC](tla/Lifecycle.cfg) checks each reachable state of the finite [model](tla/Lifecycle.tla). The rules cover [inventory acceptance](../INVENTORY.md#5-accepting-a-new-plan) and [claim corrections](../EXTERNAL.md#6-current-awards-and-corrections).
 
 | ID | Invariant | Deliberate change that violates it |
 | --- | --- | --- |
@@ -68,11 +63,7 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 | `P6` | `Authorized` requires one approval for each new revision. | Advance on publication alone or approve a stale predecessor. |
 | `P7` | `Timely` keeps claim decisions in order and within the original award window, including its opening and excluding its end. | Accept early, at expiry or in a gap. Backdate to the cutoff. Replace the grant window with the first or latest window after a correction. |
 
-`Shape` also checks that the book has distinct known keys, that released keys
-occur in the book and that revisions stay in range. Its control appends a
-duplicate key. The model assumes a serialized authority. Approval and
-application are separate steps. It cannot establish that a
-real operator followed those rules.
+`Shape` also checks that the book has distinct known keys, that released keys occur in the book and that revisions stay in range. Its control appends a duplicate key. The model assumes a serialized authority. Approval and application are separate steps. It cannot establish that a real operator followed those rules.
 
 ### Opening release model
 
@@ -92,9 +83,5 @@ The [combined model](tla/Handover.tla) keeps one issued quantity across two hand
 
 ## Evidence outside the proofs
 
-- **C1.** [Replay](check.py) compares complete results with WD18 examples and
-  the reference reader. The optional second reader exercises a separate
-  implementation. Finite agreement leaves other inputs open.
-- **C2.** Issuers must establish balances, participation, identity, approval,
-  supply and settlement from original evidence. A recipient can check the
-  calculation even when the issuer has yet to supply that evidence.
+- **C1.** [Replay](check.py) compares complete results with WD18 examples and the reference reader. The optional second reader exercises a separate implementation. Finite agreement leaves other inputs open.
+- **C2.** Issuers must establish balances, participation, identity, approval, supply and settlement from original evidence. A recipient can check the calculation even when the issuer has yet to supply that evidence.
