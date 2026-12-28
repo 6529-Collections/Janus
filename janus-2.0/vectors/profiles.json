@@ -232,6 +232,7 @@
       "core"
     ],
     "clauses": [
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -247,6 +248,7 @@
       "core"
     ],
     "clauses": [
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -262,6 +264,7 @@
       "core"
     ],
     "clauses": [
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -279,6 +282,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -297,6 +301,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -315,6 +320,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -333,6 +339,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -351,6 +358,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -420,6 +428,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -438,6 +447,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -525,6 +535,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -542,6 +553,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -902,6 +914,7 @@
     ],
     "clauses": [
       "OPERATIONS 1",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -1245,6 +1258,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -1701,6 +1715,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -1747,6 +1762,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -2961,6 +2977,7 @@
     ],
     "clauses": [
       "EXTERNAL",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.2",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -3678,6 +3695,7 @@
     ],
     "clauses": [
       "EXTERNAL",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.2",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -3696,6 +3714,7 @@
     ],
     "clauses": [
       "EXTERNAL",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.2",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -4043,6 +4062,7 @@
       "core"
     ],
     "clauses": [
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -4058,6 +4078,7 @@
       "core"
     ],
     "clauses": [
+      "OPERATIONS 2.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
       "STANDARD 4",
@@ -4854,6 +4875,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -4872,6 +4894,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -4890,6 +4913,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.1",
       "OPERATIONS 4.3",
       "STANDARD 3",
@@ -4908,6 +4932,7 @@
     ],
     "clauses": [
       "6529CHAIN",
+      "OPERATIONS 2.1",
       "OPERATIONS 4.1",
       "OPERATIONS 4.3",
       "STANDARD 3",

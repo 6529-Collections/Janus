@@ -17,6 +17,16 @@ def check_readme():
     row = next(line for line in text.splitlines() if line.startswith("| Model-checked with TLC |"))
     if CONFIGS.keys() != EXPECTED.keys() or re.findall(r"\b\d+\b", row.split("|")[3]) != [str(len(CONFIGS))]:
         raise ValueError("Check the README count against the TLC configurations")
+    lifecycle = sum("CONSTANT" in cfg and "LastRevision" in cfg for cfg in CONFIGS.values())
+    guide = (ROOT / "formal/README.md").read_text(encoding="utf8")
+    register = (ROOT / "formal/PROPERTIES.md").read_text(encoding="utf8")
+    if f"{lifecycle} lifecycle configurations" not in guide or f"{lifecycle} checked configurations" not in register:
+        raise ValueError("Check both lifecycle configuration counts")
+    for states, _ in EXPECTED.values():
+        if f"{states:,}" not in guide:
+            raise ValueError(f"Missing TLC state count {states}")
+    if f"{sum(states for states, _ in EXPECTED.values()):,} distinct states" not in guide:
+        raise ValueError("Check total state count")
     links = re.findall(r"\[([^\]]+)\]\(([^()]+\.lean)#L(\d+)\)", text)
     targets = {"Every award row": "execute_eligible", "exact grants": "grant_exact",
                "execution trace": "evaluation_trace", "execute_accounting": "execute_accounting"}

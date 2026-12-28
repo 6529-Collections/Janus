@@ -126,6 +126,8 @@ def execute(cmd, docs, notices=None):
 
         check_seed(ids, "The plan has no seeded steps.")
         if notices is not None:
+            if len(ids) > 1:
+                notices["classifySeeds"] = ids
             untimed = [r["id"] for r in plan.p["inputs"] if r["kind"] not in ("record", "history")
                        and "blockTime" not in r.get("state", r.get("snapshot", {}))
                        and "at" not in r.get("snapshot", {})]
@@ -260,7 +262,7 @@ def link_check(root, paths, report):
     report["entry"] = entry_status(contexts)
 
 
-def verify(cmd, docs, pins, pool, report):
+def verify(cmd, docs, pins, pool, report, notices=None):
     links_only = len(docs) == 1
     book_mode = cmd == "verify-book"
     claim_mode = cmd == "verify-claims"
@@ -269,6 +271,8 @@ def verify(cmd, docs, pins, pool, report):
             new = Book(load(docs[1], pins.get("book")))
             old = Book(load(docs[0], pins.get("previous")))
             expected = new.replace(old, docs[3:])
+            if notices is not None:
+                handover_notices(expected, notices)
             all_plans = {p.hash: p for p in old.contexts + new.contexts}
             report.update(previousHash=expected["previousHash"], bookHash=expected["bookHash"],
                           receiptHash=digest(expected), sources=sources(all_plans.values()))
@@ -328,7 +332,7 @@ def request(argv, notices=None):
         check_usage(isinstance(argv, list) and all(isinstance(a, str) for a in argv))
         docs, pins, pool = options(cmd, argv[1:])
         if cmd in PINS:
-            return verify(cmd, docs, pins, pool, report)
+            return verify(cmd, docs, pins, pool, report, notices)
         return execute(cmd, docs, notices)
     except Stop as e:
         return dict(report, ok=False, status=str(e))
@@ -340,6 +344,13 @@ def request(argv, notices=None):
 
 def emit(obj):
     print(json.dumps(obj, ensure_ascii=True, separators=(",", ":")), flush=True)
+
+
+def handover_notices(response, notices):
+    if any(int(r["blockedByRelease"]) for r in response.get("awards", response.get("outstanding", []))):
+        notices["blockedByRelease"] = True
+    if any(r["capacityBefore"] != r["capacityAfter"] for r in response.get("capacities", [])):
+        notices["capacityChanged"] = True
 
 
 def main(argv):
@@ -355,10 +366,7 @@ def main(argv):
     notices = {}
     response = request(argv, notices)
     if argv[:1] in (["replace"], ["carry"]):
-        if any(int(r["blockedByRelease"]) for r in response.get("awards", response.get("outstanding", []))):
-            notices["blockedByRelease"] = True
-        if any(r["capacityBefore"] != r["capacityAfter"] for r in response.get("capacities", [])):
-            notices["capacityChanged"] = True
+        handover_notices(response, notices)
     if notices:
         print(json.dumps(notices), file=sys.stderr)
     emit(response)

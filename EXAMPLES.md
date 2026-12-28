@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 27** · `2.0-wd23`
+**Working Draft 28** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -249,12 +249,16 @@ Publish one approved notice before the event. Replace each value below with the 
 
 | Field | Example announcement |
 | --- | --- |
-| Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.commitment.json). |
+| Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.projection.json). |
 | Projection digest | `aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5` |
+| Seed fields | `invited.seed` comes from the future event. There are no fixed seeds. |
+| Publication deadline | Publish the result or failure by second 6. The outcome must still be available by second 5. |
 | Event | We use round 17 of the example beacon. Round 17 follows the block 100 snapshot and publication of this notice, all in second 4. The simulated event log orders those actions in that sequence. |
 | Conversion | Read the 32 bytes of the round’s output in published order. Encode each byte as two lowercase hexadecimal digits, preserving leading zeros. Use those 64 characters without a prefix as `invited.seed`. Change no other field. |
 | Verification | Publish the event record, its observed time, the final plan, the seed check and the allocation. Verify the round independently and compare the projection digest with this notice. |
-| Failure policy | Cancel on late, missing, disputed or malformed output or any later failure. Never retry with another seed. A new draw requires fresh approval and publication before a new event. |
+| Failure policy | Cancel if round 17 lacks a unique final 32-byte value by the decision or the final plan fails execution. Publish the evidence. A timely valid result binds us even if we miss publication. This notice authorizes no redraw. |
+
+For a mixed plan, add a row per fixed seed with its step ID, field, exact value and provenance. The [commitment receipt](janus-2.0/vectors/dated-draw.commitment.json) includes the projection as one field. Run `digest` on the projection alone. The digest cannot establish the value of a fixed seed.
 
 The example grants one spot each to two winners with a cap of two. Check the largest possible total, each recipient’s available room, the roster and any required delivery routes before publication. If one holder requests five units and another requests one under a cap of three, retrying after a failure can leave only the smaller holder able to win.
 

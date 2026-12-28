@@ -4,7 +4,7 @@ A plan records the inputs and rules of a distribution. Its result identifies the
 
 Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD23 trial](STRESS.md#wd23-independent-trial) compares their answers with a separate JavaScript reader. The [WD22 record](trials/wd22/README.md) distinguishes the original submission from the corrected reader.
 
-**Working Draft 27** · `2.0-wd23` · 28 December 2026 · Experimental
+**Working Draft 28** · `2.0-wd23` · 28 December 2026 · Experimental
 
 [Read the standard](STANDARD.md) · [Find a profile](#specification)
 
@@ -49,7 +49,7 @@ A record can state `expectedUnit`. The [correct expectation](vectors/expected-un
 
 ## Specification
 
-Six normative texts define WD27. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
+Six normative texts define WD28. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
 
 | For this task | Read |
 | --- | --- |
@@ -67,7 +67,7 @@ Use this index when two plans cite the same evidence. Check every input in a pla
 | Compare | Match on | Conflict |
 | --- | --- | --- |
 | [Block hash or state root](STANDARD.md#52-snapshot-and-cross-chain-selection) | Network and block number or height | `E_BINDING` |
-| [Block time](STANDARD.md#consistency-across-observations) | Known timestamps for the same block and all affected decisions and claim openings | `E_BINDING` |
+| [Block time](STANDARD.md#consistency-across-observations) | Known timestamps for the same block and all affected decisions and claim openings | `E_BINDING` for inconsistent observations, `E_RECORD` for an earlier recorded decision |
 | [Raw observations](STANDARD.md#consistency-across-observations) | Balances, owners, quantities and native metrics at the same network view, before account mapping or selection | `E_BINDING` |
 | [Account mappings](STANDARD.md#consistency-across-observations) | Same source account, view and destination, including the declaration key for a declared register | `E_BINDING` |
 | [Asset histories](OPERATIONS.md#asset-histories) | Values in overlapping intervals for the same asset and wallet. An ERC-721 token can have only one owner at a time. | `E_BINDING` |
@@ -96,7 +96,9 @@ An ERC-721 can [change hands](vectors/wd11-transfer.plan.json) at one event. The
 
 Check the complete entrant list against the signups before approval. A `winnersOnly` warning means the nonempty roster equals the winners. Its absence cannot rule out a partial roster. In a dated record, verify the historical mapping for every recorded entrant, even a loser in a later wins-only calculation. An unbound entrant can cause `E_TIMELINE`.
 
-For single commands, the two Python readers and `portable.py` print local notices to standard error. Use `replay.py` or `portable.py` for address priority and `csvConflicts` notices. The standalone reader omits those two checks. Batch mode omits this stream. Verification reports can include local diagnostics. A successful seed commitment prints `seedOutcomes: unchecked`. An undated projection also prints `undated`. Add the decision before announcing a timed draw. Review `untimedInputs` and establish the order within any `eventSharesInputSecond` from source evidence. Check a `zeroSeed` against the conversion procedure. A timed check that reports `eventBeforeInputs` cannot support a claim of independent selection. A book with `missingClosing`, `closingCountMismatch` or `missingOpening` needs a [handover review](INVENTORY.md#6-reconciling-a-replacement) before anyone relies on its releases. The count compares closing digests with charged claim plans. It cannot verify their contents. Inspect `blockedByRelease` even after reconciliation and obtain approval for any `capacityChanged` notice.
+For single commands, the two Python readers and `portable.py` print local notices to standard error. Use `replay.py` or `portable.py` for address priority and `csvConflicts` notices. The standalone reader omits those two checks. Batch mode omits this stream. Verification reports can include local diagnostics. A successful seed commitment prints `seedOutcomes: unchecked`. An undated projection also prints `undated`. Add the decision before announcing a timed draw. In the reference reader, `selectedPopulation` names selection or payment steps upstream of the declared population. Check who the roster excludes. When reversing address priority preserves assignments but changes their order, `matchOrder` identifies the match. Inspect any later step that uses this order. Review `staticGroups` for retrospective grouping and `laterBindings` for calendar changes after the decision. These local notices cover the submitted plan. Inspect linked evidence separately. Both Python readers flag `classifySeeds` for multiple seeded steps. Compare each value against the approved notice.
+
+Review `untimedInputs` and establish the order within any `eventSharesInputSecond` from source evidence. Check a `zeroSeed` against the conversion procedure. A timed check that reports `eventBeforeInputs` cannot support a claim of independent selection. A book with `missingClosing`, `closingCountMismatch` or `missingOpening` needs a [handover review](INVENTORY.md#6-reconciling-a-replacement) before anyone relies on its releases. The count compares closing digests with charged claim plans. It cannot verify their contents. Inspect `blockedByRelease` even after reconciliation and obtain approval for any `capacityChanged` notice.
 
 Two holders win a sale. Can the next round award a place to someone who entered and lost? A [dated award](vectors/sale-time-only.plan.json) supports a [win count](vectors/time-only-wins.plan.json). A [loss count](vectors/time-only-losses.plan.json) needs an entrant roster. Omitting the roster means the issuer made no claim about who entered. An empty roster means nobody entered.
 
@@ -193,7 +195,7 @@ The notes below describe successive changes. Start with the draft that produced 
 
 ## Using Working Draft 23 documents
 
-WD24 through WD27 retain `2.0-wd23`. Keep existing documents, approvals, parent links and commitments. Report the [edition and interface revisions](STANDARD.md#profile-selection-and-version-policy) separately. A content change, including adding a roster or renaming a step, still changes the digest.
+WD24 through WD28 retain `2.0-wd23`. Keep existing documents, approvals, parent links and commitments. Report the [edition and interface revisions](STANDARD.md#profile-selection-and-version-policy) separately. A content change, including adding a roster or renaming a step, still changes the digest.
 
 The reference command `python inventory.py BOOK` writes local diagnostics to standard error. For `E_PLAN`, look for the plan pointer and inner code. For `E_COMMITTED`, check the decision, opening, release or commitment at the indicated location. The portable error stays the same.
 
@@ -317,7 +319,7 @@ Compare the input and output scale of each currency. For a raw EVM balance histo
 
 ## Migrating from Working Draft 8
 
-For each book, identify the cutoff that separates opening commitments from active awards. Where an earlier award draws on listed inventory, supply the opening position and give each active plan a decision. Reconcile the opening list before accepting the book. Adding a new charge to that list later requires a replacement book and new approval.
+For each book, identify the cutoff that separates opening commitments from active awards. Where an earlier award draws on listed inventory, supply the opening position and give each active plan a decision. Reconcile the opening list before accepting the book. An append cannot change the opening charges. A [reconciled replacement](INVENTORY.md#6-reconciling-a-replacement) preserves their lineage. To add an omitted historical charge, document the break in continuity and obtain separate approval for a new opening register.
 
 A single verification command exits nonzero on failure. Check the `status` field for the reason. See the [verification options](STANDARD.md#verification-options) for the allowed pins. With the Python reader, run `replay.py --links PLAN` followed by any pins, then the parent paths. The equivalent form is `replay.py --verify PLAN [pins] --links PARENTS...`. A valid links-only check returns `linked`. A successful book comparison lists positive awards outside the inventory in `unlistedEvidence`.
 

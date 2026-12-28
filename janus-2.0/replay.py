@@ -1387,8 +1387,15 @@ def evaluate(raw, *, diagnostics=None):
                         changed.extend(reversed(run))
                         if changed != seq[key]:
                             alternative[key] = changed
-                    if alternative and match(s, seq | alternative) != rows:
-                        warnings.setdefault("matchPriority", []).append(name)
+                    def assignments(items):
+                        return {(row["group"], row["recipient"]) for row in items}
+
+                    if alternative:
+                        revised = match(s, seq | alternative)
+                        if assignments(revised) != assignments(rows):
+                            warnings.setdefault("matchPriority", []).append(name)
+                        elif revised != rows:
+                            warnings.setdefault("matchOrder", []).append(name)
                 matches.append({"id": name, "rows": rows})
                 out = [r["recipient"] for r in rows]
             elif op == "filter":
@@ -1539,6 +1546,7 @@ def evaluate(raw, *, diagnostics=None):
                                if t["kind"] == "record" and "expectedUnit" not in t)
             if unchecked:
                 warnings["uncheckedUnits"] = unchecked
+            warnings.update(author_checks(plan))
             diagnostics.update(warnings)
         return result
     except Reject as e:
@@ -1932,21 +1940,61 @@ def seed_projection(plan):
     return dict(janus=VERSION, projection=plan, commitment=digest(plan), steps=ids)
 
 
-def commit_seeds(raw):
+def commit_seeds(raw, *, diagnostics=None):
     try:
         plan = parse(raw)
-        check_shape(plan)
-        refs(plan)
-        tables(plan)
+        try:
+            check_shape(plan)
+        except Reject as exc:
+            if diagnostics is not None:
+                diagnostics["diagnostic"] = shape_issue(plan, str(exc))
+            raise
+        refs(plan, diagnostics)
+        tables(plan, diagnostics)
+        if diagnostics is not None:
+            diagnostics.update(author_checks(plan))
         projected = seed_projection(plan)
+        if diagnostics is not None and not projected["steps"]:
+            diagnostics["reason"] = "The plan contains no seeded steps."
         need(projected["steps"], "SEED")
         return projected
     except Reject as exc:
         return {"error": str(exc)}
 
 
+def author_checks(plan):
+    notices = {}
+    decision = plan.get("decision", {})
+    needed = {decision.get("population")}
+    selected = []
+    for step in reversed(plan["steps"]):
+        if step["id"] not in needed:
+            continue
+        if step["op"] in ("grant", "split", "draw", "match", "take"):
+            selected.append(step["id"])
+        needed.add(step.get("from"))
+        needed.update(step.get("sources", []))
+        needed.update(step.get("remove", []))
+        needed.update(g["input"] for g in step.get("groups", []))
+        needed.update(numeric_refs(step))
+    if selected:
+        notices["selectedPopulation"] = selected[::-1]
+    for table in plan["inputs"]:
+        if "groups" in plan and table["kind"] == "history" and "bindings" not in table:
+            notices.setdefault("staticGroups", []).append(table["id"])
+        if "at" in decision and table["kind"] == "bindings":
+            cutoff = int(decision["at"]), int(decision["index"])
+            if any((int(c["at"]), int(c["index"])) > cutoff
+                   for row in table["rows"] for c in row["changes"]):
+                notices.setdefault("laterBindings", []).append(table["id"])
+    return notices
+
+
 def time_notices(plan, event=None):
     notices = {}
+    seeds = [s["id"] for s in plan["steps"] if "seed" in s or "tieSeed" in s]
+    if len(seeds) > 1:
+        notices["classifySeeds"] = seeds
     untimed = []
     for x in plan["inputs"]:
         snapshot = x.get("snapshot", {})
@@ -1971,7 +2019,7 @@ def check_seeds(raw, commitment, event_at=None, *, diagnostics=None):
             diagnostics["reason"] = reason
         return {"error": "E_SEED"}
 
-    result = evaluate(raw)
+    result = evaluate(raw, diagnostics=diagnostics)
     if "error" in result:
         return result
     projection = seed_projection(parse(raw))
@@ -2019,8 +2067,8 @@ def main():
             elif command == "--check-seeds":
                 result = check_seeds(read_document(args[0]), *args[1:], diagnostics=details)
             else:
-                fn = digest_document if command == "--digest" else commit_seeds
-                result = fn(read_document(args[0]))
+                raw = read_document(args[0])
+                result = digest_document(raw) if command == "--digest" else commit_seeds(raw, diagnostics=details)
                 details.update(commitment_notices(result))
         except OSError:
             result = dict(ok=False, status="unavailable")

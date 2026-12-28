@@ -2,7 +2,7 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 27** · Document format `2.0-wd23` · Experimental
+**Janus 2.0 · Working Draft 28** · Document format `2.0-wd23` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
@@ -151,7 +151,7 @@ The proofs assume that the supplied observations have already passed preparation
 
 ### TLA+ model of concurrent claims
 
-The [draw model](janus-2.0/formal/tla/Draw.tla) checks the order of the input cutoff, publication, two outcomes and the decision. It also checks cancellation and a second commitment. These positions require independent evidence.
+The [draw model](janus-2.0/formal/tla/Draw.tla) checks the order of the input cutoff, publication, two outcomes and the decision. It checks that an issuer cannot discard a timely outcome and start again. This property assumes that event times and the outcome of execution are known independently. These positions require independent evidence.
 
 Two requests can compete for the same last spot. The [lifecycle model](janus-2.0/formal/tla/Lifecycle.tla) checks acceptance against the current state and preserves the original claim window across corrections. The [handover model](janus-2.0/formal/tla/Handover.tla) checks cumulative releases and the cutoff for new routes. The [two-journal model](janus-2.0/formal/tla/Journals.tla) checks that a correction uses both current journal heads. The [joint model](janus-2.0/formal/tla/Joint.tla) checks two competing proposals against the current book and both journals. The model prevents routing a released award and preserves releases across successive corrections. A pending claim must still name the current book and its target journal when the issuer accepts it. TLC explores finite configurations. An issuer must enforce these checks when committing a live decision.
 

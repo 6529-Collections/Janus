@@ -17,7 +17,7 @@ Publish(pair, due) ==
     /\ stage' = "committed" /\ publication' = now /\ terms' = pair
     /\ deadline' = due /\ attempt' = attempt + 1
     /\ UNCHANGED <<now, used, prior>>
-Tick == /\ now < 6 /\ stage \in {"ready","committed"}
+Tick == /\ now < 7 /\ stage \in {"ready","committed"}
         /\ now' = now + 1
         /\ UNCHANGED <<stage, attempt, publication, terms, used, deadline, prior>>
 Observe(e) ==
@@ -25,19 +25,28 @@ Observe(e) ==
     /\ (e \in terms \/ Fault = "substitute")
     /\ used' = used \cup {e}
     /\ UNCHANGED <<stage, now, attempt, publication, terms, deadline, prior>>
+\* The event pair fixes a replay failure in this finite example.
+\* The issuer has no choice between failure and success for a given pair.
+Outcome == IF terms = {2,4} THEN "failed" ELSE "awarded"
+OnTime == \A e \in terms : e <= deadline
 Decide ==
     /\ stage = "committed" /\ terms \subseteq used
     /\ (now <= deadline \/ Fault = "late")
     /\ stage' \in {"awarded", "failed"}
+    /\ (stage' = Outcome \/ Fault = "choice")
     /\ UNCHANGED <<now, attempt, publication, terms, used, deadline, prior>>
 Cancel ==
     /\ (stage = "failed" \/ (stage = "committed" /\ now > deadline))
-    /\ stage' = "ready" /\ attempt < 2
+    /\ (stage = "failed" \/ ~OnTime \/ Fault = "discard")
+    /\ stage' = IF attempt < 2 THEN "ready" ELSE "closed"
     /\ prior' = terms /\ used' = {} /\ terms' = {}
     /\ UNCHANGED <<now, attempt, publication, deadline>>
+Lapse == /\ stage = "committed" /\ now > deadline /\ OnTime
+         /\ stage' = "lapsed"
+         /\ UNCHANGED <<now, attempt, publication, terms, used, deadline, prior>>
 Retry == /\ Fault = "retry" /\ stage = "failed" /\ stage' = "committed"
          /\ UNCHANGED <<now, attempt, publication, terms, used, deadline, prior>>
-Next == Tick \/ Decide \/ Cancel \/ Retry \/ (\E e \in Events : Observe(e))
+Next == Lapse \/ Tick \/ Decide \/ Cancel \/ Retry \/ (\E e \in Events : Observe(e))
         \/ (\E a,b,d \in Events : a < b /\ Publish({a,b},d))
 Spec == Init /\ [][Next]_vars
 Fixed == attempt > 0 => publication > 0
@@ -46,6 +55,10 @@ Bound == used \subseteq terms
 Timely == stage \in {"awarded","failed"} => now <= deadline
 Fresh == terms \cap prior = {}
 NoRetry == [][stage = "failed" => stage' # "committed"]_vars
+Determined == stage \in {"awarded","failed"} => stage = Outcome
+NoDiscard == [][(stage = "committed" /\ stage' \in {"ready","closed"}) => ~OnTime]_vars
+NoLapse == ~(stage = "lapsed" /\ used = terms)
+NoClosure == stage # "closed"
 NoBoundary == ~(stage = "awarded" /\ now = deadline)
 NoRecovery == ~(attempt = 2 /\ stage = "awarded")
 =============================================================================

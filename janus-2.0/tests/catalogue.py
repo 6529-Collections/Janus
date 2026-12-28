@@ -127,7 +127,7 @@ def tags(document, book):
         for step in p.get("steps", []):
             if isinstance(step, dict):
                 clauses.add("STANDARD 6")
-                sections = {"calc": "1", "breadth": "2.1", "portfolio": "2.2", "time": "3.1",
+                sections = {"calc": "1", "measure": "2.1", "breadth": "2.1", "portfolio": "2.2", "time": "3.1",
                             "participation": "3.2", "rank": "4.1", "match": "4.2", "account": "4.3",
                             "grant": "4.3", "split": "4.3"}
                 if step.get("op") in sections:
@@ -153,6 +153,7 @@ def catalogue():
     register = {"chain": "1", "inputs": [{"kind": "scores", "snapshot": {
         "kind": "register", "chain": "6529:" + "1" * 64}}]}
     assert tags(register, False)[0] == ["core", "external"]
+    assert "OPERATIONS 2.1" in tags({"steps": [{"op": "measure"}]}, False)[1]
     assert "OPERATIONS 4.2" in tags({"steps": [{"op": "match"}]}, False)[1]
     linked = json.loads((D / "books/linked-release.book.json").read_bytes())
     assert {"INVENTORY 3", "INVENTORY 6", "INVENTORY 7"} <= set(tags(linked, True)[1])

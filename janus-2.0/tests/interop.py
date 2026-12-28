@@ -26,6 +26,7 @@ import wd24
 import wd25
 import wd26
 import wd27
+import wd28
 
 
 def unique(pairs):
@@ -127,6 +128,7 @@ def requests(directory):
     yield from wd25.requests(directory, reference)
     yield from wd26.requests(directory, reference)
     yield from wd27.requests(directory, reference)
+    yield from wd28.requests(directory, reference)
     bad = "bad\0path"
     plan = str(ROOT / "vectors" / "consolation.plan.json")
     for cmd in (["verify", bad, "--links"], ["verify", plan, bad], ["verify", plan, "--links", bad],

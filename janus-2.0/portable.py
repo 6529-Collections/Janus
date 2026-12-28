@@ -28,8 +28,8 @@ def reference(argv, *, notices=None):
         if mode in ("digest", "commit-seeds"):
             if len(args) != 1 or args[0].startswith("--"):
                 return {"ok": False, "status": "usage"}
-            fn = replay.digest_document if mode == "digest" else replay.commit_seeds
-            result = fn(replay.read_document(args[0]))
+            raw = replay.read_document(args[0])
+            result = replay.digest_document(raw) if mode == "digest" else replay.commit_seeds(raw, diagnostics=notices)
             if notices is not None:
                 notices.update(replay.commitment_notices(result))
             return result
@@ -40,13 +40,13 @@ def reference(argv, *, notices=None):
             if (len(args) < 2 or (n and len(args) not in n) or any(v.startswith("--") for v in args)):
                 return {"ok": False, "status": "usage"}
         if mode == "verify-replacement":
-            return inventory.verify_replacement(args)
+            return inventory.verify_replacement(args, notices=notices)
         if mode == "carry":
             return inventory.carry(*map(inventory.document, args))
         if mode == "check-seeds":
             return replay.check_seeds(replay.read_document(args[0]), *args[1:], diagnostics=notices)
         if mode == "replace":
-            return inventory.replace(*args)
+            return inventory.replace(*args, notices=notices)
         if mode == "extend":
             return inventory.check(replay.read_document(args[1]), lambda: replay.read_document(args[0]), report=notices)
         if mode == "verify":

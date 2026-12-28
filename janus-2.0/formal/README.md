@@ -2,15 +2,15 @@
 
 A recipient can win twice and still have one personal limit across both phases. Lean checks a proof of that limit for every accepted allocation in the model. It also checks the plan budget and the total after combining awards.
 
-Two issuers can each see one place left. The TLA+ model specifies how a single authority compares the current inventory and records a decision in one action. The second issuer must then check its request against the updated register. TLC explores every reachable state in the [six lifecycle configurations](#state-space).
+Two issuers can each see one place left. The TLA+ model specifies how a single authority compares the current inventory and records a decision in one action. The second issuer must then check its request against the updated register. TLC explores every reachable state in the [6 lifecycle configurations](#state-space).
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 27** · `2.0-wd23`
+**Working Draft 28** · `2.0-wd23`
 
 ## Results
 
-TLC completed eleven state spaces with 1,969,991 distinct states summed across configurations, 62 negative controls and 37 witness checks. The [WD23 reader](../trials/wd23/README.md) used an earlier edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow, `formal/tla/`, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch.
+TLC completed eleven state spaces with 1,970,686 distinct states summed across configurations, 64 negative controls and 39 witness checks. The [WD23 reader](../trials/wd23/README.md) used an earlier edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow, `formal/tla/`, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch.
 
 The plan comparisons cover 361 examples, 122 distinct plans from books and 1,030 generated plans. Together they account for the 1,513 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
@@ -24,7 +24,7 @@ The plan comparisons cover 361 examples, 122 distinct plans from books and 1,030
 | [Generated plans](cases.py) | All 1,030 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,018 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
 | Second reader | Both the second Python reader and the independent JavaScript reader agreed on all 1,513 plan comparisons, including embedded and generated cases. |
 | [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases, 55 amount and limit checks and 64 stock boundary pairs matched. |
-| [Draw timing](tla/Draw.tla) | Five invariants and a transition property held across 1,729 states. Six controls and two witnesses reached their targets. |
+| [Draw timing](tla/Draw.tla) | Six invariants and two transition properties held across 2,424 states. Eight controls and four witnesses reached their targets. |
 | [Opening releases](tla/Release.tla) | Six invariants held across 54 distinct states. Eight faulty variants failed and two examples reached reuse after a release. |
 | [Successive replacements](tla/Handover.tla) | Six invariants held across 1,049 states. Seven controls and four witness histories reached their targets. |
 | [Competing proposals](tla/Joint.tla) | Seven invariants and a release preservation property held across 20,790 states. Twelve faulty variants failed and ten witness histories reached their targets. |
@@ -100,7 +100,7 @@ Capacity is two except in the final run, where two keys compete for one place. A
 | [1, 7), [2, 5), [5, 7) | 2 | 2 | 505,262 | 20 |
 | Same three windows, capacity one | 2 | 2 | 18,322 | 19 |
 
-The last two configurations track the revision that granted each key. The first correction occurs at second 1. The second occurs at 3, 5 or 6. These cutoffs fall before, at and after the expiry of revision 1 awards. The model samples integer seconds 1 through 7. TLC reached a history with a release, a grant in revision 1 and a claim at second 4 in revision 2. It also reached a history where revision 2 accepts claims for grants from both earlier revisions. Two deliberate errors apply the first or the latest window to every key. Each violates `Timely`. The invariant reads the grant revision, window bounds and acceptance cutoff directly. It also catches a modified transition that revives an expired claim.
+The last three configurations use distinct windows across revisions. In the last two, the first correction occurs at second 1. The second occurs at 3, 5 or 6. These cutoffs fall before, at and after the expiry of revision 1 awards. The model samples integer seconds 1 through 7. TLC reached a history with a release, a grant in revision 1 and a claim at second 4 in revision 2. It also reached a history where revision 2 accepts claims for grants from both earlier revisions. Two deliberate errors apply the first or the latest window to every key. Each violates `Timely`. The invariant reads the grant revision, window bounds and acceptance cutoff directly. It also catches a modified transition that revives an expired claim.
 
 The shared window tests decisions at times 0 through 3. The [issuer handover](../ISSUER.md) uses times 49, 50, 99, 100, 101, 199 and 200. It combines competition for a final place with a change of windows. A carried award keeps the window of its original grant. A request prepared under an earlier revision fails even within that window. The disjoint schedule also records the cutoff second. Claims on carried awards must come strictly later. The fixed and shared schedules abstract that cutoff.
 
@@ -132,11 +132,11 @@ The shared window tests decisions at times 0 through 3. The [issuer handover](..
 
 ### Draw timing
 
-[Draw](tla/Draw.tla) fixes the inputs at position zero. A commitment names two distinct future events and a deadline. The model orders six events, including any order established within a second. Publication must follow the cutoff. Observations can arrive separately. After observing both committed events the issuer can record success or failure by the deadline.
+[Draw](tla/Draw.tla) fixes the inputs at position zero. A commitment names two distinct future events and a decision deadline. Six positions order public events, including events within a second. Position seven allows expiry after the last event. The model uses the decision deadline as the completion cutoff. The publication interval after a decision lies outside the model.
 
-Failure or expiry permits cancellation before a second commitment to fresh events. The model forbids retrying a failed attempt under the original commitment. It assumes authentic event positions and abstracts the actual award computation and conversion. The model does not guarantee fairness across separate commitments.
+Event pair `{2,4}` represents an execution failure. Every other pair represents success. The issuer cannot choose the verdict. If both outcomes are timely, waiting past the deadline leads to a lapse with no restart. Failure or a late event permits cancellation. Only the first cancellation permits a second commitment to fresh events. The model assumes authentic positions and abstracts seed conversion and execution. It proves no liveness or fairness across commitments.
 
-TLC reached 1,729 states to depth 13. Six controls allow premature publication, known events, reused terms, event substitution, a retry or a missed deadline. Two witnesses reach a decision at the deadline and a successful second attempt.
+TLC reached 2,424 states to depth 14. Eight controls allow premature publication, known events, reused terms, event substitution, a retry, a late decision, a discretionary verdict or a discarded outcome. Four witnesses reach a decision at the deadline, a successful second attempt, a lapse after observing both events and closure after a second cancellation.
 
 ### Claims across successive replacements
 
@@ -146,7 +146,7 @@ TLC reached 1,049 states to depth 12. Seven mutations allow stale intake, a rout
 
 ### Closing two journals
 
-The [two-journal model](tla/Journals.tla) represents each journal as a sequence of up to two claims with two possible identities per claim. The issuer captures the heads separately. Before closure, a claim can arrive or a competing branch can replace the last claim. After closure, the issuer must compare both approved sequences with the current sequences. A stale approval requires a new capture and approval.
+The [two-journal model](tla/Journals.tla) represents each journal as a sequence of up to two claims with two possible identities per claim. The issuer captures the heads separately. Before closure, a claim can arrive or a competing branch can replace the last claim. After closure, the issuer must compare both approved sequences with the current sequences. `Refresh` clears a stale approval. The model permits another approval using the same captures. Acceptance still requires both current heads.
 
 TLC reached 7,062 states to depth 11. It reached an accepted interleaving, a stale approval, two full journals and a stale branch with the same length as its replacement. It detected a missing second head, comparison of only one head, a write after closure, swapped heads and a comparison by length alone.
 

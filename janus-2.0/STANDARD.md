@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD27.** This edition clarifies capability refusals, local author guidance and negative requests in grants. The `2.0-wd23` document format and both interface revisions remain unchanged.
+**New in WD28.** This edition specifies what binds the issuer when a draw combines known and future seeds, and when a result or cancellation is due. It clarifies the limits of inventory corrections. The `2.0-wd23` document format and both interface revisions remain unchanged.
 
-**Working Draft 27** · `2.0-wd23` · 28 December 2026
+**Working Draft 28** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -106,9 +106,9 @@ Janus 2.0 has one mandatory core, including time, records, decision rosters and 
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD27 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD28 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD27 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
+**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD28 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
 
 Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import a decision from a different format, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified `2.0-wd23` parent. An imported roster requires its own evidenced `2.0-wd23` decision before it can support loss credit.
 
@@ -643,6 +643,8 @@ Explain when lower addresses win. In `rank` a `tieSeed` can replace address orde
 
 A seed lets a reader repeat a draw without proving how the issuer chose it. To claim independent seed selection, publish the exact plan with placeholder seeds including any `tieSeed`, a future randomness source, event, conversion rule and failure policy before the event. Publish the observed evidence and final plan. Verifiers `MUST` check that only the committed seed substitutions occurred before endorsing that claim.
 
+**Scope of the claim.** Before a new event, the issuer `MUST` classify each seeded field in the notice by step ID and field name. For a fixed value, publish its exact value and provenance. For a future value, specify the event and conversion. Identify at least one future value to claim a new independent selection. The projection clears both classes. The notice binds the fixed values separately. A verifier `MUST` restore and compare every fixed value and check every future substitution. A prior selection needs its own supporting evidence. The event timing rules and `EVENT_AT` refer to the future values only.
+
 ### Checking a seed commitment
 
 In a plan with at least one `draw.seed` or `rank.tieSeed`, replace every such field in the top-level `steps` array by 64 ASCII zero digits. Preserve field presence and every other value, including every step ID, input order, embedded result and evidence reference. The commitment is the canonical plan digest of this projection. Publish the projected document and digest before the randomness event. Do not execute the projection to compute the commitment. The placeholder draw can have a different outcome.
@@ -652,6 +654,8 @@ Core readers `MUST` support `commit-seeds PLAN`. Apply all static checks in sect
 Core readers `MUST` support `check-seeds PLAN DIGEST [EVENT_AT]`. The optional final argument is a literal second, not a file. Execute the final plan first and propagate any error. Return `{"error":"E_SEED"}` if there are no seed fields or the literal DIGEST differs from the commitment. On success return exactly `janus`, `planHash` (final plan digest), `commitment` (projection digest) and `steps` (array of seeded step IDs in execution order). Zero is a valid final seed. Verify the commitment’s prior publication, the event, conversion rule, failure policy and resulting seeds separately. This check alone cannot show how the issuer chose them.
 
 **Outcome-dependent failure.** A commitment fixes the rules. It cannot establish that every possible outcome permits execution. Before claiming that every selected entrant can receive an award, account for all possible winners, grant caps, budget, personal limits, roster and delivery coverage. For example, in a single draw of K distinct accounts followed by an exact quantity grant, compare the sum of the K largest eligible requests with the cap and available budget. Check each request against the recipient’s available room. More complex plans need a separate argument covering later steps. Repeating a draw until execution succeeds can exclude certain winners. A fresh commitment alone cannot correct that bias.
+
+**Completion.** The issuer `MUST` announce a publication deadline at or after the decision position and a procedure that determines failure from checkable evidence. Timely valid outcomes bind the issuer to the result of executing the announced plan. Publish the result or a reproducible failure by that deadline. Missing the publication deadline, declining to observe a public outcome or withholding evidence never authorizes a new selection. Preserve every attempt, including its notice, event evidence, result or failure, and any cancellation. A verifier `MUST` check the full sequence before endorsing a replacement draw. If evidence is missing, withhold endorsement.
 
 **Unavailable or malformed outcome.** If there is no valid final seed, compare the digest of the published projection with the announcement. Preserve evidence of the missing outcome or the raw event and failed conversion. Record the decision under the announced policy. A final plan with an invalid seed cannot reproduce the projection through `commit-seeds`.
 
@@ -665,7 +669,7 @@ If the order cannot be established, withhold the independence claim even when th
 
 For an independent selection claim the issuer `MUST` publish a decision position with the projected plan. Identify the event, its finality rule, how to determine when the outcome becomes available and what to do if it arrives late. If several events supply seeds, use the latest availability second. Publish evidence for every event. The decision second must be at least that late. Within a shared second, verify the actual order from external evidence. The index alone cannot establish that order.
 
-If any required outcome arrives after the committed decision second, the issuer `MUST NOT` present that draw as independently selected. Cancel it or publish a new commitment for a future event before its outcome is knowable. Changing the decision invalidates the original commitment. Never reuse an already known outcome for the new draw.
+If any required outcome arrives after the committed decision second, the issuer `MUST NOT` present that draw as independently selected. Record the cancellation. A replacement permitted by the announced policy requires fresh approval and a new commitment for a future event before its outcome is knowable. Changing the decision invalidates the original commitment. Never reuse an already known outcome for the new draw.
 
 When `EVENT_AT` is present, after plan execution and the commitment comparison require a canonical Uint argument, an explicit `decision` and `EVENT_AT` less than or equal to `decision.at`. Otherwise return `{"error":"E_SEED"}`. On success add exactly `eventAt` with the supplied decimal string to the four fields above. A token starting with two hyphens is still a usage error before file access. Without `EVENT_AT` omit `eventAt` and make no timing check. A verifier endorsing independent selection `MUST` check the time against evidence.
 

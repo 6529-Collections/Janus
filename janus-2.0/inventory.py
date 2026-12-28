@@ -279,14 +279,20 @@ def check(raw, previous=None, *, unlisted=None, report=None):
             old = parse(content(previous))
             previous_charges = set()
             replay_book(old, charged=previous_charges)
+            def prefix(ok, field):
+                if not ok and report is not None:
+                    report["diagnostic"] = dict(pointer="/" + field, reason="E_PREFIX")
+                need(ok, "PREFIX")
+
             for field in ("supersedes", "closing", "releases"):
-                need(old.get(field) == book.get(field), "PREFIX")
-            need(old.get("opening") == book.get("opening") and charged == previous_charges, "PREFIX")
+                prefix(old.get(field) == book.get(field), field)
+            prefix(old.get("opening") == book.get("opening"), "opening")
+            prefix(charged == previous_charges, "evidence")
             for key in ("id", "source", "inventory"):
-                need(book[key] == old[key], "PREFIX")
+                prefix(book[key] == old[key], key)
             for key in ("plans", "evidence"):
-                need(book[key][: len(old[key])] == old[key], "PREFIX")
-            need(len(book["plans"]) > len(old["plans"]), "PREFIX")
+                prefix(book[key][: len(old[key])] == old[key], key)
+            prefix(len(book["plans"]) > len(old["plans"]), "plans")
             if report is not None:
                 high = max(position(p["decision"]) for p in old["plans"])
                 earlier = [p["id"] for p in book["plans"][len(old["plans"]):]
@@ -373,25 +379,32 @@ def carry(book_source, plan_source, journal_source):
         return {"error": str(exc)}
 
 
-def reconcile(previous, candidate, journals, *, sources=None):
+def reconcile(previous, candidate, journals, *, sources=None, notices=None):
     """Check one transition against the supplied closing heads, without accepting it."""
     from external import route
+
+    def require(condition, code, pointer, reason):
+        if not condition and notices is not None:
+            notices["diagnostic"] = dict(pointer=pointer, reason=reason)
+        need(condition, code)
 
     try:
         new, receipt, attached, remaining = handover(candidate)
         old, prior, earlier, reserved = handover(previous)
-        need(new.get("supersedes") == prior["bookHash"] and "opening" in new, "REPLACE")
+        require(new.get("supersedes") == prior["bookHash"], "REPLACE", "/supersedes", "Wrong predecessor")
+        require("opening" in new, "REPLACE", "/opening", "Missing cutoff")
         cutoff = position(new["opening"])
-        need("opening" not in old or position(old["opening"]) < cutoff, "REPLACE")
+        require("opening" not in old or position(old["opening"]) < cutoff, "REPLACE", "/opening", "Cutoff did not advance")
         def scope(b):
             return [(s["chain"], s["unit"]) for s in b["inventory"]]
-        need(scope(old) == scope(new), "REPLACE")
+        require(scope(old) == scope(new), "REPLACE", "/inventory", "Changed inventory scope")
         retained = sum("claim" in p for _, p in earlier)
         active = [(r["planHash"], p) for r, p in zip(prior["entries"], old["plans"], strict=True)
                   if r["awarded"] != "0"]
         history = earlier + active
         required = sum("claim" in p for _, p in history)
-        need(len(journals) == len(new["closing"]) == required, "CLOSING")
+        require(len(journals) == len(new["closing"]) == required, "CLOSING", "/closing",
+                f"Expected {required} journals and pins, got {len(journals)} journals and {len(new['closing'])} pins")
         heads = []
 
         before, after = release_index(old), release_index(new)
@@ -403,15 +416,18 @@ def reconcile(previous, candidate, journals, *, sources=None):
             routed = set()
             if "claim" in plan:
                 raw, pin = next(pins)
+                key_path = f"/closing/{len(heads)}"
                 try:
                     journal = parse(content(raw))
                     routes = route(plan, result, journal)
-                except Reject:
+                except Reject as exc:
+                    if notices is not None:
+                        notices["diagnostic"] = dict(pointer=key_path, reason=f"Invalid journal ({exc})")
                     raise Reject("E_CLOSING") from None
-                need(routes["journalHash"] == pin, "CLOSING")
+                require(routes["journalHash"] == pin, "CLOSING", key_path, "Journal digest mismatch")
                 heads.append(journal)
                 for row in routes["routes"]:
-                    need(int(row["at"]) <= cutoff[0], "CLOSING")
+                    require(int(row["at"]) <= cutoff[0], "CLOSING", key_path, "Route after cutoff")
                     routed.add((row["phase"], row["subject"]))
             for row in result["allocations"]:
                 key = h, row["phase"], row["recipient"]
@@ -432,9 +448,10 @@ def reconcile(previous, candidate, journals, *, sources=None):
                                    routed=sent, carried=str(carried), state=state,
                                    blockedByRelease=str(carried) if state == "released" and "claim" in plan else "0"))
         if "supersedes" in old:
-            need("opening" in old and len(old["closing"]) == retained, "CLOSING")
-            for head, pin in zip(heads[:retained], old["closing"], strict=True):
-                need(opening_head(head, old["opening"]) == pin, "CLOSING")
+            require("opening" in old and len(old["closing"]) == retained, "CLOSING", "/closing", "Invalid prior closing count or cutoff")
+            for i, (head, pin) in enumerate(zip(heads[:retained], old["closing"], strict=True)):
+                require(opening_head(head, old["opening"]) == pin, "CLOSING",
+                        f"/closing/{i}", "Changed journal prefix")
         if sources is not None:
             plans = {digest(p): p for b in (old, new) for p in b["evidence"] + b["plans"]}
             sources.extend(source_rows(plans.values()))
@@ -455,11 +472,11 @@ def document(path):
     return lambda: read_document(path)
 
 
-def replace(old, new, *journals):
-    return reconcile(document(old), document(new), [document(p) for p in journals])
+def replace(old, new, *journals, notices=None):
+    return reconcile(document(old), document(new), [document(p) for p in journals], notices=notices)
 
 
-def verify_replacement(args):
+def verify_replacement(args, *, notices=None):
     fields = review_scope("replacement")
     try:
         split = next((i for i, s in enumerate(args) if s.startswith("--")), len(args))
@@ -469,7 +486,9 @@ def verify_replacement(args):
         old, new, published, *journals = map(document, args[:split])
         result = reconcile(lambda: pinned(old, pins.get("previous_hash")),
                            lambda: pinned(new, pins.get("book_hash")), journals,
-                           sources=fields["sources"])
+                           sources=fields["sources"], notices=notices)
+        if notices is not None:
+            notices.update(handover_notices(result))
         if "error" not in result:
             fields.update(previousHash=result["previousHash"], bookHash=result["bookHash"])
         report = compare_receipt(result, published, pins.get("receipt_hash"), **fields)
@@ -493,7 +512,10 @@ def handover_notices(result):
 
 def main(args):
     if args[:1] == ["--verify-replacement"]:
-        result = verify_replacement(args[1:])
+        notices = {}
+        result = verify_replacement(args[1:], notices=notices)
+        if notices:
+            print(json.dumps(notices), file=sys.stderr)
         print(json.dumps(result))
         sys.exit(int(not result["ok"]))
     if args and args[0] in ("--carry", "--replace"):
@@ -501,12 +523,14 @@ def main(args):
         if not count_ok or any(v.startswith("--") for v in args[1:]):
             print(json.dumps(dict(ok=False, status="usage")))
             sys.exit(2)
+        alerts = {}
         if args[0] == "--carry":
             result = carry(*map(document, args[1:]))
         else:
-            result = replace(*args[1:])
+            result = replace(*args[1:], notices=alerts)
             validator("replacement").validate(result)
-        if alerts := handover_notices(result):
+        alerts.update(handover_notices(result))
+        if alerts:
             print(json.dumps(alerts), file=sys.stderr)
         print(json.dumps(result, indent=2))
         sys.exit(int("error" in result or result.get("status") == "disagreement"))
@@ -544,7 +568,8 @@ if __name__ == "__main__":
         print(json.dumps(dict(ok=False, status="limit")))
         sys.exit(1)
     except Usage:
-        print(json.dumps(review_scope("book", ok=False, status="usage")))
+        usage = dict(ok=False, status="usage")
+        print(json.dumps(review_scope("book", **usage) if sys.argv[1:2] == ["--verify"] else usage))
         sys.exit(2)
     except OSError:
         print(json.dumps(dict(ok=False, status="unavailable")))

@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 27** · Normative profile · `2.0-wd23`
+**Janus 2.0 · Working Draft 28** · Normative profile · `2.0-wd23`
 
 ## 1. One inventory book per supply
 
@@ -149,6 +149,10 @@ A release of two against the original allocation lets the replacement count two 
 Apply the same rule to an award funded by another treasury with the same asset key. A separate declaration can document it without claiming verified book ancestry.
 
 ## 6. Reconciling a replacement
+
+**Limits of reconciliation.** The transition preserves charged history. A correction that contradicts an observation at the same view in retained evidence fails the consistency checks. For example, two balances for the same account and asset at the same block give `E_BINDING`. A later view describes a different fact. It cannot correct the old observation.
+
+A reconciled successor cannot attribute previously unattributed commitments to a newly discovered plan, release an unnamed reservation or change the inventory scope. Check lineage, reserves and the list of assets separately. If a correction needs any of these changes, preserve both registers and obtain independent approval for a new opening balance outside this transition. Disclose the break in continuity. A successful standalone replay cannot establish reconciliation.
 
 A book receipt establishes the balance within one book. The separate `replace OLD NEW [JOURNAL ...]` operation checks continuity across a handover. A shared inventory checker `MUST` support it for the profiles it implements. A book or append check alone makes no continuity claim. It checks the envelope of `supersedes` and `closing` only. For an append to a replacement, retain both fields unchanged. Reconcile the original handover before relying on the append.
 

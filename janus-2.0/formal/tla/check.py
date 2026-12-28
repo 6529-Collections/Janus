@@ -52,6 +52,8 @@ def cases():
         yield "joint", fault, check
     for fault, check in (("unfixed", "Fixed"), ("known", "Future"), ("known", "Fresh"),
                          ("substitute", "Bound"), ("retry", "NoRetry"),
+                         ("choice", "Determined"), ("discard", "NoDiscard"),
+                         ("none", "NoLapse"), ("none", "NoClosure"),
                          ("late", "Timely"), ("none", "NoBoundary"), ("none", "NoRecovery")):
         yield "draw", fault, check
     yield "reuse", "stock", "Supply"
@@ -87,8 +89,8 @@ def run(case):
     module = {"draw": "Draw", "joint": "Joint", "journals": "Journals", "release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
     config = CONFIGS[profile].replace('"none"', f'"{fault}"')
     if check:
-        kind = "PROPERTY" if check in ACTIONS or check in {"KeepReleases", "NoRetry"} else "INVARIANT"
-        config = config.replace("PROPERTY KeepReleases", "").replace("PROPERTY NoRetry", "")
+        kind = "PROPERTY" if check in ACTIONS or check in {"KeepReleases", "NoRetry", "NoDiscard"} else "INVARIANT"
+        config = config.replace("PROPERTY KeepReleases", "").replace("PROPERTIES NoRetry NoDiscard", "")
         config = re.sub(r"INVARIANTS .*", f"{kind} {check}", config)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
@@ -100,7 +102,7 @@ def run(case):
                            stderr=subprocess.STDOUT, timeout=240)
         log = p.stdout.decode("utf8", "replace")
         if check:
-            label = "Action property" if check in ACTIONS or check in {"KeepReleases", "NoRetry"} else "Invariant"
+            label = "Action property" if check in ACTIONS or check in {"KeepReleases", "NoRetry", "NoDiscard"} else "Invariant"
             ok = p.returncode != 0 and f"{label} {check} is violated" in log
         else:
             stats = re.search(r"([0-9,]+) distinct states found, 0 states left on queue", log)
