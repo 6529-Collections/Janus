@@ -8,6 +8,10 @@ Use this draft for implementation and rehearsal. It still needs [outside review 
 
 Lean [proves bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s total across all phases in a model of Janus 2.0. The verification suite compares the Python and JavaScript readers with that model.
 
+A city can publish its housing policy and still leave an applicant unable to tell why another household received the last available apartment. The same question arises when a research council awards its final grant or a university fills its last place. Across [these and other institutions](APPLICATIONS.md), the answer can turn on how the rules interact. Which quota applies first? Where do unused places go? Who wins a tie?
+
+An institution can commit to an exact rule before it receives the first application. Anyone with the approved plan and the underlying records can then reproduce the decision and compare it with the published result. An applicant can challenge the policy itself, ask for a correction to a record or point to a discrepancy in the calculation. Where records are confidential, the institution can publish the rule for public scrutiny and give independent reviewers access to the evidence.
+
 A university has one open place and one regional place on the same course. The first applicant qualifies for both. The second qualifies only for the open place. If the university fills the open place first and fixes that choice, one seat stays empty. If it allows reassignment, both applicants receive offers. The [admissions example](APPLICATIONS.md#university-admissions) lets anyone replay the second rule without a wallet or blockchain.
 
 Janus separates agreement on the inputs from agreement on the computation. Consider a distribution that depends on an Ethereum balance at a given block, a reputation score on 6529chain, the native network of the 6529 community, and an entry in a traditional banking system. Each system has its own rules for establishing a fact. Given those observations, a verifier can compute the allocation without access to any of the three systems.
