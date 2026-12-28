@@ -4,6 +4,8 @@ An artist promises a second chance to everyone who entered a sale and lost. Two 
 
 **Working Draft 41** · `2.0-wd23`
 
+[University admissions, research grants and city services](APPLICATIONS.md#three-decisions-you-can-replay) · [GPU hours](APPLICATIONS.md#who-gets-the-computing-time)
+
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
 [Fill quotas](#seat-four-overlapping-communities) · [Combine wallets](#combine-two-wallets-under-one-principal)

@@ -10,6 +10,7 @@ The [operation reference](janus-1.0/README.md) groups the 26 operations from the
 
 ## Janus 2.0 · Working Draft 41 · 28 December 2026
 
+- Add a [catalogue of applications](APPLICATIONS.md) and three offline examples covering admissions, research funding and municipal services.
 - Align the example notice with the evidence cutoff and distinguish a late seal from an incomplete log.
 - Require observation of every available output before cancellation in the draw model. Check replacement permission independently for each event.
 - Reject incomplete digest groups and missing source lists in successful reports. Check edition labels across the guides.

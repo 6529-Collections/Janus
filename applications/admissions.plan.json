@@ -1,0 +1,56 @@
+{
+  "janus": "2.0-wd23",
+  "id": "admissions",
+  "chain": "external:68944f4e1e42f3ac4bea73ff9361790c300ca0dead0e09b2b6f957d7a341a4cf",
+  "unit": {
+    "kind": "right",
+    "id": "course-offer"
+  },
+  "budget": "2",
+  "perRecipient": "1",
+  "inputs": [
+    {
+      "id": "open",
+      "kind": "list",
+      "source": "Synthetic open ranking",
+      "method": "Published priority order",
+      "rows": [
+        "x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "x:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    },
+    {
+      "id": "regional",
+      "kind": "list",
+      "source": "Synthetic regional ranking",
+      "method": "Published priority order",
+      "rows": [
+        "x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "assignment",
+      "op": "match",
+      "groups": [
+        {
+          "input": "open",
+          "seats": "1"
+        },
+        {
+          "input": "regional",
+          "seats": "1"
+        }
+      ]
+    },
+    {
+      "id": "offers",
+      "op": "grant",
+      "from": "assignment",
+      "phase": "first",
+      "cap": "2",
+      "amount": "1"
+    }
+  ]
+}
