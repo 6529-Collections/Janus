@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD10. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD11. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -11,7 +11,7 @@ from replay import (
     VERSION,
     Reject,
     binding_key,
-    check_decisions, check_views,
+    check_decisions, check_views, joint_bindings, shared_positions, entry_status,
     digest,
     evaluate,
     external,
@@ -102,44 +102,6 @@ def links(plan, known):
     return sources
 
 
-def joint_bindings(plans):
-    """Check overlapping intervals for a common wallet in one identity domain."""
-    by_wallet = defaultdict(list)
-    snapshots = {}
-    for plan in plans:
-        for x in plan["inputs"]:
-            if x["kind"] == "bindings":
-                for row in x["rows"]:
-                    by_wallet[plan["chain"], x["network"], row["address"]].append(
-                        (int(x["start"]), int(x["end"]), row)
-                    )
-            if "mapping" in x:
-                at = x.get("state", x.get("snapshot"))
-                key = (plan["chain"], view_key(at))
-                for m in x["mapping"]:
-                    need(
-                        snapshots.setdefault((key, m["address"]), m["recipient"])
-                        == m["recipient"],
-                        "BINDING",
-                    )
-    for periods in by_wallet.values():
-        for i, (start, end, row) in enumerate(periods):
-            for other_start, other_end, other in periods[:i]:
-                lo, hi = max(start, other_start), min(end, other_end)
-                if hi <= lo:
-                    continue
-
-                def segment(r, lo=lo, hi=hi):
-                    prior = wallet_at(r, (lo, -1))
-                    yield prior
-                    for c in r["changes"]:
-                        if lo <= int(c["at"]) < hi and c["subject"] != prior:
-                            prior = c["subject"]
-                            yield binding_key(c), prior
-
-                need(list(segment(row)) == list(segment(other)), "BINDING")
-
-
 def position(d):
     return int(d["at"]), int(d.get("index", "0"))
 
@@ -187,7 +149,6 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
             need(last<j,"LINK")
     need(set(hashes[:n])<=used,"LINK")
     check_views(documents)
-    joint_bindings(book["plans"])
     check_decisions(documents)
     citations = {x["result"]["planHash"]: position(x) for p in documents
                  for x in p["inputs"] if x["kind"] == "record"}
@@ -232,14 +193,8 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
                  unattributed=str(int(s["committed"]) - imported[key]))
             for key, s in stocks.items()
         ]
-        positions = defaultdict(list)
-        for plan, key in zip(documents, hashes, strict=True):
-            if "decision" in plan:
-                positions[position(plan["decision"])].append(key)
-        report["sharedPositions"] = [
-            dict(at=str(at), index=str(index), planHashes=sorted(keys))
-            for (at, index), keys in sorted(positions.items()) if len(keys) > 1
-        ]
+        report["sharedPositions"] = shared_positions(documents)
+        report["entry"] = entry_status(documents)
     balances = []
     for key, stock in stocks.items():
         left = int(stock["capacity"]) - int(stock["committed"]) - totals[key]

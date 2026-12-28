@@ -1,3 +1,19 @@
 {
-  "error": "E_RECORD"
+  "janus": "2.0-wd11",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "planHash": "76c3cbeafce18761b8e73c8b8dcd53511118901bffbbda405040909aa31cd71b",
+  "allocations": [
+    {
+      "phase": "early",
+      "recipient": "1111111111111111111111111111111111111111111111111111111111111111",
+      "amount": "1"
+    }
+  ],
+  "grants": [
+    {
+      "id": "places",
+      "awarded": "1",
+      "unused": "49"
+    }
+  ]
 }

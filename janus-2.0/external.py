@@ -1,4 +1,4 @@
-"""Janus WD10 declared source, CSV and deferred routing tools. Offline only."""
+"""Janus WD11 declared source, CSV and deferred routing tools. Offline only."""
 
 import csv
 import io
@@ -86,7 +86,7 @@ def verify_csv(raw, name, data):
         need(
             record == {"evidence": snap["evidence"], "rows": table["rows"]}, "EVIDENCE"
         )
-        return record
+        return dict(record, planHash=result["planHash"], id=name)
     except Reject as exc:
         return {"error": str(exc)}
 
@@ -163,9 +163,9 @@ def _verified(raw, data, supplied, plan_hash, result_hash, journal_hash, receipt
 
     def note(result):
         actual = digest(result)
+        fields.update(planHash=result["planHash"], resultHash=actual)
         if result_hash is not None and actual != result_hash:
             raise Integrity
-        fields.update(planHash=result["planHash"], resultHash=actual)
 
     try:
         body = pinned(raw, plan_hash)
@@ -202,7 +202,12 @@ def _main(args):
 
     match args:
         case ["csv", kind, chain, _]:
-            result = import_csv(kind, chain, read(3))
+            try:
+                need(kind in ("set", "list", "scores"), "CSV")
+                format_for(chain)
+                result = import_csv(kind, chain, read(3))
+            except Reject as exc:
+                result = {"error": str(exc)}
         case ["check-csv", _, name, _]:
             result = verify_csv(read(1), name, lambda: read(3))
         case ["claims", _, _]:

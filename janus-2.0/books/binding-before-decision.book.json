@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd10",
+  "janus": "2.0-wd11",
   "id": "identity",
   "source": "Synthetic prior decision",
   "inventory": [
@@ -15,7 +15,7 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd10",
+      "janus": "2.0-wd11",
       "id": "sale-1",
       "chain": "1",
       "unit": {
@@ -54,7 +54,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd10",
+      "janus": "2.0-wd11",
       "id": "invite",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -102,9 +102,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd10",
+            "janus": "2.0-wd11",
             "chain": "1",
-            "planHash": "550651a35f3d8f4bf884b4ce8c676dc05d27cb1f00d53270ff94985f98407db1",
+            "planHash": "f97499825311f8d6001208059bf3a1313ebc69ec4b192542db4faf50abcc1b69",
             "allocations": [
               {
                 "phase": "early",
@@ -120,7 +120,7 @@
               }
             ]
           },
-          "resultHash": "4f07e12d99ab2b5560687eaa08f6408cce23f9b85b21ae8b4c8d7828b9ff3349",
+          "resultHash": "649094b5f2e89ee496d78d9ad002aad53f4776beaf08636334cec71958916adb",
           "entered": [
             "0x0000000000000000000000000000000000000001",
             "0x0000000000000000000000000000000000000002",
@@ -142,7 +142,7 @@
       ]
     },
     {
-      "janus": "2.0-wd10",
+      "janus": "2.0-wd11",
       "id": "second-prize",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -190,9 +190,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd10",
+            "janus": "2.0-wd11",
             "chain": "1",
-            "planHash": "550651a35f3d8f4bf884b4ce8c676dc05d27cb1f00d53270ff94985f98407db1",
+            "planHash": "f97499825311f8d6001208059bf3a1313ebc69ec4b192542db4faf50abcc1b69",
             "allocations": [
               {
                 "phase": "early",
@@ -208,7 +208,7 @@
               }
             ]
           },
-          "resultHash": "4f07e12d99ab2b5560687eaa08f6408cce23f9b85b21ae8b4c8d7828b9ff3349",
+          "resultHash": "649094b5f2e89ee496d78d9ad002aad53f4776beaf08636334cec71958916adb",
           "entered": [
             "0x0000000000000000000000000000000000000002",
             "0x0000000000000000000000000000000000000001"

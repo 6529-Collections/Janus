@@ -33,7 +33,7 @@
   ],
   [
     "changed-decimals",
-    "E_ASSET"
+    "E_BINDING"
   ],
   [
     "decimal-alias-row",
@@ -177,7 +177,7 @@
   ],
   [
     "two-entrant-lists",
-    "E_RECORD"
+    "OK"
   ],
   [
     "binding-before-decision",
@@ -229,7 +229,7 @@
   ],
   [
     "calendars-branches",
-    "E_RECORD"
+    "E_BINDING"
   ],
   [
     "consistent-branches",
@@ -325,6 +325,18 @@
   ],
   [
     "simultaneous-shows",
+    "OK"
+  ],
+  [
+    "wd11-book-two-owners",
+    "E_BINDING"
+  ],
+  [
+    "wd11-book-two-tokens",
+    "OK"
+  ],
+  [
+    "wd11-two-destinations",
     "OK"
   ]
 ]

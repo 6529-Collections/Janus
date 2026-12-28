@@ -1,0 +1,132 @@
+{
+  "janus": "2.0-wd11",
+  "id": "shows",
+  "source": "Synthetic",
+  "inventory": [
+    {
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "chain": "1",
+      "capacity": "8",
+      "committed": "0"
+    }
+  ],
+  "plans": [
+    {
+      "janus": "2.0-wd11",
+      "id": "invite",
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "inputs": [
+        {
+          "id": "ownership",
+          "kind": "history",
+          "source": "Synthetic token history",
+          "method": "Raw atomic balances before second zero and after every transfer.",
+          "start": "0",
+          "end": "100",
+          "rows": [
+            {
+              "address": "0x0000000000000000000000000000000000000001",
+              "opening": "1",
+              "changes": [
+                {
+                  "at": "44",
+                  "index": "3",
+                  "value": "0"
+                }
+              ]
+            },
+            {
+              "address": "0x0000000000000000000000000000000000000002",
+              "opening": "0",
+              "changes": [
+                {
+                  "at": "44",
+                  "index": "3",
+                  "value": "1"
+                }
+              ]
+            }
+          ],
+          "network": "1",
+          "asset": {
+            "kind": "erc721",
+            "contract": "0x9999999999999999999999999999999999999999",
+            "tokenId": "7"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "value",
+          "op": "time",
+          "history": "ownership",
+          "metric": "average"
+        },
+        {
+          "id": "places",
+          "op": "grant",
+          "from": "value",
+          "phase": "early",
+          "cap": "500",
+          "quantities": "value"
+        }
+      ]
+    },
+    {
+      "janus": "2.0-wd11",
+      "id": "show",
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "inputs": [
+        {
+          "id": "ownership",
+          "kind": "history",
+          "source": "Synthetic token history",
+          "method": "Raw atomic balances before second zero and after every transfer.",
+          "start": "0",
+          "end": "100",
+          "rows": [
+            {
+              "address": "0x3333333333333333333333333333333333333333",
+              "opening": "1",
+              "changes": []
+            }
+          ],
+          "network": "1",
+          "asset": {
+            "kind": "erc721",
+            "contract": "0x9999999999999999999999999999999999999999",
+            "tokenId": "8"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "value",
+          "op": "time",
+          "history": "ownership",
+          "metric": "average"
+        },
+        {
+          "id": "places",
+          "op": "grant",
+          "from": "value",
+          "phase": "early",
+          "cap": "500",
+          "quantities": "value"
+        }
+      ]
+    }
+  ],
+  "evidence": []
+}

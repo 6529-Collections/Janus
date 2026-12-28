@@ -61,7 +61,7 @@ In the final case, the registrar must support the exclusions outside the book. A
 
 A passkey recovery alone leaves the same principal eligible. The [new membership example](books/later-membership.book.json) uses a distinct view. A conflicting mapping at the [same view](books/same-view-membership.book.json) fails. If Q merges into P after an award, keep Q as the historical winner. Hold any new exercise while succession is disputed. Verify any successor's authority under the effective policy and the approved terms. Never rewrite the parent.
 
-The [static grouping example](vectors/successor-group.plan.json) uses `groups` when attributing the earlier decision. For a later merger use [the same mapping under `successor`](vectors/later-merger.plan.json). The original two principals keep their historical wins. The new selection combines them only after checking that history. Both examples award one numbered NFT to the principal ending in `22`, so the final award alone cannot identify which policy the issuer used.
+The [static grouping example](vectors/successor-group.plan.json) uses `historicalGroups` when attributing the earlier decision. For a later merger use [the same mapping under `successor`](vectors/later-merger.plan.json). The original two principals keep their historical wins. The new selection combines them only after checking that history. Both examples award one numbered NFT to the principal ending in `22`, so the final award alone cannot identify which policy the issuer used.
 
 ## Other promises to state up front
 
@@ -85,7 +85,8 @@ Two wallets hold 60 and 40 units. The minimum is 100. In the
 | Issuer decision | Field | When it applies |
 | --- | --- | --- |
 | Who receives each source balance on the destination network? | `mapping` | Before combining current balances |
-| Which current balances count together? | `groups` | After mapping. Without a successor, it also applies to ordinary records. |
+| Which current balances count together? | `groups` | After mapping |
+| Who held credit in an ordinary record? | `historicalGroups` | Before any merger. Omit it to keep the recorded recipient. |
 | Who controlled the wallet at the earlier event? | `bindings` | At the recorded second and index |
 | Who inherits credit for earlier wins and entries? | `successor` | Once, after comparing the original entrants and their historical attribution |
 
@@ -93,3 +94,24 @@ When the same merger applies to balances and past awards, name the table
 in both `groups` and `successor`. Check that current candidates use the
 intended representatives. Excluding past winners alone does not establish
 that anyone else entered.
+
+## Evidence to preserve
+
+For each source, record its plan digest, input ID, cutoff, method and
+evidence digest. Include the underlying wallet mapping, group membership,
+merger approval and raw history where applicable. Keep sensitive material
+under access control. Resolve shared decision positions before approval. Two rounds with the
+same second and index cannot share a participation step. Changing the
+position later requires a new result and approval. Before comparing a block with a decision, retrieve
+the time of the exact block or state. List any observations that remain
+out of sequence or undated.
+
+Use `check-csv` to compare a file with the named input. Its output identifies
+the plan and input. It cannot show who qualified or who was missing. An
+independent reviewer can attach a [review detail](STANDARD.md#review-scope)
+and use `replay.valid_source_reviews(report)` to check the correspondence.
+
+For each inventory extension or journal append, retain both document
+digests and the acceptance record. Review any positive `unattributed`
+amount in the opening report. Verify the reservation even when the book
+has no opening time.

@@ -6,6 +6,9 @@ from copy import deepcopy
 from itertools import permutations
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit("Enable assertions")
+
 D = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(D))
 from external import claims

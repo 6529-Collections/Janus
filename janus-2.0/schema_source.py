@@ -227,7 +227,7 @@ for mode in ["take", "draw"]:
                 **({"seed": h, "weights": i} if mode == "draw" else {}),
             )
         )
-version = const("2.0-wd10")
+version = const("2.0-wd11")
 matchlog = obj(id=i, rows=arr(obj(group=i, recipient=a), True))
 success = obj(
     ["matches", "deliveries", "decision"],
@@ -265,7 +265,7 @@ defs["input"]["oneOf"].append(
 defs["input"]["oneOf"].extend(
     [
         obj(
-            ["bindings", "index"],
+            ["bindings", "index", "entered"],
             id=i,
             kind=const("record"),
             bindings=i,
@@ -335,11 +335,11 @@ defs["step"] = anyof(*ops)
 write(
     "plan",
     doc(
-        "Janus WD10 plan",
+        "Janus WD11 plan",
         defs,
         obj(
-            ["groups", "budget", "perRecipient", "delivery", "claim","decision","successor"],
-            decision=obj(["population"], at=u,index=u,population=i), successor=i,
+            ["groups", "budget", "perRecipient", "delivery", "claim","decision","successor","historicalGroups"],
+            decision=obj(["population"], at=u,index=u,population=i), successor=i, historicalGroups=i,
             janus=version,
             id=i,
             chain=ref("chain"),
@@ -380,7 +380,7 @@ res = anyof(ref("success"), obj(error=enum(*["E_" + x for x in codes])))
 write(
     "result",
     doc(
-        "Janus WD10 result",
+        "Janus WD11 result",
         {
             k: defs[k]
             for k in [
@@ -417,7 +417,7 @@ book = obj(
 write(
     "book",
     doc(
-        "Janus WD10 book envelope",
+        "Janus WD11 book envelope",
         {
             k: stock_defs[k]
             for k in (
@@ -475,7 +475,7 @@ book_result = anyof(
 write(
     "book-result",
     doc(
-        "Janus WD10 inventory receipt",
+        "Janus WD11 inventory receipt",
         {
             k: defs[k]
             for k in (
@@ -503,7 +503,7 @@ common = {
 write(
     "journal",
     doc(
-        "Janus WD10 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
+        "Janus WD11 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
     ),
 )
 
@@ -515,7 +515,7 @@ def err(*more):
 write(
     "claim-result",
     doc(
-        "Janus WD10 claim receipt",
+        "Janus WD11 claim receipt",
         common,
         anyof(
             obj(
@@ -531,13 +531,15 @@ write(
 write(
     "import",
     doc(
-        "Janus WD10 CSV import",
+        "Janus WD11 CSV import",
         common,
         anyof(
             obj(
                 evidence=h,
                 rows={"anyOf": [arr(a, True), arr(obj(address=a, value=u), True)]},
             ),
+            obj(planHash=h, id=i, evidence=h,
+                rows={"anyOf": [arr(a, True), arr(obj(address=a, value=u), True)]}),
             err("CSV", "EVIDENCE"),
         ),
     ),
@@ -550,7 +552,9 @@ report = {
     "required": ["ok", "status", "authority", "settlement", "sources"],
     "properties": {
         "ok": {"type": "boolean"},
+        "error": {"type": "string", "pattern": "^E_[A-Z]+$"},
         "sources": arr(obj(planHash=h, id=i, status=review_status), True),
+        "reviews": arr(obj(planHash=h, id=i, reviewer=t, scope=t, method=t, evidence=h)),
         **{k: review_status for k in ("authority", "settlement", "supplyEvidence", "authorization",
                                       "fulfillment", "concurrentAcceptance")},
         "openingEvidence": arr(obj(committed=u, attributed=u, unattributed=u)),
@@ -561,6 +565,8 @@ report = {
         "entry": enum("none", "uncommitted", "partial", "committed"),
         "parentHashes": {**arr(h, True), "uniqueItems": True},
         "unlistedEvidence": arr(obj(planHash=h, awarded=p), True),
+        "unmergedSubjects": {**arr(a), "uniqueItems": True},
+        "winnersOnly": const(True),
         "successorSources": {**arr(a), "uniqueItems": True},
         **{key + "Hash": h for key in ("plan", "result", "book", "receipt", "journal", "supplied")},
         **{key: {"type": "integer", "minimum": 0} for key in ("parents", "unused")},
@@ -576,6 +582,13 @@ report = {
     ],
 }
 report["allOf"].extend([
+    {"if": {"properties": {"sources": {"contains": {"properties": {
+        "status": enum("partial", "matched within scope", "contradicted")}}}}},
+     "then": {"required": ["reviews"]}, "else": {"not": {"required": ["reviews"]}}},
+    {"if": {"properties": {"status": const("inconsistent")}},
+     "then": {"required": ["planHash", "resultHash", "parentHashes", "parents", "unused", "sharedPositions"],
+              "properties": {"error": enum("E_BINDING", "E_RECORD")}}},
+    {"if": {"required": ["parentHashes"]}, "then": {"required": ["sharedPositions"]}},
     {"if":{"anyOf":[{"required":[k]} for k in ("bookHash","supplyEvidence")]},
      "then":{"required":["concurrentAcceptance","supplyEvidence"]}},
     {"if":{"anyOf":[{"required":[k]} for k in ("journalHash","authorization","fulfillment")]},
@@ -589,10 +602,10 @@ report["allOf"].extend([
           "not": {"anyOf": [{"required": [key]} for key in ("journalHash", "bookHash", "receiptHash")]}},
          {"required": ["planHash", "resultHash", "journalHash", "receiptHash"],
           "not": {"required": ["bookHash"]}},
-         {"required": ["bookHash", "receiptHash", "unlistedEvidence", "openingEvidence", "sharedPositions"],
+         {"required": ["bookHash", "receiptHash", "unlistedEvidence", "openingEvidence", "sharedPositions", "entry"],
           "not": {"anyOf": [{"required": [key]} for key in ("planHash", "resultHash", "journalHash")]}}
      ]}},
     {"if": {"properties": {"status": const("matched")}, "required": ["parentHashes"]},
      "then": {"required": ["parents", "unused", "entry"]}}
 ])
-write("verification", doc("Janus WD10 verification report", common, report))
+write("verification", doc("Janus WD11 verification report", {**common, "text": defs["text"]}, report))

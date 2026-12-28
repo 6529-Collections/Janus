@@ -150,7 +150,7 @@
       "STANDARD 6",
       "STANDARD 7"
     ],
-    "expected": "E_ASSET"
+    "expected": "E_BINDING"
   },
   "decimal-alias-row": {
     "profiles": [
@@ -817,7 +817,7 @@
       "STANDARD 6",
       "STANDARD 7"
     ],
-    "expected": "E_RECORD"
+    "expected": "OK"
   },
   "binding-before-decision": {
     "profiles": [
@@ -1085,7 +1085,7 @@
       "STANDARD 6",
       "STANDARD 7"
     ],
-    "expected": "E_RECORD"
+    "expected": "E_BINDING"
   },
   "consistent-branches": {
     "profiles": [
@@ -1590,6 +1590,61 @@
       "STANDARD 3",
       "STANDARD 4",
       "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "wd11-book-two-owners": {
+    "profiles": [
+      "core",
+      "inventory"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "E_BINDING"
+  },
+  "wd11-book-two-tokens": {
+    "profiles": [
+      "core",
+      "inventory"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "INVENTORY 3",
+      "OPERATIONS 3.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "wd11-two-destinations": {
+    "profiles": [
+      "6529chain",
+      "core",
+      "inventory"
+    ],
+    "clauses": [
+      "6529CHAIN",
+      "INVENTORY 3",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
       "STANDARD 6",
       "STANDARD 7"
     ],

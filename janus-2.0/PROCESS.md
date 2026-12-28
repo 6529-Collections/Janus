@@ -4,7 +4,7 @@ Janus 2.0 is a working draft. The criteria below are proposals. Maintainers have
 
 ## Status and scope
 
-The wire value `2.0-wd10` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd11` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -41,6 +41,28 @@ The registry consists of the field names, operations and profile errors in the [
 4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD11 review decisions
+
+A past award can support a win count without a roster. Two records can
+disagree about [unconfirmed entrants](vectors/missing-loser.plan.json).
+They must agree on the attribution of every [committed entrant](vectors/wd11-committed-conflict.plan.json).
+An ordinary record uses `historicalGroups` only when named. A calendar
+record uses the event binding. Both precede any successor lookup.
+
+Check overlapping calendars, structured histories, token scales and
+ERC-721 owners across all linked evidence. Keep the evidence behind a
+review separate from the replayed result. A [CSV check](EXTERNAL.md)
+identifies the plan and input that matched the submitted rows.
+
+### WD11 independent implementation
+
+The independent reader initially interpreted two verification report
+counts as strings. Section 8 specifies JSON integers for those counts.
+The reader also counted input IDs after building a dictionary, so it
+missed duplicate names. The [revision tests](tests/revision.py) check
+both rules. The comparison copy now keeps computed inventory details
+on a failed publication check. Those extra details are optional.
 
 ## WD10 review decisions
 
@@ -110,7 +132,7 @@ The final WD7 texts clarify that the external register rule applies across all e
 | WD6 decision | Evidence |
 |---|---|
 | Compare the effective index, including implicit zero | [Position conflict](vectors/ordinary-vs-nonzero.plan.json) |
-| Compare each entrant in each destination | [Changed loser](vectors/loser-conflict.plan.json), [matching owners](vectors/same-attribution.plan.json) |
+| Compare each entrant in each destination | [Changed loser](vectors/wd11-committed-conflict.plan.json), [matching owners](vectors/same-attribution.plan.json) |
 | Compare all reachable decisions across branches | [Different positions](books/positions-branches.book.json), [different owners](books/calendars-branches.book.json) |
 | Keep execution, comparison, ancestry and source checks distinct | [Verification rules](STANDARD.md#8-reproduction-and-proof) |
 | Preserve simultaneous prizes with consistent evidence | [Two awards](books/two-consistent-prizes.book.json) |

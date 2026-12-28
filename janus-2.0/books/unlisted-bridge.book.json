@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd10",
+  "janus": "2.0-wd11",
   "id": "book",
   "source": "Test",
   "evidence": [
     {
-      "janus": "2.0-wd10",
+      "janus": "2.0-wd11",
       "id": "saturday",
       "chain": "1",
       "unit": {
@@ -31,9 +31,9 @@
           ],
           "at": "100",
           "result": {
-            "janus": "2.0-wd10",
+            "janus": "2.0-wd11",
             "chain": "1",
-            "planHash": "be374cc86c5f13b97e55b6eba764954209e649b32684d29f5124bfed1838ee98",
+            "planHash": "d6fcccf99e034355d814f818d763faa5dff619f26a9603571cb92f141c94ac70",
             "allocations": [
               {
                 "phase": "doors",
@@ -63,7 +63,7 @@
               ]
             }
           },
-          "resultHash": "2fff3b91f3759e277c218600a36c4d5ac85fd790d3a026e7550f90ae9175478d"
+          "resultHash": "a8092581f97fa220f5f6bba804d82886bb418edbaeabeabd93723951c4edc09f"
         },
         {
           "id": "signup",
@@ -118,7 +118,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd10",
+      "janus": "2.0-wd11",
       "id": "friday",
       "decision": {
         "at": "100",
@@ -161,7 +161,7 @@
       ]
     },
     {
-      "janus": "2.0-wd10",
+      "janus": "2.0-wd11",
       "id": "sunday",
       "chain": "1",
       "unit": {
@@ -181,9 +181,9 @@
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd10",
+            "janus": "2.0-wd11",
             "chain": "1",
-            "planHash": "4d01c5087937d034b5e1b277cca9adfd0ae3f088e6fdbb153c5aee1d7f8b8ee9",
+            "planHash": "1f66f633d52b1ae1c697b7dfa3be286127dbe53c1209a7d378de34d5cdddfad0",
             "allocations": [
               {
                 "phase": "doors",
@@ -204,7 +204,7 @@
               }
             ]
           },
-          "resultHash": "68f8d3957bb5589724037cb7e5a6c9c759dfcd93275e98ec8eb678f4878f2e49"
+          "resultHash": "457f7d02d28b094fe5736dfca663bce64bac1ad4fb9e318abc4f54417910d595"
         },
         {
           "kind": "set",

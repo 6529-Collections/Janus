@@ -52,7 +52,7 @@ def probes():
     raw = read("attendance.csv")
     sample = plan("festival")
     expected = json.loads(read("attendance.import.json"))
-    yield "exact", ["check-csv", sample, "attendance", raw], expected
+    yield "exact", ["check-csv", sample, "attendance", raw], dict(expected, planHash=digest(json.loads(sample)), id="attendance")
     yield (
         "evidence",
         ["check-csv", sample, "attendance", raw.replace(b"\r\n", b"\n")],
@@ -168,7 +168,7 @@ def probes():
         yield (
             label,
             ["check-csv", plan(label), "visits", raw],
-            {**data(raw), "rows": rows},
+            {**data(raw), "rows": rows, "planHash": digest(json.loads(plan(label))), "id": "visits"},
         )
     for time in (0, 41, 42, 49, 50, 51, 99, 100, 101, MAX):
         first = json.loads(read("festival-1.journal.json"))

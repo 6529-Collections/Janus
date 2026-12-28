@@ -730,9 +730,9 @@
     1
   ],
   [
-    "reject-unbound-entrant",
-    "E_TIMELINE",
-    0
+    "wd11-uncommitted-unbound",
+    "OK",
+    1
   ],
   [
     "new-wins-at-event",
@@ -1016,8 +1016,8 @@
   ],
   [
     "missing-loser",
-    "E_RECORD",
-    0
+    "OK",
+    1
   ],
   [
     "other-second",
@@ -1271,8 +1271,8 @@
   ],
   [
     "loser-conflict",
-    "E_RECORD",
-    0
+    "OK",
+    1
   ],
   [
     "after-decision",
@@ -1547,6 +1547,106 @@
   [
     "history-missing-network",
     "E_SCHEMA",
+    0
+  ],
+  [
+    "wd11-prior-0",
+    "OK",
+    1
+  ],
+  [
+    "wd11-prior-1",
+    "OK",
+    1
+  ],
+  [
+    "wd11-committed-conflict",
+    "E_RECORD",
+    0
+  ],
+  [
+    "wd11-committed-unbound",
+    "E_TIMELINE",
+    0
+  ],
+  [
+    "wd11-inherited-roster",
+    "OK",
+    1
+  ],
+  [
+    "wd11-roster-disagreement",
+    "E_RECORD",
+    0
+  ],
+  [
+    "wd11-winners-only",
+    "OK",
+    2
+  ],
+  [
+    "wd11-missing-winner",
+    "E_RECORD",
+    0
+  ],
+  [
+    "wd11-empty-successor",
+    "OK",
+    1
+  ],
+  [
+    "wd11-current-only",
+    "OK",
+    1
+  ],
+  [
+    "wd11-missing-history-map",
+    "E_REF",
+    0
+  ],
+  [
+    "wd11-two-owners",
+    "E_BINDING",
+    0
+  ],
+  [
+    "wd11-transfer",
+    "OK",
+    0
+  ],
+  [
+    "wd11-early-credit",
+    "E_BINDING",
+    0
+  ],
+  [
+    "wd11-overlap-transfer",
+    "OK",
+    0
+  ],
+  [
+    "wd11-overlap-second-owner",
+    "E_BINDING",
+    0
+  ],
+  [
+    "wd11-adjacent",
+    "OK",
+    0
+  ],
+  [
+    "wd11-bound-transfer",
+    "OK",
+    1
+  ],
+  [
+    "wd11-bound-early-credit",
+    "E_BINDING",
+    0
+  ],
+  [
+    "wd11-grouped-early-credit",
+    "E_BINDING",
     0
   ]
 ]

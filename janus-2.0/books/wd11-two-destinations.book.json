@@ -1,0 +1,156 @@
+{
+  "janus": "2.0-wd11",
+  "id": "two",
+  "source": "Synthetic",
+  "inventory": [
+    {
+      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "capacity": "3",
+      "committed": "0"
+    },
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "capacity": "3",
+      "committed": "0"
+    }
+  ],
+  "plans": [
+    {
+      "janus": "2.0-wd11",
+      "id": "native-mint",
+      "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "inputs": [
+        {
+          "id": "coins",
+          "kind": "coin6529",
+          "source": "Illustrative holder snapshot",
+          "method": "Positive wallet balances, one binding each",
+          "assetId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "decimals": "2",
+          "state": {
+            "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "height": "901",
+            "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "at": "finalized",
+            "rules": "example-1"
+          },
+          "mapping": [
+            {
+              "address": "0x1111111111111111111111111111111111111111",
+              "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+            },
+            {
+              "address": "0x2222222222222222222222222222222222222222",
+              "recipient": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            {
+              "address": "0x3333333333333333333333333333333333333333",
+              "recipient": "3333333333333333333333333333333333333333333333333333333333333333"
+            }
+          ],
+          "rows": [
+            {
+              "address": "0x1111111111111111111111111111111111111111",
+              "value": "100000"
+            },
+            {
+              "address": "0x2222222222222222222222222222222222222222",
+              "value": "100001"
+            },
+            {
+              "address": "0x3333333333333333333333333333333333333333",
+              "value": "99999"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "op": "grant",
+          "id": "spots",
+          "phase": "first",
+          "amount": "1",
+          "cap": "3",
+          "from": "coins"
+        }
+      ]
+    },
+    {
+      "janus": "2.0-wd11",
+      "id": "other",
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "inputs": [
+        {
+          "id": "coins",
+          "kind": "coin6529",
+          "source": "Illustrative holder snapshot",
+          "method": "Positive wallet balances, one binding each",
+          "assetId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "decimals": "2",
+          "state": {
+            "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "height": "901",
+            "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "at": "finalized",
+            "rules": "example-1"
+          },
+          "mapping": [
+            {
+              "address": "0x1111111111111111111111111111111111111111",
+              "recipient": "0x1111111111111111111111111111111111111111"
+            },
+            {
+              "address": "0x2222222222222222222222222222222222222222",
+              "recipient": "0x2222222222222222222222222222222222222222"
+            },
+            {
+              "address": "0x3333333333333333333333333333333333333333",
+              "recipient": "0x3333333333333333333333333333333333333333"
+            }
+          ],
+          "rows": [
+            {
+              "address": "0x1111111111111111111111111111111111111111",
+              "value": "100000"
+            },
+            {
+              "address": "0x2222222222222222222222222222222222222222",
+              "value": "100001"
+            },
+            {
+              "address": "0x3333333333333333333333333333333333333333",
+              "value": "99999"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "op": "grant",
+          "id": "spots",
+          "phase": "first",
+          "amount": "1",
+          "cap": "3",
+          "from": "coins"
+        }
+      ]
+    }
+  ],
+  "evidence": []
+}

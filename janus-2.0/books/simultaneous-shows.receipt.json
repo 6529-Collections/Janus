@@ -1,15 +1,15 @@
 {
-  "janus": "2.0-wd10",
-  "bookHash": "8e260f32588c01698d5c8b24b78b11f671f6e4c71929b6d7f55546aa70c9bf17",
+  "janus": "2.0-wd11",
+  "bookHash": "80e5c8fb727b384a8a06a2b03be2987c2acc4c18a91ec9399e3dbc611e95d6fb",
   "entries": [
     {
-      "planHash": "d4a130f16bc587d2500e3475f2b77caec0e120ea48b74f1a1465ceecc1a94da8",
-      "resultHash": "c21faf58e28e63cbc3b29587ab8445861142079f726d4fbbfabbe12ec2fcbf10",
+      "planHash": "e4c27edf7d8629bc52e5ab78e9158650c965c379302ec801053cc9c219a8d1dd",
+      "resultHash": "21680852b0c01052307a908f06a70df08f0ad8b2aaf4f3b521d2a50518a2902a",
       "awarded": "1"
     },
     {
-      "planHash": "2ba0a3aa434943145b96587a390de34c27124c820edde99bac9e95de8e6600c5",
-      "resultHash": "8ecd84cbd5fef9d2bb16c6fd9decaf5ace9d23d5d8323f5c63cf53a04001aac7",
+      "planHash": "70441db4153a384c8166fe65dc73e17915cced88205c4967723cc59f08b67678",
+      "resultHash": "826d559d82657073c9e6cf8f7a9dfadafc830681ea3a88995fd3df326361a788",
       "awarded": "1"
     }
   ],

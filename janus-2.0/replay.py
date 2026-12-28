@@ -19,7 +19,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd10"
+VERSION = "2.0-wd11"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -210,7 +210,7 @@ def check_shape(plan):
             need(int(x["at"]) <= MAX)
             need("bindings" not in x or "index" in x)
             need(int(x.get("index", 0)) <= MAX)
-            need(all(in_domain(v, raw_chain) for v in x["entered"]))
+            need(all(in_domain(v, raw_chain) for v in x.get("entered", [])))
         if k in NATIVE:
             need(int(x["state"]["height"]) < 2**64)
         if k == "metric6529":
@@ -295,6 +295,8 @@ def refs(plan):
     for x in inputs:
         if "bindings" in x:
             need(table.get(x["bindings"]) == "bindings", "REF")
+    if "historicalGroups" in plan:
+        need(table.get(plan["historicalGroups"]) == "groups", "REF")
     if "successor" in plan:
         need(table.get(plan["successor"])=="groups","REF")
     if "groups" in plan:
@@ -399,8 +401,9 @@ def observations(x):
 
 def check_asset_facts(plans):
     histories = defaultdict(list)
+    scales = {}
+    transfers = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
     for plan in plans:
-        scales = {}
 
         def register(chain, unit):
             key = (chain, unit["kind"], unit.get("contract"), unit.get("tokenId"), unit.get("assetId"))
@@ -417,8 +420,28 @@ def check_asset_facts(plans):
             elif x["kind"] == "history" and "asset" in x:
                 key = register(x["network"], x["asset"])
                 for row in x["rows"]:
+                    if x["asset"]["kind"] == "erc721":
+                        events = transfers[key]
+                        owner = row["address"]
+                        value = int(row["opening"])
+                        events[int(x["start"]), -1][owner] += value
+                        for change in row["changes"]:
+                            updated = int(change["value"])
+                            events[binding_key(change)][owner] += updated - value
+                            value = updated
+                        events[int(x["end"]), -1][owner] -= value
                     histories[key, row["address"]].append((int(x["start"]), int(x["end"]),
                                                          x["asset"].get("decimals"), row))
+
+    for events in transfers.values():
+        # Multiplicity counts overlapping assertions, never additional owners.
+        counts = defaultdict(int)
+        for key in sorted(events):
+            for address, delta in events[key].items():
+                counts[address] += delta
+                if not counts[address]:
+                    del counts[address]
+            need(len(counts) <= 1, "BINDING")
 
     def segment(row, lo, hi):
         initial = current = row["opening"]
@@ -445,7 +468,71 @@ def check_asset_facts(plans):
                 cover = end, scale, row
 
 
+def joint_bindings(plans):
+    """Check overlapping intervals for a common wallet in one identity domain."""
+    by_wallet = defaultdict(list)
+    snapshots = {}
+    for plan in plans:
+        for x in plan["inputs"]:
+            if x["kind"] == "bindings":
+                for row in x["rows"]:
+                    by_wallet[plan["chain"], x["network"], row["address"]].append(
+                        (int(x["start"]), int(x["end"]), row)
+                    )
+            if "mapping" in x:
+                at = x.get("state", x.get("snapshot"))
+                key = (plan["chain"], view_key(at))
+                for m in x["mapping"]:
+                    need(
+                        snapshots.setdefault((key, m["address"]), m["recipient"])
+                        == m["recipient"],
+                        "BINDING",
+                    )
+    for periods in by_wallet.values():
+        for i, (start, end, row) in enumerate(periods):
+            for other_start, other_end, other in periods[:i]:
+                lo, hi = max(start, other_start), min(end, other_end)
+                if hi <= lo:
+                    continue
+
+                def segment(r, lo=lo, hi=hi):
+                    prior = wallet_at(r, (lo, -1))
+                    yield prior
+                    for c in r["changes"]:
+                        if lo <= int(c["at"]) < hi and c["subject"] != prior:
+                            prior = c["subject"]
+                            yield binding_key(c), prior
+
+                need(list(segment(row)) == list(segment(other)), "BINDING")
+
+
+def shared_positions(plans):
+    positions = defaultdict(list)
+    for plan in plans:
+        if "decision" in plan:
+            positions[binding_key(plan["decision"])].append(digest(plan))
+    return [dict(at=str(at), index=str(index), planHashes=sorted(keys))
+            for (at, index), keys in sorted(positions.items()) if len(keys) > 1]
+
+
+def entry_status(plans):
+    committed = ["entered" in x["result"].get("decision", {})
+                 for p in plans for x in p["inputs"] if x["kind"] == "record"]
+    return ("none" if not committed else "committed" if all(committed)
+            else "partial" if any(committed) else "uncommitted")
+
+
+def record_people(x):
+    result = x["result"]
+    decision = result.get("decision", {})
+    if "entered" in decision:
+        return set(decision["entered"])
+    return {a["recipient"] for a in result["allocations"]}
+
+
 def check_views(plans):
+    if len(plans) > 1:
+        joint_bindings(plans)
     check_asset_facts(plans)
     views, bindings, facts = {}, {}, {}
     for p in plans:
@@ -470,18 +557,18 @@ def check_decisions(plans):
     for plan in plans:
         inputs = plan["inputs"]
         groups = {r["address"]: r["representative"] for x in inputs
-                  if x["id"] == plan.get("groups") for r in x["rows"]}
+                  if x["id"] == plan.get("historicalGroups") for r in x["rows"]}
         calendars = {x["id"]: {r["address"]: r for r in x["rows"]}
                      for x in inputs if x["kind"] == "bindings"}
         for row in inputs:
             if row["kind"] != "record":
                 continue
             key = row["result"]["planHash"]
-            facts = (row["resultHash"], row["at"], row.get("index", "0"), frozenset(row["entered"]))
+            facts = (row["resultHash"], row["at"], row.get("index", "0"), frozenset(record_people(row)))
             need(decisions.setdefault(key, facts) == facts, "RECORD")
             if key in parents and "decision" not in parents[key]:
                 need(ordered(parents[key], row), "RECORD")
-            subjects = record_subjects(row, calendars, {} if "successor" in plan else groups)
+            subjects = record_subjects(row, calendars, groups)
             domain = (key, plan["chain"])
             need(owners.setdefault(domain, subjects) == subjects, "RECORD")
 
@@ -492,12 +579,16 @@ def check_record(x, chain):
     keys = [(a["phase"], a["recipient"]) for a in r["allocations"]]
     need(sorted(set(keys)) == keys, "RECORD")
     winners = {k[1] for k in keys}
-    need(winners <= set(x["entered"]), "RECORD")
+    if "entered" in x:
+        need(winners <= set(x["entered"]), "RECORD")
     if "decision" in r:
         decision = r["decision"]
         need((decision["at"], decision["index"]) == (x["at"], x.get("index", "0")), "RECORD")
         if "entered" in decision:
-            need(decision["entered"] == sorted(x["entered"]), "RECORD")
+            roster = record_people(x)
+            need(winners <= roster and decision["entered"] == sorted(roster), "RECORD")
+            if "entered" in x:
+                need(roster == set(x["entered"]), "RECORD")
     cost = sum(int(v["amount"]) for v in r["allocations"])
     need(cost <= MAX and cost == sum(int(g["awarded"]) for g in r["grants"]), "RECORD")
     unique([g["id"] for g in r["grants"]], "RECORD")
@@ -574,7 +665,7 @@ def timeline_index(inputs, idx):
                 not native(b["network"]) and x["result"]["chain"] == b["network"],
                 "TIMELINE",
             )
-            wallets = set(x["entered"])
+            wallets = record_people(x)
         need(wallets <= schedules[b["id"]].keys(), "TIMELINE")
     return schedules
 
@@ -625,9 +716,9 @@ def historical_rows(table, schedule):
 
 def record_subjects(x, schedules, g):
     if "bindings" not in x:
-        return {v: g.get(v, v) for v in x["entered"]}
+        return {v: g.get(v, v) for v in record_people(x)}
     schedule = schedules[x["bindings"]]
-    return {v: wallet_at(schedule[v], binding_key(x)) for v in x["entered"]}
+    return {v: wallet_at(schedule[v], binding_key(x)) for v in record_people(x)}
 
 
 def tables(plan):
@@ -677,17 +768,19 @@ def tables(plan):
         "TIMELINE",
     )
     check_views([plan])
+    past = {}
     for x in inputs:
         if x["kind"] == "groups":
             groups = {r["address"]: r["representative"] for r in x["rows"]}
             need(not set(groups).intersection(groups.values()), "GROUP")
             if x["id"] == plan.get("groups"):
                 g = groups
+            if x["id"] == plan.get("historicalGroups"):
+                past = groups
     for x in inputs:
         k, name = x["kind"], x["id"]
         if k == "bindings":
-            if ("successor" in plan and plan["successor"] == plan.get("groups")
-                    and {i["kind"] for i in inputs if i.get("bindings") == name} == {"record"}):
+            if ({i["kind"] for i in inputs if i.get("bindings") == name} == {"record"}):
                 continue
             for row in x["rows"]:
                 need(
@@ -736,7 +829,7 @@ def tables(plan):
             subjects = (
                 historical[x["id"]]
                 if "bindings" in x
-                else record_subjects(x, schedules, {} if "successor" in plan else g)
+                else record_subjects(x, schedules, past)
             )
             name = x["id"]
             if "successor" in plan:
@@ -977,11 +1070,21 @@ def evaluate(raw, *, diagnostics=None):
             raise
         refs(plan)
         seq, num, pools, idx = tables(plan)
+        warnings = {}
         if diagnostics is not None and "successor" in plan:
             sources = {r["address"] for r in idx[plan["successor"]]["rows"]}
             current = {a for k, rows in seq.items() if idx[k]["kind"] != "record" for a in rows}
+            for name, rows in pools.items():
+                if idx[name]["kind"] in ("holdings", "nft6529"):
+                    current.update(row[0] for row in rows)
             if sources & current:
-                diagnostics["successorSources"] = sorted(sources & current)
+                warnings["successorSources"] = sorted(sources & current)
+        if diagnostics is not None and "groups" in plan:
+            keys = {r["address"] for r in idx[plan["groups"]]["rows"]}
+            credited = {v for name, subjects in pools.items()
+                        if idx[name]["kind"] == "record" for v in subjects}
+            if keys & credited:
+                warnings["unmergedSubjects"] = sorted(keys & credited)
         total = 0
         ledger = defaultdict(int)
         previous = defaultdict(int)
@@ -1135,6 +1238,11 @@ def evaluate(raw, *, diagnostics=None):
                     else list(people)
                 )
             seq[name] = out
+            if diagnostics is not None and "successor" in plan and op == "time":
+                found = set(warnings.get("successorSources", [])) | (
+                    {r["address"] for r in idx[plan["successor"]]["rows"]} & set(out))
+                if found:
+                    warnings["successorSources"] = sorted(found)
         rows = [
             {"phase": k[0], "recipient": k[1], "amount": str(ledger[k])}
             for k in sorted(ledger)
@@ -1161,6 +1269,10 @@ def evaluate(raw, *, diagnostics=None):
                 entered = sorted(seq[d["population"]])
                 need(set(previous) <= set(entered), "RECORD")
                 result["decision"]["entered"] = entered
+                if diagnostics is not None and entered and set(entered) == set(previous):
+                    warnings["winnersOnly"] = True
+        if diagnostics is not None:
+            diagnostics.update(warnings)
         return result
     except Reject as e:
         return {"error": str(e)}
@@ -1183,7 +1295,8 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
         try:
             raw = Path(path).read_bytes()
             p = parse(raw)
-            available[digest(p)] = (p, raw)
+            if isinstance(p, dict) and (key := document_hash(p)) is not None:
+                available[key] = (p, raw)
         except (RecursionError, MemoryError):
             limited = True
         except (Reject, OSError):
@@ -1228,15 +1341,14 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
         report["parents"] = len(seen)
         report["unused"] = len(parents)-len(seen)
         report["sources"] = source_rows(reached)
+        report["sharedPositions"] = shared_positions(reached)
     try:
         check_views(reached)
         check_decisions(reached)
     except Reject as exc:
         raise ValueError("Contradictory decision: " + str(exc)) from None
     if report is not None:
-        committed = ["entered" in x["result"].get("decision", {}) for p in reached for x in p["inputs"] if x["kind"] == "record"]
-        report["entry"] = ("none" if not committed else "committed" if all(committed)
-                           else "partial" if any(committed) else "uncommitted")
+        report["entry"] = entry_status(reached)
     return len(seen)
 
 
@@ -1337,15 +1449,34 @@ def source_rows(plans):
     return sorted(rows, key=lambda x: (x["planHash"], x["id"]))
 
 
+def valid_source_reviews(report):
+    """Check report shape and one-to-one review details, without judging the evidence."""
+    if not validator("verification").is_valid(report):
+        return False
+    def key(row):
+        return row["planHash"], row["id"]
+    keys = list(map(key, report["sources"]))
+    required = [key(row) for row in report["sources"]
+                if row["status"] in ("partial", "matched within scope", "contradicted")]
+    return keys == sorted(set(keys)) and required == list(map(key, report.get("reviews", [])))
+
+
 def compare_receipt(result, supplied, receipt_hash, **fields):
-    expected = parse(pinned(supplied, receipt_hash))
+    if "error" not in result:
+        fields["receiptHash"] = digest(result)
+    try:
+        expected = parse(pinned(supplied, receipt_hash))
+    except (OSError, Integrity, Reject, RecursionError, MemoryError) as exc:
+        status = ("unavailable" if isinstance(exc, OSError) else
+                  "limit" if isinstance(exc, (RecursionError, MemoryError)) else "integrity")
+        return dict(ok=False, status=status, **(result if "error" in result else {}), **fields)
     equal = expected == result
     status = "matched" if equal else "disagreement"
     if not equal and (supplied_hash := document_hash(expected)) is not None:
         fields["suppliedHash"] = supplied_hash
     if "error" in result:
         return dict(ok=False, status="rejected", comparison=status, **result, **fields)
-    return dict(ok=equal, status=status, comparison=status, receiptHash=digest(result),
+    return dict(ok=equal, status=status, comparison=status,
                 **fields)
 
 
@@ -1435,8 +1566,12 @@ def verification(path, publication, options, *, links_only=False):
             if any(v.startswith("--") for v in parents):
                 raise ValueError
         if links_only:
-            while args and not args[0].startswith("--"):
-                parents.append(args.pop(0))
+            cut = 0
+            while cut < len(args) and args[cut].startswith("--"):
+                cut += 1 if args[cut] == "--core-only" else 2
+            parents, args = args[cut:], args[:cut]
+            if any(v.startswith("--") for v in parents):
+                raise ValueError
         profiles = None
         if "--core-only" in args:
             if args.index("--core-only") % 2:
@@ -1454,14 +1589,15 @@ def main():
         check_vectors()
     elif sys.argv[1:2] in (["--verify"], ["--links"]):
         if sys.argv[2:] == ["--help"]:
-            print("--verify PLAN RESULT [pins] [--links PARENTS...] | --links PLAN [PARENTS...] [pins]")
+            print("--verify PLAN [RESULT] [pins] [--links PARENTS...] | --links PLAN [pins] [PARENTS...]")
             return
         links_only = sys.argv[1] == "--links"
-        start = 3 if links_only else 4
+        omit = links_only or (len(sys.argv) > 3 and sys.argv[3].startswith("--") and "--links" in sys.argv[3:])
+        start = 3 if omit else 4
         if len(sys.argv) < start:
             r = review_scope(ok=False, status="usage")
         else:
-            r = verification(sys.argv[2], None if links_only else sys.argv[3],
+            r = verification(sys.argv[2], None if omit else sys.argv[3],
                              sys.argv[start:], links_only=links_only)
         print(json.dumps(r, indent=2))
         sys.exit(int(not r["ok"]))

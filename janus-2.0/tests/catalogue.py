@@ -3,6 +3,9 @@ import json
 import sys
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit("Enable assertions")
+
 D = Path(__file__).resolve().parents[1]
 
 

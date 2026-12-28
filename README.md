@@ -7,7 +7,7 @@ who meet a balance threshold.
 | Version | Where to start |
 | --- | --- |
 | [Janus 1.0](janus-1.0/README.md) | Read a historical NFT allowlist. Look up the JavaScript operations, their parameters and the order in which they act on a plan. |
-| [Janus 2.0](janus-2.0/README.md) | Try Working Draft 10. Replay a plan offline, check its inputs against the evidence you have and compare the awards with a published result. |
+| [Janus 2.0](janus-2.0/README.md) | Try Working Draft 11. Replay a plan offline, check its inputs against the evidence you have and compare the awards with a published result. |
 
 Janus 2.0 is a proposal. The [holder example](janus-2.0/STANDARD.md#1-a-holder-allowlist-in-one-file)
 uses synthetic data. Replaying it calculates who qualifies. It does not mint

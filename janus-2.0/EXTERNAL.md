@@ -1,6 +1,6 @@
 # External identities, imports and deferred claims
 
-A festival can reserve tickets for members before anyone connects a wallet. A creator can combine that same audience with NFT holders. The optional external profile in Janus 2.0 Working Draft 10 defines the data both calculations require. An offline executor never signs in, calls an issuer, or treats a downloaded contact list as verified.
+A festival can reserve tickets for members before anyone connects a wallet. A creator can combine that same audience with NFT holders. The optional external profile in Janus 2.0 Working Draft 11 defines the data both calculations require. An offline executor never signs in, calls an issuer, or treats a downloaded contact list as verified.
 
 ## 1. Identity scope and rights
 
@@ -45,9 +45,9 @@ After decoding, require this exact header and the matching field count on every 
 | `set` or `list` | `address` | Array of Address strings for the source Chain |
 | `scores` | `address,value` | Array of objects with `address` and `value` (Uint) |
 
-Preserve every data row in file order, even for a set. A header alone means an empty table. Invalid arguments, encoding, syntax, field count or scalar give `E_CSV`. Check the entire file before checking duplicate addresses, which give `E_DUPLICATE`. Return exactly `{"evidence":Digest,"rows":array}` on success.
+Preserve every data row in file order, even for a set. A header alone means an empty table. Check kind then source Chain before opening the file. Invalid arguments, encoding, syntax, field count or scalar give `E_CSV`. Check the entire file before checking duplicate addresses, which give `E_DUPLICATE`. Return exactly `{"evidence":Digest,"rows":array}` on success.
 
-To verify CSV evidence, first replay the given plan and propagate any rejection. Find the specified input ID with a CSV declaration or return `E_REF`. Import under its kind and declared chain, propagating import errors. Require both the file digest and ordered rows to match or return `E_EVIDENCE`. Return the import object on success. Missing files are unavailable. A plan replay by itself checks only declarations and rows, without opening a file. Two equivalent line endings can give the same rows and different evidence digests.
+To verify CSV evidence, first replay the given plan and propagate any rejection. Find the specified input ID with a CSV declaration or return `E_REF`. Import under its kind and declared chain, propagating import errors. Require both the file digest and ordered rows to match or return `E_EVIDENCE`. On success return the import object with two additional fields, `planHash` (the computed plan digest) and `id` (the exact input ID). Use the returned evidence digest in the review detail with the actual reviewer, scope and method. Missing files are unavailable. A plan replay by itself checks only declarations and rows, without opening a file. Two equivalent line endings can give the same rows and different evidence digests.
 
 For physical attendance define the treatment of re-entry, duplicate scans, replacement badges, missing observations and cutoff before aggregating. Supply one row per subject. Supply zero only for a known zero. Use an explicit intersection for a visitors-only ranking. A set yields canonical address order after resolution. A list preserves priority. For random priority use a committed draw. Disclose which one governs oversubscribed groups and that matching can reassign provisional seats.
 
@@ -55,7 +55,7 @@ For physical attendance define the treatment of re-entry, duplicate scans, repla
 
 A plan `MAY` include `claim` only for `spot` or `right` and only without `delivery`. The object contains `chain` (any single target Chain), `opens` (Uint Unix second, inclusive), `until` (positive Uint Unix second, exclusive) and `method` (Text describing authorization, cutoff, routing and fulfillment). Require `opens` strictly below `until` and at least every declared `snapshot.at` second from [section 2](#2-declared-sources-and-sso), every history `end`, every record `at` and the optional decision `at` in this plan, even for unused inputs. Missing, reversed or earlier openings give `E_SCHEMA`. No timestamp is inferred from a block number. A claim routes **all** units of one awarded phase and subject. The target can be a wallet on an EVM chain, a 6529chain principal or an external alias. Several subjects can choose one target. An issuer delivering to a native wallet must separately establish the correct wallet and permission at fulfillment.
 
-Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd10`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
+Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd11`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
 
 | Field | Rule |
 |---|---|

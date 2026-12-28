@@ -1,6 +1,6 @@
 # 6529chain
 
-The normative 6529chain profile in Janus 2.0 Working Draft 10 lets a project use 6529chain holdings and standing in the same calculation. A project can award mint rights, units of a native coin or copies of a native NFT. An Ethereum mint can also use 6529chain inputs. No Janus plan authorizes a transfer.
+The normative 6529chain profile in Janus 2.0 Working Draft 11 lets a project use 6529chain holdings and standing in the same calculation. A project can award mint rights, units of a native coin or copies of a native NFT. An Ethereum mint can also use 6529chain inputs. No Janus plan authorizes a transfer.
 
 ## 1. Identity and state
 
@@ -16,7 +16,7 @@ A source review `MUST` identify the network, finalized view and effective rules.
 
 Use the [standard](STANDARD.md) for common encoding, order, errors and arithmetic. All constraints here are normative except the examples and implementation references. A Bytes32 is exactly 64 lowercase hexadecimal digits with no prefix. For fields returned by a source as 32 bytes prefixed by `0x`, remove that prefix and encode all 32 bytes, keeping leading zeros. A principal is a nonzero Bytes32. A wallet uses the nonzero EVM address format. Network, asset, category, work and principal IDs have different meanings even if their bytes coincide.
 
-Set the output `chain` to `6529:` followed by the network ID in Bytes32 form for native recipients. Every native input requires `id`, `kind`, `source`, `method`, `rows`, the fields in its section below, and a `state` object instead of `snapshot`. The [operations annex](OPERATIONS.md) applies to this profile. When two tables use the same chain, height and root, a raw wallet `MUST` map to the same recipient across them. Conflicts return `E_BINDING`. Two eligible principals can designate the same delivery wallet, with one entitlement per subject. The following fields completely define `state`.
+Set the output `chain` to `6529:` followed by the network ID in Bytes32 form for native recipients. Every native input requires `id`, `kind`, `source`, `method`, `rows`, the fields in its section below, and a `state` object instead of `snapshot`. The [operations annex](OPERATIONS.md) applies to this profile. When two tables share a destination and use the same source chain, height and root, a raw wallet `MUST` map to the same recipient across them. Conflicts return `E_BINDING`. Two eligible principals can designate the same delivery wallet, with one entitlement per subject. The following fields completely define `state`.
 
 | Field | Rule |
 |---|---|
@@ -100,7 +100,7 @@ Violations of field type, shape, presence, range or class mode produce `E_SCHEMA
 
 For a dated calculation, include the wallet timeline under the [identity rules](IDENTITY.md). The calendar names the source network. Its subjects on this destination are 32-byte 6529chain principal IDs. Use the pinned native view for a current balance, and the event sequence for elapsed time. Never add the same principal's standing for every historical wallet. The example [90-day plan](vectors/new-day-45.plan.json) illustrates an Ethereum wallet becoming bound to a native principal at day 45.
 
-Publish the treatment of pending and completed merges at each cutoff, the evidence needed to accept a successor, and a hold and appeal procedure for unresolved cases. Preserve the original award under its recorded principal. For ordinary native records without a successor, [static `groups`](vectors/successor-group.plan.json) determine historical attribution. To recognize a merger after the decision, use [`successor`](vectors/later-merger.plan.json) after the [historical checks](IDENTITY.md#later-consolidation). State which principals the new plan excludes and why. A new signer, consolidation or merger alone confers no right to redirect an existing award. Verify authority under the effective policy at claim and fulfillment.
+Publish the treatment of pending and completed merges at each cutoff, the evidence needed to accept a successor, and a hold and appeal procedure for unresolved cases. Preserve the original award under its recorded principal. For ordinary native records with [`historicalGroups`](vectors/successor-group.plan.json), apply that table once for historical attribution. To recognize a merger after the decision, use [`successor`](vectors/later-merger.plan.json) after the [historical checks](IDENTITY.md#later-consolidation). State which principals the new plan excludes and why. A new signer, consolidation or merger alone confers no right to redirect an existing award. Verify authority under the effective policy at claim and fulfillment.
 
 An inventory book keys native coins by network and asset ID. For a numbered NFT, the work, class and positive serial together identify one unique unit on that network. Pooled class balances use serial zero. The [inventory profile](INVENTORY.md) rejects mixing these modes in one class or awarding the same serial twice.
 

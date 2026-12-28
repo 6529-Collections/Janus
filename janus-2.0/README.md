@@ -1,17 +1,32 @@
 # Janus 2.0
 
-Working Draft 10 proposes a format for replaying an allocation offline.
+Working Draft 11 proposes a format for replaying an allocation offline.
 A plan contains the inputs and the steps that select recipients. The result
 records how much each recipient earned in each phase. The examples use the
-proposed wire version `2.0-wd10` dated 27 December 2026.
+proposed wire version `2.0-wd11` dated 28 December 2026.
 
 > [!WARNING]
-> WD10 is experimental. Replay checks declared dates, overlapping observations
+> WD11 is experimental. Replay checks declared dates, overlapping observations
 > and inventory dependencies. Check the original evidence for missing awards,
 > omitted entrants and the dates of opening commitments. A matching result
 > cannot establish who approved a plan or whether anyone received an award.
 
-## What changed in WD10
+## What changed in WD11
+
+A wallet won a place. A month later, two wallets join one account.
+Who gets credit for last month’s win? WD11 separates the original
+[award](vectors/wd11-current-only.plan.json) from a later merger.
+Use `groups` for current balances, `historicalGroups` for ordinary
+records at the original event and `successor` to move credit afterward.
+Adding an [empty successor table](vectors/wd11-empty-successor.plan.json)
+leaves past credit intact.
+
+An ERC-721 can [change hands](vectors/wd11-transfer.plan.json) at one
+event. The new owner cannot [receive it first](vectors/wd11-early-credit.plan.json)
+while the seller still holds it. The same check applies across plans
+in a book or a verified chain of earlier awards.
+
+### Which entrants count?
 
 Two holders win a sale. Can the next round award a place to someone who
 entered and lost? A [dated award](vectors/sale-time-only.plan.json)
@@ -57,7 +72,7 @@ Only the installation needs a package source.
 
 ## Specification
 
-The six normative texts define WD10. The [review proposal](PROCESS.md)
+The six normative texts define WD11. The [review proposal](PROCESS.md)
 describes the evidence needed for a release.
 
 | For this task | Read |
@@ -160,6 +175,15 @@ digest. The result digest identifies the allocation, even when a later
 claim fails. See the [report schema](schema/verification.schema.json)
 and [comparison order](STANDARD.md#verification-reports).
 
+## Migrating from Working Draft 10
+
+Preserve earlier approvals and rebuild dependencies from the original plans.
+If an ordinary WD10 record used current groups for historical credit, name
+the approved table explicitly in `historicalGroups`. Check the original
+event evidence first. Review every uncommitted roster. Only winners carry
+credit from it. Recheck calendar and token history overlaps in evidence
+plans. Put any pins before parent paths when using `--links`.
+
 ## Migrating from Working Draft 9
 
 Check whether each population names actual entrants. When only the award
@@ -184,7 +208,8 @@ to that list later requires a replacement book and new approval.
 A single verification command exits nonzero on failure. Check the
 `status` field for the reason. See the [verification options](STANDARD.md#verification-options)
 for the allowed pins. With the Python reader, run `replay.py --links PLAN`
-followed by any parent paths, then any pins. A valid links-only check returns
+followed by any pins, then the parent paths. The equivalent form is
+`replay.py --verify PLAN [pins] --links PARENTS...`. A valid links-only check returns
 `linked`. A successful book comparison lists positive awards outside the
 inventory in `unlistedEvidence`.
 

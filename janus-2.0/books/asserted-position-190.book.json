@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd10",
+  "janus": "2.0-wd11",
   "id": "book",
   "source": "Test",
   "evidence": [
     {
-      "janus": "2.0-wd10",
+      "janus": "2.0-wd11",
       "id": "friday",
       "decision": {
         "at": "100",
@@ -47,7 +47,7 @@
       ]
     },
     {
-      "janus": "2.0-wd10",
+      "janus": "2.0-wd11",
       "id": "saturday",
       "chain": "1",
       "unit": {
@@ -74,9 +74,9 @@
           ],
           "at": "100",
           "result": {
-            "janus": "2.0-wd10",
+            "janus": "2.0-wd11",
             "chain": "1",
-            "planHash": "be374cc86c5f13b97e55b6eba764954209e649b32684d29f5124bfed1838ee98",
+            "planHash": "d6fcccf99e034355d814f818d763faa5dff619f26a9603571cb92f141c94ac70",
             "allocations": [
               {
                 "phase": "doors",
@@ -106,7 +106,7 @@
               ]
             }
           },
-          "resultHash": "2fff3b91f3759e277c218600a36c4d5ac85fd790d3a026e7550f90ae9175478d"
+          "resultHash": "a8092581f97fa220f5f6bba804d82886bb418edbaeabeabd93723951c4edc09f"
         },
         {
           "id": "signup",
@@ -161,7 +161,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd10",
+      "janus": "2.0-wd11",
       "id": "sunday",
       "chain": "1",
       "unit": {
@@ -181,9 +181,9 @@
           ],
           "at": "190",
           "result": {
-            "janus": "2.0-wd10",
+            "janus": "2.0-wd11",
             "chain": "1",
-            "planHash": "77f6b104e249b3588192db036bbfede61ac4f30f292204f2f1e8cacfd8b3d67d",
+            "planHash": "93251ab7e39659a0250e7b8802d605b2da6736c4f31f16ee9f6dfcc24f7e4898",
             "allocations": [
               {
                 "phase": "doors",
@@ -204,7 +204,7 @@
               }
             ]
           },
-          "resultHash": "645d55aa86e9188b4ef01709493937135b398212c37e911d556cc087df5d9ccb"
+          "resultHash": "7fe25941e27b785a4052a8f69c92bbc6bb095c52e5a98a2929993eb55b0d9f61"
         },
         {
           "kind": "set",

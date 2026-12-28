@@ -1,10 +1,13 @@
-"""Check WD10 verification order, pin roles, attribution and overlapping observations."""
+"""Check WD11 verification order, pin roles, attribution and overlapping observations."""
 
 import json
 import sys
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+if not __debug__:
+    raise SystemExit("Enable assertions")
 
 D = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(D))
@@ -145,6 +148,14 @@ def run(directory, exchange=None):
         bad = pins.copy()
         bad[i] = zero
         check(f"wrong-pin-{i}", "verify-claims", dict(status="integrity"), p, journal, receipt, *bad)
+    check("claim-wrong-result", "verify-claims", dict(status="integrity", planHash=replay.digest(p),
+          resultHash=journal["resultHash"]), p, None, None, "--result-hash", zero)
+    check("claim-absent-receipt", "verify-claims", dict(status="unavailable",
+          receiptHash=replay.digest(receipt)), p, journal, None)
+    for publication, status in ((None, "unavailable"), (b"{", "integrity")):
+        check("receipt-" + status, "verify-book", dict(status=status,
+              receiptHash=replay.digest(read("merge-awards", "books", "receipt"))),
+              book("merge-awards"), publication)
     journal["claims"][0]["at"] = p["claim"]["until"]
     for label, pin, expected in [
         ("wrong", zero, dict(status="integrity")),
@@ -177,7 +188,7 @@ def run(directory, exchange=None):
     p.update(groups="merged", successor="merged")
     check("calendar-merger", "plan", dict(planHash=replay.digest(p)), p)
     p.pop("successor")
-    check("calendar-static", "plan", dict(error="E_GROUP"), p)
+    check("calendar-static", "plan", dict(planHash=replay.digest(p)), p)
     wrong = dict(status="usage", ok=False)
     hit = result("badge-first")
     pin = replay.digest(hit)
@@ -304,6 +315,92 @@ def run(directory, exchange=None):
     check("nft-valid", "plan", dict(planHash=replay.digest(h)), h)
     check("book-history", "book", dict(error="E_BINDING"), book("history-across-plans"))
 
+    # A review describes a specific input. Changing the label alone proves nothing.
+    assessed = deepcopy(report)
+    assert replay.valid_source_reviews(assessed)
+    src = assessed["sources"][0]
+    src["status"] = "matched within scope"
+    assert not replay.valid_source_reviews(assessed)
+    detail = dict(planHash=src["planHash"], id=src["id"], reviewer="Local reviewer",
+                  scope="File and rows", method="Replayed the import", evidence="f" * 64)
+    assessed["reviews"] = [detail]
+    assert replay.valid_source_reviews(assessed)
+    assessed["reviews"].append(detail)
+    assert not replay.valid_source_reviews(assessed)
+    assessed["reviews"].pop()
+    detail["id"] = "other"
+    assert not replay.valid_source_reviews(assessed)
+    for kind, chain in (("unknown", "1"), ("list", "00")):
+        check("bad-import-" + chain, "csv", dict(error="E_CSV"), kind, chain, None)
+    check("missing-import", "csv", dict(status="unavailable"), "list", "1", None)
+    for j, bad in enumerate((None, 77, False)):
+        parent = {"x": bad}
+        p = read("time-only-wins")
+        row = p["inputs"][0]
+        row["result"]["planHash"] = replay.digest(parent)
+        row["resultHash"] = replay.digest(row["result"])
+        check(f"candidate-{j}", "verify", dict(status="disagreement" if bad is False else "unavailable"),
+              p, "--links", parent)
+    for j, mode in enumerate(("verify", "verify-book", "verify-claims")):
+        args = [{}] + ([None] if j == 2 else [])
+        check(f"rejected-absent-{j}", mode, dict(status="unavailable", error="E_SCHEMA"), *args, None)
+        check(f"rejected-malformed-{j}", mode, dict(status="integrity", error="E_SCHEMA"), *args, b"{")
+    for name in ("wd11-empty-successor", "wd11-current-only", "wd11-winners-only",
+                 "wd11-inherited-roster", "wd11-committed-conflict", "wd11-committed-unbound",
+                 "wd11-transfer", "wd11-overlap-transfer", "wd11-early-credit", "wd11-two-owners"):
+        check(name, "plan", result(name), read(name))
+    for is_time in (False, True):
+        p = read("wd11-transfer" if is_time else "holder-rank")
+        a = "0x" + "0" * 39 + "1"
+        if is_time:
+            p["steps"][0]["metric"] = "max"
+        else:
+            p["inputs"].append(dict(id="owners", kind="holdings", source="Separate NFT",
+                                    snapshot=deepcopy(p["inputs"][0]["snapshot"]),
+                                    asset=dict(kind="erc721", contract="0x" + "d" * 40),
+                                    rows=[dict(address=a, tokenId="5", quantity="1")]))
+        p["inputs"].append(dict(kind="groups", id="later", source="Synthetic",
+                                method="Transfer credit", rows=[dict(address=a, representative="0x" + "f" * 40)]))
+        p["successor"] = "later"
+        check(f"successor-{is_time}", "verify", dict(status="linked", successorSources=[a]), p, "--links")
+
+    p = read("wd11-current-only")
+    subject = p["inputs"][1]["rows"][0]["address"]
+    check("current-credit", "verify", dict(unmergedSubjects=[subject]),
+          p, result("wd11-current-only"))
+    p = read("wd11-prior-0")
+    p["decision"]["population"] = "places"
+    check("selection-roster", "verify", dict(status="linked", winnersOnly=True), p, "--links")
+    for name in ("wd11-grouped-early-credit", "wd11-bound-early-credit", "wd11-bound-transfer"):
+        check(name, "plan", result(name), read(name))
+    check("two-destinations", "book", read("wd11-two-destinations", "books", "receipt"),
+          book("wd11-two-destinations"))
+    for p in (read("merger-source"), read("wd11-current-only")):
+        if "successor" in p and p["successor"] == "g":
+            p["steps"][0]["min"] = "10"
+        p["steps"][-1]["cap"] = "0"
+        r = check("rejection-" + p["id"], "verify", dict(status="rejected", error="E_CAP"), p, "--links")
+        assert not {"unmergedSubjects", "successorSources", "winnersOnly"}.intersection(r)
+    bad = replay.review_scope(ok=False, status="inconsistent", error=17)
+    assert not schema.is_valid(bad)
+    bad["error"] = "E_BINDING"
+    assert not schema.is_valid(bad)
+    bad.update(planHash=zero, resultHash=zero, parents=1, parentHashes=["f" * 64], unused=0,
+               sharedPositions=[])
+    assert schema.is_valid(bad)
+    for key in ("error", "parents", "parentHashes", "unused", "sharedPositions"):
+        assert not schema.is_valid({k: v for k, v in bad.items() if k != key})
+
+    repeated = read("wd11-prior-0")
+    repeated["inputs"].append(deepcopy(repeated["inputs"][0]))
+    check("duplicate-valid-input", "plan", dict(error="E_ID"), repeated)
+    repeated["steps"][0]["from"] = "absent"
+    check("duplicate-before-reference", "plan", dict(error="E_ID"), repeated)
+    counts = check("integer-counts", "verify", dict(status="linked", parents=1, unused=1),
+                   read("wd11-inherited-roster"), "--links", read("wd11-prior-0"), read("wd11-prior-0"))
+    assert type(counts["parents"]) is type(counts["unused"]) is int
+    assert not schema.is_valid(dict(counts, parents="1", unused="1"))
+
     # Exercise limits without large files or machine-dependent recursion depths.
     from unittest.mock import patch
     with patch.object(replay, "parse", side_effect=RecursionError):
@@ -336,6 +433,7 @@ def check_commands():
     pin = replay.digest(read("holder-roster"))
     # Reject misplaced pins before opening even a missing document.
     cases = [
+        ["replay.py", "--links", plan, plan, "--plan-hash", pin],
         ["replay.py", plan, "--plan-hash", pin],
         ["replay.py", "absent.json", "--plan-hash", pin],
         ["replay.py", "--verify", plan, result, "--plan-hash", "--core-only", pin],
@@ -354,4 +452,4 @@ def check_commands():
 if __name__ == "__main__":
     print(check_commands(), "invalid commands rejected")
     with TemporaryDirectory() as temp:
-        print(run(Path(temp)), "WD10 checks passed")
+        print(run(Path(temp)), "WD11 checks passed")

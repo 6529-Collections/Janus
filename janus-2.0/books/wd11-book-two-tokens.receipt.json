@@ -1,0 +1,29 @@
+{
+  "janus": "2.0-wd11",
+  "bookHash": "fee7ac7036df21a3aa5cd635358608757e6968ca5f8f101d65a1ab4057ba27ee",
+  "entries": [
+    {
+      "planHash": "4542161e51fc47064a23761eb9a89cb5f2ae857a21b94bb32ae48c80b3837edf",
+      "resultHash": "f17d4a633b5e22431272da9da5ee8a0f9d4b39d7b1ad3637a674875d64f28f59",
+      "awarded": "0"
+    },
+    {
+      "planHash": "17399d1ce1d0d48b6d92ab46877f956abb37dfcb75c4ba449f69fe62a88da9f8",
+      "resultHash": "53cdce3fa57186f28152e279964df4ead0ad50042f32152b0a355c7f514e4323",
+      "awarded": "1"
+    }
+  ],
+  "balances": [
+    {
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "chain": "1",
+      "capacity": "8",
+      "committed": "0",
+      "awarded": "1",
+      "remaining": "7"
+    }
+  ]
+}
