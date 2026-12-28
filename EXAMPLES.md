@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 29** · `2.0-wd23`
+**Working Draft 30** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -249,26 +249,33 @@ Publish one approved notice before the event. Replace each value below with the 
 
 | Field | Example announcement |
 | --- | --- |
+| Standard | Janus 2.0 WD30, document format `2.0-wd23`. |
+| Issuer and distribution | Example issuer, `dated-draw`. This is the sole authorized attempt. |
 | Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.projection.json). |
 | Projection digest | `aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5` |
 | Seed fields | `invited.seed` comes from the future event. There are no fixed seeds. |
-| Publication deadline | Publish the result or failure by second 6. The outcome must still be available by second 5. |
+| Publication deadline | Publish the result, execution error or cancellation by second 6. The outcome must still be available by second 5. |
 | Event | We use round 17 of the example beacon. Round 17 follows the block 100 snapshot and publication of this notice, all in second 4. The simulated event log orders those actions in that sequence. |
 | Conversion | Read the 32 bytes of the round’s output in published order. Encode each byte as two lowercase hexadecimal digits, preserving leading zeros. Use those 64 characters without a prefix as `invited.seed`. Change no other field. |
 | Verification | Publish the event record, its observed time, the final plan, the seed check and the allocation. Verify the round independently and compare the projection digest with this notice. |
-| Failure policy | Cancel if round 17 lacks a unique final 32-byte value by the decision or the final plan fails execution. Publish the evidence. A timely valid result binds us even if we miss publication. This notice authorizes no redraw. |
+| Failure policy | Cancel only if round 17 lacks a unique final 32-byte value by the decision. Convert every valid value. No redraw. |
+| Execution | Publish the result or reproducible error with the evidence. Either ends the draw, even if publication is late. |
 
 For a mixed plan, add a row per fixed seed with its step ID, field, exact value and provenance. The [commitment receipt](janus-2.0/vectors/dated-draw.commitment.json) includes the projection as one field. Run `digest` on the projection alone. The digest cannot establish the value of a fixed seed.
 
-The example grants one spot each to two winners with a cap of two. Check the largest possible total, each recipient’s available room, the roster and any required delivery routes before publication. If one holder requests five units and another requests one under a cap of three, retrying after a failure can leave only the smaller holder able to win.
+The issuer reserves two spots until the draw resolves. The example grants one spot each to two winners with a cap of two. Check the largest possible total, each recipient’s available room, the roster and any required delivery routes before publication. If one holder requests five units and another requests one under a cap of three, retrying after a failure can leave only the smaller holder able to win.
 
-In the rehearsal, round 17 produced 32 copies of byte `0x22`. The conversion gives the [final seed](janus-2.0/vectors/dated-draw.plan.json). Check every outcome against the input cutoff and publication, including earlier outcomes if the plan uses several events. A successful timed command checks only the upper deadline. The matching projection confirms that the committed fields stayed fixed. The event record must establish the source, sequence and time.
+In the rehearsal, round 17 produced 32 copies of byte `0x22`. The conversion gives the [final seed](janus-2.0/vectors/dated-draw.plan.json). Check every outcome against the input cutoff and publication, including earlier outcomes if the plan uses several events. A successful timed command compares the supplied event second with the decision second. The matching projection confirms that the committed fields stayed fixed. The event record must establish the source, sequence and time.
 
 If you issue a draw with either Python reader, inspect standard error. In this example `eventSharesInputSecond` calls attention to the order within second 4. If the block time is absent, `untimedInputs` identifies the missing time. `zeroSeed` names any all-zero final seed. Compare it with the source even though zero is a valid value.
 
 ### Auditing a cancellation
 
-If the event never occurs or its output cannot produce a valid seed, there is no final plan to replay. Run `digest` on the published projection and compare the digest with the notice. Preserve the original event evidence, any raw output and the failed conversion. Record why the policy required cancellation. Do not invent a seed.
+If the event never occurs or lacks a valid final output by the decision, there is no final plan to replay. Run `digest` on the published projection and compare the digest with the notice. Preserve the original event evidence, any raw output and the evidence of invalidity. Record why the policy required cancellation. Do not invent a seed.
+
+For a different notice that permits replacement, compare the two projections using the [unchanged allocation rules](janus-2.0/STANDARD.md#event-time-and-delay). Raising `eligible.min` from `100000000` to `100000001` excludes a holder. The [replacement test](janus-2.0/tests/wd30.py) detects that change even though both plans have valid commitments.
+
+### Auditing an execution error
 
 If the final plan fails, `check-seeds` returns the execution error first. A grant that exceeds its cap gives `E_CAP` even with a wrong commitment or a late event. To reproduce the failure after a timely event, use the [portable commands](janus-2.0/STANDARD.md#portable-command-interface) in this order.
 

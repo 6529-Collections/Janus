@@ -129,6 +129,7 @@ def execute(cmd, docs, notices=None):
             if len(ids) > 1:
                 notices["classifySeeds"] = ids
             untimed = [r["id"] for r in plan.p["inputs"] if r["kind"] not in ("record", "history")
+                       and not (r["kind"] == "bindings" and any(item["changes"] for item in r["rows"]))
                        and "blockTime" not in r.get("state", r.get("snapshot", {}))
                        and "at" not in r.get("snapshot", {})]
             if untimed:
@@ -163,6 +164,10 @@ def execute(cmd, docs, notices=None):
                     cutoff = max(int(row.get("state", snapshot).get("blockTime", "0")),
                                  int(snapshot.get("at", "0")), int(row.get("end", "0")) if row["kind"] == "history" else 0,
                                  int(row.get("at", "0")) if row["kind"] == "record" else 0)
+                    if row["kind"] == "bindings":
+                        for wallet in row["rows"]:
+                            for change in wallet["changes"]:
+                                cutoff = max(cutoff, int(change["at"]))
                     if event < cutoff:
                         notices["eventBeforeInputs"] = True
                     if event == cutoff and row["id"] not in untimed:

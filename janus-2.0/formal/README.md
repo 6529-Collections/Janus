@@ -6,11 +6,11 @@ Two issuers can each see one place left. The TLA+ model specifies how a single a
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 29** · `2.0-wd23`
+**Working Draft 30** · `2.0-wd23`
 
 ## Results
 
-TLC completed eleven state spaces with 1,947,765 distinct states summed across configurations, 65 negative controls and 40 witness checks. The [WD23 reader](../trials/wd23/README.md) used an earlier edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow, `formal/tla/`, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch.
+TLC completed eleven state spaces with 1,948,143 distinct states summed across configurations, 69 negative controls and 43 witness checks. The [WD23 reader](../trials/wd23/README.md) used an earlier edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow, `formal/tla/`, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch.
 
 The plan comparisons cover 361 examples, 122 distinct plans from books and 1,030 generated plans. Together they account for the 1,513 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
@@ -24,8 +24,8 @@ The plan comparisons cover 361 examples, 122 distinct plans from books and 1,030
 | [Generated plans](cases.py) | All 1,030 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,018 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
 | Second reader | Both the second Python reader and the independent JavaScript reader agreed on all 1,513 plan comparisons, including embedded and generated cases. |
 | [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases, 55 amount and limit checks and 64 stock boundary pairs matched. |
-| [Draw timing](tla/Draw.tla) | Six invariants and three transition properties held across 5,553 states. Nine controls and five witnesses reached their targets. |
-| [Opening releases](tla/Release.tla) | Six invariants held across 54 distinct states. Eight faulty variants failed and two examples reached reuse after a release. |
+| [Draw timing](tla/Draw.tla) | Seven invariants and three transition properties held across 5,927 states. Twelve controls and seven witnesses reached their targets. |
+| [Opening releases](tla/Release.tla) | Six invariants and a transition property held across 58 states. Nine controls and three witnesses cover authorization, reuse and a late dispute. |
 | [Successive replacements](tla/Handover.tla) | Six invariants held across 1,049 states. Seven controls and four witness histories reached their targets. |
 | [Competing proposals](tla/Joint.tla) | Seven invariants and a release preservation property held across 20,790 states. Twelve faulty variants failed and ten witness histories reached their targets. |
 | [Two journals](tla/Journals.tla) | Three invariants held across 7,062 states. Five controls and four witness histories reached their targets. |
@@ -132,11 +132,13 @@ The shared window tests decisions at times 0 through 3. The [issuer handover](..
 
 ### Draw timing
 
-[Draw](tla/Draw.tla) fixes the inputs at position zero. A commitment names two distinct future events and a decision position. Public event positions range from one to six. A separate publication deadline falls one position after the decision. The clock runs through eight. Event pair `{2,4}` stands for an execution failure. Every other pair stands for success. The issuer cannot choose the verdict.
+[Draw](tla/Draw.tla) fixes the inputs at position zero. A commitment names two distinct future events and a decision position. Public event positions range from one to six. The publication deadline falls one position after the decision. The clock runs through eight. Event six represents a malformed source output. Among pairs with timely valid outputs, `{2,4}` represents execution failure. Every other usable pair represents success.
 
-When both events are timely, the decision uses their fixed verdict. A missed decision or missed report can leave a lapsed attempt with its terms intact. No restart follows. A late event permits cancellation. A second commitment requires permission under the original policy and fresh events. The model abstracts the approval and cancellation record. The schedule includes deliberately late arrivals. The model assumes authentic positions and omits the review of expected arrival, fixed seeds, conversion, execution and external evidence. It establishes neither eventual reporting nor fairness across commitments.
+The model checks the verdict at the decision and in a published report. It allows a late report, including one after a missed decision. A lapse preserves the committed terms. A decision, lapse, final closure or report precludes a restart. Only a late or malformed outcome can lead to a second commitment. That path requires permission, cancellation at the publication deadline and fresh events.
 
-TLC reached 5,553 states to depth 15. Nine controls allow premature publication, known events, reused terms, event substitution, a retry, a late decision, a discretionary verdict, a discarded outcome or a restart without permission. Five witnesses reach reporting at the deadline, a successful second attempt, a lapse after observing both events, publication of a failure and closure after a second cancellation.
+TLC reached 5,927 states to depth 16. Twelve controls cover premature publication, known events, reused terms, event substitution, retries after failure, publication or lapse, a late decision, a discretionary verdict, a discarded usable outcome, a restart without permission and an incorrect report. Seven witnesses reach reporting at the deadline, a successful second attempt, a lapse, reporting a failure, a late report, closure on invalid output and closure after a second cancellation.
+
+These checks cover transition safety. The model explores alternative schedules. It does not check which schedule the issuer preannounced. It assumes authentic times and fixed inputs. It abstracts approvals, comparison of projections, conversion, fixed seeds, execution, stock and external evidence. It establishes neither eventual reporting nor fairness across commitments.
 
 ### Claims across successive replacements
 

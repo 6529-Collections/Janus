@@ -2003,6 +2003,8 @@ def time_notices(plan, event=None):
         stamp = x.get("state", snapshot).get("blockTime", snapshot.get("at"))
         if x["kind"] in ("history", "record"):
             stamp = x["end"] if x["kind"] == "history" else x["at"]
+        if x["kind"] == "bindings":
+            stamp = max((int(c["at"]) for r in x["rows"] for c in r["changes"]), default=None)
         if stamp is None:
             untimed.append(x["id"])
         elif event is not None:

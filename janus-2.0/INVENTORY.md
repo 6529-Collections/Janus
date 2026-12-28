@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 29** · Normative profile · `2.0-wd23`
+**Janus 2.0 · Working Draft 30** · Normative profile · `2.0-wd23`
 
 ## 1. One inventory book per supply
 
@@ -150,7 +150,11 @@ Apply the same rule to an award funded by another treasury with the same asset k
 
 ## 6. Reconciling a replacement
 
+**Competing awards.** `perRecipient` applies within each plan. To enforce an aggregate ceiling, account for prior awards before approving another plan. For an unsettled draw, hold the maximum possible debit against the current head outside the book. Check all competing admissions against that hold. At final acceptance, compare the head and convert the hold to the actual debit in one action. Count the same units only once. A portable receipt cannot establish the existence of this hold.
+
 **Review the initial register.** An initial book cannot include `closing`. If opening evidence includes claimable awards, bind the opening journal heads in the external approval record and compare every later journal with those prefixes. A transition from the initial book cannot prove this continuity. Check the currency scale of each stock row against the original asset and all plans. Observations can agree across plans even when a stock row uses a different scale.
+
+**Before approval.** Verify that every successor has an opening cutoff and exactly one closing digest per charged claim plan. A standalone receipt can pass without that continuity. An append preserves the defective fields. Later replacements check them again. Resolve the discrepancy before accepting the book.
 
 **Limits of reconciliation.** The transition preserves charged history. A correction that contradicts an observation at the same view in retained evidence fails the consistency checks. For example, two balances for the same account and asset at the same block give `E_BINDING`. A later view describes a different fact. It cannot correct the old observation.
 

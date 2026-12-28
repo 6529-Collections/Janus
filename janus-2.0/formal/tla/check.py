@@ -52,6 +52,8 @@ def cases():
         yield "joint", fault, check
     for fault, check in (("unfixed", "Fixed"), ("known", "Future"), ("known", "Fresh"),
                          ("substitute", "Bound"), ("retry", "NoRetry"),
+                         ("afterReport", "NoRetry"), ("afterLapse", "NoRetry"),
+                         ("misreport", "Published"), ("none", "NoLateReport"), ("none", "NoInvalid"),
                          ("policy", "Policy"), ("none", "NoFailure"),
                          ("choice", "Determined"), ("discard", "NoDiscard"),
                          ("none", "NoLapse"), ("none", "NoClosure"),
@@ -65,7 +67,7 @@ def cases():
                          ("none", "NoSecond"), ("none", "NoRace"), ("none", "NoCarry")):
         yield "combined", fault, check
     for fault, check in (("noCapture", "Captured"), ("undated", "Dated"), ("twice", "Single"), ("unsigned", "Authorized"),
-                         ("claimed", "Authorized"), ("disputed", "Authorized"),
+                         ("claimed", "Authorized"), ("disputed", "CheckDispute"), ("lateDispute", "Authorized"), ("none", "NoPendingDispute"),
                          ("excess", "Quantity"), ("excessDebit", "Conserved"),
                          ("none", "NoPartialReuse"), ("none", "NoFullReuse")):
         yield "release", fault, check
@@ -90,9 +92,9 @@ def run(case):
     module = {"draw": "Draw", "joint": "Joint", "journals": "Journals", "release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
     config = CONFIGS[profile].replace('"none"', f'"{fault}"')
     if check:
-        action = check in ACTIONS or check in {"KeepReleases", "NoRetry", "NoDiscard"} or (profile, check) == ("draw", "Timely")
+        action = check in ACTIONS or check in {"KeepReleases", "NoRetry", "NoDiscard", "CheckDispute"} or (profile, check) == ("draw", "Timely")
         kind = "PROPERTY" if action else "INVARIANT"
-        config = config.replace("PROPERTY KeepReleases", "").replace("PROPERTIES NoRetry NoDiscard Timely", "")
+        config = config.replace("PROPERTY CheckDispute", "").replace("PROPERTY KeepReleases", "").replace("PROPERTIES NoRetry NoDiscard Timely", "")
         config = re.sub(r"INVARIANTS .*", f"{kind} {check}", config)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)

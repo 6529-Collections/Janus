@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 29** · `2.0-wd23`
+**Working Draft 30** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -83,7 +83,7 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 
 ### Draw endorsement
 
-In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks that a recorded verdict occurs at the decision position. `Bound` limits observations to the approved events, `Fresh` separates successive commitments and `NoRetry` prevents restarting after a decision, including failure. `Policy` requires prior permission for a second attempt. `Determined` fixes the verdict for each event pair. `NoDiscard` forbids returning to readiness or closing a pending attempt when both events were timely. A successful `check-seeds` alone establishes none of the actual event times.
+In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks that a recorded verdict occurs at the decision position. `Bound` limits observations to the approved events, `Fresh` separates successive commitments and `NoRetry` prevents restarting after a decision, lapse, final closure or publication. `Policy` requires prior permission for a second attempt. `Determined` fixes the verdict for each event pair. `NoDiscard` forbids returning to readiness or closing a pending attempt when both events were timely and valid. `Published` requires a report to reflect the fixed verdict. A successful `check-seeds` alone establishes none of the actual event times.
 
 ### Opening release model
 
@@ -93,10 +93,12 @@ The [release model](tla/Release.tla) checks a replacement with one two-unit hist
 | --- | --- |
 | `Captured` | The registrar captures claim status before releasing units. |
 | `Dated` | A replacement uses evidence with a recorded decision. |
-| `Authorized` | The quantity agrees with approval and the award remains unclaimed and undisputed. |
+| `Authorized` | The quantity agrees with approval. The award remains unclaimed. A replacement cannot finalize the release of a disputed award. |
 | `Single` | One historical row has at most one release. |
 | `Quantity` | A release cannot exceed the original two units. |
 | `Conserved` | The replacement carries all outstanding units and cannot overdraw supply. |
+
+The transition property `CheckDispute` rejects a release proposed on a disputed award. A dispute after capture can block an otherwise authorized proposal. If it arrives after the proposal but before acceptance, `Authorized` prevents completion with that release. Resolving the dispute lies outside the model.
 
 ### Replacement model
 

@@ -128,11 +128,18 @@ def tags(document, book):
             if isinstance(step, dict):
                 clauses.add("STANDARD 6")
                 sections = {"calc": "1", "measure": "2.1", "breadth": "2.1", "portfolio": "2.2", "time": "3.1",
-                            "participation": "3.2", "rank": "4.1", "match": "4.2", "account": "4.3",
+                            "participation": "3.2", "match": "4.2", "account": "4.3",
                             "grant": "4.3", "split": "4.3"}
                 if step.get("op") in sections:
                     clauses.add("OPERATIONS " + sections[step["op"]])
-                if step.get("op") == "split":
+                op = step.get("op")
+                if op in ("rank", "take"):
+                    clauses.add("STANDARD 6.3")
+                if op == "rank" and "tieSeed" in step:
+                    clauses.add("OPERATIONS 4.1")
+                if op == "draw":
+                    clauses.add("STANDARD 6.4")
+                if op in ("grant", "split"):
                     clauses.add("STANDARD 6.5")
     if "6529chain" in profiles:
         clauses.add("6529CHAIN")
@@ -154,6 +161,9 @@ def catalogue():
         "kind": "register", "chain": "6529:" + "1" * 64}}]}
     assert tags(register, False)[0] == ["core", "external"]
     assert "OPERATIONS 2.1" in tags({"steps": [{"op": "measure"}]}, False)[1]
+    assert "STANDARD 6.4" in tags({"steps": [{"op": "draw"}]}, False)[1]
+    assert "OPERATIONS 4.1" not in tags({"steps": [{"op": "rank"}]}, False)[1]
+    assert "OPERATIONS 4.1" in tags({"steps": [{"op": "rank", "tieSeed": "0" * 64}]}, False)[1]
     assert "OPERATIONS 4.2" in tags({"steps": [{"op": "match"}]}, False)[1]
     linked = json.loads((D / "books/linked-release.book.json").read_bytes())
     assert {"INVENTORY 3", "INVENTORY 6", "INVENTORY 7"} <= set(tags(linked, True)[1])

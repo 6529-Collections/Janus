@@ -4,7 +4,7 @@ A plan records the inputs and rules of a distribution. Its result identifies the
 
 Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD23 trial](STRESS.md#wd23-independent-trial) compares their answers with a separate JavaScript reader. The [WD22 record](trials/wd22/README.md) distinguishes the original submission from the corrected reader.
 
-**Working Draft 29** · `2.0-wd23` · 28 December 2026 · Experimental
+**Working Draft 30** · `2.0-wd23` · 28 December 2026 · Experimental
 
 [Read the standard](STANDARD.md) · [Find a profile](#specification)
 
@@ -98,7 +98,7 @@ Check the complete entrant list against the signups before approval. A `winnersO
 
 For single commands, the two Python readers and `portable.py` print local notices to standard error. Use `replay.py PLAN` or `portable.py plan PLAN` to inspect local selection, priority, grouping, timing and CSV notices. The standalone reader omits the reference checks for address priority, `csvConflicts`, `selectedPopulation`, `matchOrder`, `laterBindings` and `staticGroups`. Batch mode omits this stream. Verification reports can include local diagnostics. A successful seed commitment prints `seedOutcomes: unchecked`. An undated projection also prints `undated`. Add the decision before announcing a timed draw. In the reference reader, `selectedPopulation` names selection or payment steps upstream of the declared population. Check who the roster excludes. When reversing address priority preserves assignments but changes their order, `matchOrder` identifies the match. Inspect any later step that uses this order. Review `staticGroups` for retrospective grouping and `laterBindings` for calendar changes after the decision. These local notices cover the submitted plan. Inspect linked evidence separately. Both Python readers flag `classifySeeds` for multiple seeded steps. Compare each value against the approved notice.
 
-Review `untimedInputs` and establish the order within any `eventSharesInputSecond` or `eventSharesDecisionSecond` from source evidence. Check a `zeroSeed` against the conversion procedure. A timed check that reports `eventBeforeInputs` cannot support a claim of independent selection. A book with `missingClosing`, `closingCountMismatch` or `missingOpening` needs a [handover review](INVENTORY.md#6-reconciling-a-replacement) before anyone relies on its releases. The count compares closing digests with charged claim plans. It cannot verify their contents. Inspect `blockedByRelease` even after reconciliation and obtain approval for any `capacityChanged` notice.
+Review `untimedInputs` and establish the order within any `eventSharesInputSecond` or `eventSharesDecisionSecond` from source evidence. For a binding calendar the timing check uses the latest change. A calendar without changes has no observation timestamp. Verify its opening subject and coverage independently. Check a `zeroSeed` against the conversion procedure. A timed check that reports `eventBeforeInputs` cannot support a claim of independent selection. A book with `missingClosing`, `closingCountMismatch` or `missingOpening` needs a [handover review](INVENTORY.md#6-reconciling-a-replacement) before anyone relies on its releases. The count compares closing digests with charged claim plans. It cannot verify their contents. Inspect `blockedByRelease` even after reconciliation and obtain approval for any `capacityChanged` notice.
 
 Two holders win a sale. Can the next round award a place to someone who entered and lost? A [dated award](vectors/sale-time-only.plan.json) supports a [win count](vectors/time-only-wins.plan.json). A [loss count](vectors/time-only-losses.plan.json) needs an entrant roster. Omitting the roster means the issuer made no claim about who entered. An empty roster means nobody entered.
 
@@ -245,7 +245,7 @@ Keep each original plan, approval and reader. Rebuild linked documents in depend
 
 1. **Compare typed publications.** An unquoted number in place of a Boolean changes the report. Require `disagreement` even for `0` and `1` when comparing without a pin.
 2. **Check the entire graph.** A linked plan can supply a block time that the original plan omitted. An earlier record of that undated plan now fails with `E_RECORD`.
-3. **Check the draw deadline.** The last command below checks only the commitment. For an independent draw, commit to a dated plan and check the [event time](STANDARD.md#checking-a-seed-commitment) against external evidence.
+3. **Check the decision second.** The last command below checks the commitment and the latest supplied event second against the decision. For an independent draw, commit to a dated plan and check the [event time](STANDARD.md#checking-a-seed-commitment) against external evidence.
 
 ```sh
 python inventory.py --verify-replacement books/festival.book.json books/linked-release.book.json books/linked-release.replacement.json external/festival-1.journal.json

@@ -15,7 +15,7 @@ Claim ==
     /\ ~captured /\ ~disputed /\ ~claimed /\ claimed' = TRUE
     /\ UNCHANGED <<bound, signed, captured, disputed, rows, freed, closed, committed, debit>>
 Dispute ==
-    /\ ~captured /\ ~claimed /\ ~disputed /\ disputed' = TRUE
+    /\ ~closed /\ ~claimed /\ ~disputed /\ disputed' = TRUE
     /\ UNCHANGED <<bound, signed, captured, claimed, rows, freed, closed, committed, debit>>
 Capture ==
     /\ ~captured /\ captured' = TRUE
@@ -28,6 +28,7 @@ Release(n) ==
     /\ UNCHANGED <<bound, signed, captured, claimed, disputed, closed, committed, debit>>
 Replace ==
     /\ captured /\ ~closed /\ (bound \/ Fault = "undated")
+    /\ (rows = 0 \/ ~disputed \/ Fault = "lateDispute")
     /\ closed' = TRUE /\ committed' = 3 - freed
     /\ UNCHANGED <<bound, signed, captured, claimed, disputed, rows, freed, debit>>
 Append ==
@@ -39,7 +40,9 @@ Spec == Init /\ [][Next]_vars
 
 Captured == rows > 0 => captured
 Dated == closed => bound
-Authorized == rows = 0 \/ (freed = signed /\ ~claimed /\ ~disputed)
+Authorized == rows = 0 \/ (freed = signed /\ ~claimed /\ (closed => ~disputed))
+CheckDispute == [][rows' > rows => ~disputed]_vars
+NoPendingDispute == ~(rows > 0 /\ disputed /\ ~closed)
 Single == rows <= 1
 Quantity == freed \in 0..2
 Conserved == closed => (committed + freed = 3 /\ committed + debit <= 3)
