@@ -619,6 +619,9 @@ report = {
     ],
 }
 report["allOf"].extend([
+    {"if": {"properties": {"status": const("disagreement")}},
+     "then": {"oneOf": [{"required": ["failedLink"]},
+                        {"required": ["comparison"], "properties": {"comparison": const("disagreement")}}]}},
     {"if": {"required": ["failedLink"]},
      "then": {"required": ["planHash", "resultHash", "ancestry"],
               "properties": {"ancestry": const("incomplete"), "comparison": const("matched")},
@@ -706,6 +709,12 @@ joint_report = {
 }
 for branch in (report, joint_report):
     branch["allOf"].extend([
+        {"if": {"properties": {"status": enum("matched", "linked", "disagreement", "usage")}},
+         "then": {"not": {"required": ["error"]}}},
+        {"if": {"properties": {"status": const("usage")}},
+         "then": {"properties": {"sources": {"maxItems": 0}},
+                  "not": {"anyOf": [{"required": [k]} for k in (
+                      "comparison", "planHash", "bookHash", "previousHash", "receiptHash", "resultHash", "journalHash")]}}},
         {"if": {"properties": {"sources": {"contains": {"properties": {
             "status": enum("partial", "matched within scope", "contradicted")}}}}},
          "then": {"required": ["reviews"]}, "else": {"not": {"required": ["reviews"]}}},

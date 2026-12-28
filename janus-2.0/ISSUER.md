@@ -1,10 +1,12 @@
 # Issuing and reconciling four festival tickets
 
+For the reference tools, use Python 3.12 and run `python -m pip install jsonschema==4.25.1` in the active environment.
+
 A festival offers two tickets each to the two members with the most visits. Suppose a member later disputes the count. Before the organizer can offer anyone a replacement, the registrar has to account for every ticket under the original decision.
 
 The [plan](vectors/festival.plan.json) identifies members by alias. The [result](vectors/festival.result.json) records the awards. The [inventory book](books/festival.book.json) accounts for supply. In the [claim journal](external/festival-2.journal.json), both winners direct their tickets to the same wallet. The registrar keeps evidence of identity, appeals and release authority separately. All participants are fictional and times use seconds on a synthetic clock.
 
-**Janus 2.0 · Working Draft 32** · Issuer walkthrough
+**Janus 2.0 · Working Draft 33** · Issuer walkthrough
 
 [Check attendance](#what-a-recipient-can-check) · [Review disclosure](#what-applicants-disclose)
 

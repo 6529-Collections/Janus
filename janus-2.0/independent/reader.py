@@ -155,7 +155,7 @@ def execute(cmd, docs, notices=None):
                 event = uint(docs[2])
             except Reject:
                 check_seed(False, "Invalid event time.")
-            check_seed(event <= int(plan.p["decision"]["at"]), "The event missed the deadline. Record the cancellation. A new draw requires policy permission and fresh approval.")
+            check_seed(event <= int(plan.p["decision"]["at"]), "The supplied event second exceeds the decision second. Verify it against the source. If confirmed, record the cancellation.")
             if notices is not None:
                 if event == int(plan.p["decision"]["at"]):
                     notices["eventSharesDecisionSecond"] = True

@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 32** · `2.0-wd23`
+**Working Draft 33** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -21,7 +21,7 @@ Lean checks these statements over the model functions for all inputs satisfying 
 | A3 | Each recipient stays within one ceiling across all phases. | [ledger_balance](lean/Ledger.lean) preserves each balance through aggregation and removal of zeros. [ledger_ceiling](lean/Engine.lean) transfers the batch limit to the ledger. |
 | A4 | Relabeling preserves total quantity. Deduplication keeps exactly the original members, each once. | [credit_conserves, unique_mem and unique_once](lean/Core.lean) concern lists. Python prepares current source groups. |
 | A5 | Dated attribution ignores static groups. An identity successor leaves historical credit intact. | [dated_ignores_static and empty_successor](lean/Core.lean) concern supplied functions. The model applies the successor after attribution. The source dates and mappings need separate evidence. |
-| A6 | A split with positive total weight spends its cap. With positive individual weights, a capped split spends the smaller of the cap and total room. | [split_exact, constrained_exact, redistribute_bound and saturation_paid](lean/Distribution.lean) bound each row by room and fill saturated rows. Personal bounds assume unique candidates. [remainder_order and bonus_prefix](lean/Settlement.lean) check the sort order and prefix receiving extra units. |
+| A6 | A split with positive total weight spends its cap. With positive individual weights, a capped split spends the smaller of the cap and total room. | [split_exact, constrained_exact, redistribute_bound and saturation_paid](lean/Distribution.lean) bound each row by room. The payment lemma fills rows saturated against the initial cap and total weight. Personal bounds assume unique candidates. [remainder_order and bonus_prefix](lean/Settlement.lean) check the sort order and prefix receiving extra units. |
 | A7 | Fair rounds spend the smaller of the cap and bounded demand. Nobody exceeds demand. | [rounds_exact, rounds_band and rounds_fair](lean/Distribution.lean) establish a common level. Unfilled demands receive that level or one more. A later award cannot exceed an earlier unsatisfied award. |
 | A8 | A certified match uses eligible recipients and seats at most once and fills the maximum possible number of seats. | [certified and maximum](lean/Matching.lean) require a covering set of people and seats as small as the assignment. The search can report certificate failure. The proof covers accepted answers on the expanded graph. Tests check search order. |
 | A9 | A successful draw returns the requested number of distinct candidates from the input. | [draw_valid](lean/Selection.lean) assumes a supplied list of samples. It makes no distributional claim. |
@@ -59,7 +59,7 @@ Lean checks these statements over the model functions for all inputs satisfying 
 | A41 | With a declared population, every allocation recipient appears in the returned `decision.entered` array. | [execute_covered](lean/Coverage.lean) reads the serialized recipients and entrant names. The issuer must establish that the population is complete. |
 | A42 | With a delivery list, the returned delivery subjects equal the sorted list of distinct allocation recipients. | [execute_covered](lean/Coverage.lean) proves coverage, order and membership of every returned row in the supplied delivery list, including the wallet. It cannot establish control of a destination. |
 
-The proofs cover the numeric ledger and its allocation field in Lean. The two [adapters](README.md#where-the-proof-begins) check input preparation by comparison. Tests compare the rendered JSON, the error codes and the order in which the reader applies the rules.
+The proofs cover the numeric ledger, its allocation field and the additional execution properties listed above in Lean. The two [adapters](README.md#where-the-proof-begins) check input preparation by comparison. Tests compare the rendered JSON, the error codes and the order in which the reader applies the rules.
 
 The [settlement theorems](lean/Engine.lean#L132) apply to payment within an award step. They leave open whether the enclosing step or the complete plan succeeds.
 
@@ -81,9 +81,9 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 
 `Shape` also checks that the book has distinct known keys, that released keys occur in the book and that revisions stay in range. Its control appends a duplicate key. The model assumes a serialized authority. Approval and application are separate steps. It cannot establish that a real operator followed those rules.
 
-### Draw endorsement
+### Draw timing and finality
 
-In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks the interval from the decision second through the reporting deadline. `Cancellation` checks timing, including the cutoff to restart. It requires a late event or observation of the malformed event. `Bound` limits observations to the approved events, `Fresh` separates successive commitments and `NoRetry` prevents restarting after a decision, lapse, final closure or publication. `Policy` requires prior permission for a second attempt. `Determined` fixes the verdict for each event pair. `NoDiscard` forbids returning to readiness or closing a pending attempt when both events were timely and valid. `Published` requires observation of both events and a report that reflects the fixed verdict. A successful `check-seeds` alone establishes none of the actual event times.
+In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks the interval from the decision second through the reporting deadline. `Cancellation` checks timing, including the cutoff to restart. It requires a late event or observation of the malformed event. `Bound` limits observations to the approved events, `Fresh` separates successive commitments and `NoRetry` prevents restarting after a decision, lapse, final closure or publication. `Policy` requires prior permission for a second attempt. `Advance` checks that the replacement decision second increases. `Determined` fixes the verdict for each event pair. `NoDiscard` forbids returning to readiness or closing a pending attempt when both events were timely and valid. `Published` requires observation of both events and a report that reflects the fixed verdict. A successful `check-seeds` alone establishes none of the actual event times.
 
 ### Opening release model
 

@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 32** · `2.0-wd23`
+**Working Draft 33** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -10,7 +10,7 @@ An artist promises a second chance to everyone who entered a sale and lost. Two 
 
 [Check claims](#route-two-ticket-claims-to-one-wallet) · [Reconcile supply](#reconcile-two-plans-against-one-supply)
 
-Run these examples offline with Python 3.12. The [standalone reader](janus-2.0/independent/README.md) uses only the standard library. All balances, accounts and events are fictional.
+Run these examples offline with Python 3.12. For the reference tools, including `compare_draw.py`, use Python 3.12 and run `python -m pip install jsonschema==4.25.1`. The [standalone reader](janus-2.0/independent/README.md) uses only the standard library. All balances, accounts and events are fictional.
 
 Start at the repository root. Run this command once and stay in that directory for every example.
 
@@ -232,7 +232,7 @@ The carry report identifies the checked book by `bookHash`. The original `receip
 The [dated draw](janus-2.0/vectors/dated-draw.plan.json) chooses two of three eligible holders. The decision is at second 5. Before the event, prepare the commitment and publish the complete `projection` object, its `commitment` and the seed derivation rule.
 
 ```sh
-python ../independent/reader.py commit-seeds dated-draw.plan.json
+python ../independent/reader.py commit-seeds dated-draw.projection.json
 ```
 
 The projection replaces the seed of `invited` with 64 zero digits. Its digest stays fixed when only the seed changes. The example assumes that the outcome became available at second 4. Check the final plan against the previously published commitment.
@@ -249,23 +249,26 @@ Publish one approved notice before the event. Replace each value below with the 
 
 | Field | Example announcement |
 | --- | --- |
-| Standard | Janus 2.0 WD32, document format `2.0-wd23`. |
+| Standard | Janus 2.0 WD33, document format `2.0-wd23`. |
 | Issuer and distribution | Example issuer, `dated-draw`. This is the sole authorized attempt. |
 | Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.projection.json). |
 | Projection digest | `aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5` |
-| Seed fields | `invited.seed` comes from the future event. There are no fixed seeds. |
-| Publication deadline | Publish the result, execution error or cancellation by second 6. For endorsement the outcome must precede or coincide with the decision at second 5, index 0. |
+| Seed fields | `invited.seed` determines the recipients of `places`. It comes from the future event. There are no fixed seeds. |
+| Publication deadline | Publish the result, execution error, cancellation or evidence gap through the public event log by the end of second 6. For endorsement the outcome must precede or coincide with the decision at second 5, index 0. |
 | Event | We use round 17 of the example beacon. Round 17 follows the block 100 snapshot and publication of this notice, all in second 4. The simulated event log orders those actions in that sequence. |
 | Conversion | Read the 32 bytes of the round’s output in published order. Encode each byte as two lowercase hexadecimal digits, preserving leading zeros. Use those 64 characters without a prefix as `invited.seed`. Change no other field. |
 | Verification | Publish the event record, its observed time, the final plan, the seed check and the allocation. Verify the round independently and compare the projection digest with this notice. |
-| Failure policy | Cancel only if round 17 lacks a unique final 32-byte value by the end of second 5. Convert every valid value. No redraw. |
+| Failure policy | After second 5, cancel only on proof that round 17 lacked a unique final 32-byte value by then. Convert every valid value. No redraw. |
+| Uncertainty | Use a valid output of uncertain timing without claiming independence. If the output itself is unknown, report the gap, hold the spots and preserve the commitment. |
 | Execution | Publish the result or reproducible error with the evidence. Either ends the draw, even if publication is late. |
 
 For a mixed plan, add a row per fixed seed with its step ID, field, exact value and provenance. The [commitment receipt](janus-2.0/vectors/dated-draw.commitment.json) includes the projection as one field. Run `digest` on the projection alone. The digest cannot establish the value of a fixed seed.
 
+The claim covers the choice of recipients in `places`. Under the simulated conversion a repeated `22` byte selects holders `11` and `22`. A repeated `33` byte selects `11` and `33`. Each shorthand denotes the repeated byte of a full address. The [seed cases](janus-2.0/tests/wd33.py) also add an unused draw. Changing only that draw never affects the award.
+
 The issuer reserves two spots until the draw resolves. The example grants one spot each to two winners with a cap of two. Check the largest possible total, each recipient’s available room, the roster and any required delivery routes before publication. If one holder requests five units and another requests one under a cap of three, retrying after a failure can leave only the smaller holder able to win.
 
-In the rehearsal, round 17 produced 32 copies of byte `0x22`. The conversion gives the [final seed](janus-2.0/vectors/dated-draw.plan.json). Check every outcome against the input cutoff and publication, including earlier outcomes if the plan uses several events. A successful timed command compares the supplied event second with the decision second. The matching projection confirms that the committed fields stayed fixed. The event record must establish the source, sequence and time.
+In the rehearsal, round 17 produced 32 copies of byte `0x22`. The conversion gives the [final seed](janus-2.0/vectors/dated-draw.plan.json). Check every outcome against the input cutoff and publication, including earlier outcomes if the plan uses several events. A successful timed command compares the supplied event second with the decision second. The matching projection confirms that the committed fields stayed fixed. The event record must establish the source, sequence and time. A single latest time can hide an earlier event. Compare each event with the input cutoff, notice and decision separately.
 
 If you issue a draw with either Python reader, inspect standard error. In this example `eventSharesInputSecond` calls attention to the order within second 4. If the block time is absent, `untimedInputs` identifies the missing time. `zeroSeed` names any all-zero final seed. Compare it with the source even though zero is a valid value.
 

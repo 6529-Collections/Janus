@@ -18,6 +18,11 @@ def checks(reference):
         matched = reference([mode, *(str(ROOT / name) for name in files)])
         assert matched["comparison"] == "matched"
         schema.validate(matched)
+        assert not schema.is_valid(dict(matched, error="E_CAP"))
+        assert not schema.is_valid(dict(matched, ok=False, status="usage"))
+        if mode == "verify":
+            assert not schema.is_valid(dict(matched, ok=False, status="disagreement"))
+            schema.validate(dict(matched, ok=False, status="disagreement", comparison="disagreement"))
         assert not schema.is_valid(dict(matched, suppliedHash="1" * 64))
         reviewed = deepcopy(matched)
         first = reviewed["sources"][0]

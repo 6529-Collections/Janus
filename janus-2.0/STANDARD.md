@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD32.** This edition requires a later decision second for replacement attempts and clarifies when a timely output binds the issuer. The `2.0-wd23` document format and both interface revisions remain unchanged.
+**New in WD33.** This edition ties independent selection to specific awards and defines finality when evidence of availability is incomplete. The `2.0-wd23` document format and both interface revisions remain unchanged.
 
-**Working Draft 32** · `2.0-wd23` · 28 December 2026
+**Working Draft 33** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -110,9 +110,9 @@ Janus 2.0 has one mandatory core, including time, records, decision rosters and 
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD32 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD33 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD32 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
+**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD33 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
 
 Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import a decision from a different format, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified `2.0-wd23` parent. An imported roster requires its own evidenced `2.0-wd23` decision before it can support loss credit.
 
@@ -653,6 +653,10 @@ A seed lets a reader repeat a draw without proving how the issuer chose it. To c
 
 **Scope of the claim.** Before a new event, the issuer `MUST` classify each seeded field in the notice by step ID and field name. For a fixed value, publish its exact value and provenance. For a future value, specify the event and conversion. Identify at least one future value to claim a new independent selection. The projection clears both classes. The notice binds the fixed values separately. A verifier `MUST` restore and compare every fixed value and check every future substitution. A prior selection needs its own supporting evidence. The event timing rules and `EVENT_AT` refer to the future values only.
 
+**Which awards depend on chance?** Identify each covered award step, phase and claimed effect, such as selection of the last two recipients or the quantities they receive. Disclose fixed upstream selections, guaranteed awards and any later steps that offset a change. For each claim the issuer and verifier `MUST` establish that changing possible future source outputs can change that part of the final allocation with all other inputs and rules fixed. Preserve the announced relationships between fields derived from the same source. Demonstrate the effect with two possible successful executions or an equivalent argument. Varying only a digest, ordering equivalent rows or triggering an error is insufficient.
+
+An unused draw, a tie that cannot occur or a draw that always pays every candidate the same amount cannot support a claim about who wins. A future event unrelated to the covered selection cannot justify replacing it. Specify which events each claim requires. For one plan with several dependent awards, disclose the shared failure policy before commitment. The policy cannot discard a valid outcome at the issuer’s discretion. Check the [seed examples](tests/wd33.py) for the difference between a changed plan and changed awards.
+
 **Source and conversion.** For each future value, specify a unique independently observable source event, its valid output domain, finality and a deterministic conversion to a seed. The conversion `MUST` return exactly one seed for every valid final source output. Apply the source’s own format and finality rules. A conversion error, a disfavored output or its effect on selection cannot make a valid output invalid. A verifier `MUST` check the source and conversion for issuer discretion, omitted outcomes and bias before endorsing independent selection. A constant conversion or one under the issuer’s control cannot support that claim. Independence alone gives no guarantee of equal selection probability.
 
 ### Checking a seed commitment
@@ -669,7 +673,7 @@ Core readers `MUST` support `check-seeds PLAN DIGEST [EVENT_AT]`. The optional f
 
 **No retry after execution.** Once all required outcomes are timely and valid, the result or reproducible execution error is final for that draw. The issuer `MUST NOT` substitute another selection, including a new commitment after execution failure. An issuer can propose a separate distribution with corrected rules. Disclose the failed attempt and its effect on eligibility. A verifier `MUST NOT` endorse that distribution as an independent continuation of the failed draw.
 
-**Completion.** The issuer `MUST` announce a publication deadline after the end of the decision second and a procedure that determines failure from checkable evidence. Timely valid outcomes bind the issuer to the result of executing the announced plan. Publish the result, reproducible failure or documented cancellation by that deadline. If publication is late, publish the original disposition as soon as possible and identify the delay. Missing the publication deadline, declining to observe a public outcome or withholding evidence never authorizes a new selection. Preserve every attempt, including its notice, event evidence, result or failure, and any cancellation. A verifier `MUST` check the full sequence before endorsing a replacement draw. If evidence is missing, withhold endorsement.
+**Completion.** The issuer `MUST` announce a publication deadline as a Uint Unix second strictly greater than `decision.at` and a procedure that determines failure from checkable evidence. Publication is timely through the end of the deadline second. Identify the publication channel and evidence of availability in advance. Uncertain publication time cannot establish timely cancellation. Timely valid outcomes bind the issuer to the result of executing the announced plan. Publish the result, reproducible failure or documented cancellation by that deadline. If publication is late, publish the original disposition as soon as possible and identify the delay. Missing the publication deadline, declining to observe a public outcome or withholding evidence never authorizes a new selection. Preserve every attempt, including its notice, event evidence, result or failure, and any cancellation. A verifier `MUST` check the full sequence before endorsing a replacement draw. If evidence is missing, withhold endorsement.
 
 **Unavailable or malformed outcome.** If the source supplies no valid final output by the end of the decision second, compare the digest of the published projection with the announcement. Preserve evidence of the missing outcome or the raw event and evidence of the source defect. Record the cancellation under the announced policy. A final plan with an invalid seed cannot reproduce the projection through `commit-seeds`.
 
@@ -682,6 +686,19 @@ Core readers `MUST` support `check-seeds PLAN DIGEST [EVENT_AT]`. The optional f
 For an independent-selection claim the verifier `MUST` also establish that every future outcome became available after publication of the notice and no later than the actual decision position. If a valid outcome arrived later in the same second, or the order is unknown, withhold endorsement. Preserve the binding result or error and report the timing discrepancy. This does not authorize a retry.
 
 **Availability and execution.** A valid outcome already public at commitment binds the issuer under the same finality rule. Disclose that defect and withhold endorsement. The issuer cannot treat that event as missing or replace the draw on that ground. Timeliness depends on the source’s final output, even when observation, execution or reporting occurs later. Record the original decision position in the plan. Execution can occur after that position without moving it.
+
+**Uncertain evidence.** Apply the following rules to each required source under the announced finality rule. Finality for the draw and endorsement by a reviewer are separate decisions.
+
+| Evidence | Effect on the draw | Independent endorsement |
+| --- | --- | --- |
+| Valid output known before the notice | Binding | Withhold |
+| Valid output after the notice and by the decision position | Binding | Check all other requirements |
+| Valid output later in the decision second | Binding | Withhold |
+| Valid output with uncertain availability time | Treat as binding | Withhold |
+| Evidence establishes late, missing or invalid final output | Record cancellation after the decision second | Check replacement policy separately |
+| No verifiable value and insufficient evidence of source failure | Preserve the commitment and supply hold. Publish the evidence gap. | Withhold |
+
+A single outcome demonstrably unavailable or invalid under the rules for a required event prevents completing the announced plan. Apply the cancellation rule to that attempt. Otherwise use all valid outputs, including those with uncertain timing. If a value remains unknown, publish the unresolved status by the deadline. A missing record alone never authorizes a replacement. If evidence later resolves the gap, publish the disposition with the original timeline. Missing the cancellation deadline bars replacement. Never select a new value because the time of an existing value is uncertain.
 
 **Which claim can a verifier make?** The timed command compares the supplied event second with the decision second. It cannot check the publication deadline. It can succeed with `EVENT_AT` equal to 3 for a block observed at 4 and a decision at 5. Such a result cannot support an independent-selection claim. Establish that the issuer fixed the input facts before publishing the commitment and that publication preceded the availability of **each** outcome. Check all supplied block times, declared snapshot times, history ends and recorded decisions against this sequence. Inspect evidence for any missing times. Absence of a local warning never establishes the order of events. A valid all-zero seed also requires independent verification against its event. Checking only the last outcome can hide a premature first outcome.
 

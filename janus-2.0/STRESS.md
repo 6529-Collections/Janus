@@ -2,7 +2,7 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 32** · `2.0-wd23`
+**Working Draft 33** · `2.0-wd23`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
@@ -50,7 +50,7 @@ Each command exits with zero on success. The [Replay workflow](../.github/workfl
 | [Second reader](independent/test_reader.py) | 25 reader tests |
 | [Schema generation](schema_source.py) | All 13 files match the generator |
 | [Inventory matrix](tests/stock_matrix.py) | 768 release cases and 25 timestamp pairs |
-| [Interoperability](tests/interop.py) | 3,956 requests with no required differences |
+| [Interoperability](tests/interop.py) | 3,962 requests with no required differences |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json) list the capabilities and applicable sections for each example. Tags on malformed inputs describe recognizable fields. The error itself follows the validation order. Run `python tests/catalogue.py --write` after changing the examples, then inspect the changed tags.
 
@@ -67,7 +67,7 @@ The index counts allocation rows. A recipient in two phases contributes two rows
 | Standard 7. Results and failures | [Recorded results](vectors/index.json), [combined errors](tests/precedence.py) |
 | Standard 8. Commands and reports | [Shared report conditions](tests/wd32.py), [Command comparisons](tests/interop.py), [capability refusal](tests/wd27.py) |
 | Standard 9. Publishing an allocation | [Evidence and links](tests/wd24.py), [replacement reports](tests/handover.py) |
-| Standard 10. Draw evidence | [Calendar and threshold](tests/wd30.py), [projection comparison](tests/wd31.py), [Commitment and CLI checks](tests/wd28.py), [timing and cancellation model](formal/tla/Draw.tla) |
+| Standard 10. Draw evidence | [Seed effects](tests/wd33.py), [Calendar and threshold](tests/wd30.py), [projection comparison](tests/wd31.py), [Commitment and CLI checks](tests/wd28.py), [timing and cancellation model](formal/tla/Draw.tla) |
 | Inventory 3. Replay and debit | [Opening charges and releases](tests/stock_matrix.py) |
 | Inventory 4. Receipts and failures | [Receipts](books/index.json), [nested failures](tests/wd24.py) |
 | Inventory 5. New plans | [Prefix checks](tests/extensions.py), [chronology](tests/wd23.py) |
@@ -122,7 +122,7 @@ The [WD23 cases](tests/wd23.py) add nine requests covering post-step diagnostics
 
 In the published reports, `expected` contains the comparison data. The separate `local` object holds optional reference diagnostics such as `addressTies`. A reader can omit those diagnostics. The reference checks them separately.
 
-The comparison suite includes these cases in its 3,956 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` or `python portable.py batch` for all portable commands.
+The comparison suite includes these cases in its 3,962 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` or `python portable.py batch` for all portable commands.
 
 ### Cases where the difference matters
 

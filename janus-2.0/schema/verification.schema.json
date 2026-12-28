@@ -719,6 +719,34 @@
         },
         {
           "if": {
+            "properties": {
+              "status": {
+                "const": "disagreement"
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "failedLink"
+                ]
+              },
+              {
+                "required": [
+                  "comparison"
+                ],
+                "properties": {
+                  "comparison": {
+                    "const": "disagreement"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
             "required": [
               "failedLink"
             ]
@@ -1369,6 +1397,82 @@
         {
           "if": {
             "properties": {
+              "status": {
+                "enum": [
+                  "matched",
+                  "linked",
+                  "disagreement",
+                  "usage"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "usage"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sources": {
+                "maxItems": 0
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "comparison"
+                  ]
+                },
+                {
+                  "required": [
+                    "planHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "bookHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "previousHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "receiptHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "resultHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "journalHash"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
               "sources": {
                 "contains": {
                   "properties": {
@@ -1742,6 +1846,82 @@
             "not": {
               "required": [
                 "comparison"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "matched",
+                  "linked",
+                  "disagreement",
+                  "usage"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "usage"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sources": {
+                "maxItems": 0
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "comparison"
+                  ]
+                },
+                {
+                  "required": [
+                    "planHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "bookHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "previousHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "receiptHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "resultHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "journalHash"
+                  ]
+                }
               ]
             }
           }

@@ -1,4 +1,4 @@
-"""Local WD31 projection comparison. This command cannot approve a draw."""
+"""Local projection comparison. This command cannot approve a draw."""
 import json
 import sys
 

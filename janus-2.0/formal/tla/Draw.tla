@@ -13,7 +13,7 @@ Publish(pair, due) ==
     /\ (now > 0 \/ Fault = "unfixed")
     /\ (\A e \in pair : now < e \/ Fault = "known")
     /\ (pair \cap prior = {} \/ Fault = "known")
-    /\ due > now
+    /\ (due > now \/ (Fault = "sameDecision" /\ attempt = 1 /\ due = decisionAt))
     /\ stage' = "committed" /\ publication' = now /\ terms' = pair
     /\ decisionAt' = due /\ attempt' = attempt + 1
     /\ UNCHANGED <<now, used, prior, permits>>
@@ -74,6 +74,7 @@ Policy == attempt = 2 => permits
 Timely == [][(stage = "committed" /\ stage' \in {"awarded","failed"}) => now \in decisionAt..(decisionAt+1)]_vars
 Cancellation == [][(stage = "committed" /\ stage' \in {"ready","closed"}) =>
     (now > decisionAt /\ (~OnTime \/ 2 \in used) /\ (stage' = "ready" => now = decisionAt+1))]_vars
+Advance == [][(attempt = 1 /\ attempt' = 2) => decisionAt' > decisionAt]_vars
 NoDeferred == [][~(stage = "committed" /\ stage' = "awarded" /\ now = decisionAt+1)]_vars
 Final == {"closed","publishedAward","publishedError","lapsed","awarded","failed"}
 NoRetry == [][(stage \in Final) => (stage' \in Final /\ attempt' = attempt /\ terms' = terms)]_vars
