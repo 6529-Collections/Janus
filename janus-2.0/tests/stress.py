@@ -53,11 +53,14 @@ def check_assignment(members, seats):
     assert all(r["recipient"] in groups[r["group"]] for r in rows)
     # Enumerate every feasible occupied set without using augmenting paths.
     reachable = {frozenset()}
-    for row, n in zip(members, seats):
+    filled = 0
+    for j, (row, n) in enumerate(zip(members, seats)):
         for _ in range(n):
             reachable |= {
                 used | {v} for used in reachable for v in row if v not in used
             }
+        filled += got[str(j)]
+        assert filled == max(map(len, reachable)), (members, seats, j, rows)
     assert len(rows) == max(map(len, reachable)), (members, seats, rows)
     counts["quota matching"] += 1
 

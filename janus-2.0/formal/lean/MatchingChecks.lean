@@ -14,6 +14,11 @@ def main : IO Unit := do
             let people := ((List.range m).filter fun j => mask.testBit (i*m+j)).map toString
             (if grouped then String.intercalate "," people else toString i, people)
           let some optimum := certified seats | throw (IO.userError s!"no certificate {seats}")
-          unless optimum.rows == search seats do throw (IO.userError "different assignment")
+          -- Later seats may move an earlier winner but cannot reduce the
+          -- number of seats filled in any earlier prefix.
+          for k in [1:n] do
+            let prefixRows := optimum.rows.filter fun e => e.1 < k
+            unless prefixRows.length == (search (seats.take k)).length do
+              throw (IO.userError s!"lost earlier priority {seats} {k}")
           count := count + 1
   IO.println s!"{count} certified seat graphs"

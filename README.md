@@ -2,7 +2,7 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 25** · Document format `2.0-wd23` · Experimental
+**Janus 2.0 · Working Draft 26** · Document format `2.0-wd23` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
@@ -127,7 +127,7 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 | Method | Evidence | Boundary |
 | --- | --- | --- |
 | Proved in Lean | Decoded awards satisfy the budget and recipient ceilings. Each grant accounts for its input cap. | Successful execution of the model on prepared data |
-| Model-checked with TLC | Competing claims, corrections, expiry and reuse of released supply | 9 finite configurations with a single authority |
+| Model-checked with TLC | Draw timing, competing claims, corrections, expiry and reuse of released supply | 10 finite configurations |
 | Tested across implementations | Results, errors, digests and verification reports | Published examples and generated cases |
 | Awaiting external review | Independent implementations and an issuer rehearsal | [Promotion criteria](janus-2.0/PROCESS.md#promotion-criteria) |
 
@@ -151,6 +151,8 @@ The proofs assume that the supplied observations have already passed preparation
 
 ### TLA+ model of concurrent claims
 
+The [draw model](janus-2.0/formal/tla/Draw.tla) checks the order of the input cutoff, publication, two outcomes and the decision. These positions require independent evidence.
+
 Two requests can compete for the same last spot. The [lifecycle model](janus-2.0/formal/tla/Lifecycle.tla) checks acceptance against the current state and preserves the original claim window across corrections. The [handover model](janus-2.0/formal/tla/Handover.tla) checks cumulative releases and the cutoff for new routes. The [two-journal model](janus-2.0/formal/tla/Journals.tla) checks that a correction uses both current journal heads. The [joint model](janus-2.0/formal/tla/Joint.tla) checks two competing proposals against the current book and both journals. The model prevents routing a released award and preserves releases across successive corrections. A pending claim must still name the current book and its target journal when the issuer accepts it. TLC explores finite configurations. An issuer must enforce these checks when committing a live decision.
 
 [Reproduce the Lean proofs](janus-2.0/formal/README.md#run-the-allocation-checks) · [Run the TLA+ checks](janus-2.0/formal/README.md#run-the-acceptance-checks)
@@ -162,7 +164,7 @@ Two requests can compete for the same last spot. The [lifecycle model](janus-2.0
 Anyone can create and verify a Janus plan without a 6529 account. You need access to the source data, a way to write JSON and an implementation of the profiles your plan uses.
 
 1. **Collect the inputs.** Query a node or indexer at a specified block, export a register or obtain the original records of earlier decisions. Preserve the source identifiers and the method used to derive each table.
-2. **Write the plan.** Generate JSON with a script or adapt the [complete holder plan](janus-2.0/STANDARD.md#1-a-holder-allowlist-in-one-file). Specify the destination, award unit, eligibility rules and allocation steps. The starter records winners. To count entries or losses later, declare the [entrant roster](janus-2.0/STANDARD.md#decision-time-and-entrant-roster) before approval. For an independent draw, run `commit-seeds PLAN`. Publish the [dated plan with zero seeds and its digest](janus-2.0/STANDARD.md#checking-a-seed-commitment) and the [selection procedure](EXAMPLES.md#draw-announcement-template) before the outcome becomes knowable. If it arrives after the decision deadline, cancel or commit again to a future event.
+2. **Write the plan.** Generate JSON with a script or adapt the [complete holder plan](janus-2.0/STANDARD.md#1-a-holder-allowlist-in-one-file). Specify the destination, award unit, eligibility rules and allocation steps. The starter records winners. To count entries or losses later, declare the [entrant roster](janus-2.0/STANDARD.md#decision-time-and-entrant-roster) before approval. For an independent draw, run `commit-seeds PLAN`. Publish the [dated plan with zero seeds and its digest](janus-2.0/STANDARD.md#checking-a-seed-commitment) and the [selection procedure](EXAMPLES.md#draw-announcement-template) before the outcome becomes knowable. Check that the issuer fixed every input before publication and that publication preceded each outcome. If the random outcome arrives after the decision deadline, cancel or commit again to a future event.
 3. **Execute and publish.** Run the [standalone reader](janus-2.0/independent/README.md) with Python 3.12 or use another conforming implementation. Use `digest PLAN` and `digest RESULT` to compute the two digests. Before publication, check whether combining tables can link people to wallets or disclose membership of a group. Omit confidential evidence. If a public plan would expose participants, publish a narrower declaration and identify what others can verify. Publish the approved plan, result and their digests with the [evidence required for review](janus-2.0/STANDARD.md#9-publishing-an-allocation).
 4. **Verify independently.** Obtain the approved digests and replay the published files, including any parent plans. Replay works offline. Checking the original observations can require historical chain data or access to the source register.
 
@@ -172,7 +174,7 @@ The [three-source example](EXAMPLES.md#combine-three-sources) combines ERC-20 ba
 
 ### Command reference
 
-Run the [standalone reader](janus-2.0/independent/README.md) or the [reference reader](janus-2.0/README.md) from `janus-2.0/`. Replace uppercase arguments with file paths, except for the digest and event second.
+Run the [standalone reader](janus-2.0/independent/README.md) or the [reference reader](janus-2.0/README.md) from `janus-2.0/`. Replace uppercase arguments with file paths, except for the digest, event second, CSV kind, chain and input ID.
 
 | Task | `python independent/reader.py` | Reference command |
 | --- | --- | --- |
@@ -182,13 +184,18 @@ Run the [standalone reader](janus-2.0/independent/README.md) or the [reference r
 | Check the draw and its time | `check-seeds PLAN DIGEST EVENT_AT` | `python replay.py --check-seeds PLAN DIGEST EVENT_AT` |
 | Compare awards | `verify PLAN RESULT` | `python replay.py --verify PLAN RESULT` |
 | Check a pinned plan and its ancestry | `verify PLAN RESULT --plan-hash DIGEST --links PARENT` | `python replay.py --verify PLAN RESULT --plan-hash DIGEST --links PARENT` |
+| Import a CSV | `csv KIND CHAIN CSV` | `python portable.py csv KIND CHAIN CSV` |
+| Check an import | `check-csv PLAN ID CSV` | `python portable.py check-csv PLAN ID CSV` |
 | Check shared supply | `book BOOK` | `python inventory.py BOOK` |
+| Check a book append | `extend OLD NEW` | `python portable.py extend OLD NEW` |
 | Route claims | `claims PLAN JOURNAL` | `python external.py claims PLAN JOURNAL` |
+| Check a journal append | `extend-claims PLAN OLD NEW` | `python portable.py extend-claims PLAN OLD NEW` |
 | Reconcile a replacement | `replace OLD NEW JOURNAL` | `python portable.py replace OLD NEW JOURNAL` |
 | Check carried claims | `carry BOOK PLAN JOURNAL` | `python portable.py carry BOOK PLAN JOURNAL` |
 | Compare a book receipt | `verify-book BOOK RECEIPT` | `python portable.py verify-book BOOK RECEIPT` |
 | Compare a claim receipt | `verify-claims PLAN JOURNAL RECEIPT` | `python portable.py verify-claims PLAN JOURNAL RECEIPT` |
 | Compare a replacement | `verify-replacement OLD NEW REPORT JOURNAL` | `python portable.py verify-replacement OLD NEW REPORT JOURNAL` |
+| Read JSON Lines | `batch` | `python portable.py batch` |
 
 The replacement commands here show one journal. Supply all required [closing journals](janus-2.0/INVENTORY.md#predecessor-and-journal-checks) in order, possibly none. A matching book or claim receipt alone cannot establish continuity or permission to route an award after a release.
 

@@ -291,17 +291,23 @@ def check_shape(plan):
         need(ordered(plan, plan["decision"]))
 
 
+def evidence_cutoff(plan):
+    times = [0]
+    for x in plan["inputs"]:
+        view = x.get("state", x.get("snapshot", {}))
+        times.append(int(view.get("blockTime", "0")))
+        times.append(int(x.get("snapshot", {}).get("at", "0")))
+        if x["kind"] in ("history", "record"):
+            times.append(int(x["end"] if x["kind"] == "history" else x["at"]))
+    return max(times)
+
+
 def ordered(plan, decision):
     at = int(decision["at"])
     position = at, int(decision.get("index", "0"))
+    if at < evidence_cutoff(plan):
+        return False
     for x in plan["inputs"]:
-        view = x.get("state", x.get("snapshot", {}))
-        if at < int(view.get("blockTime", "0")):
-            return False
-        if at < int(x.get("snapshot", {}).get("at", "0")):
-            return False
-        if x["kind"] == "history" and at < int(x["end"]):
-            return False
         if x["kind"] == "record" and position <= (int(x["at"]), int(x.get("index", "0"))):
             return False
     return True
@@ -1208,6 +1214,40 @@ def priority(order, num, source, a, b):
     return None
 
 
+def shape_issue(plan, code):
+    if code == "E_VERSION":
+        return dict(pointer="/janus", reason=code)
+    issue = next(PLAN.iter_errors(plan), None)
+    if issue is not None:
+        # Prefer a specific constraint in a recognized operation or table.
+        if issue.validator == "oneOf" and isinstance(issue.instance, dict):
+            for key in ("op", "kind"):
+                if key not in issue.instance:
+                    continue
+                candidates = [child for child in issue.context if child.schema_path and
+                              isinstance(child.schema_path[0], int)]
+                rejected = {c.schema_path[0] for c in candidates
+                            if list(c.path) == [key] and c.validator in ("const", "enum")}
+                chosen = [c for c in candidates if c.schema_path[0] not in rejected]
+                if len({c.schema_path[0] for c in chosen}) == 1:
+                    issue = chosen[0]
+                    break
+        pointer = "".join("/" + str(i).replace("~", "~0").replace("/", "~1")
+                          for i in issue.absolute_path)
+        return dict(pointer=pointer, reason=issue.validator)
+    if plan["unit"]["kind"] != "spot" and "budget" not in plan:
+        return dict(pointer="/budget", reason="This unit requires a budget.")
+    for i, row in enumerate(plan["inputs"]):
+        required = source(row, plan) != plan["chain"] or row["kind"] in ("nft6529", "coin6529")
+        if required != ("mapping" in row):
+            return dict(pointer=f"/inputs/{i}/mapping", reason="Missing mapping." if required else "Unexpected mapping.")
+    if "claim" in plan and int(plan["claim"]["opens"]) >= int(plan["claim"]["until"]):
+        return dict(pointer="/claim", reason="The claim window must have positive duration.")
+    if "decision" in plan and not ordered(plan, plan["decision"]):
+        return dict(pointer="/decision", reason="Decision precedes an input cutoff or does not follow a record.")
+    return dict(pointer="", reason=code)
+
+
 def evaluate(raw, *, diagnostics=None):
     step_index = None
     final_pointer = None
@@ -1215,17 +1255,9 @@ def evaluate(raw, *, diagnostics=None):
         plan = parse(raw)
         try:
             check_shape(plan)
-        except Reject:
-            if (diagnostics is not None and PLAN.is_valid(plan) and "decision" in plan
-                    and all(len(plan["decision"][k]) <= 78 for k in ("at", "index"))
-                    and not ordered(plan, plan["decision"])):
-                diagnostics["diagnostic"] = dict(pointer="/decision", reason="Decision precedes an input cutoff or does not follow a record.")
-            elif diagnostics is not None:
-                issue = next(PLAN.iter_errors(plan), None)
-                if issue is not None:
-                    pointer = "".join("/" + str(i).replace("~", "~0").replace("/", "~1")
-                                      for i in issue.absolute_path)
-                    diagnostics["diagnostic"] = dict(pointer=pointer, reason=issue.validator)
+        except Reject as exc:
+            if diagnostics is not None:
+                diagnostics["diagnostic"] = shape_issue(plan, str(exc))
             raise
         refs(plan, diagnostics)
         seq, num, pools, idx = tables(plan, diagnostics)
@@ -1915,8 +1947,19 @@ def check_seeds(raw, commitment, event_at=None, *, diagnostics=None):
             return failure("The event time must be a canonical Uint.")
         if int(event_at) > int(plan["decision"]["at"]):
             return failure("The outcome arrived after the decision. Cancel or commit to a future event.")
+        if diagnostics is not None and int(event_at) < evidence_cutoff(plan):
+            diagnostics["eventBeforeInputs"] = True
         receipt["eventAt"] = event_at
     return receipt
+
+
+def commitment_notices(result):
+    if "projection" not in result:
+        return {}
+    info = {"seedOutcomes": "unchecked"}
+    if "decision" not in result["projection"]:
+        info["undated"] = True
+    return info
 
 
 def main():
@@ -1932,10 +1975,7 @@ def main():
             else:
                 fn = digest_document if command == "--digest" else commit_seeds
                 result = fn(read_document(args[0]))
-                if "projection" in result:
-                    details["seedOutcomes"] = "unchecked"
-                    if "decision" not in result["projection"]:
-                        details["undated"] = True
+                details.update(commitment_notices(result))
         except OSError:
             result = dict(ok=False, status="unavailable")
         if details:

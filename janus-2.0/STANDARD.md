@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD25.** This edition clarifies the evidence for timed draws, simultaneous changes and released awards. The `2.0-wd23` document format and both interface revisions remain unchanged.
+**New in WD26.** This edition distinguishes deadline checks from evidence of an independent draw. It also clarifies which facts readers compare across plans. The `2.0-wd23` document format and both interface revisions remain unchanged.
 
-**Working Draft 25** · `2.0-wd23` · 28 December 2026
+**Working Draft 26** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -106,9 +106,9 @@ Janus 2.0 has one mandatory core, including time, records, decision rosters and 
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD25 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD26 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD25 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
+**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD26 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
 
 Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import a decision from a different format, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified `2.0-wd23` parent. An imported roster requires its own evidenced `2.0-wd23` decision before it can support loss credit.
 
@@ -220,6 +220,8 @@ A mapping is an array of `{address,recipient}` pairs. Raw rows and `mapping.addr
 This permits several sources in one plan. For example, a holder on chain 10 and a holder on chain 1 can compete for spots on chain 1. The first table needs an explicit mapping to chain 1. That mapping nominates a recipient for calculation. It provides no authorization to move assets. A contract at identical addresses on two networks can have different controllers.
 
 #### Consistency across observations
+
+A `groups` table declares the issuer’s attribution policy. Two policies can assign the same wallet to different representatives even with the same snapshot. Readers compare raw observations and the source mappings specified below, without imposing equality on those policy choices. Publish the authority, effective time, evidence digest and derivation of each grouping separately when the table cannot encode them. Check the evidence before relying on either choice.
 
 An EVM block snapshot or native state can include `blockTime`. It records the source block’s timestamp. A source reviewer must verify that timestamp independently. It sets a lower bound on the plan’s decision and claim opening, including for unused inputs. Omission supplies no bound. Declared external snapshots use only their existing `at` field.
 
@@ -425,7 +427,7 @@ A rejected plan returns only `{"error":"CODE"}` using the first applicable code.
 | `E_DUPLICATE` | Duplicate raw row key, mapping source, delivery subject, `tokenIds` entry, breadth or portfolio reference, or match group reference |
 | `E_MAP` | Mapping domain differs from the distinct source addresses |
 | `E_TIMELINE` | Missing or incompatible binding coverage, ambiguous calendars or unbound entrants as defined in the identity annex |
-| `E_BINDING` | Conflicting CSV rows, calendars, scales, asset histories, hashes or roots at one height, or conflicting raw facts or account mappings at the same view |
+| `E_BINDING` | Conflicting CSV rows, calendars, scales, asset histories, hashes, roots, times, raw facts or mappings under section 5.2, including an inherited block time after a decision or claim opening |
 | `E_GROUP` | Representative is also a group source key, native metric recipients collide or a dated subject would be regrouped |
 | `E_RECORD` | Inconsistent linked result, ordinary record on the wrong chain, entrant set, repeated decision ([section 3](IDENTITY.md#3-earlier-rounds-and-linked-awards)) or round ordering |
 | `E_PORTFOLIO` | Same asset counted twice in one portfolio |
@@ -656,6 +658,10 @@ Core readers `MUST` support `check-seeds PLAN DIGEST [EVENT_AT]`. The optional f
 **Cancelled draws.** A plan error from `check-seeds` gives no verdict on commitment or time. For a cancellation after seed substitution, run `commit-seeds` on the final plan and compare the projection and digest with the original publication. Check availability, order and conversion of each event against independent evidence. Run `plan` separately to reproduce the error. Preserve both outputs and the event record with the decision under the announced failure policy.
 
 ### Event time and delay
+
+**Which claim can a verifier make?** The timed command checks the deadline only. It can succeed with `EVENT_AT` equal to 3 for a block observed at 4 and a decision at 5. Such a result cannot support an independent-selection claim. Establish that the issuer fixed the input facts before publishing the commitment and that publication preceded the availability of **each** outcome. Check all supplied block times, declared snapshot times, history ends and recorded decisions against this sequence. Inspect evidence for any missing times. Checking only the last outcome can hide a premature first outcome.
+
+If the order cannot be established, withhold the independence claim even when the portable response contains a digest. For several draws using the same event, disclose any intended correlation. Identical seeds and step parameters can repeat the selection across plans.
 
 For an independent selection claim the issuer `MUST` publish a decision position with the projected plan. Identify the event, its finality rule, how to determine when the outcome becomes available and what to do if it arrives late. If several events supply seeds, use the latest availability second. Publish evidence for every event. The decision second must be at least that late. Within a shared second, verify the actual order from external evidence. The index alone cannot establish that order.
 

@@ -6,7 +6,7 @@ This annex supplements the [operations](OPERATIONS.md) rules. A calendar describ
 
 **Example.** A wallet holds 100 coins for 90 days. It joins a 6529 principal exactly 45 days into the period. That principal receives 45 qualifying days. It [misses the 90-day requirement](vectors/new-day-45.plan.json) and [meets a 45-day requirement](vectors/new-day-45-exact.plan.json). A delivery authorization has no effect on these numbers.
 
-**Janus 2.0 · Working Draft 25** · Normative annex · `2.0-wd23`
+**Janus 2.0 · Working Draft 26** · Normative annex · `2.0-wd23`
 
 ## 1. Binding input
 
@@ -74,7 +74,7 @@ This lookup leaves candidates in other inputs unchanged. Use `groups` to combine
 |---|---|
 | [The same win as a wallet and a different owner](vectors/one-wallet-two-modes.plan.json) | `E_RECORD` |
 | [One committed loser changes owner](vectors/wd11-committed-conflict.plan.json) | `E_RECORD` |
-| [Two ways to order the same two rounds](vectors/same-round-two-orders.plan.json) | `E_RECORD` |
+| [One copy omits the index required by the embedded decision](vectors/same-round-two-orders.plan.json) | `E_RECORD` |
 | [One path cites `other` then `lottery`, the second cites `other` then `later`](vectors/same-round-indexed-control.plan.json) | Win last, zero losses |
 | [A later transfer](vectors/after-decision.plan.json) | Earlier winner preserved |
 | [Conflicting evidence branches](books/calendars-branches.book.json) | `E_BINDING` |

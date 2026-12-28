@@ -22,11 +22,16 @@ def check_readme():
                "execution trace": "evaluation_trace", "execute_accounting": "execute_accounting"}
     if not targets.keys() <= {label for label, _, _ in links}:
         raise ValueError("Missing Lean theorem link")
-    for label, path, number in links:
-        lines = (ROOT.parent / path).read_text(encoding="utf8").splitlines()
-        name = targets.get(label, label)
-        if not re.search(r"\btheorem\s+" + re.escape(name) + r"\b", lines[int(number) - 1]):
-            raise ValueError(f"Expected theorem {name} at {path} line {number}")
+    targets.update({"limit parser": "limitField", "accounting theorem": "execute_accounting",
+                    "eligibility proof": "execute_eligible", "exact grant theorem": "grant_exact",
+                    "limit_malformed and limit_omitted": "limit_malformed", "settlement theorems": "rounds_settle"})
+    for guide in (ROOT.parent / "README.md", ROOT / "formal/README.md", ROOT / "formal/PROPERTIES.md"):
+        body = guide.read_text(encoding="utf8")
+        for label, path, number in re.findall(r"\[([^\]]+)\]\(([^()]+\.lean)#L(\d+)\)", body):
+            lines = (guide.parent / path).read_text(encoding="utf8").splitlines()
+            name = targets.get(label, label)
+            if not re.search(r"\b(?:theorem|def)\s+" + re.escape(name) + r"\b", lines[int(number) - 1]):
+                raise ValueError(f"Expected {name} at {path} line {number}")
 
 
 def check():

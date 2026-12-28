@@ -63,16 +63,26 @@ def load(path, pin=None, publication=False):
     return obj
 
 
+def book_notices(book):
+    notices = {}
+    if "releases" in book.doc and "closing" not in book.doc:
+        notices["missingClosing"] = True
+    if "supersedes" in book.doc and "opening" not in book.doc:
+        notices["missingOpening"] = True
+    if "closing" in book.doc:
+        expected = sum(c.hash in book.charged and "claim" in c.p for c in book.contexts)
+        if len(book.doc["closing"]) != expected:
+            notices["closingCountMismatch"] = True
+    return notices
+
+
 def execute(cmd, docs, notices=None):
     if cmd == "csv":
         return import_csv(*docs)
     if cmd == "book":
         book = Book(load(docs[0]))
         if notices is not None:
-            if "releases" in book.doc and "closing" not in book.doc:
-                notices["missingClosing"] = True
-            if "supersedes" in book.doc and "opening" not in book.doc:
-                notices["missingOpening"] = True
+            notices.update(book_notices(book))
         return book.receipt
     if cmd == "carry":
         current = Book(load(docs[0]))
@@ -115,6 +125,14 @@ def execute(cmd, docs, notices=None):
             except Reject:
                 raise Reject("E_SEED") from None
             require("decision" in plan.p and event <= int(plan.p["decision"]["at"]), "E_SEED")
+            if notices is not None:
+                for row in plan.p["inputs"]:
+                    snapshot = row.get("snapshot", {})
+                    cutoff = max(int(row.get("state", snapshot).get("blockTime", "0")),
+                                 int(snapshot.get("at", "0")), int(row.get("end", "0")) if row["kind"] == "history" else 0,
+                                 int(row.get("at", "0")) if row["kind"] == "record" else 0)
+                    if event < cutoff:
+                        notices["eventBeforeInputs"] = True
             receipt["eventAt"] = docs[2]
         return receipt
     if cmd == "plan":
@@ -227,6 +245,7 @@ def verify(cmd, docs, pins, pool, report):
         elif book_mode:
             book = Book(load(docs[0], pins.get("book")))
             expected = book.receipt
+            report.update(book_notices(book))
             report.update(bookHash=expected["bookHash"], receiptHash=digest(expected))
             report["sources"] = sources(book.contexts)
         else:
@@ -305,6 +324,11 @@ def main(argv):
         return 0
     notices = {}
     response = request(argv, notices)
+    if argv[:1] in (["replace"], ["carry"]):
+        if any(int(r["blockedByRelease"]) for r in response.get("awards", response.get("outstanding", []))):
+            notices["blockedByRelease"] = True
+        if any(r["capacityBefore"] != r["capacityAfter"] for r in response.get("capacities", [])):
+            notices["capacityChanged"] = True
     if notices:
         print(json.dumps(notices), file=sys.stderr)
     emit(response)

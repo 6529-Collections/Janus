@@ -50,6 +50,9 @@ def cases():
                          ("none", "NoFreshClaim"), ("wrongWinner", "Winner"), ("none", "NoRace"),
                          ("none", "NoLateClaim"), ("none", "NoSecond")):
         yield "joint", fault, check
+    for fault, check in (("unfixed", "Fixed"), ("earlyFirst", "Future"), ("earlySecond", "Future"),
+                         ("late", "Timely"), ("none", "NoBoundary"), ("none", "NoReverse")):
+        yield "draw", fault, check
     yield "clock", "stock", "Supply"
     for fault, check in (("stale", "CurrentHead"), ("window", "Window"), ("routed", "Binding"),
                          ("prefix", "Prefix"), ("partial", "Binding"), ("none", "NoFresh"),
@@ -79,7 +82,7 @@ def cases():
 
 def run(case):
     profile, fault, check = case
-    module = {"joint": "Joint", "journals": "Journals", "release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
+    module = {"draw": "Draw", "joint": "Joint", "journals": "Journals", "release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
     config = CONFIGS[profile].replace('"none"', f'"{fault}"')
     if check:
         kind = "PROPERTY" if check in ACTIONS or check == 'KeepReleases' else "INVARIANT"

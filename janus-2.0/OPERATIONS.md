@@ -6,7 +6,7 @@ Every step has an ID in `id` and the specified `op`. Each operation below define
 
 Every step produces an immutable result. Numeric steps return a table and a sequence of its keys. An omitted value never means zero except where an operation explicitly defines that default.
 
-**Janus 2.0 · Working Draft 25** · Normative annex · `2.0-wd23`
+**Janus 2.0 · Working Draft 26** · Normative annex · `2.0-wd23`
 
 ## 1. Calculate a score
 
@@ -75,7 +75,9 @@ For ERC-721 require at most one distinct raw wallet with value one per network, 
 
 A row has `address`, `opening` (Uint balance immediately before the interval's first event) and `changes`, a possibly empty array of objects containing Uint fields `at`, `index`, `value`. The `value` is the balance after that event. The field `at` gives a second inside the interval and `index` orders changes within that second. Require strictly increasing numeric (at, index) pairs per row. Each raw address occurs once. Include explicit zero rows for candidates known never to have held an asset. Missing accounts have no history. Histories are usable only through a `time` step.
 
-Group rows using the selected group table. Sum opening balances by representative. At each distinct (at, index), apply all its member changes together. The net effect of an internal transfer can be zero. Check the opening total and every resulting total against Uint during each consuming `time` step in execution order. Validate shape, bindings and coverage even for unused histories. An unused history has no aggregate range check. The issuer `MUST` assign the same event key only to changes that are simultaneous for this rule. With a `bindings` reference apply the [time-varying binding rules](IDENTITY.md) instead of fixed grouping. Supply the ordering and evidence needed to reproduce simultaneous changes.
+Group rows using the selected group table and sum opening balances by representative. At each distinct (at, index), apply all its member changes together. The net effect of an internal transfer can be zero. Check the opening total and every resulting total against Uint during each consuming `time` step in execution order. Validate shape, bindings and coverage even for unused histories. An unused history has no aggregate range check. The issuer `MUST` assign the same event key only to changes that are simultaneous for this rule. With a `bindings` reference apply the [time-varying binding rules](IDENTITY.md) instead of fixed grouping. Supply the ordering and evidence needed to reproduce simultaneous changes.
+
+Readers compare values only during the overlap between two history windows. Touching intervals share no included positions. Before treating two adjacent histories as continuous evidence, reconcile the first closing balance with the next opening balance. Apply any change at the shared boundary to the second window. Do the same for adjacent identity calendars. A successful replay alone cannot establish that continuity.
 
 **Deriving event positions.** The issuer chooses the observation unit. Report it in `method` with the rule for deriving each index. For an EVM log history, order blocks by height within each second and logs by transaction and log order within each block. Number the ordered events from zero within the second. Keep both sides of one transfer at the same position. For transaction or block histories, group changes by transaction or block first and report the final balances for that unit. Keep indices consistent across wallets, assets and overlapping windows. Retain the source positions and the mapping to event keys. A plan using end-of-block balances cannot support a claim about uninterrupted ownership between logs. The [internal transfer](vectors/internal-transfer.plan.json) preserves the group balance. With [separate positions](vectors/brief-interruption.plan.json) the group briefly falls below the threshold.
 

@@ -7,7 +7,7 @@ import inventory
 import replay
 
 
-def reference(argv):
+def reference(argv, *, notices=None):
     if not isinstance(argv, list) or not argv or not isinstance(argv[0], str):
         return {"ok": False, "status": "usage"}
     mode, *args = argv
@@ -24,14 +24,17 @@ def reference(argv):
             if len(args) != (2 if mode == "extend" else 1) or any(a.startswith("--") for a in args):
                 return {"ok": False, "status": "usage"}
         if mode == "plan":
-            return replay.evaluate(replay.read_document(args[0]))
+            return replay.evaluate(replay.read_document(args[0]), diagnostics=notices)
         if mode in ("digest", "commit-seeds"):
             if len(args) != 1 or args[0].startswith("--"):
                 return {"ok": False, "status": "usage"}
             fn = replay.digest_document if mode == "digest" else replay.commit_seeds
-            return fn(replay.read_document(args[0]))
+            result = fn(replay.read_document(args[0]))
+            if notices is not None:
+                notices.update(replay.commitment_notices(result))
+            return result
         if mode == "book":
-            return inventory.check(replay.read_document(args[0]))
+            return inventory.check(replay.read_document(args[0]), report=notices)
         if mode in ("carry", "replace", "check-seeds"):
             n = {"carry": (3,), "check-seeds": (2, 3)}.get(mode)
             if (len(args) < 2 or (n and len(args) not in n) or any(v.startswith("--") for v in args)):
@@ -41,7 +44,7 @@ def reference(argv):
         if mode == "carry":
             return inventory.carry(*map(inventory.document, args))
         if mode == "check-seeds":
-            return replay.check_seeds(replay.read_document(args[0]), *args[1:])
+            return replay.check_seeds(replay.read_document(args[0]), *args[1:], diagnostics=notices)
         if mode == "replace":
             return inventory.replace(*args)
         if mode == "extend":
@@ -84,6 +87,14 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["batch"]:
         batch()
     else:
-        result = reference(sys.argv[1:])
+        notices = {}
+        result = reference(sys.argv[1:], notices=notices)
+        if sys.argv[1:2] == ["book"]:
+            notices = {k: notices[k] for k in ("missingClosing", "missingOpening", "closingCountMismatch",
+                                               "diagnostic") if k in notices}
+        if sys.argv[1:2] in (["carry"], ["replace"]):
+            notices.update(inventory.handover_notices(result))
+        if notices:
+            print(json.dumps(notices), file=sys.stderr)
         print(json.dumps(result))
         sys.exit(int("error" in result or result.get("ok") is False or result.get("status") == "disagreement"))

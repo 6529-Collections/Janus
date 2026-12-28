@@ -250,11 +250,12 @@ theorem exact_effects {u c} {ceiling} {m n : Machine u c} {ss}
 
 theorem execute_effects {j out} (ok : execute j = .ok out) :
     ∃ u c, ∃ start last : Machine u c,
+      readsAs j "budget" u ∧ readsAs j "perRecipient" c ∧
       start.tables = (rows j "tables").map initial ∧ start.batches = [] ∧
       ExactPath (has j "perRecipient") start (rows j "steps") last ∧
       field out "allocations" = toJson (allocations last.batches) ∧
       field out "grants" = toJson (grants last.batches) := by
-  obtain ⟨u,c,start,last,tables,empty,path,alloc,grant⟩ := execute_eligible ok
-  exact ⟨u,c,start,last,tables,empty,exact_effects path,alloc,grant⟩
+  obtain ⟨u,c,start,last,budget,ceiling,tables,empty,path,alloc,grant⟩ := execute_eligible ok
+  exact ⟨u,c,start,last,budget,ceiling,tables,empty,exact_effects path,alloc,grant⟩
 
 end Janus

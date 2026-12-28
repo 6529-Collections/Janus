@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def notices(cmd, expected, key, value):
     ref = {"plan": ["replay.py"], "book": ["inventory.py"],
            "commit-seeds": ["replay.py", "--commit-seeds"]}
-    for prefix in (ref[cmd[0]], ["independent/reader.py", cmd[0]]):
+    for prefix in (ref[cmd[0]], ["independent/reader.py", cmd[0]], ["portable.py", cmd[0]]):
         p = subprocess.run([sys.executable, "-B", *prefix, *cmd[1:]], cwd=ROOT,
                            stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=30)
         assert json.loads(p.stdout) == expected

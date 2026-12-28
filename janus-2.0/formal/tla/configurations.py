@@ -4,6 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 BASE = (ROOT / "Lifecycle.cfg").read_text(encoding="utf8")
 CONFIGS = {
+    "draw": (ROOT / "Draw.cfg").read_text(encoding="utf8"),
     "joint": (ROOT / "Joint.cfg").read_text(encoding="utf8"),
     "journals": (ROOT / "Journals.cfg").read_text(encoding="utf8"),
     "combined": (ROOT / "Handover.cfg").read_text(encoding="utf8"),
@@ -15,6 +16,7 @@ CONFIGS = {
     "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
 }
 EXPECTED = {
+    "draw": (3202, 2),
     "joint": (19118, 12),
     "journals": (7062, 11),
     "generations": (505262, 20),

@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 25** · `2.0-wd23`
+**Working Draft 26** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -37,7 +37,7 @@ Lean checks these statements over the model functions for all inputs satisfying 
 | A19 | For each accepted stock key, opening commitments and new debits fit in capacity. Outstanding units plus releases equal the original awards. | [stock_conservation, releases_exact and book_capacity](lean/Inventory.lean) apply to prepared stock rows. The proof assumes correct grouping and one release amount per award. |
 | A20 | For any phase and recipient the final ledger amount equals the sum of that recipient’s awards in that phase. Each key occurs at most once. | [ledger_phase_rows](lean/Ledger.lean#L165) projects one phase. [ledger_phase_balance](lean/Ledger.lean#L197) and [ledger_phase_unique](lean/Ledger.lean#L201) prove the amount and uniqueness. |
 | A21 | When the limit parser accepts a present field, its numeric value and canonical decimal representation agree with the input text. | [limit_success](lean/Engine.lean#L360) starts with a field in the prepared document. |
-| A22 | Every successful Lean execution returns the allocations of a ledger bounded by the input budget and personal ceiling. | [execute_bounds](lean/Engine.lean#L461) identifies the field in the Lean JSON value. Byte encoding and the other fields remain outside this proof. |
+| A22 | Every successful Lean execution returns the allocations of a ledger bounded by the input budget and personal ceiling. | [execute_bounds](lean/Engine.lean#L467) identifies the field in the Lean JSON value. Byte encoding and the other fields remain outside this proof. |
 | A23 | A missing stock quantity or one that fails numeric parsing gives `E_SCHEMA`. | [stock_missing and stock_malformed](lean/Inventory.lean) apply to each required amount after grouping. |
 | A24 | When search gives a valid matching and an equal-size vertex cover, the checker returns that matching with its maximum-size proof. | [certified_of_tight](lean/Matching.lean) assumes both witnesses. [Finite checks](lean/MatchingChecks.lean) test those assumptions on small graphs. |
 | A25 | Reading a natural number from its decimal representation recovers the original amount. The decoders recover each emitted allocation and grant. | [decimal_roundtrip](lean/Output.lean#L39), [decode_allocation](lean/Output.lean#L63) and [decode_grant](lean/Output.lean#L78) apply to model output. |
@@ -55,7 +55,7 @@ Lean checks these statements over the model functions for all inputs satisfying 
 | A37 | A successful grant with rounds pays the ordered rows calculated from individual demand, remaining room and supply. | [grant_round_rows and ordered_rounds](lean/Origin.lean) identify the actual batch and establish fairness and a common payment band. |
 | A38 | A successful split pays the distribution under its ceiling policy. Without a ceiling, the bonus goes to a prefix in remainder order. | [split_rows and ordered_split](lean/Origin.lean) connect the batch to the sorted floors and bonus calculation. |
 | A39 | A successful draw creates a table of the requested size with distinct members from its source. A successful match creates the recipient table of a certified maximum matching. | [draw_rows and match_rows](lean/Origin.lean) apply to the actual steps, conditional on success. |
-| A40 | The same execution path supplies those step results and the serialized allocations and grant summaries. | [execute_effects](lean/Origin.lean) follows every step from prepared tables and an empty ledger. |
+| A40 | The same execution path supplies those step results and the serialized allocations and grant summaries. | [execute_effects](lean/Origin.lean) follows every step from prepared tables and an empty ledger with the budget and personal ceiling read from the plan. |
 | A41 | With a declared population, every allocation recipient appears in the returned `decision.entered` array. | [execute_covered](lean/Coverage.lean) reads the serialized recipients and entrant names. The issuer must establish that the population is complete. |
 | A42 | With a delivery list, the returned delivery subjects equal the sorted list of distinct allocation recipients. | [execute_covered](lean/Coverage.lean) proves coverage, order and membership of every returned row in the supplied delivery list, including the wallet. It cannot establish control of a destination. |
 
@@ -80,6 +80,10 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 | `P7` | `Timely` keeps claim decisions in order and within the original award window, including its opening and excluding its end. | Accept early, at expiry or in a gap. Backdate to the cutoff. Replace the grant window with the first or latest window after a correction. Reopen a claim after expiry. |
 
 `Shape` also checks that the book has distinct known keys, that released keys occur in the book and that revisions stay in range. Its control appends a duplicate key. The model assumes a serialized authority. Approval and application are separate steps. It cannot establish that a real operator followed those rules.
+
+### Draw endorsement
+
+In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks both against the deadline. A successful `check-seeds` alone establishes none of the actual event times.
 
 ### Opening release model
 

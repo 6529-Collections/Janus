@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 25** · Normative profile · `2.0-wd23`
+**Janus 2.0 · Working Draft 26** · Normative profile · `2.0-wd23`
 
 ## 1. One inventory book per supply
 
@@ -108,7 +108,7 @@ Return only an error object with the single field `error` on failure. Each table
 | Any constituent plan fails full standalone evaluation | `E_PLAN` |
 | Repeated plan digest across either array | `E_DUPLICATE` |
 | Missing, misordered, cyclic or mismatched dependency or unused evidence | `E_LINK` |
-| Conflicting calendars, scales, histories, raw facts, block or state identifiers or mappings anywhere | `E_BINDING` |
+| Conflicting CSV rows, calendars, scales, histories, raw facts, block or state identifiers, times or mappings, including inherited times after a decision or claim opening | `E_BINDING` |
 | Contradictory copies of an earlier decision or impossible asserted positions anywhere in the book | `E_RECORD` |
 | Evidence family or metadata mismatch | `E_ASSET` |
 | Insufficient commitment, invalid release, missing required opening or decision, invalid decision positions or active dependency under section 3 | `E_COMMITTED` |
@@ -153,6 +153,8 @@ Apply the same rule to an award funded by another treasury with the same asset k
 A book receipt establishes the balance within one book. The separate `replace OLD NEW [JOURNAL ...]` operation checks continuity across a handover. A shared inventory checker `MUST` support it for the profiles it implements. A book or append check alone makes no continuity claim. It checks the envelope of `supersedes` and `closing` only. For an append to a replacement, retain both fields unchanged. Reconcile the original handover before relying on the append.
 
 **When a standalone check is insufficient.** A book can balance with releases but no closing journals, or name a predecessor without an opening. Neither case establishes an authorized transition. Do not accept a claim or reissue supply on that basis. For example, removing `supersedes` and `closing` from the [release book](books/linked-release.book.json) leaves its arithmetic intact. A separate claim check can still route the original award because it sees no release. Require a reconciled replacement with the current closing evidence before relying on the release, then check later routes with `carry`. Preserve both input digests and the command when recording an extension. Its receipt alone does not identify which predecessor the reader checked.
+
+Keep the predecessor and every zero-award decision. The prior list below tracks obligations. It omits active plans with zero awards even if they contain a roster needed for loss credit. A reconciled replacement cannot substitute for an archive of those rounds.
 
 ### Predecessor and journal checks
 

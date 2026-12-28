@@ -220,6 +220,7 @@ theorem eligible_fold {u c} {m n : Machine u c} {ss : List J} {ceiling}
 
 theorem execute_eligible {j out} (ok : execute j = .ok out) :
     ∃ u c, ∃ start last : Machine u c,
+      readsAs j "budget" u ∧ readsAs j "perRecipient" c ∧
       start.tables = (rows j "tables").map initial ∧ start.batches = [] ∧
       EligiblePath (has j "perRecipient") start (rows j "steps") last ∧
       field out "allocations" = toJson (allocations last.batches) ∧
@@ -239,7 +240,7 @@ theorem execute_eligible {j out} (ok : execute j = .ok out) :
         simp only at hm
         split at hm
         · have path := eligible_fold hm
-          exact ⟨_, _, _, m, rfl, rfl, path, serialized_allocations _ _, serialized_grants _ _⟩
+          exact ⟨_, _, _, m, (limits_read hl).1, (limits_read hl).2, rfl, rfl, path, serialized_allocations _ _, serialized_grants _ _⟩
         · contradiction
 
 end Janus

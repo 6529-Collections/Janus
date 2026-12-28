@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 25** · `2.0-wd23`
+**Working Draft 26** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -258,7 +258,7 @@ Publish one approved notice before the event. Replace each value below with the 
 
 The example grants one spot each to two winners with a cap of two. Check the largest possible total, each recipient’s available room, the roster and any required delivery routes before publication. If one holder requests five units and another requests one under a cap of three, retrying after a failure can leave only the smaller holder able to win.
 
-In the rehearsal, round 17 produced 32 copies of byte `0x22`. The conversion gives the [final seed](janus-2.0/vectors/dated-draw.plan.json). The matching projection confirms that the committed fields stayed fixed. The event record must establish the source, sequence and time.
+In the rehearsal, round 17 produced 32 copies of byte `0x22`. The conversion gives the [final seed](janus-2.0/vectors/dated-draw.plan.json). Check every outcome against the input cutoff and publication, including earlier outcomes if the plan uses several events. A successful timed command checks only the upper deadline. The matching projection confirms that the committed fields stayed fixed. The event record must establish the source, sequence and time.
 
 ### Auditing a cancellation
 

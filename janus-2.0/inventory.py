@@ -269,6 +269,10 @@ def check(raw, previous=None, *, unlisted=None, report=None):
         if report is not None:
             if "releases" in book and "closing" not in book:
                 report["missingClosing"] = True
+            if "closing" in book:
+                count = sum("claim" in p and digest(p) in charged for p in book["evidence"])
+                if count != len(book["closing"]):
+                    report["closingCountMismatch"] = True
             if "supersedes" in book and "opening" not in book:
                 report["missingOpening"] = True
         if previous is not None:
@@ -478,6 +482,15 @@ def verify_replacement(args):
         return dict(fields, status=status, ok=False)
 
 
+def handover_notices(result):
+    alerts = {}
+    if any(int(row["blockedByRelease"]) for key in ("awards", "outstanding") for row in result.get(key, [])):
+        alerts["blockedByRelease"] = True
+    if any(row["capacityBefore"] != row["capacityAfter"] for row in result.get("capacities", [])):
+        alerts["capacityChanged"] = True
+    return alerts
+
+
 def main(args):
     if args[:1] == ["--verify-replacement"]:
         result = verify_replacement(args[1:])
@@ -493,6 +506,8 @@ def main(args):
         else:
             result = replace(*args[1:])
             validator("replacement").validate(result)
+        if alerts := handover_notices(result):
+            print(json.dumps(alerts), file=sys.stderr)
         print(json.dumps(result, indent=2))
         sys.exit(int("error" in result or result.get("status") == "disagreement"))
     if args[:1] == ["--verify"] and (len(args) < 3 or any(v.startswith("--") for v in args[1:3])):
@@ -514,7 +529,7 @@ def main(args):
     if "error" in r and "diagnostic" in details:
         print(json.dumps(details["diagnostic"]), file=sys.stderr)
     if "error" not in r:
-        notices = {k: details[k] for k in ("missingClosing", "missingOpening") if k in details}
+        notices = {k: details[k] for k in ("missingClosing", "missingOpening", "closingCountMismatch") if k in details}
         if notices:
             print(json.dumps(notices), file=sys.stderr)
     RECEIPT.validate(r)
