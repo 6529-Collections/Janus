@@ -6,7 +6,7 @@
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
-Lean [proves bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s share across all phases in a model of Janus 2.0. The test suite compares the Python and JavaScript readers with that model.
+Lean [proves bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s share across all phases in a model of Janus 2.0. The manual verification suite compares the Python and JavaScript readers with that model.
 
 Janus separates agreement on the inputs from agreement on the computation. Consider a distribution that depends on an Ethereum balance at a given block, a reputation score on 6529chain, the native network of the 6529 community, and an entry in a traditional banking system. Each system has its own rules for establishing a fact. Given those observations, a verifier can compute the allocation without access to any of the three systems.
 

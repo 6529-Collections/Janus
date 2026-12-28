@@ -1,6 +1,6 @@
 # Janus WD18 cross-language trial
 
-A fresh GPT-6.3 Astra agent implemented the [six frozen texts](standard.json) in JavaScript at high reasoning effort. The agent received a command interface and no other reader, schema, fixture or comparison output. The first submission needed no corrections. The [reader](reader.cjs) retains its original bytes. The [test file](test.cjs) drops a trailing blank line.
+A fresh GPT-6.3 Astra agent implemented the [six frozen texts](standard.json) in JavaScript at high reasoning effort. The agent received a command interface and no other reader, schema, fixture or comparison output. The first submission needed no corrections. The comparisons cover revision `2d73b766dd91dcef2b466ea6ce32bab07828a250`. The [reader](reader.cjs) retains its original bytes. The [test file](test.cjs) drops a trailing blank line.
 
 | File | SHA-256 |
 | --- | --- |

@@ -2,7 +2,7 @@
 
 A plan records the inputs and rules of a distribution. Its result identifies the plan by digest and states who earned what in each phase. A verification report tells you which parts of that decision a reader reproduced and which still need evidence.
 
-Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD18 JavaScript trial](STRESS.md#wd18-independent-trial) compares their answers with a reader written from the standard alone.
+Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD18 JavaScript trial](STRESS.md#wd18-independent-trial) compares their answers with a reader written from the six normative texts and a command interface.
 
 **Working Draft 18** · `2.0-wd18` · 28 December 2026 · Experimental
 
