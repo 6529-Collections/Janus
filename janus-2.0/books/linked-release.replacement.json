@@ -1,0 +1,32 @@
+{
+  "janus": "2.0-wd16",
+  "previousHash": "e3d45a7d8e0ac89845e4127ff311026d775e408e52d13c685a4b54ba8973135c",
+  "bookHash": "147a9540b30eb9eac7e5fc81296af07beaf6c1cec31672837127569a26216d2d",
+  "lineage": true,
+  "reserves": true,
+  "awards": [
+    {
+      "phase": "early",
+      "recipient": "x:0000000000000000000000000000000000000000000000000000000000000001",
+      "amount": "2",
+      "planHash": "e7d42ef55e7c4c4bcdd0dc54adec483d40f03dca72ac19227e1a93515147465f",
+      "before": "0",
+      "after": "0",
+      "routed": true,
+      "carried": "2",
+      "state": "carried"
+    },
+    {
+      "phase": "early",
+      "recipient": "x:0000000000000000000000000000000000000000000000000000000000000003",
+      "amount": "2",
+      "planHash": "e7d42ef55e7c4c4bcdd0dc54adec483d40f03dca72ac19227e1a93515147465f",
+      "before": "0",
+      "after": "2",
+      "routed": false,
+      "carried": "0",
+      "state": "released"
+    }
+  ],
+  "status": "reconciled"
+}

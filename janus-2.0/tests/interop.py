@@ -1,4 +1,4 @@
-"""Compare a separate JSONL reader against WD15 documents and required report fields."""
+"""Compare a separate JSONL reader against WD16 documents and required report fields."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -15,6 +15,7 @@ import external_cases
 import revision
 import precedence
 import wd15
+import handover
 
 
 def reference(argv):
@@ -24,6 +25,8 @@ def reference(argv):
             return replay.evaluate(replay.read_document(args[0]))
         if mode == "book":
             return inventory.check(replay.read_document(args[0]))
+        if mode == "replace":
+            return inventory.replace(*args)
         if mode == "extend":
             return inventory.check(replay.read_document(args[1]), lambda: replay.read_document(args[0]))
         if mode == "verify":
@@ -72,7 +75,7 @@ def difference(mode, expected, got):
               "authorization", "fulfillment", "concurrentAcceptance", "error",
               "planHash", "resultHash", "bookHash", "receiptHash", "journalHash",
               "suppliedHash", "comparison", "entry", "parentHashes", "parents",
-              "unused", "successorSources", "unmergedSubjects", "winnersOnly", "uncheckedUnits", "failedLink", "ancestry",
+              "unused", "successorSources", "unmergedSubjects", "winnersOnly", "undated", "uncheckedUnits", "failedLink", "ancestry",
               "sharedPositions", "openingEvidence", "unlistedEvidence", "planWarnings"}
     # Before comparison or traversal readers may leave the source rows empty.
     def needs_rows(report):
@@ -98,6 +101,7 @@ def check_comparator():
     result = plan.with_name("holder-roster.result.json")
     clean = reference(["verify", str(plan), str(result)])
     assert clean["ok"] and "ancestry" not in clean
+    assert difference("verify", clean, dict(clean, undated=True)) == "undated"
     for key in ("successorSources", "unmergedSubjects"):
         changed = dict(clean, **{key: ["0x" + "1" * 40]})
         assert difference("verify", clean, changed) == key
@@ -126,6 +130,7 @@ def published_reports():
 def requests(directory):
     yield from published_reports()
     yield from wd15.requests(directory)
+    yield from handover.requests(directory)
     bad = "bad\0path"
     plan = str(ROOT / "vectors" / "consolation.plan.json")
     for cmd in (["verify", bad, "--links"], ["verify", plan, bad], ["verify", plan, "--links", bad],

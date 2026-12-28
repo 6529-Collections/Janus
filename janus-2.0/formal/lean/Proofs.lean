@@ -52,3 +52,7 @@ import Inventory
 #print axioms Janus.stock_conservation
 #print axioms Janus.releases_exact
 #print axioms Janus.book_capacity
+#print axioms Janus.ledger_phase_rows
+#print axioms Janus.ledger_phase_balance
+#print axioms Janus.ledger_phase_unique
+#print axioms Janus.limit_success

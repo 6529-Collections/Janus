@@ -4,7 +4,7 @@ A festival can reserve tickets for members before anyone connects a wallet. The 
 
 A creator can also combine that audience with NFT holders. An offline executor never signs in, calls an issuer or treats a downloaded contact list as verified.
 
-**Janus 2.0 · Working Draft 15** · Normative profile · `2.0-wd15`
+**Janus 2.0 · Working Draft 16** · Normative profile · `2.0-wd16`
 
 ## 1. Identity scope and rights
 
@@ -73,7 +73,7 @@ A claim routes **all** units of one awarded phase and subject. The target can be
 
 ### Claim journal and receipt
 
-Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd15`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
+Supply the original plan and a separate journal. Each journal contains exactly `janus` (`2.0-wd16`), `planHash`, `resultHash` (both Digest) and `claims` (ordered array, possibly empty). Each row contains exactly these fields.
 
 | Field | Rule |
 |---|---|

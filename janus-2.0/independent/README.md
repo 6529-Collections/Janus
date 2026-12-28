@@ -2,9 +2,9 @@
 
 Use this reader to calculate an allocation from a local plan or compare a publication with an independent replay. Supply the parent plans to check earlier decisions. The reader never follows references from document text, signs requests or submits transactions.
 
-This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD15 identifies failed links, reports missing unit declarations and reconciles authorized releases at opening. See the [standard](../STANDARD.md) for conformance and the [trial record](../STRESS.md#wd14-independent-trial) for the separate third implementation.
+This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. WD16 reconciles predecessor books and closing journals. It reports undated awards and checks inherited block times. See the [standard](../STANDARD.md) for conformance. See the [WD16](../STRESS.md#wd16-independent-trial) and [WD15](../trials/wd15/README.md) trials for independent JavaScript implementations.
 
-**Working Draft 15** · `2.0-wd15` · Python 3.12 · Standard library only
+**Working Draft 16** · `2.0-wd16` · Python 3.12 · Standard library only
 
 ## Try the synthetic ticket queue
 
@@ -44,6 +44,7 @@ Pass a command to `python -B reader.py` from this directory. Use paths to local 
 plan PLAN
 book BOOK
 extend OLD_BOOK NEW_BOOK
+replace OLD_BOOK NEW_BOOK [JOURNAL ...]
 csv KIND CHAIN CSV
 check-csv PLAN ID CSV
 claims PLAN JOURNAL

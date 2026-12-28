@@ -2,27 +2,28 @@
 
 A recipient can win twice and still have one personal limit across both phases. Lean checks a proof of that limit for every accepted allocation in the model. It also checks the plan budget and the total after combining awards.
 
-Two issuers can each see one place left. The TLA+ model specifies how a single authority compares the current inventory and records a decision in one action. The second issuer must then check its request against the updated register. TLC explores every reachable state in the [four finite configurations](#state-space).
+Two issuers can each see one place left. The TLA+ model specifies how a single authority compares the current inventory and records a decision in one action. The second issuer must then check its request against the updated register. TLC explores every reachable state in the [four lifecycle configurations](#state-space).
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 15** · `2.0-wd15`
+**Working Draft 16** · `2.0-wd16`
 
 ## Results
 
-The plan comparisons cover 358 examples, 108 distinct plans from books and 1,028 generated plans. Together they account for the 1,494 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
+The plan comparisons cover 358 examples, 106 distinct plans from books and 1,028 generated plans. Together they account for the 1,492 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
 | Check | Observed result |
 | --- | --- |
-| Lean | Compiled all modules and checked the axiom dependencies of 52 declarations. |
-| [Plan examples](../vectors/index.json) | All 358 matched. Both adapters rejected 124 during validation. Lean evaluated 234 covering all 17 operations. |
-| [Inventory books](../books/index.json) | All 104 receipts matched. Of 108 distinct embedded plan inputs, both adapters rejected four and Lean evaluated 104. |
+| Lean | Compiled all modules and checked the axiom dependencies of 56 declarations. |
+| [Plan examples](../vectors/index.json) | All 358 matched. Both adapters rejected 123 during validation. Lean evaluated 235 covering all 17 operations. |
+| [Inventory books](../books/index.json) | All 104 receipts matched. Of 106 distinct embedded plan inputs, both adapters rejected four and Lean evaluated 102. |
 | [Claim journals](../external/) | All 14 receipts matched. |
 | [Generated plans](cases.py) | All 1,028 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,016 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
-| Second reader | The second WD15 reader agreed on all 1,494 plan comparisons, including embedded and generated cases. |
+| Second reader | The second WD16 reader agreed on all 1,492 plan comparisons, including embedded and generated cases. |
 | [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases and 14 malformed limit checks matched. |
 | [Opening releases](tla/Release.tla) | Five invariants held across 54 distinct states. Seven faulty variants failed and two examples reached reuse after a release. |
-| [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in four bounded runs. All 17 negative controls detected their target violations across 15 distinct faults. The runner also reached all 11 witness histories. |
+| [Successive replacements](tla/Handover.tla) | Five invariants held across 315 states. Five controls and three witness histories reached their targets. |
+| [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in four bounded runs. All 18 negative controls detected their target violations across 15 distinct faults. The runner also reached all 11 witness histories. |
 
 ## Run the allocation checks
 
@@ -47,9 +48,9 @@ response is one complete result or error object on its own line. The [second rea
 
 ### Where the proof begins
 
-The [reference adapter](bridge.py) and a [second adapter](independent_bridge.py) each prepare all 1,494 plans. The first uses the reference reader’s tables. The second uses the other reader’s parser and reconstructs historical balances by recounting the wallets at each event. The runner requires both to produce the same prepared input or the same preflight rejection. It also confirms that disabling grouping or calendar projection in one adapter causes a mismatch.
+The [reference adapter](bridge.py) and a [second adapter](independent_bridge.py) each prepare all 1,492 plans. The first uses the reference reader’s tables. The second uses the other reader’s parser and reconstructs historical balances by recounting the wallets at each event. The runner requires both to produce the same prepared input or the same preflight rejection. It also confirms that disabling grouping or calendar projection in one adapter causes a mismatch.
 
-Across these cases, 140 plans failed during preparation. The [Lean evaluator](lean/Engine.lean) ran on the remaining 1,354 agreed inputs. Python supplies the plan digest and SHA-256 samples. The proofs begin after preparation. Two adapters help detect errors in that step, but agreement on a finite test set cannot establish its correctness for every input.
+Across these cases, 139 plans failed during preparation. The [Lean evaluator](lean/Engine.lean) ran on the remaining 1,353 agreed inputs. Python supplies the plan digest and SHA-256 samples. The proofs begin after preparation. Two adapters help detect errors in that step, but agreement on a finite test set cannot establish its correctness for every input.
 
 The [limit parser](lean/Engine.lean#L314) distinguishes absence from malformed input. An omitted budget or ceiling defaults to the maximum unsigned 256-bit integer. A noncanonical, unreadable or out-of-range value gives `E_SCHEMA`. Step caps still apply. Other input fields still require preparation by the adapters.
 
@@ -57,7 +58,7 @@ The [inventory model](lean/Inventory.lean) receives rows grouped by stock key. E
 
 Lean can ask for more draw samples. The runner starts at 128 per draw and
 doubles the stream up to 8,192. Exhaustion at that limit stops the test.
-It produces no WD15 verdict. The model favors readable lists and small inputs.
+It produces no WD16 verdict. The model favors readable lists and small inputs.
 Use the [scale checks](../STRESS.md) to assess the Python implementation.
 
 The Python book and claim readers use the model’s allocation results during
@@ -71,7 +72,7 @@ Use Java 21 and the `tla2tools.jar` asset from
 [TLA+ tools 1.8.0](https://github.com/tlaplus/tlaplus/releases/tag/v1.8.0).
 The SHA-256 digest of the jar used here was
 `660e7b331afbf57249801377f8352d12d953c838bf94e1dedd6b4c42bc6766c8`.
-Set `TLA2TOOLS` to the jar’s absolute path, then run the following command.
+Verify the digest before use. The runner refuses a different binary. Set `TLA2TOOLS` to the jar’s absolute path, then run the following command.
 
 ```sh
 python -B tla/check.py
@@ -95,7 +96,7 @@ Each lifecycle configuration has capacity two. A claim records the time and the 
 | --- | ---: | ---: | ---: | ---: |
 | Fixed at 0 | 3 | 2 | 112,235 | 15 |
 | Fixed at 0 | 3 | 3 | 433,678 | 19 |
-| Shared window [1, 3) | 2 | 2 | 79,988 | 17 |
+| Shared window [1, 3) | 3 | 2 | 595,013 | 18 |
 | First [50, 100), then [101, 200) | 3 | 1 | 177,156 | 17 |
 
 The shared window tests decisions at times 0 through 3. The [issuer handover](../ISSUER.md) uses times 49, 50, 99, 100, 101, 199 and 200. It combines competition for a final place with a change of windows. A request prepared during the old window must pass the current checks at the time of acceptance.
@@ -125,6 +126,12 @@ Separate runs confirm that 11 histories are reachable.
 The separate [release configuration](tla/Release.cfg) models two tickets awarded together and one other committed ticket. The registrar captures the closing state before recording a release. One released ticket permits one replacement. Releasing both permits two. Both outcomes are reachable. TLC explored 54 states to depth six.
 
 The model varies the presence of a decision and the number of units authorized for release. Its seven controls admit undated evidence, repeated releases, an unsigned release, a release after a claim, a release during a dispute, excess release or excess debit. Each violates its target invariant. The model abstracts the authority record to a quantity.
+
+### Claims across successive replacements
+
+[Handover](tla/Handover.tla) combines two replacements, a queued request, the window [1, 3) and an original two-unit award. One branch closes intake while a route is pending. Another records a route before closure. Authorized releases are cumulative. At each revision the number of new units issued must fit within the latest cumulative total.
+
+TLC reached 315 states to depth 12. Five mutations admit a stale request, an out-of-window route, release of routed units, a decrease in the released quantity or double counting across revisions. Three witnesses reach a second reuse, a pending stale request and a carried route. The model abstracts journal contents and signatures. Parsing and validating the replacement documents remain outside this model.
 
 ### Assumptions about the issuer
 

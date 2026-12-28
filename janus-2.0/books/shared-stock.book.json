@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd15",
+  "janus": "2.0-wd16",
   "id": "identity",
   "source": "Synthetic prior decision",
   "inventory": [
@@ -16,7 +16,7 @@
   "evidence": [],
   "plans": [
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "native",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "budget": "1",
@@ -46,7 +46,7 @@
       ]
     },
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "other",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "budget": "1",

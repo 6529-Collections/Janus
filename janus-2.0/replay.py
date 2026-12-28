@@ -21,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd15"
+VERSION = "2.0-wd16"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -558,6 +558,7 @@ def check_views(plans):
         joint_bindings(plans)
     check_asset_facts(plans)
     views, bindings, facts, csv_rows = {}, {}, {}, {}
+    times, deadlines = {}, {}
     for p in plans:
         for x in p["inputs"]:
             at=x.get("state",x.get("snapshot"))
@@ -568,13 +569,22 @@ def check_views(plans):
                 need(csv_rows.setdefault(key, x["rows"]) == x["rows"], "BINDING")
             v=view_key(at)
             if v[0]!="declared":
-                stamp = (v[-1], at.get("blockTime"))
-                need(views.setdefault(v[:-1], stamp) == stamp, "BINDING")
+                key = v[:-1]
+                need(views.setdefault(key, v[-1]) == v[-1], "BINDING")
+                if "blockTime" in at:
+                    stamp = int(at["blockTime"])
+                    need(times.setdefault(key, stamp) == stamp, "BINDING")
+                for field, attr in (("decision", "at"), ("claim", "opens")):
+                    if field in p:
+                        deadlines[key] = min(deadlines.get(key, MAX), int(p[field][attr]))
             for fact, value in observations(x):
                 need(facts.setdefault((v, fact), value) == value, "BINDING")
             for m in x.get("mapping",[]):
                 key=(p["chain"],v,m["address"])
                 need(bindings.setdefault(key,m["recipient"])==m["recipient"],"BINDING")
+
+    for key, stamp in times.items():
+        need(stamp <= deadlines.get(key, MAX), "BINDING")
 
 
 def check_decisions(plans):
@@ -1299,6 +1309,8 @@ def evaluate(raw, *, diagnostics=None):
                 if diagnostics is not None and entered and set(entered) == set(previous):
                     warnings["winnersOnly"] = True
         if diagnostics is not None:
+            if result["allocations"] and "decision" not in plan:
+                warnings["undated"] = True
             unchecked = sorted(t["id"] for t in plan["inputs"]
                                if t["kind"] == "record" and "expectedUnit" not in t)
             if unchecked:
@@ -1310,7 +1322,7 @@ def evaluate(raw, *, diagnostics=None):
 
 
 def warning_row(key, diagnostics):
-    fields = ("successorSources", "unmergedSubjects", "winnersOnly", "uncheckedUnits")
+    fields = ("successorSources", "unmergedSubjects", "winnersOnly", "undated", "uncheckedUnits")
     warnings = {name: diagnostics[name] for name in fields if name in diagnostics}
     return dict(planHash=key, **warnings) if warnings else None
 

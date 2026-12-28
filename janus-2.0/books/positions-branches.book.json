@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd15",
+  "janus": "2.0-wd16",
   "id": "history",
   "source": "Synthetic decisions",
   "evidence": [
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "sale-1",
       "chain": "1",
       "unit": {
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "first-followup",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -89,9 +89,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd15",
+            "janus": "2.0-wd16",
             "chain": "1",
-            "planHash": "ad5d281ca2ef976f9a76d3fbd370c22960368f4d2009a7d244ef6694cc194019",
+            "planHash": "3058af6e51819e62fc9668c8690f3091d73ac59e4ad1786f44ed8974591cd0d0",
             "allocations": [
               {
                 "phase": "early",
@@ -107,7 +107,7 @@
               }
             ]
           },
-          "resultHash": "04b4ba8349dbc63ac73164954c805cffcecec5819accc034797052cf0385e992",
+          "resultHash": "fff9a3b6445c973f88db11cc1c7a02bb6b11960409c378b8a042aa278b501ec6",
           "bindings": "owners",
           "index": "0"
         }
@@ -124,7 +124,7 @@
       ]
     },
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "second-followup",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -172,9 +172,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd15",
+            "janus": "2.0-wd16",
             "chain": "1",
-            "planHash": "ad5d281ca2ef976f9a76d3fbd370c22960368f4d2009a7d244ef6694cc194019",
+            "planHash": "3058af6e51819e62fc9668c8690f3091d73ac59e4ad1786f44ed8974591cd0d0",
             "allocations": [
               {
                 "phase": "early",
@@ -190,7 +190,7 @@
               }
             ]
           },
-          "resultHash": "04b4ba8349dbc63ac73164954c805cffcecec5819accc034797052cf0385e992",
+          "resultHash": "fff9a3b6445c973f88db11cc1c7a02bb6b11960409c378b8a042aa278b501ec6",
           "bindings": "owners",
           "index": "1"
         }
@@ -209,7 +209,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "award",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -224,9 +224,9 @@
           "method": "Prior recipients",
           "at": "55",
           "result": {
-            "janus": "2.0-wd15",
+            "janus": "2.0-wd16",
             "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "planHash": "145eb124785c8c4e8c3cf7a6dce2de71d1b4a33703e65591e16bb3a70c3ee464",
+            "planHash": "990beffc9c77cb036a465828ea59f8fd4cd2d276bbbff35db6831a536a16c227",
             "allocations": [
               {
                 "phase": "early",
@@ -242,7 +242,7 @@
               }
             ]
           },
-          "resultHash": "06708e1a9d79c7c1743f022614aa5a40e43bdba95cd4723ce5e9159652b5a797"
+          "resultHash": "f1f76605f4f5b169e8ac27e5ae12a67cd918a27b99bfead08f63abb36c0c068f"
         },
         {
           "kind": "record",
@@ -251,9 +251,9 @@
           "method": "Prior recipients",
           "at": "55",
           "result": {
-            "janus": "2.0-wd15",
+            "janus": "2.0-wd16",
             "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "planHash": "c09e4ddf3784414c159b5344ffcdefe766c93378921f07846babf9d382660488",
+            "planHash": "e18a6c9cf6038c5ffa9f2dfcae0d8947f8985fc67a826659b56b2c8980e868a7",
             "allocations": [
               {
                 "phase": "early",
@@ -269,7 +269,7 @@
               }
             ]
           },
-          "resultHash": "86b6aa637bd4b35658520b308347a102ed2299b8fae1feebf38273cb95764345"
+          "resultHash": "379f2fcd823ab165347d9164267725e92d75aa4cc1297e3896661d7d1278eb0d"
         }
       ],
       "steps": [

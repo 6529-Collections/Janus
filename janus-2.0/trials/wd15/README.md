@@ -6,7 +6,7 @@ The [JavaScript reader](reader.cjs) and [original tests](test.cjs) each omit one
 
 ## Reproduce the trial
 
-Run from `janus-2.0/` with Node.js 22.12 and the [Python dependencies](../../README.md#check-a-sale-and-its-follow-up). The JavaScript reader uses only Node.js built-ins.
+Use the WD15 checkout at `5c69ff7ea344dfbb28787374ec3c71c68147d0f8` for these commands. Later readers reject this wire version. Run from `janus-2.0/` with Node.js 22.12 and the [Python dependencies](../../README.md#check-a-sale-and-its-follow-up). The JavaScript reader uses only Node.js built-ins.
 
 ```sh
 node trials/wd15/test.cjs

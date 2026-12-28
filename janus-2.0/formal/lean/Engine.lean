@@ -333,6 +333,31 @@ theorem limit_omitted {j : J} {k : String} (absent : has j k = false) :
   simp [limitField, absent]
   <;> rfl
 
+theorem limit_success {j : J} {k : String} {v : Fin (maxUint + 1)}
+    (present : has j k = true) (ok : limitField j k = .ok v) :
+    (text j k).toNat? = some v.val ∧ toString v.val = text j k := by
+  cases h : (text j k).toNat? with
+  | none => rw [limit_malformed present h] at ok; contradiction
+  | some n =>
+    by_cases bound : n < maxUint + 1
+    · by_cases same : toString n = text j k
+      · have eq : limitField j k = .ok ⟨n, bound⟩ := by
+          simp [limitField,present,h,bound,same]
+          <;> rfl
+        rw [eq] at ok
+        cases ok
+        exact ⟨rfl,same⟩
+      · have err : limitField j k = .error "E_SCHEMA" := by
+          simp [limitField,present,h,bound,same]
+          <;> rfl
+        rw [err] at ok
+        contradiction
+    · have err : limitField j k = .error "E_SCHEMA" := by
+        simp [limitField,present,h,bound]
+        <;> rfl
+      rw [err] at ok
+      contradiction
+
 def execute (j : J) : Run J := do
   let limits ← readLimits j
   let m ← evaluate j limits.budget.val limits.ceiling.val

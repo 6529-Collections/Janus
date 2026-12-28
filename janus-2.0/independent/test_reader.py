@@ -1,4 +1,4 @@
-"""Synthetic WD15 checks. Run from the parent directory and use a private scratch directory."""
+"""Synthetic WD16 checks. Run from the parent directory and use a private scratch directory."""
 import io
 import json
 import tempfile
@@ -209,7 +209,7 @@ class Tests(unittest.TestCase):
         report = request(["verify", cp, "--links", pp, pp, self.save(b"{")])
         self.assertEqual((report["status"], report["parents"], report["unused"], report["entry"]),
                          ("linked", 1, 2, "committed"))
-        self.assertEqual(report["planWarnings"], [dict(planHash=digest(child), uncheckedUnits=["previous"])])
+        self.assertEqual(report["planWarnings"], [dict(planHash=digest(child), undated=True, uncheckedUnits=["previous"])])
         self.assertEqual(request(["verify", cp, "--links"])["status"], "unavailable")
         self.assertEqual(request(["verify", cp, self.save(ctx.result), "--links", pp])["comparison"], "matched")
 
@@ -290,7 +290,9 @@ class Tests(unittest.TestCase):
         self.assertEqual((report["status"], report["error"]), ("inconsistent", "E_RECORD"))
         self.assertEqual(len(report["sources"]), 3)
         self.assertEqual(report["sharedPositions"], [])
-        self.assertEqual(report["planWarnings"], [dict(planHash=digest(child), winnersOnly=True, uncheckedUnits=["previous"])])
+        expected = [dict(planHash=digest(parent), undated=True),
+                    dict(planHash=digest(child), winnersOnly=True, uncheckedUnits=["previous"])]
+        self.assertEqual(report["planWarnings"], sorted(expected, key=lambda row: row["planHash"]))
 
     def test_successor(self):
         earlier = fixture(A)

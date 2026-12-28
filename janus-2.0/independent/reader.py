@@ -1,4 +1,4 @@
-"""Janus 2.0 WD15 single-command and JSON Lines interfaces."""
+"""Janus 2.0 WD16 single-command and JSON Lines interfaces."""
 import json
 import sys
 
@@ -21,6 +21,9 @@ def check_usage(ok):
 
 
 def options(cmd, args):
+    if cmd == "replace":
+        check_usage(len(args) >= 2 and all(not p.startswith("--") for p in args))
+        return args, {}, None
     check_usage(cmd in COMMANDS)
     pool = None
     if "--links" in args:
@@ -63,6 +66,9 @@ def execute(cmd, docs):
         return import_csv(*docs)
     if cmd == "book":
         return Book(load(docs[0])).receipt
+    if cmd == "replace":
+        candidate = Book(load(docs[1]))
+        return candidate.replace(Book(load(docs[0])), docs[2:])
     if cmd == "extend":
         candidate = Book(load(docs[1]))
         return candidate.extend(Book(load(docs[0])))
@@ -246,7 +252,7 @@ def main(argv):
         return 0
     response = request(argv)
     emit(response)
-    return int("error" in response or not response.get("ok", True))
+    return int("error" in response or not response.get("ok", True) or response.get("status") == "disagreement")
 
 
 if __name__ == "__main__":

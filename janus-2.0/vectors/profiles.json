@@ -5868,7 +5868,7 @@
       "STANDARD 6",
       "STANDARD 7"
     ],
-    "expected": "E_BINDING"
+    "expected": "OK"
   },
   "native-clock-conflict": {
     "profiles": [

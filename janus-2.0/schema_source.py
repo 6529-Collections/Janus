@@ -1,14 +1,22 @@
 import json
+import sys
 from copy import deepcopy
 from pathlib import Path
 
 base = Path(__file__).resolve().parent / "schema"
+checking = __name__ == "__main__" and sys.argv[1:] == ["--check"]
+generated = set()
 
 
 def write(n, x):
-    (base / (n + ".schema.json")).write_text(
-        json.dumps(x, indent=2) + "\n", encoding="utf8", newline="\n"
-    )
+    path = base / (n + ".schema.json")
+    data = (json.dumps(x, indent=2) + "\n").encode()
+    generated.add(path)
+    if checking:
+        if not path.exists() or data != path.read_bytes():
+            raise SystemExit(f"Run schema_source.py to update {path.name}")
+    else:
+        path.write_bytes(data)
 
 
 def obj(opt=(), **p):
@@ -227,7 +235,7 @@ for mode in ["take", "draw"]:
                 **({"seed": h, "weights": i} if mode == "draw" else {}),
             )
         )
-version = const("2.0-wd15")
+version = const("2.0-wd16")
 matchlog = obj(id=i, rows=arr(obj(group=i, recipient=a), True))
 success = obj(
     ["matches", "deliveries", "decision"],
@@ -340,7 +348,7 @@ defs["step"] = anyof(*ops)
 write(
     "plan",
     doc(
-        "Janus WD15 plan",
+        "Janus WD16 plan",
         defs,
         obj(
             ["groups", "budget", "perRecipient", "delivery", "claim","decision","successor"],
@@ -385,7 +393,7 @@ res = anyof(ref("success"), obj(error=enum(*["E_" + x for x in codes])))
 write(
     "result",
     doc(
-        "Janus WD15 result",
+        "Janus WD16 result",
         {
             k: defs[k]
             for k in [
@@ -410,7 +418,8 @@ stock_defs["positive"] = pat("[1-9][0-9]*")
 stock_defs["uint"] = pat("0|[1-9][0-9]*")
 item = obj(chain=ref("chain"), unit=ref("unit"), capacity=u, committed=u)
 book = obj(
-    opt=("opening", "releases"),
+    opt=("opening", "releases", "supersedes", "closing"),
+    supersedes=h, closing=arr(h, True),
     releases=arr(obj(planHash=h, phase=i, recipient=a, amount=defs["positive"], evidence=h)),
     opening=obj(at=defs["uint"], index=defs["uint"]),
     janus=version,
@@ -420,10 +429,11 @@ book = obj(
     plans=arr({"type": "object"}),
     evidence=arr({"type": "object"}, True),
 )
+book["dependentRequired"] = {"closing": ["supersedes"], "supersedes": ["closing"]}
 write(
     "book",
     doc(
-        "Janus WD15 book envelope",
+        "Janus WD16 book envelope",
         {
             k: stock_defs[k]
             for k in (
@@ -465,7 +475,7 @@ book_result = anyof(
 write(
     "book-result",
     doc(
-        "Janus WD15 inventory receipt",
+        "Janus WD16 inventory receipt",
         {
             k: defs[k]
             for k in (
@@ -492,10 +502,20 @@ common = {
     k: defs[k]
     for k in ("id", "uint", "positive", "evm", "principal", "address", "digest")
 }
+disposition = obj(planHash=h, phase=i, recipient=a, amount=defs["positive"],
+                  before=u, after=u, carried=u, routed={"type": "boolean"},
+                  state=enum("missing", "routedConflict", "revisionConflict", "released", "carried"))
+replacement = anyof(
+    obj(janus=version, previousHash=h, bookHash=h, lineage={"type": "boolean"},
+        reserves={"type": "boolean"}, awards=arr(disposition, True),
+        status=enum("reconciled", "disagreement")),
+    obj(error=enum(*["E_" + k for k in book_codes + ["REPLACE", "CLOSING"]])),
+)
+write("replacement", doc("Janus WD16 replacement report", common, replacement))
 write(
     "journal",
     doc(
-        "Janus WD15 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
+        "Janus WD16 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
     ),
 )
 
@@ -508,7 +528,7 @@ claim_codes = ["LINK", "CLAIM", "PREFIX"]
 write(
     "claim-result",
     doc(
-        "Janus WD15 claim receipt",
+        "Janus WD16 claim receipt",
         common,
         anyof(
             obj(
@@ -524,7 +544,7 @@ write(
 write(
     "import",
     doc(
-        "Janus WD15 CSV import",
+        "Janus WD16 CSV import",
         common,
         anyof(
             obj(
@@ -542,8 +562,8 @@ write(
 review_status = enum("unchecked", "unavailable", "partial", "matched within scope", "contradicted")
 warning_subjects = {**arr(a), "uniqueItems": True}
 unchecked = {**arr(i), "uniqueItems": True}
-plan_warning = obj(opt=("successorSources", "unmergedSubjects", "winnersOnly", "uncheckedUnits"),
-                   planHash=h, uncheckedUnits=unchecked,
+plan_warning = obj(opt=("successorSources", "unmergedSubjects", "winnersOnly", "undated", "uncheckedUnits"),
+                   planHash=h, undated=const(True), uncheckedUnits=unchecked,
                    successorSources=warning_subjects, unmergedSubjects=warning_subjects, winnersOnly=const(True))
 plan_warning["minProperties"] = 2
 report_codes = sorted(set(codes + book_codes + claim_codes))
@@ -569,6 +589,7 @@ report = {
         "planWarnings": arr(plan_warning, True),
         "unmergedSubjects": warning_subjects,
         "winnersOnly": const(True),
+        "undated": const(True),
         "uncheckedUnits": unchecked,
         "failedLink": obj(planHash=h, id=i, parentHash=h,
                           reason=enum("cycle", "missing", "rejected", "result", "unit")),
@@ -625,7 +646,7 @@ report["allOf"].extend([
     {"if":{"anyOf":[{"required":[k]} for k in ("journalHash","authorization","fulfillment")]},
      "then":{"required":["concurrentAcceptance","authorization","fulfillment"],
              "not": {"required": ["supplyEvidence"]}, "properties": {"ancestry": const("unchecked")}}},
-    {"if": {"anyOf": [{"required": [k]} for k in ("winnersOnly", "successorSources", "unmergedSubjects", "uncheckedUnits")]},
+    {"if": {"anyOf": [{"required": [k]} for k in ("winnersOnly", "undated", "successorSources", "unmergedSubjects", "uncheckedUnits")]},
      "then": {"required": ["planHash", "resultHash"],
               "not": {"anyOf": [{"required": [k]} for k in ("supplyEvidence", "authorization")]}}},
     {"if": {"properties": {"status": const("linked")}},
@@ -653,4 +674,10 @@ report["allOf"].extend([
     {"if": {"properties": {"status": const("matched")}, "required": ["parentHashes"]},
      "then": {"required": ["parents", "unused", "entry"]}}
 ])
-write("verification", doc("Janus WD15 verification report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, report))
+write("verification", doc("Janus WD16 verification report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, report))
+
+if checking:
+    stale = set(base.glob("*.schema.json")) - generated
+    if stale:
+        raise SystemExit("Unexpected schemas: " + ", ".join(sorted(p.name for p in stale)))
+    print(len(generated), "generated schemas match")

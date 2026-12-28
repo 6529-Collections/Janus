@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 15** · `2.0-wd15`
+**Working Draft 16** · `2.0-wd16`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -83,7 +83,7 @@ Use `--links` to check the follow-up against the first sale. In PowerShell, join
 ```sh
 python ../independent/reader.py verify \
   consolation.plan.json consolation.result.json \
-  --plan-hash 0ee4c7fd62639eacd0b6b4e66a427c4a6bfa02ab941f4c5de98f95daa5ca0aa3 \
+  --plan-hash b1314d1955a36b0c2983292f61e447b06786d5a33e2aaddc42169c778e925783 \
   --links holder-roster.plan.json
 ```
 
@@ -172,7 +172,7 @@ The [seating plan](janus-2.0/vectors/four-communities.plan.json) reserves 50 pla
 python ../independent/reader.py plan 6529-rollup.plan.json
 ```
 
-Two wallets hold 600 and 400 coins. In the [6529chain plan](janus-2.0/vectors/6529-rollup.plan.json), the same principal controls both. Their combined balance meets the 1,000-coin threshold. The principal also meets the Network Identity Check (NIC) requirement and earns [one spot](janus-2.0/vectors/6529-rollup.result.json).
+Two wallets hold 600 and 400 coins. In the [6529chain plan](janus-2.0/vectors/6529-rollup.plan.json), the same principal controls both. Their combined balance meets the 1,000-coin threshold. The principal also meets the minimum Network Identity Check (NIC) score of five and earns [one spot](janus-2.0/vectors/6529-rollup.result.json).
 
 The other principal has one wallet with 999.99 coins. Putting the [same minimum on each wallet](janus-2.0/vectors/6529-wallet-first.plan.json) excludes all three wallets before any balances can combine.
 
@@ -205,7 +205,13 @@ Consider the [alternative festival history](janus-2.0/ISSUER.md#if-the-ranking-c
 python ../independent/reader.py verify-book ../books/linked-release.book.json ../books/linked-release.receipt.json
 ```
 
-The [replacement](janus-2.0/books/linked-release.book.json) retains the original plan and its four awards. The report attributes two outstanding tickets to the opening commitment. The new plan awards the two released tickets to the next applicant. Verify the release authorization against the closing journal separately.
+The [replacement](janus-2.0/books/linked-release.book.json) retains the original plan and its four awards. The report attributes two outstanding tickets to the opening commitment. The new plan awards the two released tickets to the next applicant. Check the transition against the closing journal.
+
+```sh
+python ../independent/reader.py replace ../books/festival.book.json ../books/linked-release.book.json ../external/festival-1.journal.json
+```
+
+The [handover report](janus-2.0/books/linked-release.replacement.json) gives `reconciled`. Alias 1 routed both tickets. The registrar carried them forward. Alias 3 had no route when intake closed. The registrar released both of those tickets. Substituting the journal with two routes changes the closing digest and fails with `E_CLOSING`. A verifier still needs independent evidence of the final journal head and release authority.
 
 For a real distribution, use the [publication checklist](janus-2.0/STANDARD.md#9-publishing-an-allocation) and [issuer walkthrough](janus-2.0/ISSUER.md). Keep personal details out of public plans.
 

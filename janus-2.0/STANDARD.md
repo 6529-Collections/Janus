@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD15.** Reports identify failed links and missing unit declarations. A plan can bound its decision by a recorded block time. A book requires dated evidence for opening charges and can account for authorized releases.
+**New in WD16.** A [replacement check](INVENTORY.md#6-reconciling-a-replacement) accounts for prior awards and closing claims. Reports flag awards without decision times. A known block timestamp constrains every plan using that block.
 
-**Working Draft 15** · `2.0-wd15` · 28 December 2026
+**Working Draft 16** · `2.0-wd16` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -24,7 +24,7 @@ Janus ends at the entitlement. An allocation of one mint spot means one use of a
 
 ```json
 {
-  "janus": "2.0-wd15",
+  "janus": "2.0-wd16",
   "id": "holder-sale",
   "chain": "1",
   "unit": {"kind": "spot", "id": "paid-mint"},
@@ -93,19 +93,19 @@ The **core** includes all EVM and off-chain inputs in [sections 5.1–5.3](#51-t
 | [Asset output](#4-plan-and-accounting-unit) | The four EVM asset units and `split` where permitted |
 | [6529chain](#54-native-6529chain-profile) | Native inputs, outputs and coin splits |
 | [External](EXTERNAL.md) | Declared snapshots, external domains, rights and claims |
-| [Shared inventory](INVENTORY.md) | Cross-plan validation, receipts and extension checks |
+| [Shared inventory](INVENTORY.md) | Cross-plan validation, receipts, extensions and replacement reconciliation |
 
 Profiles compose when a plan uses more than one. A checker must support all the component plans it evaluates. A reader encountering any recognized profile it lacks `MUST` report an unsupported profile and stop before execution. It `MUST NOT` convert units into spots. Unsupported capabilities and local operational limits are distinct from invalid plans.
 
 ### Profile selection and version policy
 
-WD15 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
+WD16 has one mandatory core, including time, records, decision rosters and identity. Optional capabilities are asset output, 6529chain, external and inventory. Declare each separately with the version. All combinations retain the core rules.
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Only WD15 documents can appear inside a WD15 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Only WD16 documents can appear inside a WD16 computation. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD15 parent. An imported roster requires its own evidenced WD15 decision before it can support loss credit.
+Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import an earlier decision, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified WD16 parent. An imported roster requires its own evidenced WD16 decision before it can support loss credit.
 
 **Profile requirements.** Core includes ordinary EVM wallet tables and calendars. A native destination, native state input, native calendar network or native stock requires the 6529chain profile. An EVM asset award or EVM asset stock requires asset output. The shared inventory profile governs books and their receipts. An external destination or stock, a right, any declared snapshot, CSV import or deferred claim requires the external profile. This includes checking the address syntax of **all** declared snapshot domains and claim targets. A native claim target or a native domain on a declared register alone does not require native state support.
 
@@ -138,7 +138,7 @@ All other parsed values have a digest even if validation later fails. Compute it
 
 | Field | Meaning |
 |---|---|
-| `janus` | Exact string `"2.0-wd15"` |
+| `janus` | Exact string `"2.0-wd16"` |
 | `id` | ID chosen by the author. Use the digest to distinguish revisions. |
 | `chain` | Output Chain, also the default domain for rows without a snapshot |
 | `unit` | One output unit object for the entire plan |
@@ -216,7 +216,7 @@ This permits several sources in one plan. For example, a holder on chain 10 and 
 
 An EVM block snapshot or native state can include `blockTime`. It records the source block’s timestamp. A source reviewer must verify that timestamp independently. It sets a lower bound on the plan’s decision and claim opening, including for unused inputs. Omission supplies no bound. Declared external snapshots use only their existing `at` field.
 
-At the same EVM chain and block number, or native network and height, require the same presence and value of `blockTime` throughout the snapshot comparison scope. A mismatch gives `E_BINDING`. Compare independently of table kind, mapping and destination. Distinct heights need no comparison of times.
+At the same EVM chain and block number, or native network and height, compare all supplied times. Ignore omissions. Apply the single known time to **every** plan observing that block in the comparison scope. Require each such plan’s own decision second and claim opening, when present, to be at least that time. Include unused tables. Conflicting times or a violation of this inherited bound give `E_BINDING`. A violation on a table that supplies the time in its own plan still gives `E_SCHEMA` first. A record alone supplies no decision for this test. Distinct heights need no comparison of times.
 
 Every EVM snapshot at one (chain, number) `MUST` have the same hash. Every native state at one (chain, height) `MUST` have the same root. Compare even unmapped, empty and unused tables, independently of destination, asset and rules label. Declared snapshots have no block identity. Exclude them only from the height and root comparison. For their mappings use the declaration key in [External section 2](EXTERNAL.md#2-declared-sources-and-sso) across the same complete graph. A conflict gives `E_BINDING` in the ordinary binding pass. Apply this rule and the following mapped-table check across the entire reachable graph for ancestry and all evidence and active plans of a book. Compare mapped recipients only within the same destination. A fork or correction requires separate evidence and reconciliation outside this graph.
 
@@ -351,7 +351,7 @@ Only actual awards consume the plan budget. Empty capacity is neither reserved n
 
 ```json
 {
-  "janus": "2.0-wd15",
+  "janus": "2.0-wd16",
   "id": "pool",
   "chain": "1",
   "unit": {
@@ -385,7 +385,7 @@ A success object has five mandatory fields. The final three fields are condition
 
 | Field | Value |
 |---|---|
-| `janus` | `"2.0-wd15"` |
+| `janus` | `"2.0-wd16"` |
 | `chain` | The plan’s destination chain |
 | `planHash` | Digest of the entire plan |
 | `allocations` | Array of `{phase,recipient,amount}` sorted by phase ID then recipient Address, both ascending. One row per pair, positive Uint sum. |
@@ -403,7 +403,7 @@ A rejected plan returns only `{"error":"CODE"}` using the first applicable code.
 | Code | Condition |
 |---|---|
 | `E_JSON` | Transport or JSON parsing failure under [section 3](#3-encoding-and-identifiers), including duplicate member names |
-| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd15"` |
+| `E_VERSION` | Root object has a `janus` member other than the exact string `"2.0-wd16"` |
 | `E_SCHEMA` | Any remaining shape, variant, syntax or scalar constraint failure, including missing version, forbidden mapping, invalid quantity or reversed filter bounds |
 | `E_ID` | Repeated input or step ID across the shared namespace |
 | `E_REF` | Unknown, forward or mistyped reference, no award operation, split on an incompatible unit or access to a required undeclared budget or ceiling |
@@ -524,7 +524,7 @@ Every matched book report `MUST` include `entry` using the link rule over all re
 
 A reader `MAY` retain the computed book details when publication comparison fails. Every matched book report `MUST` include four arrays. They belong only to the report.
 
-- `planWarnings` covers evidence and active plans. Include one row for each plan with at least one of the four warnings below, in ascending `planHash` order. Each row contains exactly `planHash` and all applicable warning fields for that plan. Evaluate each plan using its own groups and successor policy.
+- `planWarnings` covers evidence and active plans. Include one row for each plan with at least one of the five warnings below, in ascending `planHash` order. Each row contains exactly `planHash` and all applicable warning fields for that plan. Evaluate each plan using its own groups and successor policy.
 - `unlistedEvidence` lists each positive evidence award with no inventory key in evidence order. Each row contains `planHash` and `awarded` (total as Uint).
 - `openingEvidence` contains one row per inventory item in **inventory input order**. Copy `chain` and the entire `unit` object from that item. Give `committed`, `attributed` (sum of opening charges for this key after subtracting releases) and `unattributed` (committed minus attributed), all Uint strings. Attribution records arithmetic only. Verify the underlying reservations separately.
 - `sharedPositions` lists explicit decision positions shared by two or more distinct plans among evidence and active plans. Each row contains `at`, `index` and `planHashes` in ascending digest order. Sort rows by numeric second then index. Omit inferred positions. A tie prompts review and does not invalidate independent decisions. Apply strict dependency order as usual.
@@ -538,6 +538,7 @@ After successful root execution, a plan verifier `MUST` include each applicable 
 - `successorSources` lists successor source keys that remain among the current candidates. Apply the [candidate rules](IDENTITY.md#later-consolidation).
 - `unmergedSubjects` lists record subjects that remain source keys of the current groups table after historical attribution and successor lookup. Include committed entrants who lost. Inspect every record.
 - `uncheckedUnits` lists every `record` input ID without `expectedUnit`, including unused records, in ascending ID order. Omit the field when the list is empty. A verified link can establish the original unit without establishing which unit the author intended.
+- `undated` is the Boolean true exactly when the plan awards at least one unit and omits `decision`. Omit it otherwise. Such a plan cannot serve as charged opening evidence in a later book.
 - `winnersOnly` is the Boolean true exactly when the plan’s own result includes a nonempty `decision.entered` equal to the set of distinct allocation recipients across all phases. Compare before any later plan reattributes credit. Omit the field for an absent or empty roster and whenever any entrant lost.
 
 Each address list contains distinct addresses in ascending order. Warnings leave the result unchanged. A roster can legitimately equal the winners when everyone won. Review the intended entry rule before counting losses.

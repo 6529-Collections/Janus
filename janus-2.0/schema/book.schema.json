@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md, 6529CHAIN.md and EXTERNAL.md.",
-  "title": "Janus WD15 book envelope",
+  "title": "Janus WD16 book envelope",
   "$defs": {
     "text": {
       "type": "string",
@@ -233,6 +233,15 @@
   },
   "type": "object",
   "properties": {
+    "supersedes": {
+      "$ref": "#/$defs/digest"
+    },
+    "closing": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/digest"
+      }
+    },
     "releases": {
       "type": "array",
       "items": {
@@ -285,7 +294,7 @@
       "additionalProperties": false
     },
     "janus": {
-      "const": "2.0-wd15"
+      "const": "2.0-wd16"
     },
     "id": {
       "$ref": "#/$defs/id"
@@ -343,5 +352,13 @@
     "plans",
     "evidence"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "dependentRequired": {
+    "closing": [
+      "supersedes"
+    ],
+    "supersedes": [
+      "closing"
+    ]
+  }
 }

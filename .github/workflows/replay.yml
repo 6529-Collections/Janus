@@ -32,6 +32,13 @@ jobs:
       - run: python tests/precedence.py
       - run: python independent/test_reader.py
       - run: python tests/interop.py independent/reader.py
+      - run: python tests/stock_matrix.py independent/reader.py
+      - run: python schema_source.py --check
+      - name: Compare the WD16 JavaScript implementation
+        run: |
+          node --version
+          python tests/interop.py trials/wd16/reader.cjs
+          python tests/reciprocal.py
 
   formal:
     if: github.event_name == 'workflow_dispatch'

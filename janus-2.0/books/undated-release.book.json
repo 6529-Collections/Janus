@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd15",
+  "janus": "2.0-wd16",
   "id": "ticket-release",
-  "source": "Synthetic closeout of 650b2ee3ec3c68c411ac431da799fb3429917f15875d3edc1ca1f1c2e6978a26 after explicit release of two units. Retain two.",
+  "source": "Synthetic closeout of e3d45a7d8e0ac89845e4127ff311026d775e408e52d13c685a4b54ba8973135c after explicit release of two units. Retain two.",
   "plans": [
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "waitlist",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -70,9 +70,9 @@
           "source": "Festival",
           "method": "First round participants",
           "result": {
-            "janus": "2.0-wd15",
+            "janus": "2.0-wd16",
             "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "planHash": "0a237fd7dee518b14078622995636d26dba9230e5cc1c3700389d246ce3706f1",
+            "planHash": "11651533160d17eec07465b701f03eaa46bf96b7ed9205d926d0c2389f22a817",
             "allocations": [
               {
                 "phase": "early",
@@ -93,7 +93,7 @@
               }
             ]
           },
-          "resultHash": "b861534a993ae50098cfa7436af3b136966b4cb734c2391869f494c09f94410b",
+          "resultHash": "c6a79383ce6db9ec27a22d136a11fd9f7826fe1b59d6aa9fc9a09584b5b6308a",
           "expectedUnit": {
             "kind": "right",
             "id": "ticket"
@@ -137,8 +137,8 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd15",
-      "id": "festival",
+      "janus": "2.0-wd16",
+      "id": "without-date",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
         "kind": "right",
@@ -243,7 +243,7 @@
   },
   "releases": [
     {
-      "planHash": "0a237fd7dee518b14078622995636d26dba9230e5cc1c3700389d246ce3706f1",
+      "planHash": "11651533160d17eec07465b701f03eaa46bf96b7ed9205d926d0c2389f22a817",
       "phase": "early",
       "recipient": "x:0000000000000000000000000000000000000000000000000000000000000003",
       "amount": "2",

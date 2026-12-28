@@ -1776,8 +1776,8 @@
   ],
   [
     "native-clock-omitted",
-    "E_BINDING",
-    0
+    "OK",
+    1
   ],
   [
     "native-clock-conflict",

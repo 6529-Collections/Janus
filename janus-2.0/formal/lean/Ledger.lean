@@ -158,4 +158,50 @@ theorem ledger_balance (a bs) :
     apply (keys_mem _ _).mpr
     simpa [personal,Function.comp_def] using hx
 
+-- Project the final ledger onto one phase, including an absent phase.
+def phaseRows (p : String) (out : List (String × Row)) :=
+  (out.filter (fun x => x.1 == p)).map Prod.snd
+
+theorem ledger_phase_rows (p : String) (bs : List Batch) :
+    phaseRows p (ledger bs) = mergeRows (entries p bs) := by
+  have aux (ns : List Addr) (nd : ns.Nodup) :
+      phaseRows p (ns.flatMap fun k => (mergeRows (entries k bs)).map fun r => (k,r)) =
+      if p ∈ ns then mergeRows (entries p bs) else [] := by
+    induction ns with
+    | nil => simp [phaseRows]
+    | cons a ns ih =>
+      obtain ⟨absent,rest⟩ := List.nodup_cons.mp nd
+      rw [List.flatMap_cons]
+      have app (x y) : phaseRows p (x ++ y) = phaseRows p x ++ phaseRows p y := by
+        simp [phaseRows]
+      rw [app,ih rest]
+      by_cases eq : a = p
+      · subst a
+        simp [phaseRows,List.filter_map,absent,Function.comp_def]
+      · simp [phaseRows,List.filter_map,eq,Ne.symm eq,Function.comp_def]
+  unfold ledger
+  rw [aux _ (keys_once _)]
+  simp only [keys_mem]
+  split
+  · rfl
+  next h =>
+    have empty : bs.filter (·.phase == p) = [] := by
+      apply List.filter_eq_nil_iff.mpr
+      intro b hb
+      simp only [beq_iff_eq]
+      intro e
+      exact h (List.mem_map.mpr ⟨b,hb,e⟩)
+    rw [entries,empty]
+    simp [mergeRows,flatten,positive,sums,keys,unique]
+
+theorem ledger_phase_balance (p a bs) :
+    balance a (phaseRows p (ledger bs)) = balance a (entries p bs) := by
+  rw [ledger_phase_rows,merge_balance]
+
+theorem ledger_phase_unique (p bs) :
+    ((phaseRows p (ledger bs)).map Prod.fst).Nodup := by
+  rw [ledger_phase_rows,mergeRows,positive]
+  apply List.Nodup.sublist (List.filter_sublist.map Prod.fst)
+  simpa [sums,Function.comp_def] using keys_once ((entries p bs).map Prod.fst)
+
 end Janus

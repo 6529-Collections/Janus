@@ -2,15 +2,15 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 15** · `2.0-wd15`
+**Working Draft 16** · `2.0-wd16`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
-[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd15-independent-trial)
+[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd16-independent-trial)
 
 ## Run the checks
 
-Follow the [Python setup](README.md#check-a-sale-and-its-follow-up) and run these
+Follow the [Python setup](README.md#check-a-sale-and-its-follow-up), install Node.js 22.12 for the JavaScript checks and run these
 commands from `janus-2.0/`. Keep assertions enabled. Running Python with
 `-O` or setting `PYTHONOPTIMIZE` can disable test assertions.
 
@@ -26,6 +26,10 @@ python tests/catalogue.py
 python tests/precedence.py
 python independent/test_reader.py
 python tests/interop.py independent/reader.py
+python tests/stock_matrix.py independent/reader.py
+python schema_source.py --check
+python tests/interop.py trials/wd16/reader.cjs
+python tests/reciprocal.py
 ```
 
 Each command exits with zero on success. The
@@ -46,7 +50,9 @@ input and expected value at the reported line before editing either one.
 | [Profile catalogue](tests/catalogue.py) | 358 plans and 104 books |
 | [Error precedence](tests/precedence.py) | 261 generated requests with individual and combined faults |
 | [Second reader](independent/test_reader.py) | 25 reader tests |
-| [Interoperability](tests/interop.py) | 1,758 requests with no required differences |
+| [Schema generation](schema_source.py) | All nine files match the generator |
+| [Inventory matrix](tests/stock_matrix.py) | 768 release cases and 25 timestamp pairs |
+| [Interoperability](tests/interop.py) | 1,819 requests with no required differences |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json)
 list the capabilities and applicable sections for each example. Tags on
@@ -73,7 +79,7 @@ python formal/tla/check.py
 
 The precedence generator applies 17 individual faults, then every pair of those faults. It reverses the input tables when the change produces a distinct document. It expects the first applicable error in [section 7](STANDARD.md#7-results-and-failures). The matrix covers every static pass, three exact grant errors and incomplete delivery. The [WD15 checks](tests/wd15.py) add 25 requests for five runtime errors in both step orders and 45 requests for nine book errors alone and in pairs.
 
-The comparison suite includes these cases in its 1,758 requests for results, errors and required report
+The comparison suite includes these cases in its 1,819 requests for results, errors and required report
 fields. Readers can differ on local diagnostics and optional details of
 failed comparisons. Both readers accept a line containing `["plan","path"]`
 in batch mode. Use `python replay.py batch` for allocation requests alone.
@@ -138,9 +144,24 @@ These examples use synthetic data. They do not test a live issuer, network
 finality, control of an account or settlement. See the
 [verification limits](../README.md#how-verification-works) before using a replay report.
 
+## WD16 independent trial
+
+The [JavaScript reader](trials/wd16/README.md) matched all 10,587 forward requests after a correction to the fields returned on invalid commands. A request can occur in more than one set. The last two sets record local review runs outside the portable suite.
+
+| Input set | Requests | First differences | Revised differences |
+| --- | ---: | ---: | ---: |
+| [Portable comparisons](tests/interop.py) | 1,819 | 9 | 0 |
+| [Generated plans](formal/cases.py) | 1,028 | 0 | 0 |
+| Earlier cases adapted to WD16 | 7,436 | 9 | 0 |
+| Parent unit checks across eight kinds | 304 | 0 | 0 |
+
+Both Python implementations agreed on 337 of 340 reverse requests. The [depth controls](trials/wd16/README.md#differences-at-the-depth-limit) distinguish a resource refusal from an execution verdict. For the separate formal comparison, run `python formal/check.py --reader trials/wd16/reader.cjs` with the [formal tools](formal/README.md).
+
+The [handover checks](tests/handover.py) add 49 replacements and twelve controls to the portable suite. They compare complete reports and cover the order of closing heads, competing claims, disappearing awards, reuse of evidence and successive releases. The [stock matrix](tests/stock_matrix.py) computes expected balances separately.
+
 ## WD15 independent trial
 
-The [JavaScript trial](trials/wd15/README.md) tests whether an implementer can reproduce the same answers from the six normative texts alone. The first submission agreed with the reference reader on all 10,526 forward requests. The sets overlap. A single plan can appear in several requests.
+Use revision `5c69ff7ea344dfbb28787374ec3c71c68147d0f8` for the WD15 comparisons below. The [JavaScript trial](trials/wd15/README.md) tests whether an implementer can reproduce the same answers from the six normative texts alone. The first submission agreed with the reference reader on all 10,526 forward requests. The sets overlap. A single plan can appear in several requests.
 
 | Input set | Requests | Required differences |
 | --- | ---: | ---: |

@@ -1,4 +1,4 @@
-"""Prepare WD15 observations. Do not call the reference step evaluator here."""
+"""Prepare WD16 observations. Do not call the reference step evaluator here."""
 from hashlib import sha256
 import replay
 

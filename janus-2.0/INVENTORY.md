@@ -4,21 +4,23 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 15** · Normative profile · `2.0-wd15`
+**Janus 2.0 · Working Draft 16** · Normative profile · `2.0-wd16`
 
 ## 1. One inventory book per supply
 
-An issuer claiming shared coverage `MUST` identify one authoritative book and its accepted digest for the scope in question. Include every competing allocation in that scope or account for it in opening commitments. Use the [standard](STANDARD.md) for JSON encoding, exact integers, canonical digests, IDs, chain identifiers and units. All objects are closed. Names below are literal. Each field is required except `opening` and `releases`.
+An issuer claiming shared coverage `MUST` identify one authoritative book and its accepted digest for the scope in question. Include every competing allocation in that scope or account for it in opening commitments. Use the [standard](STANDARD.md) for JSON encoding, exact integers, canonical digests, IDs, chain identifiers and units. All objects are closed. Names below are literal. Each field is required except `opening`, `releases`, `supersedes` and `closing`. Require the last two together or neither. An unmatched pair gives `E_SCHEMA`.
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd15"` |
+| `janus` | `"2.0-wd16"` |
 | `id` | Stable ID of this book |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |
 | `inventory` | Nonempty array of stock rows in reporting order |
 | `evidence` | Array of earlier plans supplying record evidence. An empty array is valid. |
 | `releases` | Optional nonempty array of released quantities under [section 3](#opening-releases) |
+| `supersedes` | Optional Digest of the predecessor book |
+| `closing` | Array of final journal Digests in [replacement order](#6-reconciling-a-replacement). It can be empty. |
 | `plans` | Nonempty ordered array of active plans. Embed complete plans, including the ones accepted on earlier appends. |
 
 A stock row has `chain`, `unit`, `capacity` and `committed`. The `capacity` field gives the total authorized supply in this book. The `committed` field counts obligations outside the active plan list at the opening cutoff. Both are Uints, with `committed` at most `capacity`. Do not include any active debit in committed. Publishers `MUST` explain the opening amount, including commitments without attached plans.
@@ -58,7 +60,7 @@ Even the same right ID on two domains, or under both `spot` and `right`, has sep
 ## 3. Replay and debit
 
 1. Validate the book, stock rows and plans under the error order in [section 4](#4-receipt-and-failures). Use full canonical plan digests as identities. Require unique digests across both arrays. An ID label alone cannot establish equality. Changing the label on an otherwise identical payout cannot avoid charging it a second time.
-2. Replay every evidence plan, then every active plan, in array order. A rejected plan rejects the book. Every `record` `MUST` identify a plan in the book and match its entire computed result. If a record supplies `expectedUnit`, compare it with the named plan’s unit on that edge under [the record rules](OPERATIONS.md#32-reusing-an-award). A mismatch gives `E_LINK`. Reject cycles. An evidence plan can cite only earlier evidence or an active plan. An active plan at position j can depend, directly or through any number of evidence edges, only on active plans at positions strictly below j. Evidence order never changes debit order. For example an appended evidence decision can cite active plan 1 if it supports only active plans after 1. This does not authorize a new debit as evidence. Every evidence plan must be used directly or transitively by an active plan. Follow every declared record edge recursively from each active plan, even for inputs unused by any step. A prior selection used by three prizes is included once.
+2. Replay every evidence plan, then every active plan, in array order. A rejected plan rejects the book. Every `record` `MUST` identify a plan in the book and match its entire computed result. If a record supplies `expectedUnit`, compare it with the named plan’s unit on that edge under [the record rules](OPERATIONS.md#32-reusing-an-award). A mismatch gives `E_LINK`. Reject cycles. An evidence plan can cite only earlier evidence or an active plan. An active plan at position j can depend, directly or through any number of evidence edges, only on active plans at positions strictly below j. Evidence order never changes debit order. For example an appended evidence decision can cite active plan 1 if it supports only active plans after 1. This does not authorize a new debit as evidence. Every evidence plan must be reachable from an active plan by record edges. In a book with `supersedes`, also start traversal at every charged evidence plan, including fully released ones. For this reachability check use the stock key and positive award before checking unit metadata. Follow every declared record edge recursively from each active plan, even for inputs unused by any step. A prior selection used by three prizes is included once.
 3. Check snapshot bindings, CSV consistency and overlapping calendars across the complete book. Then check repeated decisions across **all** evidence and active plans using [historical attribution](IDENTITY.md#3-earlier-rounds-and-linked-awards). Compare effective positions and entrant attribution even on evidence-only branches. Apply [Identity section 4](IDENTITY.md#4-consistency-and-failure-order) to all calendars.
 4. Check every evidence unit against the asset family rules. For a listed inventory key require exact unit equality. Complete these checks before testing commitments.
 5. **Charged evidence** means an evidence plan with a listed inventory key and a positive total award. Unlisted or zero awards do not count. Any charged evidence requires the book's `opening` field. Apply the following checks in the E_COMMITTED pass.
@@ -75,7 +77,7 @@ Even the same right ID on two domains, or under both `spot` and `right`, has sep
 
 ### Opening releases
 
-A release records an authorized reduction of an earlier obligation at the opening cutoff. It preserves the original award, entry history and record link. It cannot reduce a debit from an active plan or change a recipient’s historical win.
+A release records a cumulative authorized reduction of an earlier obligation at the opening cutoff. It preserves the original award, entry history and record link. It cannot reduce a debit from an active plan or change a recipient’s historical win.
 
 Each release contains exactly the following fields. Validate the array and fields in the book envelope. Invalid shape, spelling or range gives `E_SCHEMA`.
 
@@ -89,7 +91,7 @@ Each release contains exactly the following fields. Validate the array and field
 
 In the `E_COMMITTED` pass, require each release to name a charged evidence plan and one exact allocation row by phase and recipient. Allow one release per (planHash, phase, recipient). Require the amount to be at most that row’s award. Reject any violation with `E_COMMITTED`. No ordering constraint applies. Subtract the amount once from its evidence charge before testing the commitment. A full release leaves a zero charge. The plan still counts as charged evidence for every other rule.
 
-The issuer `MUST` verify the release authority, scope and effective position by the opening cutoff. Keep exercised, disputed and retained units charged. A verifier needs the signed reconciliation and final claim records to check this. Replay verifies arithmetic only. Preserve the complete release array unchanged across extensions. New releases require an approved replacement book.
+The issuer `MUST` verify the release authority, scope and effective position by the opening cutoff. Keep exercised, disputed and retained units charged. A verifier needs the signed reconciliation and final claim records to check this. Replay verifies arithmetic only. Preserve the complete release array unchanged across extensions. New releases require an approved replacement book. An increase replaces the cumulative amount. The new evidence digest must bind the complete authorization history for that row, including the previous evidence digest and each additional approval. Never add the old total to the new total.
 
 ## 4. Receipt and failures
 
@@ -122,7 +124,7 @@ For stock, check field names and variants, address and ID syntax and the standar
 
 ## 5. Accepting a new plan
 
-A standalone book check can only compare the plans it receives. For an extension, first validate the candidate and then the previously accepted book. Require the same ID, source, inventory, opening and releases, including field presence and array order. The old evidence and active arrays `MUST` each remain exact prefixes of the corresponding new arrays. Compare canonical values. Require at least one new active plan. Appending any charged evidence as defined in section 3 gives E_PREFIX, even if it fits in the original commitment. A previously unlisted or zero award can be appended subject to the usual rules.
+A standalone book check can only compare the plans it receives. For an extension, first validate the candidate and then the previously accepted book. Require the same ID, source, inventory, opening, releases, supersedes and closing, including field presence and array order. The old evidence and active arrays `MUST` each remain exact prefixes of the corresponding new arrays. Compare canonical values. Require at least one new active plan. Appending any charged evidence as defined in section 3 gives E_PREFIX, even if it fits in the original commitment. A previously unlisted or zero award can be appended subject to the usual rules.
 
 On success return the candidate receipt unchanged. On rejection return the first applicable error object. Record both document digests separately on acceptance, identifying predecessor and candidate. When troubleshooting an extension, replay each book separately to distinguish document rejection from prefix failure.
 
@@ -132,7 +134,7 @@ The accepting system `MUST` compare the digest of the accepted predecessor with 
 
 ### Replacing the book
 
-A new inventory limit, cancellation or correction requires a new book with an explicit reconciliation of outstanding commitments, a link to the superseded digest in its source evidence and fresh approval. Never infer that an old allocation disappeared because it was omitted. A verifier `MUST` report authority, supply evidence, concurrent acceptance and settlement separately from arithmetic replay. Include [opening attribution and shared positions](STANDARD.md#review-scope) on a match.
+A new inventory limit, cancellation or correction requires a new book with an explicit reconciliation of outstanding commitments, the [superseded digest and closing journals](#6-reconciling-a-replacement) and fresh approval. Never infer that an old allocation disappeared because it was omitted. A verifier `MUST` report authority, supply evidence, concurrent acceptance and settlement separately from arithmetic replay. Include [opening attribution and shared positions](STANDARD.md#review-scope) on a match.
 
 ### Closing and reopening a supply
 
@@ -143,3 +145,37 @@ When claims are enabled, follow [the handover procedure](EXTERNAL.md#6-current-a
 A release of two against the original allocation lets the replacement count two outstanding tickets and preserve the original link. Alternatively, after an approved reconciliation an issuer can use a separate declaration of earlier winners for exclusion, with two committed. Preserve the earlier digests, exclusion evidence and closing journal separately. Disclose that the new book cannot verify this ancestry. Never increase capacity to conceal a mismatch. See the [festival reconciliation](ISSUER.md#why-the-waiting-list-uses-a-declaration).
 
 Apply the same rule to an award funded by another treasury with the same asset key. A separate declaration can document it without claiming verified book ancestry.
+
+## 6. Reconciling a replacement
+
+A book receipt establishes the balance within one book. The separate `replace OLD NEW [JOURNAL ...]` operation checks continuity across a handover. A shared inventory checker `MUST` support it for the profiles it implements. A book or append check alone makes no continuity claim. It checks the envelope of `supersedes` and `closing` only. For an append to a replacement, retain both fields unchanged. Reconcile the original handover before relying on the append.
+
+### Predecessor and journal checks
+
+1. Replay NEW, then OLD. Return the first book error unchanged.
+2. Require NEW to name OLD’s exact digest in `supersedes`. Require NEW to contain `opening`. If OLD has an opening, require NEW’s to be strictly later. Compare positions as in section 3. Preserve OLD’s inventory keys and complete units in the same order, with no extra keys. Capacity can change with separate authority. A violation gives `{"error":"E_REPLACE"}`.
+3. Form the prior list from OLD’s charged evidence followed by its positive active plans, in array order. Include fully released evidence. For every plan on that list having a `claim` policy require one final journal, even if empty. Supply the files and NEW’s `closing` digests in that filtered order. Require both counts to match. For each file check the [journal](EXTERNAL.md#4-deferred-claims) against the exact prior plan and result. Require its digest in the corresponding slot and every route second at or before NEW’s opening second. A count, file, digest, route time or journal failure gives `{"error":"E_CLOSING"}`.
+4. When OLD itself has `supersedes`, OLD’s `closing` is ordered by its **own predecessor’s** prior list. To preserve this order, require NEW’s charged evidence digests to equal the prior list in order for a successful handover. Thus OLD’s `closing` must exactly equal the prefix of NEW’s `closing` corresponding to OLD’s charged evidence with claim policies. Otherwise give `E_CLOSING`. Intake for such evidence is closed. Check each handover in sequence from the approved initial book.
+
+### Award report
+
+After these passes return exactly `janus`, `previousHash` (OLD digest), `bookHash` (NEW digest), `status`, `awards`, `lineage` and `reserves`. Both flags are Booleans.
+
+- `lineage` is true exactly when NEW’s charged evidence plan digest list equals the entire prior list in order. Include the original plan documents as evidence, even when no new step needs their results. This rule preserves links and forbids silently replacing a plan with a modified copy.
+- `reserves` is true exactly when every stock row preserves or increases its unattributed commitment. Use the [opening evidence calculation](STANDARD.md#review-scope). A declaration with no identifiable allocation cannot justify a release through this operation.
+- `awards` has one row per prior allocation in prior list order, then original result order. Include every row, even after a conflict. Each row has exactly nine fields. Copy `planHash`, `phase`, `recipient` and `amount` from the prior plan digest and allocation. Give `before` and `after` as OLD and NEW cumulative releases in Uint strings, zero if absent. Set `carried` to the original amount minus `after` as a Uint string, or `"0"` if missing. Add `routed` (Boolean) and `state`. A route matches the original phase and subject in the corresponding final journal. Without a claim policy `routed` is false.
+- `status` is `"reconciled"` exactly when both flags are true and every state is `"carried"` or `"released"`. Otherwise it is `"disagreement"`. A disagreement is a failed check.
+
+Choose the first applicable state for each row.
+
+| Condition | State |
+| --- | --- |
+| Prior plan absent from NEW’s charged evidence | `missing` |
+| Routed and either cumulative release is positive | `routedConflict` |
+| Release decreases, or an unchanged positive amount changes evidence digest, or an increase reuses the previous digest for that row | `revisionConflict` |
+| Positive `after`, including a partial release | `released` |
+| Otherwise | `carried` |
+
+For example, releasing one of three units and later another gives `before` of `"1"`, `after` of `"2"` and `carried` of `"1"` at the second handover. A claim routes the entire original row. A partial release therefore precludes routing that original award.
+
+Reconciliation assumes the supplied journals are final and complete. The issuer must authenticate the closing heads, approvals, supply changes and cumulative release evidence independently. Retain disputed and exercised obligations. Serialize acceptance against the current digest. If an earlier award lacks a decision or the supply boundary changes, publish a separate reconciliation and disclose the gap in checked continuity.

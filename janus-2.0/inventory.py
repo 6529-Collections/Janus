@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD15. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD16. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -157,7 +157,10 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
             latest[key]=last
         else:
             need(last<j,"LINK")
-    need(set(hashes[:n])<=used,"LINK")
+    if "supersedes" in book:
+        used.update(k for k, p in zip(hashes, book["evidence"])
+                    if known[k]["allocations"] and identity(p["chain"], p["unit"]) in stocks)
+    need(set(hashes[:n]) <= used, "LINK")
     check_views(documents)
     check_decisions(documents)
     releasable = {}
@@ -238,7 +241,8 @@ def check(raw, previous=None, *, unlisted=None, report=None):
             old = parse(content(previous))
             previous_charges = set()
             replay_book(old, charged=previous_charges)
-            need(old.get("releases") == book.get("releases"), "PREFIX")
+            for field in ("supersedes", "closing", "releases"):
+                need(old.get(field) == book.get(field), "PREFIX")
             need(old.get("opening") == book.get("opening") and charged == previous_charges, "PREFIX")
             for key in ("id", "source", "inventory"):
                 need(book[key] == old[key], "PREFIX")
@@ -272,7 +276,100 @@ def _report_book(raw, receipt, book_hash, receipt_hash):
         return dict(ok=False, status="unavailable")
 
 
+
+def handover(raw):
+    book = parse(content(raw))
+    details, charged = {}, set()
+    receipt = replay_book(book, charged=charged, report=details)
+    rows = [(digest(p), p) for p in book["evidence"] if digest(p) in charged]
+    residual = [int(v["unattributed"]) for v in details["openingEvidence"]]
+    return book, receipt, rows, residual
+
+
+def release_index(book):
+    return {(r["planHash"], r["phase"], r["recipient"]): (int(r["amount"]), r["evidence"])
+            for r in book.get("releases", [])}
+
+
+def reconcile(previous, candidate, journals):
+    """Check one transition against the supplied closing heads, without accepting it."""
+    from external import route
+
+    try:
+        new, receipt, attached, remaining = handover(candidate)
+        old, prior, earlier, reserved = handover(previous)
+        need(new.get("supersedes") == prior["bookHash"] and "opening" in new, "REPLACE")
+        cutoff = position(new["opening"])
+        need("opening" not in old or position(old["opening"]) < cutoff, "REPLACE")
+        def scope(b):
+            return [(s["chain"], s["unit"]) for s in b["inventory"]]
+        need(scope(old) == scope(new), "REPLACE")
+        retained = sum("claim" in p for _, p in earlier)
+        active = [(r["planHash"], p) for r, p in zip(prior["entries"], old["plans"], strict=True)
+                  if r["awarded"] != "0"]
+        history = earlier + active
+        required = sum("claim" in p for _, p in history)
+        need(len(journals) == len(new["closing"]) == required, "CLOSING")
+        if "supersedes" in old:
+            need(old["closing"] == new["closing"][:retained], "CLOSING")
+
+        before, after = release_index(old), release_index(new)
+        pins = iter(zip(journals, new["closing"], strict=True))
+        present = {h for h, _ in attached}
+        awards = []
+        for h, plan in history:
+            result = evaluate(json.dumps(plan).encode())
+            routed = set()
+            if "claim" in plan:
+                raw, pin = next(pins)
+                try:
+                    journal = parse(content(raw))
+                    routes = route(plan, result, journal)
+                except (Reject, OSError):
+                    raise Reject("E_CLOSING") from None
+                need(routes["journalHash"] == pin, "CLOSING")
+                for row in routes["routes"]:
+                    need(int(row["at"]) <= cutoff[0], "CLOSING")
+                    routed.add((row["phase"], row["subject"]))
+            for row in result["allocations"]:
+                key = h, row["phase"], row["recipient"]
+                a, auth = before.get(key, (0, None))
+                b, new_auth = after.get(key, (0, None))
+                sent = key[1:] in routed
+                state = "released" if b else "carried"
+                if h not in present:
+                    state = "missing"
+                elif sent and (a or b):
+                    state = "routedConflict"
+                # A new cumulative amount needs new authorization. The same
+                # amount preserves the earlier digest, including absence.
+                elif b < a or ((a == b) != (auth == new_auth)):
+                    state = "revisionConflict"
+                carried = int(row["amount"]) - b if h in present else 0
+                awards.append(dict(row, planHash=h, before=str(a), after=str(b),
+                                   routed=sent, carried=str(carried), state=state))
+        lineage = [k for k, _ in attached] == [k for k, _ in history]
+        reserves = all(x >= y for x, y in zip(remaining, reserved, strict=True))
+        ok = lineage and reserves and all(r["state"] in ("carried", "released") for r in awards)
+        return dict(janus=VERSION, previousHash=prior["bookHash"], bookHash=receipt["bookHash"],
+                    lineage=lineage, reserves=reserves, awards=awards,
+                    status="reconciled" if ok else "disagreement")
+    except Reject as exc:
+        return {"error": str(exc)}
+
+
+def replace(old, new, *journals):
+    def document(path):
+        return lambda: read_document(path)
+    return reconcile(document(old), document(new), [document(p) for p in journals])
+
+
 def main(args):
+    if len(args) >= 3 and args[0] == "--replace" and not any(v.startswith("--") for v in args[1:]):
+        result = replace(*args[1:])
+        validator("replacement").validate(result)
+        print(json.dumps(result, indent=2))
+        sys.exit(int(result.get("status") != "reconciled"))
     if args[:1] == ["--verify"] and (len(args) < 3 or any(v.startswith("--") for v in args[1:3])):
         raise ValueError("Missing document")
     if len(args) == 1 and not args[0].startswith("--"):

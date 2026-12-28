@@ -2,9 +2,9 @@
 
 A plan records the inputs and rules of a distribution. Its result identifies the plan by digest and states who earned what in each phase. A verification report tells you which parts of that decision a reader reproduced and which still need evidence.
 
-Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD15 JavaScript trial](trials/wd15/README.md) compares their answers with a reader written from the standard alone.
+Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD16 JavaScript trial](STRESS.md#wd16-independent-trial) compares their answers with a reader written from the standard alone.
 
-**Working Draft 15** · `2.0-wd15` · 28 December 2026 · Experimental
+**Working Draft 16** · `2.0-wd16` · 28 December 2026 · Experimental
 
 [Read the standard](STANDARD.md) · [Find a profile](#specification)
 
@@ -49,7 +49,7 @@ A record can state `expectedUnit`. The [correct expectation](vectors/expected-un
 
 ## Specification
 
-Six normative texts define WD15. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
+Six normative texts define WD16. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
 
 | For this task | Read |
 | --- | --- |
@@ -67,6 +67,7 @@ Use this index when two plans cite the same evidence. Check every input in a pla
 | Compare | Match on | Conflict |
 | --- | --- | --- |
 | [Block hash or state root](STANDARD.md#52-snapshot-and-cross-chain-selection) | Network and block number or height | `E_BINDING` |
+| [Block time](STANDARD.md#consistency-across-observations) | Known timestamps for the same block and all affected decisions and claim openings | `E_BINDING` |
 | [Currency scale](STANDARD.md#52-snapshot-and-cross-chain-selection) | Currency on its network, even across snapshots | `E_BINDING` |
 | [CSV rows in order](EXTERNAL.md#2-declared-sources-and-sso) | Evidence digest, table kind and snapshot chain | `E_BINDING` |
 | [Wallet attribution](IDENTITY.md#4-consistency-and-failure-order) | Destination, source network and wallet over the overlapping interval | `E_BINDING` |
@@ -206,7 +207,19 @@ and [comparison order](STANDARD.md#verification-reports).
 
 ## Using the migration notes
 
-The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD15 plan.
+The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD16 plan.
+
+## Migrating from Working Draft 15
+
+Preserve approved WD15 documents and their reader. Regenerate inputs, plans, results, records, journals and books in dependency order. Obtain fresh approval for the new digests.
+
+1. **Check times.** A missing block time makes no assertion. Every supplied time for the same block constrains all plans using it. An award with no decision triggers `undated`. Capture the decision before publication if a later book needs the award as evidence.
+2. **Reconcile replacements.** Supply `supersedes` and `closing` together. Retain earlier awards in evidence order. Report cumulative releases. Preserve final journal heads across later corrections.
+3. **Check both books together.** An individual receipt covers one balance. Compare the [handover report](books/linked-release.replacement.json) against the [replacement rules](INVENTORY.md#6-reconciling-a-replacement).
+
+```sh
+python inventory.py --replace books/festival.book.json books/linked-release.book.json external/festival-1.journal.json
+```
 
 ## Migrating from Working Draft 14
 

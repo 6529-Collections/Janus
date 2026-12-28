@@ -4,7 +4,7 @@ A festival offers two tickets each to the two members with the most visits. Supp
 
 The [plan](vectors/festival.plan.json) identifies members by alias. The [result](vectors/festival.result.json) records the awards. The [inventory book](books/festival.book.json) accounts for supply. In the [claim journal](external/festival-2.journal.json), both winners direct their tickets to the same wallet. The registrar keeps evidence of identity, appeals and release authority separately. All participants are fictional and times use seconds on a synthetic clock.
 
-**Janus 2.0 · Working Draft 15** · Issuer walkthrough
+**Janus 2.0 · Working Draft 16** · Issuer walkthrough
 
 [Check attendance](#what-a-recipient-can-check) · [Review disclosure](#what-applicants-disclose)
 
@@ -56,7 +56,15 @@ The issuer records each disposition against the closing book and journal hashes.
 
 ### Opening a replacement window
 
-If closure takes precedence and the registrar has authority to release the pair, the [successor book](books/waitlist-approved.book.json) carries two binding obligations at opening and allocates the remaining two to alias 2. The new window opens at second 101. Its last valid second is 199.
+Check the [predecessor](books/festival.book.json) and successor together. The [closing journal](external/festival-1.journal.json) in this branch records only the first route. The [two-route journal](external/festival-2.journal.json) belongs to a different history. Releasing a pair that already has a route gives `routedConflict` when that journal is the named head.
+
+```sh
+python inventory.py --replace books/festival.book.json books/linked-release.book.json external/festival-1.journal.json
+```
+
+Require `reconciled` and verify each row of the [report](books/linked-release.replacement.json). Confirm that the issuer accepted this closing head before approving the replacement. A verifier cannot infer finality from a hash alone.
+
+If closure takes precedence and the registrar has authority to release the pair, the [successor book](books/linked-release.book.json) carries two binding obligations at opening and allocates the remaining two to alias 2. The new window opens at second 101. Its last valid second is 199.
 
 In the issuer’s separate acceptance record, keep the prior approval, the dispute decision, the disposition of each old award, evidence of released quantities and the closing journal. At final close reconcile each of the four ticket units as exercised, still binding or explicitly released. Archive failed attempts and the consent for any authorized reassignment. Never credit a ticket solely because the payment or admission system has no record of it.
 

@@ -2,11 +2,13 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 15** · `2.0-wd15` · Experimental
+**Janus 2.0 · Working Draft 16** · `2.0-wd16` · Experimental
+
+Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
 The Janus 2.0 allocation model has [formally verified bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s share across all phases.
 
-Janus separates agreement on the inputs from agreement on the computation. Consider a distribution that depends on an Ethereum balance at a given block, a reputation score on 6529chain and an entry in a traditional banking system. Each system has its own rules for establishing a fact. Given those observations, a verifier can compute the allocation without access to any of the three systems.
+Janus separates agreement on the inputs from agreement on the computation. Consider a distribution that depends on an Ethereum balance at a given block, a reputation score on 6529chain, the native network of the 6529 community, and an entry in a traditional banking system. Each system has its own rules for establishing a fact. Given those observations, a verifier can compute the allocation without access to any of the three systems.
 
 Janus 2.0 is the proposed replacement for [Janus 1.0](janus-1.0/README.md). In 1.0, a JavaScript program selects wallets from NFT and wallet pools and assigns mint spots. In 2.0, the issuer can combine holdings, reputation and participation history across systems, attribute several accounts to one recipient and allocate fungible tokens, NFTs or other rights as well as mint spots.
 
@@ -27,6 +29,12 @@ Each successful result includes the SHA-256 digest of the [canonical plan](janus
 An allowlist gives the gatekeeper a list of names. A Janus plan gives everyone the rule for putting a name on that list. Before a distribution, participants can inspect the rule. Afterwards, they can replay the decision and check who received what.
 
 ## Replay a distribution
+
+The [sale plan](janus-2.0/vectors/holder-roster.plan.json) awards two spots. The [next plan](janus-2.0/vectors/consolation.plan.json) gives a spot to each qualified entrant who lost. Its [result](janus-2.0/vectors/consolation.result.json) contains a single allocation.
+
+| Phase | Recipient | Amount |
+| --- | --- | ---: |
+| `next` | `0x3333333333333333333333333333333333333333` | 1 |
 
 Run the [standalone reader](janus-2.0/independent/README.md) from the repository root with Python 3.12. It uses the standard library.
 
@@ -99,12 +107,16 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 
 ## Formal verification
 
+Lean and TLC run on manual dispatch. See the [validation record](janus-2.0/formal/README.md) for the checked revision and model boundaries.
+
 ### Lean proofs of allocation properties
 
 The [Lean model](janus-2.0/formal/lean/Engine.lean) defines a ledger of awards. For any accepted ledger with budget `B` and per-recipient ceiling `C`, let `A(p, r)` be the amount awarded in phase `p` to recipient `r`. Lean checks two bounds across the entire allocation.
 
 - **Budget.** The sum of `A(p, r)` over all phases and recipients is at most `B`. See [ledger_budget](janus-2.0/formal/lean/Engine.lean#L295).
 - **Individual ceiling.** For every recipient `r`, the sum of `A(p, r)` over all phases is at most `C`. See [ledger_ceiling](janus-2.0/formal/lean/Engine.lean#L300).
+
+The [phase ledger](janus-2.0/formal/lean/Ledger.lean) contains at most one row for each phase and recipient. Its amount equals the sum of that recipient’s awards in that phase. The [limit parser](janus-2.0/formal/lean/Engine.lean#L336) preserves each accepted explicit limit.
 
 For an omitted budget or personal ceiling, the corresponding bound is the maximum unsigned 256-bit integer. Step caps still apply.
 
@@ -120,7 +132,7 @@ The [property register](janus-2.0/formal/PROPERTIES.md) maps each claim to its p
 
 Two issuers can independently see the same last available spot. The [TLA+ model](janus-2.0/formal/tla/Lifecycle.tla) specifies how one authority serializes competing requests, freezes intake and applies corrections. It also models a claim submitted before a deadline but decided after it.
 
-TLC checked [eight invariants](janus-2.0/formal/tla/Lifecycle.tla#L150) over all reachable states in four finite configurations. One configuration combines three competing obligations, two places and a change in claim windows. It tests refusal during the gap between windows and reassignment under the new rules. A separate [release model](janus-2.0/formal/tla/Release.tla) checks partial and full releases against a three-unit supply. A deployed issuer still has to implement the same checks at commit time.
+TLC checked [eight invariants](janus-2.0/formal/tla/Lifecycle.tla#L150) over all reachable states in four finite configurations. One configuration combines three competing obligations, two places and a change in claim windows. It tests refusal during the gap between windows and reassignment under the new rules. A separate [release model](janus-2.0/formal/tla/Release.tla) checks partial and full releases against a three-unit supply. The [handover model](janus-2.0/formal/tla/Handover.tla) checks claims racing with two successive releases. A deployed issuer still has to implement the same checks at commit time.
 
 [Reproduce the Lean proofs](janus-2.0/formal/README.md#run-the-allocation-checks) · [Run the TLA+ checks](janus-2.0/formal/README.md#run-the-acceptance-checks)
 
@@ -131,7 +143,7 @@ TLC checked [eight invariants](janus-2.0/formal/tla/Lifecycle.tla#L150) over all
 Anyone can create and verify a Janus plan without a 6529 account. You need access to the source data, a way to write JSON and an implementation of the profiles your plan uses.
 
 1. **Collect the inputs.** Query a node or indexer at a specified block, export a register or obtain the original records of earlier decisions. Preserve the source identifiers and the method used to derive each table.
-2. **Write the plan.** Generate JSON with a script or adapt the [complete holder plan](janus-2.0/STANDARD.md#1-a-holder-allowlist-in-one-file). Specify the destination, award unit, eligibility rules and allocation steps. For a draw, publish the seed selection procedure before choosing the seed.
+2. **Write the plan.** Generate JSON with a script or adapt the [complete holder plan](janus-2.0/STANDARD.md#1-a-holder-allowlist-in-one-file). Specify the destination, award unit, eligibility rules and allocation steps. For a draw, freeze the entire plan except for the seed, including step IDs and candidates. Publish the seed selection procedure before the seed becomes knowable.
 3. **Execute and publish.** Run the [standalone reader](janus-2.0/independent/README.md) with Python 3.12 or use another conforming implementation. Publish the plan, result and their digests with the [evidence required for review](janus-2.0/STANDARD.md#9-publishing-an-allocation).
 4. **Verify independently.** Obtain the approved digests and replay the published files, including any parent plans. Replay works offline. Checking the original observations can require historical chain data or access to the source register.
 
@@ -139,7 +151,7 @@ The [worked examples](EXAMPLES.md) include a two-round sale, a disputed roster a
 
 ### 6529 applications
 
-**Current tools.** [EMMA](https://6529.io/emma) supports collection snapshots, phase construction and allocation review. The current workflow requires a separate step to encode the underlying data and rules as a Janus 2.0 plan.
+**Current tools.** [EMMA](https://6529.io/emma), the 6529 allowlist editor, supports collection snapshots, phase construction and allocation review. The current workflow requires a separate step to encode the underlying data and rules as a Janus 2.0 plan.
 
 **Planned integration.** 6529 has committed to adding Janus tools to **6529 Desktop** and **6529.io** once Janus 2.0 is stable. The integration covers plan creation, execution and verification. The same plans remain usable by independent implementations.
 
@@ -153,7 +165,7 @@ The [operations](janus-2.0/OPERATIONS.md) and [identity](janus-2.0/IDENTITY.md) 
 
 - Compare the [reference reader](janus-2.0/replay.py) and [second Python implementation](janus-2.0/independent/README.md). Use the [JSON schemas](janus-2.0/schema) to check document structure. Test behavior against the [plan examples](janus-2.0/vectors/index.json) and [inventory examples](janus-2.0/books/index.json).
 - Run the [interoperability suite](janus-2.0/STRESS.md#independent-and-formal-checks). Compare successful results, rejection codes, digests and required report fields.
-- Review the [independent JavaScript trial](janus-2.0/trials/wd15/README.md), including the three requests where resource limits affected the outcome.
+- Review the [cross-language evidence](janus-2.0/STRESS.md#wd16-independent-trial). A separate coding agent wrote the JavaScript reader from the normative texts alone.
 
 For each comparison, record the exact revision of both readers and the profiles under test. The [review record](janus-2.0/PROCESS.md) distinguishes independent implementations from revisions of an earlier reader.
 

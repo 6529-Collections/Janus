@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md, 6529CHAIN.md and EXTERNAL.md.",
+  "title": "Janus WD16 replacement report",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9_-]{0,63})(?![\\s\\S])"
+    },
+    "uint": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,77})(?![\\s\\S])"
+    },
+    "positive": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]{0,77})(?![\\s\\S])"
+    },
+    "evm": {
+      "type": "string",
+      "pattern": "^(?:0x(?!0{40})[0-9a-f]{40})(?![\\s\\S])"
+    },
+    "principal": {
+      "type": "string",
+      "pattern": "^(?:(?!0{64})[0-9a-f]{64})(?![\\s\\S])"
+    },
+    "address": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/evm"
+        },
+        {
+          "$ref": "#/$defs/principal"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:x:(?!0{64})[0-9a-f]{64})(?![\\s\\S])"
+        }
+      ]
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{64})(?![\\s\\S])"
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "janus": {
+          "const": "2.0-wd16"
+        },
+        "previousHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "bookHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "lineage": {
+          "type": "boolean"
+        },
+        "reserves": {
+          "type": "boolean"
+        },
+        "awards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "planHash": {
+                "$ref": "#/$defs/digest"
+              },
+              "phase": {
+                "$ref": "#/$defs/id"
+              },
+              "recipient": {
+                "$ref": "#/$defs/address"
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^(?:[1-9][0-9]{0,77})(?![\\s\\S])"
+              },
+              "before": {
+                "$ref": "#/$defs/uint"
+              },
+              "after": {
+                "$ref": "#/$defs/uint"
+              },
+              "carried": {
+                "$ref": "#/$defs/uint"
+              },
+              "routed": {
+                "type": "boolean"
+              },
+              "state": {
+                "enum": [
+                  "missing",
+                  "routedConflict",
+                  "revisionConflict",
+                  "released",
+                  "carried"
+                ]
+              }
+            },
+            "required": [
+              "planHash",
+              "phase",
+              "recipient",
+              "amount",
+              "before",
+              "after",
+              "carried",
+              "routed",
+              "state"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "status": {
+          "enum": [
+            "reconciled",
+            "disagreement"
+          ]
+        }
+      },
+      "required": [
+        "janus",
+        "previousHash",
+        "bookHash",
+        "lineage",
+        "reserves",
+        "awards",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "error": {
+          "enum": [
+            "E_JSON",
+            "E_VERSION",
+            "E_SCHEMA",
+            "E_STOCK",
+            "E_DUPLICATE",
+            "E_ASSET",
+            "E_PLAN",
+            "E_LINK",
+            "E_BINDING",
+            "E_RECORD",
+            "E_COMMITTED",
+            "E_UNLISTED",
+            "E_INVENTORY",
+            "E_PREFIX",
+            "E_REPLACE",
+            "E_CLOSING"
+          ]
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

@@ -12,7 +12,7 @@ if not __debug__:
 D = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(D))
 from external import claims
-from inventory import check
+from inventory import check, reconcile
 from replay import digest, evaluate
 
 
@@ -25,7 +25,7 @@ def load(f):
 
 
 old = load("books/festival.book.json")
-new = load("books/waitlist-approved.book.json")
+new = load("books/linked-release.book.json")
 plan = old["plans"][0]
 initial = load("external/festival-1.journal.json")
 offer = load("external/festival-2.journal.json")
@@ -126,8 +126,14 @@ def exercise(actions, permitted=True):
     committed = 4 - release
     replacement_book = deepcopy(new)
     replacement_book["inventory"][0]["committed"] = str(committed)
+    replacement_book["closing"] = [digest(accepted)]
+    if release == 0:
+        del replacement_book["releases"]
     decision = check(encode(replacement_book))
+    handover = reconcile(encode(old), encode(replacement_book), [encode(accepted)])
     if release == 2:
+        assert handover["status"] == "reconciled"
+        assert [row["state"] for row in handover["awards"]] == ["carried", "released"]
         assert decision["balances"][0]["remaining"] == "0"
         assert held == 2 and committed == 2
         # Retrying a carried award under the new plan cannot reuse the old grant.
@@ -162,7 +168,7 @@ def exercise(actions, permitted=True):
         assert claims(encode(plan), encode(proposed)) == {"error": "E_LINK"}
         assert amount(issued["routes"]) + held == 4
     else:
-        assert decision == {"error": "E_INVENTORY"}
+        assert decision == handover == {"error": "E_INVENTORY"}
     return {
         "actions": events,
         "releaseAuthorized": permitted,
@@ -195,11 +201,15 @@ def partial_release():
         proposal = deepcopy(new)
         proposal["source"] = "Synthetic successor with explicit release of " + str(released)
         proposal["inventory"][0]["committed"] = str(4 - released)
-        outcome = check(encode(proposal))
+        if released:
+            proposal["releases"][0]["amount"] = str(released)
+        else:
+            del proposal["releases"]
+        outcome = reconcile(encode(old), encode(proposal), [encode(initial)])
         if released < 2:
             assert outcome == {"error": "E_INVENTORY"}
         else:
-            assert outcome["balances"][0]["remaining"] == "0"
+            assert outcome["status"] == "reconciled"
 
 
 def pending_appeal():

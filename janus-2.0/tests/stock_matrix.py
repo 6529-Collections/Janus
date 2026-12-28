@@ -43,7 +43,12 @@ def matrix():
                 at["blockTime"] = stamp
         candidate = dict(janus=p["janus"], id="clock", source="Trial", plans=[p, q], evidence=[],
                          inventory=[dict(unit=p["unit"], chain="1", capacity="4", committed="0")])
-        expected = "E_PLAN" if "6" in (left, right) else "E_BINDING" if left != right else 0
+        if "6" in (left, right):
+            expected = "E_PLAN"
+        elif None not in (left, right) and left != right:
+            expected = "E_BINDING"
+        else:
+            expected = 0
         yield candidate, expected
 
 

@@ -1,4 +1,4 @@
-"""Check WD15 verification order, pin roles, attribution and overlapping observations."""
+"""Check WD16 verification order, pin roles, attribution and overlapping observations."""
 
 import json
 import sys
@@ -321,8 +321,8 @@ def run(directory, exchange=None):
     source = mapping["rows"][0]["address"]
     x["inputs"].append(deepcopy(mapping))
     x["successor"] = y.pop("successor")
-    rows = [dict(planHash=replay.digest(x), successorSources=[source], uncheckedUnits=["past"]),
-            dict(planHash=replay.digest(y), unmergedSubjects=[source], uncheckedUnits=["past"])]
+    rows = [dict(planHash=replay.digest(x), successorSources=[source], undated=True, uncheckedUnits=["past"]),
+            dict(planHash=replay.digest(y), unmergedSubjects=[source], undated=True, uncheckedUnits=["past"])]
     warnings = check("book-warnings", "verify-book",
                      dict(status="matched", planWarnings=sorted(rows, key=lambda r: r["planHash"])),
                      merged, inventory.check(json.dumps(merged).encode()))
@@ -582,4 +582,4 @@ def check_commands():
 if __name__ == "__main__":
     print(check_commands(), "invalid commands rejected")
     with TemporaryDirectory() as temp:
-        print(run(Path(temp)), "WD15 checks passed")
+        print(run(Path(temp)), "WD16 checks passed")

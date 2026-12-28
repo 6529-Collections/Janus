@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd15",
+  "janus": "2.0-wd16",
   "id": "unit-check",
   "source": "Synthetic mint invitation inventory",
   "inventory": [
@@ -15,7 +15,7 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "holder-sale",
       "chain": "1",
       "unit": {
@@ -102,7 +102,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "invite",
       "chain": "1",
       "unit": {
@@ -117,9 +117,9 @@
           "method": "Eligible before ranking",
           "at": "5",
           "result": {
-            "janus": "2.0-wd15",
+            "janus": "2.0-wd16",
             "chain": "1",
-            "planHash": "ba057891125dec44b096ee6be82fbc42ccc2219343bd06546cfe7cb1615b7169",
+            "planHash": "3e6235cb21ef614b4f9abf021a02dacc95a1274a8cb2642bf09a4778fa004e4a",
             "allocations": [
               {
                 "phase": "early",
@@ -149,7 +149,7 @@
               ]
             }
           },
-          "resultHash": "939c24ebf51e2fdbc1767ec3bff39267b65c344cbb9358cc46f2a8a1cb59c2f7",
+          "resultHash": "4a5036251a280230972f1bb11fba651c55ce699e5c151bb8c50976420c6ef419",
           "expectedUnit": {
             "kind": "spot",
             "id": "guest-mint"

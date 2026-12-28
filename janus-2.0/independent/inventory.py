@@ -1,16 +1,23 @@
 """Shared inventory receipts, authority-independent extension checks and reports."""
 from collections import Counter
 
+from external import claims
+
 from engine import Allocation, plan_warnings
 from identity import bindings, decisions, entry_status, shared
-from wire import (VERSION, address, b32, Reject, array, asset_key, digest, fields, ident,
+from wire import (Stop, read, parse, VERSION, address, b32, Reject, array, asset_key, digest, fields, ident,
                   position, records, require, text, uint, unique, unit,
                   unsigned, version)
 
 
 def envelope(b):
     version(b)
-    fields(b, "janus id source inventory evidence plans", "opening releases")
+    fields(b, "janus id source inventory evidence plans", "opening releases supersedes closing")
+    require(("supersedes" in b) == ("closing" in b))
+    if "supersedes" in b:
+        b32(b["supersedes"])
+        for pin in array(b["closing"], True):
+            b32(pin)
     ident(b["id"])
     text(b["source"])
     if "opening" in b:
@@ -51,13 +58,13 @@ def check_family(families, obj):
     require(families.setdefault(k, mode) == mode, "E_ASSET")
 
 
-def dependencies(evidence, active):
+def dependencies(evidence, active, carried_keys):
     # Earlier evidence dependencies form a DAG. Compute the latest active
     # position reachable before crossing the first active node on each path.
     e = {ctx.hash: i for i, ctx in enumerate(evidence)}
     a = {ctx.hash: i for i, ctx in enumerate(active)}
     plans = {ctx.hash: ctx for ctx in evidence + active}
-    used = set()
+    used = {ctx.hash for ctx in evidence if ctx.total and key(ctx.p) in carried_keys}
     latest = {}
     for ctx in evidence + active:
         bound = -1
@@ -103,7 +110,7 @@ class Book:
             raise Reject("E_PLAN") from None
         contexts = self.contexts = evidence + active
         unique(ctx.hash for ctx in contexts)
-        latest = dependencies(evidence, active)
+        latest = dependencies(evidence, active, stock_map if "supersedes" in b else set())
         bindings([ctx.p for ctx in contexts])
         decisions(contexts, linked=True)
 
@@ -175,10 +182,78 @@ class Book:
                 "unlistedEvidence": self.unlisted, "sharedPositions": shared(self.contexts)}
 
     def extend(self, old):
-        for k in ("id", "source", "inventory", "opening", "releases"):
+        for k in ("id", "source", "inventory", "opening", "releases", "supersedes", "closing"):
             require(old.doc.get(k) == self.doc.get(k), "E_PREFIX")
         for k in ("evidence", "plans"):
             prefix = old.doc[k]
             require(self.doc[k][:len(prefix)] == prefix, "E_PREFIX")
         require(len(self.doc["plans"]) > len(old.doc["plans"]) and self.charged == old.charged, "E_PREFIX")
         return self.receipt
+
+    def replace(self, old, paths):
+        prior = old.receipt["bookHash"]
+        require(self.doc.get("supersedes") == prior and "opening" in self.doc, "E_REPLACE")
+        at = position(self.doc["opening"])
+        if "opening" in old.doc:
+            require(position(old.doc["opening"]) < at, "E_REPLACE")
+        stocks = self.doc["inventory"]
+        previous = old.doc["inventory"]
+        require(len(stocks) == len(previous), "E_REPLACE")
+        reserves = True
+        for s, p in zip(stocks, previous):
+            require(key(p) == key(s) and p["unit"] == s["unit"], "E_REPLACE")
+            if int(p["committed"]) - old.attributed[key(p)] > int(s["committed"]) - self.attributed[key(s)]:
+                reserves = False
+
+        # The previous opening's journal pins must remain final in every successor.
+        history = [ctx for i, ctx in enumerate(old.contexts)
+                   if ctx.hash in old.charged or (i >= len(old.doc["evidence"]) and ctx.total)]
+        attached = [ctx.hash for ctx in self.contexts if ctx.hash in self.charged]
+        lineage = attached == [ctx.hash for ctx in history]
+        closing = self.doc["closing"]
+        owners = [ctx for ctx in history if "claim" in ctx.p]
+        require(len(owners) == len(closing) == len(paths), "E_CLOSING")
+        if "closing" in old.doc:
+            start = sum(ctx.hash in old.charged for ctx in owners)
+            require(old.doc["closing"] == closing[:start], "E_CLOSING")
+        routes = set()
+        for ctx, path, pin in zip(owners, paths, closing):
+            try:
+                receipt = claims(ctx, parse(read(path)))
+            except (Reject, Stop) as exc:
+                if str(exc) == "limit":
+                    raise
+                raise Reject("E_CLOSING") from None
+            require(receipt["journalHash"] == pin, "E_CLOSING")
+            for item in receipt["routes"]:
+                require(int(item["at"]) <= at[0], "E_CLOSING")
+                routes.add((ctx.hash, item["phase"], item["subject"]))
+
+        def revisions(book):
+            return {(r["planHash"], r["phase"], r["recipient"]): r for r in book.doc.get("releases", [])}
+
+        earlier, later = revisions(old), revisions(self)
+        valid = lineage and reserves
+        rows = []
+        for ctx in history:
+            for r in ctx.result["allocations"]:
+                ref = ctx.hash, r["phase"], r["recipient"]
+                left, right = earlier.get(ref, {}), later.get(ref, {})
+                a, b = left.get("amount", "0"), right.get("amount", "0")
+                carried = int(r["amount"]) - int(b)
+                if ctx.hash not in self.charged:
+                    state, carried = "missing", 0
+                elif ref in routes and (left or right):
+                    state = "routedConflict"
+                elif int(a) > int(b) or (a == b and left != right):
+                    state = "revisionConflict"
+                elif int(a) < int(b) and left.get("evidence") == right["evidence"]:
+                    state = "revisionConflict"
+                else:
+                    state = "released" if right else "carried"
+                valid &= state in ("released", "carried")
+                rows.append(dict(r, planHash=ctx.hash, before=a, after=b, carried=str(carried),
+                                 routed=ref in routes, state=state))
+        return dict(janus=VERSION, previousHash=prior, bookHash=self.receipt["bookHash"],
+                    status="reconciled" if valid else "disagreement", awards=rows,
+                    lineage=lineage, reserves=reserves)

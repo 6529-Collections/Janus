@@ -51,6 +51,12 @@ def compare_windows(windows, unique_owner=False):
 
 def bindings(plans):
     facts = {}
+    for plan in plans:
+        for table in plan["inputs"]:
+            snap = table.get("state", table.get("snapshot", {}))
+            if "blockTime" in snap:
+                height = snap.get("number", snap.get("height"))
+                assert_fact(facts, ("time", snap["chain"], height), int(snap["blockTime"]))
     windows = defaultdict(list)
     unique_tokens = set()
 
@@ -84,7 +90,12 @@ def bindings(plans):
                     assert_fact(facts, ("csv", view["evidence"], k, src), t["rows"])
             else:
                 v = ("block", src, view.get("number", view.get("height")))
-                assert_fact(facts, v, (view.get("hash", view.get("root")), view.get("blockTime")))
+                assert_fact(facts, v, view.get("hash", view.get("root")))
+                minimum = facts.get(("time", src, v[2]), 0)
+                if "decision" in p:
+                    require(int(p["decision"]["at"]) >= minimum, "E_BINDING")
+                if "claim" in p:
+                    require(int(p["claim"]["opens"]) >= minimum, "E_BINDING")
             for pair in t.get("mapping", []):
                 assert_fact(facts, ("map", v, dest, pair["address"]), pair["recipient"])
 

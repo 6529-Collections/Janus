@@ -1,3 +1,23 @@
 {
-  "error": "E_BINDING"
+  "janus": "2.0-wd16",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "planHash": "cf1def170ac516ace87feb6242fbb716c26d21049c2730166866754b3ca8e667",
+  "allocations": [
+    {
+      "phase": "early",
+      "recipient": "1111111111111111111111111111111111111111111111111111111111111111",
+      "amount": "1"
+    }
+  ],
+  "grants": [
+    {
+      "id": "places",
+      "awarded": "1",
+      "unused": "0"
+    }
+  ],
+  "decision": {
+    "at": "123",
+    "index": "0"
+  }
 }

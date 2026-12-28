@@ -2,13 +2,13 @@
 
 Independent readers can agree on every published example and still interpret an untested case differently. The proposed process pairs implementation comparisons with public review, explicit decisions on objections and a record of the evidence for each profile.
 
-Maintainers have yet to approve a release or governance process. The [draft decisions](#wd15-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
+Maintainers have yet to approve a release or governance process. The [draft decisions](#wd16-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
 
-**Working Draft 15** · `2.0-wd15` · Experimental
+**Working Draft 16** · `2.0-wd16` · Experimental
 
 ## Status and scope
 
-The wire value `2.0-wd15` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd16` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -53,6 +53,16 @@ The registry consists of the field names, operations and profile errors in the [
 4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD16 review decisions
+
+A [replacement report](INVENTORY.md#6-reconciling-a-replacement) binds two books and accounts for prior allocations row by row. Releases give cumulative totals. The issuer retains the authorization history and freezes final journal heads. The book receipt alone cannot establish continuity.
+
+Omitting a block time leaves the time open. Any supplied time for the same block still constrains all relevant plans. The `undated` warning identifies awards that cannot become charged evidence.
+
+The result continues to identify the plan by digest. For a standalone display, fetch the exact plan and show its unit alongside the amount. The parent’s unit and the child’s expected unit answer different questions. Preserve both checks. The active dependency rule also remains explicit. Chronology alone cannot establish every intermediate edge through undated evidence.
+
+A fresh implementation by a coding agent provides interoperability evidence. It does not by itself satisfy the independent maintenance and outside review requirements for stable release.
 
 ## WD15 review decisions
 

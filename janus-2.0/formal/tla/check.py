@@ -13,16 +13,18 @@ if hashlib.sha256(JAR.read_bytes()).hexdigest() != "660e7b331afbf57249801377f835
     raise ValueError("Expected tla2tools.jar from TLA+ tools 1.8.0")
 BASE = (ROOT / "Lifecycle.cfg").read_text(encoding="utf8")
 CONFIGS = {
+    "combined": (ROOT / "Handover.cfg").read_text(encoding="utf8"),
     "release": (ROOT / "Release.cfg").read_text(encoding="utf8"),
     "two": BASE,
     "three": BASE.replace("LastRevision = 2", "LastRevision = 3"),
-    "clock": BASE.replace("{a, b, c}", "{a, b}").replace('"fixed"', '"shared"'),
+    "clock": BASE.replace('"fixed"', '"shared"'),
     "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
 }
 EXPECTED = {
+    "combined": (315, 12),
     "release": (54, 6),
     "two": (112235, 15), "three": (433678, 19),
-    "clock": (79988, 17), "handover": (177156, 17),
+    "clock": (595013, 18), "handover": (177156, 17),
 }
 CONTROLS = {
     "duplicate": "Shape", "wrongHead": "Authorized", "terms": "Carry",
@@ -44,6 +46,11 @@ ACTIONS = {
 def cases():
     for profile in CONFIGS:
         yield profile, "none", ""
+    yield "clock", "stock", "Supply"
+    for fault, check in (("stale", "CurrentHead"), ("window", "Window"), ("routed", "Binding"),
+                         ("rollback", "Cumulative"), ("sum", "Capacity"),
+                         ("none", "NoSecond"), ("none", "NoRace"), ("none", "NoCarry")):
+        yield "combined", fault, check
     for fault, check in (("undated", "Dated"), ("twice", "Single"), ("unsigned", "Authorized"),
                          ("claimed", "Authorized"), ("disputed", "Authorized"),
                          ("excess", "Quantity"), ("excessDebit", "Conserved"),
@@ -62,7 +69,7 @@ def cases():
 
 def run(case):
     profile, fault, check = case
-    module = "Release" if profile == "release" else "Lifecycle"
+    module = {"release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
     config = CONFIGS[profile].replace('"none"', f'"{fault}"')
     if check:
         kind = "PROPERTY" if check in ACTIONS else "INVARIANT"

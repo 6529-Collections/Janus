@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd15",
+  "janus": "2.0-wd16",
   "id": "book",
   "source": "Test",
   "evidence": [
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "sale-1",
       "chain": "1",
       "unit": {
@@ -48,7 +48,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "x",
       "chain": "1",
       "unit": {
@@ -63,9 +63,9 @@
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd15",
+            "janus": "2.0-wd16",
             "chain": "1",
-            "planHash": "41fb36b55877b079a47d1f37be30efc7a89b2212b1990493ccd6fe89354367e4",
+            "planHash": "d78dcbcaa109ef17877a03572fa2cad6d2eb643b5213493c0d5a1960487b5a10",
             "allocations": [
               {
                 "phase": "early",
@@ -90,7 +90,7 @@
               ]
             }
           },
-          "resultHash": "c8a6236ec771467ea146242b8975bfdc5652b125be951a57ac37809dd6f6854d"
+          "resultHash": "4e0c5286222d5f529cd58d2762d02281ae21beb21fc8d24d818b60728e68420b"
         },
         {
           "kind": "list",
@@ -124,7 +124,7 @@
       ]
     },
     {
-      "janus": "2.0-wd15",
+      "janus": "2.0-wd16",
       "id": "y",
       "chain": "1",
       "unit": {
@@ -139,9 +139,9 @@
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd15",
+            "janus": "2.0-wd16",
             "chain": "1",
-            "planHash": "41fb36b55877b079a47d1f37be30efc7a89b2212b1990493ccd6fe89354367e4",
+            "planHash": "d78dcbcaa109ef17877a03572fa2cad6d2eb643b5213493c0d5a1960487b5a10",
             "allocations": [
               {
                 "phase": "early",
@@ -166,7 +166,7 @@
               ]
             }
           },
-          "resultHash": "c8a6236ec771467ea146242b8975bfdc5652b125be951a57ac37809dd6f6854d",
+          "resultHash": "4e0c5286222d5f529cd58d2762d02281ae21beb21fc8d24d818b60728e68420b",
           "historicalGroups": "g"
         },
         {
