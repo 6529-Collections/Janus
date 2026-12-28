@@ -1,8 +1,12 @@
 # Operations and linked awards
 
-Janus 2.0 Working Draft 14 defines how each step changes the allocation. These rules supplement the [standard](STANDARD.md) and are normative for `2.0-wd14`.
+The [standard](STANDARD.md) defines how to select recipients and allocate awards. This annex extends those rules to scores, portfolios, holding periods, earlier awards and overlapping groups. The distinction between selection and allocation matters throughout. A `match` can fill every seat in a group. A subsequent grant determines how many units those recipients earn.
 
-Sections marked Example are informative. Every step has an ID in `id` and the specified `op`. Fields below are additional to those two. The standard defines the field types, error order and common inputs. Step results are immutable. Numeric steps return a table and a sequence of its keys. An omitted value never means zero except where an operation explicitly defines that default.
+Every step has an ID in `id` and the specified `op`. Each operation below defines its additional fields. The standard defines the field types, error order and common inputs. Sections marked Example are informative.
+
+Every step produces an immutable result. Numeric steps return a table and a sequence of its keys. An omitted value never means zero except where an operation explicitly defines that default.
+
+**Janus 2.0 · Working Draft 14** · Normative annex · `2.0-wd14`
 
 ## 1. Calculate a score
 
@@ -42,7 +46,9 @@ For percentile, let N count candidates, L count strictly lower values and T coun
 
 `portfolio` takes `sources` (distinct references to positive `balances` or `coin6529` tables) and `policy` (Text). The policy declares a one-for-one equivalence between display units. State the chosen population and treatment of backing assets, escrow and wrapped tokens. Publish the cutoffs and justify the equivalence. A mere ticker match is insufficient evidence.
 
-Reject repeated source IDs with `E_DUPLICATE`. Reject a repeated asset with `E_PORTFOLIO`, even at a different height. EVM asset identity comprises chain, kind and contract when applicable. Native coin identity comprises network ID and asset ID. Use the maximum decimals D over all referenced tables. Map wallets and apply grouping within each source first. For each recipient in the union, sum each atomic balance multiplied by 10 raised to (D minus that source's decimals). Absence in a sparse balance input contributes zero. Emit the union in ascending recipient order. The result has D decimals. Check the final sum against Uint.
+Reject repeated source IDs with `E_DUPLICATE`. Reject a repeated asset with `E_PORTFOLIO`, even at a different height. EVM asset identity comprises chain, kind and contract when applicable. Native coin identity comprises network ID and asset ID.
+
+Use the maximum decimals D over all referenced tables. Map wallets and apply grouping within each source first. For each recipient in the union, sum each atomic balance multiplied by 10 raised to (D minus that source's decimals). Absence in a sparse balance input contributes zero. Emit the union in ascending recipient order. The result has D decimals. Check the final sum against Uint.
 
 This rule cannot establish the market value of dissimilar coins or detect economic double counting across different IDs. Publishers `MUST` disclose incomplete tables. A portfolio requiring conversion rates needs an explicit conversion policy and inputs outside this operation.
 
@@ -67,7 +73,7 @@ For ERC-721 require at most one distinct raw wallet with value one per network, 
 
 ### History rows and time metrics
 
-A row has `address`, `opening` (Uint balance immediately before the interval's first event) and `changes`, a possibly empty array of objects containing Uint fields `at`, `index`, `value`. Value is the balance after that event. At is a second inside the interval. Index orders changes within that second. Require strictly increasing numeric (at, index) pairs per row. Each raw address occurs once. Include explicit zero rows for candidates known never to have held an asset. Missing accounts have no history. Histories are usable only through a `time` step.
+A row has `address`, `opening` (Uint balance immediately before the interval's first event) and `changes`, a possibly empty array of objects containing Uint fields `at`, `index`, `value`. The `value` is the balance after that event. The field `at` gives a second inside the interval and `index` orders changes within that second. Require strictly increasing numeric (at, index) pairs per row. Each raw address occurs once. Include explicit zero rows for candidates known never to have held an asset. Missing accounts have no history. Histories are usable only through a `time` step.
 
 Group rows using the selected group table. Sum opening balances by representative. At each distinct (at, index), apply all its member changes together. The net effect of an internal transfer can be zero. Check the opening total and every resulting total against Uint during each consuming `time` step in execution order. Validate shape, bindings and coverage even for unused histories. An unused history has no aggregate range check. The issuer `MUST` assign the same event key only to changes that are simultaneous for this rule. With a `bindings` reference apply the [time-varying binding rules](IDENTITY.md) instead of fixed grouping. Supply the ordering and evidence needed to reproduce simultaneous changes.
 
@@ -89,11 +95,19 @@ Group rows using the selected group table. Sum opening balances by representativ
 
 ### 3.2. Reusing an award
 
-A `record` input can add `index` alone or with `bindings` under the [identity annex](IDENTITY.md). Its required base fields are `id`, `kind`, `source`, `method`, `at` (Uint Unix second), `result` (a complete successful WD14 result) and `resultHash` (Digest). Source and method are Text. Name the original event, entrant evidence and exact original plan. Without dated attribution the recorded chain `MUST` equal the current output chain. Dated attribution requires the original EVM chain of the calendar. A record is a sequence of winners in ascending subject order and a numeric table of their positive totals across all phases. A delivery address never replaces the winning subject. Always check the original plan unit before using numeric totals. The result binds its plan by digest and carries no unit. Quantities remain raw counts without rescaling.
+A `record` carries an earlier result into the current plan. The original plan supplies two facts that the allocation rows alone cannot establish. Its unit gives meaning to the amounts and its choice of population determines whether the result records entrants who lost.
+
+A `record` input can add `index` alone or with `bindings` under the [identity annex](IDENTITY.md). Its required base fields are `id`, `kind`, `source`, `method`, `at` (Uint Unix second), `result` (a complete successful WD14 result) and `resultHash` (Digest). Source and method are Text. Name the original event, entrant evidence and exact original plan. Without dated attribution the recorded chain `MUST` equal the current output chain. Dated attribution requires the original EVM chain of the calendar.
+
+A record is a sequence of winners in ascending subject order and a numeric table of their positive totals across all phases. A delivery address never replaces the winning subject. Always check the original plan unit before using numeric totals. The result binds its plan by digest and carries no unit. Quantities remain raw counts without rescaling.
+
+#### Checking the award unit
 
 A record `MAY` declare `expectedUnit`. If present, validate it as a complete [unit object](STANDARD.md#4-plan-and-accounting-unit) for the embedded result’s chain, including all domain, syntax and range checks on unit fields. A malformed unit gives `E_SCHEMA`. This assertion has no budget of its own. It adds no currency observation, mapping or profile requirement to the child. It does not change record values or the embedded result digest.
 
 When replaying links or an inventory book, compare each expectation against the original parent plan’s unit. Require equal keys and values recursively, ignoring object key order. A mismatch gives `disagreement` in link mode and `E_LINK` in a book. Check each incoming edge, including unused inputs and repeated references. An omitted expectation imposes no unit comparison. Standalone execution cannot establish the parent unit and does not compare expectations across records.
+
+#### Validating an embedded result
 
 1. Validate the entire embedded success shape at `E_SCHEMA` before reference checks. Require the WD14 version, a valid Chain within range, and a valid plan digest. Require allocation and grant fields within their individual Uint bounds and positive allocation amounts. Require allocation recipients and delivery subjects in the **embedded** chain's domain and valid wallet syntax. Forbid `deliveries` even when empty on an external result. Match recipient syntax has the exception below. The parent determines which optional outputs occur.
 2. For an embedded match row, test the syntax of its recipient against the union of the three address forms first. Malformed syntax gives `E_SCHEMA`. A valid address from the wrong domain for the recorded chain gives `E_RECORD` during consistency checks, even when the digest is correct.
@@ -105,7 +119,13 @@ An embedded decision requires Uint `at` and `index`. Only `entered` is optional.
 
 Use the embedded roster for attribution when present, even when it is empty. Otherwise use only distinct winning addresses. A participation step using `entries` or `losses` `MUST` use only records with an embedded decision containing `entered`, otherwise give `E_RECORD` in the static record pass. A win count or a direct winner reference needs only the awards. Apply any [successor lookup](IDENTITY.md) after historical checks.
 
-A record binds a previous output. To verify the link, replay the exact parent plan and compare the entire result. A verifier claiming verified ancestry `MUST` follow all referenced parents, require successful byte-equivalent canonical results, detect cycles and report missing sources as unavailable. After successful replay, check snapshot bindings under [Standard section 5.2](STANDARD.md#52-snapshot-and-cross-chain-selection). Then compare [decision facts and attribution](IDENTITY.md) across the root and the union of all reachable parents, including unused record edges. Compare siblings and ancestors together. Snapshot conflicts give E_BINDING. Decision conflicts and impossible asserted positions of parents without decisions give E_RECORD, even when every result matches. An unrelated file outside that graph contributes no decision facts. A matching digest of a supplied result alone cannot establish authorship or eligibility. Verify entry evidence independently. The supplied evaluator's `--links` mode checks parent files by computed plan digest.
+#### Verifying the parent plans
+
+A record binds a previous output. To verify the link, replay the exact parent plan and compare the entire result. A verifier claiming verified ancestry `MUST` follow all referenced parents, require successful byte-equivalent canonical results, detect cycles and report missing sources as unavailable.
+
+After successful replay, check snapshot bindings under [Standard section 5.2](STANDARD.md#52-snapshot-and-cross-chain-selection). Then compare [decision facts and attribution](IDENTITY.md) across the root and the union of all reachable parents, including unused record edges. Compare siblings and ancestors together. Snapshot conflicts give E_BINDING. Decision conflicts and impossible asserted positions of parents without decisions give E_RECORD, even when every result matches. An unrelated file outside that graph contributes no decision facts.
+
+A matching digest of a supplied result alone cannot establish authorship or eligibility. Verify entry evidence independently. The supplied evaluator's `--links` mode checks parent files by computed plan digest.
 
 | Validation pass | Scope | Failure |
 | --- | --- | --- |
@@ -118,8 +138,18 @@ A record binds a previous output. To verify the link, replay the exact parent pl
 | Parent replay | Whole graph in the order in Standard section 8 or Inventory section 3 | Link status or E_LINK |
 | Graph consistency | Source views, then decision consistency and asserted positions | E_BINDING, E_RECORD |
 
+#### Counting entries, wins and losses
 
-`participation` takes `from`, `records` and `metric`. Supply an array of record IDs in strictly increasing (at, index) order with distinct plan hashes. Treat an absent index as zero. A time or reuse conflict gives `E_RECORD`. For each current candidate start all counters at zero and scan records in order. A missed event does nothing. An entry increments entries. A win increments wins and resets losses to zero. An entered loss increments losses. Return `entries`, `wins` or `losses` in candidate order. The window starts at the first supplied record. Publish its coverage.
+`participation` takes `from`, `records` and `metric`. Supply an array of record IDs in strictly increasing (at, index) order with distinct plan hashes. Treat an absent index as zero. A time or reuse conflict gives `E_RECORD`.
+
+For each current candidate start all counters at zero and scan records in order.
+
+- A missed event does nothing.
+- An entry increments entries.
+- A win increments wins and resets losses to zero.
+- An entered loss increments losses.
+
+Return `entries`, `wins` or `losses` in candidate order. The window starts at the first supplied record. Publish its coverage.
 
 Excluding past winners from a new list establishes only that the remaining candidates did not win. To require prior entry, filter on a positive `entries` count from a committed roster.
 
@@ -167,9 +197,17 @@ Optional `perRecipient` is a single plan-wide Uint ceiling across all phases. Ke
 
 `account` takes `from` and `metric`. For each candidate report `awarded` so far, `room` (ceiling minus personal total) or `remaining` (same unspent global budget for each). Preserve order. The latter two need their respective declared limits. A missing required limit produces `E_REF`. The alternative `take` with `remaining` set to true uses the unspent global budget as a count, useful for one-unit awards. It does not subtract individual ceilings.
 
+#### Grants in rounds
+
 An exact grant rejects negative requests. Zero requests get no award. A `grant` with optional Boolean `rounds` set to true grants up to each candidate's request. Reduce demands to available personal room. Spend at most the smaller of the step cap and remaining budget. In the absence of an explicit budget, use remaining Uint capacity for rounds. Give one unit to each candidate with unmet demand in sequence order, repeating until capacity or demand is exhausted. An equivalent implementation finds the largest affordable number of complete rounds bounded by the highest demand, then makes one partial pass. Rounds count only this step's awards. Past steps affect available inventory and personal room.
 
-For a `split` with a ceiling, calculate the remaining room for each recipient. Start with the full step cap and original weights. If no candidate remains, report any unspent amount as unused. Otherwise compare each remaining recipient's exact proportional share against room **before rounding**. For every recipient whose share meets or exceeds their room, allocate precisely their room, subtract the total of these allocations and remove them together. Repeat until no such recipient remains. Apply [section 6.5](STANDARD.md#65-grant-and-split) largest remainder once to the residual budget and remaining weights. Reject a split if actual cumulative awards exceed the plan budget. Even when capacity is zero the normal positive-weight checks apply.
+#### Proportional splits with a ceiling
+
+For a `split` with a ceiling, calculate the remaining room for each recipient. Start with the full step cap and original weights. If no candidate remains, report any unspent amount as unused.
+
+Otherwise compare each remaining recipient's exact proportional share against room **before rounding**. For every recipient whose share meets or exceeds their room, allocate precisely their room, subtract the total of these allocations and remove them together. Repeat until no such recipient remains.
+
+Apply [section 6.5](STANDARD.md#65-grant-and-split) largest remainder once to the residual budget and remaining weights. Reject a split if actual cumulative awards exceed the plan budget. Even when capacity is zero the normal positive-weight checks apply.
 
 - [Fair rounds](vectors/fair-rounds.plan.json)
 - [50, 25, 25](vectors/redistribute.plan.json)

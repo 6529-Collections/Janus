@@ -1,10 +1,16 @@
-# A four-ticket festival
+# Issuing and reconciling four festival tickets
 
-The organizer offers two tickets each to the two members with the most visits. The [plan](vectors/festival.plan.json) identifies participants by alias. The [result](vectors/festival.result.json) accounts for all four tickets. The [book](books/festival.book.json) covers this one festival. All timestamps below use seconds on a synthetic clock. The participants are fictional.
+A festival offers two tickets each to the two members with the most visits. Suppose a member later disputes the count. Before the organizer can offer anyone a replacement, the registrar has to account for every ticket under the original decision.
 
-## Before promising a repeat-entry benefit
+The [plan](vectors/festival.plan.json) identifies members by alias. The [result](vectors/festival.result.json) records the awards. The [inventory book](books/festival.book.json) accounts for supply. In the [claim journal](external/festival-2.journal.json), both winners direct their tickets to the same wallet. The registrar keeps evidence of identity, appeals and release authority separately. All participants are fictional and times use seconds on a synthetic clock.
 
-Publish the sequence that counts as entry, the original evidence, event second and index, and the treatment of ties, withdrawals and late signups. Freeze that choice before selection. Keep the parent and its result with the approval. Later, verify the complete ancestry and inspect the entry report. Check roster evidence separately, especially for a register supplied by a third party. A signature or login change alone does not merge subjects. Explain and evidence any successor mapping and use the same current subjects for the candidate list.
+**Janus 2.0 · Working Draft 14** · Issuer walkthrough
+
+[Check attendance](#what-a-recipient-can-check) · [Review disclosure](#what-applicants-disclose)
+
+[Resolve a disputed claim](#two-claims-and-a-correction) · [Reconcile the waiting list](#why-the-waiting-list-uses-a-declaration)
+
+[Preserve evidence](#evidence-to-preserve)
 
 ## What a recipient can check
 
@@ -24,7 +30,11 @@ A zero needs evidence. [Known zero](vectors/known-zero.plan.json) keeps a row. [
 
 The public plan for [four audiences](vectors/four-communities.plan.json) is deliberately synthetic. It illustrates why random aliases alone cannot prevent readers from linking identities in a full export. The owner of wallet ending 001f maps to alias 001f. The SSO list includes that alias. Anyone reading both tables can connect that wallet to membership even if the registrar withholds the original SSO file. The test finds 20 such links. Applying a new one-to-one label to every alias on both sides preserves all 20.
 
-Review the combined disclosure of owner rows, mappings, order, scores, prior decisions, winners, losers, route destinations and claim times. Check every book and receipt that repeats those data. Restrict access to login identifiers, recovery records and the participant lookup. Pin the lookup version to the approval and give participants a way to challenge it. A switched lookup can leave every public byte unchanged. If a link is sensitive, restrict the full replay to approved reviewers. Publishing only an invitation list lets everyone verify its distribution. Only reviewers with access to the underlying records can evaluate the ranking.
+Review the combined disclosure before deciding who can inspect the files.
+
+- **Read the files together.** Compare owner rows, mappings, order, scores, prior decisions, winners, losers, route destinations and claim times. Check every book and receipt that repeats those data.
+- **Protect the lookup.** Restrict access to login identifiers, recovery records and the participant lookup. Bind its version to the approval and give participants a way to challenge it. A switched lookup can leave every public byte unchanged.
+- **Define the review audience.** If a link is sensitive, restrict the full replay to approved reviewers. A public invitation list lets readers see who appears on it. Reconstructing eligibility and ranking requires the underlying records. Confirming delivery requires separate evidence.
 
 ## Two claims and a correction
 
@@ -32,7 +42,9 @@ The registrar accepts the first revision at 49. Claims open at 50 and close at 1
 
 Alias 1 routes two tickets at 51. Alias 3 can route its pair to the same [destination](external/festival-2.receipt.json). The door system tracks event, accepted revision, phase and original subject. A wallet alone cannot distinguish the two awards. Routing does not establish that anyone entered the venue. Failed delivery leaves an obligation outstanding.
 
-Now take an alternative history. Alias 2 appeals after finding a badge mismatch. The registrar pauses intake at 60 and reviews an attempted route from alias 3. Assume a documented review authorizes release of the affected **unrouted** pair only. The remaining ranking puts 2 first on the waiting list. The original result stays available.
+### If the ranking changes
+
+Consider an alternative sequence of events. Alias 2 appeals after finding a badge mismatch. The registrar pauses intake at 60 and reviews an attempted route from alias 3. Assume a documented review authorizes release of the affected **unrouted** pair only. The remaining ranking puts 2 first on the waiting list. The original result stays available.
 
 | Decision accepted first | Account for the old four | Successor |
 |---|---|---|
@@ -42,7 +54,11 @@ Now take an alternative history. Alias 2 appeals after finding a badge mismatch.
 
 The issuer records each disposition against the closing book and journal hashes. Confirm the authority and scope of release before making that decision. A working system checks current revision, book, award and journal head in one transaction. The [executable model](tests/closeout.py) enumerates all six orders of two competing requests and closure, with and without release authority. Run `python tests/closeout.py --json` to inspect all twelve histories. This models serialized decisions in memory. It does not implement a concurrent service.
 
-In the approved branch the [successor book](books/waitlist-approved.book.json) carries two binding obligations at opening and allocates the remaining two to alias 2. At 101 a new claim window opens, ending before 200. Keep prior approval, dispute decision, old award dispositions, evidence of released quantities and closing journal in the issuer's separate acceptance record. At final close reconcile each of the four ticket units as exercised, still binding or explicitly released. Archive failed attempts and the consent for any authorized reassignment. Never credit a ticket solely because the payment or admission system has no record of it.
+### Opening a replacement window
+
+If closure takes precedence and the registrar has authority to release the pair, the [successor book](books/waitlist-approved.book.json) carries two binding obligations at opening and allocates the remaining two to alias 2. The new window opens at second 101. Its last valid second is 199.
+
+In the issuer’s separate acceptance record, keep the prior approval, the dispute decision, the disposition of each old award, evidence of released quantities and the closing journal. At final close reconcile each of the four ticket units as exercised, still binding or explicitly released. Archive failed attempts and the consent for any authorized reassignment. Never credit a ticket solely because the payment or admission system has no record of it.
 
 ## Why the waiting list uses a declaration
 
@@ -62,6 +78,12 @@ In the final case, the registrar must support the exclusions outside the book. A
 A passkey recovery alone leaves the same principal eligible. The [new membership example](books/later-membership.book.json) uses a distinct view. A conflicting mapping at the [same view](books/same-view-membership.book.json) fails. If Q merges into P after an award, keep Q as the historical winner. Hold any new exercise while succession is disputed. Verify any successor's authority under the effective policy and the approved terms. Never rewrite the parent.
 
 The [static grouping example](vectors/successor-group.plan.json) uses a record’s `historicalGroups` when attributing the earlier decision. For a later merger use [the same mapping under `successor`](vectors/later-merger.plan.json). The original two principals keep their historical wins. The new selection combines them only after checking that history. Both examples award one numbered NFT to the principal ending in `22`, so the final award alone cannot identify which policy the issuer used.
+
+## Before promising a repeat-entry benefit
+
+Publish the sequence that counts as entry, the original evidence, event second and index, and the treatment of ties, withdrawals and late signups. Freeze that choice before selection. Keep the parent and its result with the approval. Later, verify the complete ancestry and inspect the entry report. Check roster evidence separately, especially for a register supplied by a third party.
+
+A signature or login change alone does not merge subjects. Explain and document the authority for any successor mapping and use the same current subjects for the candidate list. The [two-round sale](../EXAMPLES.md#who-gets-a-second-chance) shows how a different choice of roster can remove every losing applicant from consideration.
 
 ## Other promises to state up front
 
@@ -100,7 +122,9 @@ that anyone else entered.
 For each source, record its plan digest, input ID, cutoff, method and
 evidence digest. Include the underlying wallet mapping, group membership,
 merger approval and raw history where applicable. Keep sensitive material
-under access control. Resolve shared decision positions before approval. Two rounds with the
+under access control.
+
+Resolve shared decision positions before approval. Two rounds with the
 same second and index cannot share a participation step. Changing the
 position later requires a new result and approval. Before comparing a block with a decision, retrieve
 the time of the exact block or state. List any observations that remain

@@ -2,9 +2,11 @@
 
 A wallet's balance belongs to the subject bound to it at each event. A new binding moves the current balance for future calculations. It gives the new subject no earlier holding time, entries or wins.
 
-These rules supplement [Operations](OPERATIONS.md) and are normative for Janus 2.0 Working Draft 14.
+This annex supplements the [operations](OPERATIONS.md) rules. A calendar describes which subject received credit for a wallet at each event. A record identifies an earlier decision. A successor table determines who inherits credit in the current plan after the original attribution checks.
 
 **Example.** A wallet holds 100 coins for 90 days. It joins a 6529 principal exactly 45 days into the period. That principal receives 45 qualifying days. It [misses the 90-day requirement](vectors/new-day-45.plan.json) and [meets a 45-day requirement](vectors/new-day-45-exact.plan.json). A delivery authorization has no effect on these numbers.
+
+**Janus 2.0 · Working Draft 14** · Normative annex · `2.0-wd14`
 
 ## 1. Binding input
 
@@ -19,7 +21,7 @@ A `bindings` input supplies a complete calendar for the included wallets. It is 
 | `start`, `end` | Uint Unix seconds, start included and end excluded. Require start below end. |
 | `rows` | Array of wallet timelines, possibly empty |
 
-Each row has a unique `address` (the nonzero 20-byte owner wallet), an `openingSubject` and an ordered `changes` array. Opening subject is the binding immediately before the first event at start. Each change has `at` (Uint Unix second inside the interval), `index` (Uint event index within that second) and `subject` (new binding). Require strictly increasing numeric pairs (at, index) per wallet. The change array can be empty. The last binding continues until replaced or the exclusive end.
+Each row has a unique `address` (the nonzero 20-byte owner wallet), an `openingSubject` and an ordered `changes` array. The `openingSubject` field gives the binding immediately before the first event at `start`. Each change has `at` (Uint Unix second inside the interval), `index` (Uint event index within that second) and `subject` (new binding). Require strictly increasing numeric pairs (at, index) per wallet. The change array can be empty. The last binding continues until replaced or the exclusive end.
 
 A subject is a destination principal for 6529chain, a destination address for EVM, a scoped alias for an external destination, or the literal `unbound` for a known period without a binding. Missing evidence is never an unbound assertion. An issuer `MUST` disclose the source and completeness of the timeline and how events share an ordering with balance changes. A replay verifies the supplied timeline. It cannot authenticate an external binding, catch a missing event or infer the rules for synchronizing independent networks.
 
@@ -43,7 +45,7 @@ Two different rounds can map the same wallet to different representatives. Suppl
 
 A `record` can add `index` (Uint) on every network. Optional `bindings` (calendar ID) requires an explicit index. The calendar record uses the calendar's EVM source network and its embedded result `MUST` have that chain. Entries and winners then use source wallet addresses. Native results already name principals. Use the ordinary record form for those results. The calendar must cover the record second.
 
-Verify the original result against its original plan before claiming the link. For attribution, use the latest binding at or before (record.at, record.index). A binding at that exact key applies to the round. Use the recorded decision event, not a later delivery event. Every address used for attribution must have an explicit, bound subject. If a round includes an unbound address in that set it cannot use this form. Preserve it as a wallet-level record or publish a separate documented eligibility decision. Never silently drop a committed entrant. When the original decision grouped wallets, the recorded representative alone carries the award. Inspect the original grouping before using its calendar.
+Verify the original result against its original plan before claiming the link. For attribution, use the latest binding at or before (record.at, record.index). A binding at that exact key applies to the round. Use the recorded decision event. A later delivery leaves that attribution unchanged. Every address used for attribution must have an explicit, bound subject. If a round includes an unbound address in that set it cannot use this form. Preserve it as a wallet-level record or publish a separate documented eligibility decision. Never silently drop a committed entrant. When the original decision grouped wallets, the recorded representative alone carries the award. Inspect the original grouping before using its calendar.
 
 Sum winning amounts for each resolved subject. Count at most one entry and one win per subject for that round, even when two of its wallets entered. A win resets the loss streak. A later change cannot move that event to the wallet's current principal. Require strictly increasing (at, index) pairs for participation steps. Omission means index zero.
 
@@ -52,13 +54,19 @@ Sum winning amounts for each resolved subject. Count at most one entry and one w
 Use the embedded result's `planHash` as the decision key. Inspect every record, including unused inputs. For each key require all of the following.
 
 1. The same `resultHash`, second and **effective index**. A record without an index asserts zero. Never infer another position from a different copy.
-2. Derive the attribution set from the common result. Use the embedded decision roster when present, otherwise only distinct winners. Within each destination chain or external domain, the same resolved subject for **every address in that set**, including committed entrants who lost. For each ordinary record apply its optional `historicalGroups` lookup once, retaining each address absent from that table. If omitted, keep every original address. Neither `groups` nor `successor` changes this check. Resolve a calendar record at its event by the named calendar. Compare the resulting address for each entrant, even if the resulting set of winners would be unchanged.
+2. The same resolved subject within each destination chain or external domain for **every address in the attribution set**, including committed entrants who lost. Derive that set from the common result. Use the embedded decision roster when present, otherwise only distinct winners.
+
+For each ordinary record apply its optional `historicalGroups` lookup once, retaining each address absent from that table. If omitted, keep every original address. Neither `groups` nor `successor` changes this check. Resolve a calendar record at its event by the named calendar. Compare the resulting address for each entrant, even if the resulting set of winners would be unchanged.
 
 Return `E_RECORD` on conflict. Apply this check within one plan, across all evidence and active plans in a [book](INVENTORY.md) and across the root and every reachable parent when [verifying ancestry](OPERATIONS.md). Compare calendars over their full overlap before checking attribution at the cited event. Different local input names, methods, calendar names and later ownership changes are permitted. A single participation step still forbids repeated plan hashes, even for consistent records.
 
 ### Later consolidation
 
-A follow-up `MAY` identify a groups input in the plan field `successor`. First check historical attribution exactly as above, before this lookup. Then for all records in this plan only, map each resolved subject once through that table, keeping it unchanged if absent. Sum winner quantities and deduplicate entrants and winners under these final keys for execution, including numeric record references and participation. Two prior entrants now sharing one key receive one entry. If either won, the combined key won. Different plans can use different successor policies. This lookup does not change candidates in other inputs. Use groups to combine current inputs and successor to combine records. Both fields can name the same table. After successful root execution in plan verification, including links-only, the verifier `MUST` report `successorSources` if any successor source still appears among the root's current candidates. Return distinct addresses in ascending order. Compare the keys of all set, list, score, balance, holdings and native table inputs after wallet minima, mapping and current grouping, even on unused tables. Include every `time` step's output keys. Exclude records, other step outputs and raw histories. Omit the field when empty. This warning has no effect on the result. Authors must express current candidates under the intended keys. As for every groups table, chains and self-links within the table fail with E_GROUP. The calendar restriction below still protects dated balance history.
+A follow-up `MAY` identify a groups input in the plan field `successor`. First check historical attribution exactly as above, before this lookup. Then for all records in this plan only, map each resolved subject once through that table, keeping it unchanged if absent. Sum winner quantities and deduplicate entrants and winners under these final keys for execution, including numeric record references and participation. Two prior entrants now sharing one key receive one entry. If either won, the combined key won. Different plans can use different successor policies.
+
+This lookup leaves candidates in other inputs unchanged. Use `groups` to combine current inputs and `successor` to combine records. Both fields can name the same table.
+
+**Current candidates.** After successful root execution in plan verification, including links-only, the verifier `MUST` report `successorSources` if any successor source still appears among the root's current candidates. Return distinct addresses in ascending order. Compare the keys of all set, list, score, balance, holdings and native table inputs after wallet minima, mapping and current grouping, even on unused tables. Include every `time` step's output keys. Exclude records, other step outputs and raw histories. Omit the field when empty. This warning has no effect on the result. Authors must express current candidates under the intended keys. As for every groups table, chains and self-links within the table fail with E_GROUP. The calendar restriction below still protects dated balance history.
 
 **Example.** A and B entered, and A won. Later both join P. Keep their original record unchanged. Use a successor table mapping A and B to P, and include P among current candidates. P has one win and no losses. An older book can continue to show A and B separately.
 
@@ -71,6 +79,8 @@ A follow-up `MAY` identify a groups input in the plan field `successor`. First c
 | [A later transfer](vectors/after-decision.plan.json) | Earlier winner preserved |
 | [Conflicting evidence branches](books/calendars-branches.book.json) | `E_BINDING` |
 | [Consistent branches](books/consistent-branches.book.json) | One winner |
+
+### Evidence of event order
 
 A publisher `MUST` associate one ordering of events on the original network with the decision. Translate local indices to that ordering before submission. Keep a decision record binding the event ID, exact plan and result digests, time, ordering and position when indexed, and the evidence for the full entrant set. Confirm these facts before endorsing ancestry or eligibility. An executor can detect contradictory copies. It cannot establish which one is true.
 
@@ -86,11 +96,13 @@ Apply the standard's static checks, even to unused inputs. A timeline's resolved
 
 | Condition | Error |
 |---|---|
-| Bad address, timestamp, range, unmatched record fields, unsorted or simultaneous duplicate changes for one wallet | `E_SCHEMA` |
+| Invalid address, timestamp or range, or changes for one wallet with repeated or out-of-order event positions | `E_SCHEMA` |
+| A record specifies `bindings` without `index`, or combines `bindings` with `historicalGroups` | `E_SCHEMA` |
 | Missing calendar reference or wrong referenced type | `E_REF` |
 | Repeated raw wallet row in the same input | `E_DUPLICATE` |
 | Multiple calendars for a network, incomplete window, missing wallet, record source incompatible with its selected calendar or unbound entrant | `E_TIMELINE` |
 | Timeline subject also subject to static regrouping | `E_GROUP` |
+| A record’s second or effective index differs from the position in its [embedded decision](vectors/time-only-position.plan.json) | `E_RECORD` |
 | A sampled aggregate exceeds Uint | `E_OVERFLOW` |
 
 Within a plan, across evidence and active plans in a [shared inventory book](INVENTORY.md) and across the entire reachable ancestry graph, compare calendar rows for the same destination chain, source network and wallet. For each overlapping interval require the same subject immediately before its start and the same sequence of effective changes through the exclusive end. Ignore repeated assignments to the already active subject. Reject contradictions with `E_BINDING`. Disjoint intervals need no equality check. Snapshot checks extend to evidence under [Standard section 5.2](STANDARD.md#52-snapshot-and-cross-chain-selection). Check the entire overlap even outside the cited events.

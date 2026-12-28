@@ -1,8 +1,12 @@
-# Check Working Draft 14 offline
+# Janus 2.0 offline checks
 
-The Python reader compares each plan with its recorded result or expected
-error. The tests also check how awards change when a wallet changes hands,
-two claims compete or a later plan cites an earlier winner.
+An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
+
+**Working Draft 14** · `2.0-wd14`
+
+[Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
+
+[Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd14-independent-trial)
 
 ## Run the checks
 
@@ -50,11 +54,11 @@ malformed inputs describe recognizable fields. The error itself follows
 the validation order. Run `python tests/catalogue.py --write` after changing
 the examples, then inspect the changed tags.
 
-### Independent and formal checks
-
 The index counts allocation rows. A recipient in two phases contributes two
 rows. Replay checks every count and verdict. The profile catalogue also checks
 them against the stored results.
+
+## Independent and formal checks
 
 Run these additional checks by hand or dispatch the Replay workflow.
 Its extended job runs only on manual requests. The [formal setup](formal/README.md)
@@ -65,6 +69,8 @@ python formal/check.py --reader independent/reader.py
 python formal/tla/check.py
 ```
 
+### Comparing rejection codes and reports
+
 The precedence generator applies 17 individual faults, then every pair of those faults. It reverses the input tables when the change produces a distinct document. It expects the first applicable error in [section 7](STANDARD.md#7-results-and-failures). The matrix covers every static pass, three exact grant errors and incomplete delivery.
 
 The comparison suite includes these cases in its 1,610 requests for results, errors and required report
@@ -72,15 +78,19 @@ fields. Readers can differ on local diagnostics and optional details of
 failed comparisons. Both readers accept a line containing `["plan","path"]`
 in batch mode. Use `python replay.py batch` for allocation requests alone.
 
-The [opening book](books/opening-fixed.book.json) leaves two badges
+### Cases where the difference matters
+
+**Changing an opening commitment.** The [opening book](books/opening-fixed.book.json) leaves two badges
 reserved. The [proposed extension](books/opening-backfill.book.json)
 adds an earlier award against that reserve. Each book passes on its own.
 The extension fails with `E_PREFIX` because it changes which awards count
 against the original commitment.
 
-The [dated sale](vectors/sale-time-only.plan.json) and
+**Changing a roster.** The [dated sale](vectors/sale-time-only.plan.json) and
 [roster sale](vectors/holder-roster.plan.json) pick the same winners.
-Only the second supports a consolation award. Check the
+Only the second supports a consolation award.
+
+**Changing the order of events.** Check the
 [conflicting event](vectors/history-index-conflict.plan.json) against
 the [matching history](vectors/history-overlap.plan.json). The balance at
 the end of the overlap agrees in both cases. The event index differs.
@@ -95,11 +105,9 @@ A [single transfer](vectors/wd11-bound-transfer.plan.json) under that
 calendar succeeds. A [two-destination book](books/wd11-two-destinations.book.json)
 maps the same wallet to a principal and an EVM address.
 
-The verification tests also check that rejected options leave a batch
-usable, that an unavailable digest cannot match a pin and that an
-irrelevant parent reaching a resource limit leaves complete links intact.
+**Verifying a batch.** Invalid options must leave the batch usable. An unavailable digest cannot match a pin. A resource limit on an irrelevant parent leaves complete links intact.
 
-Try the [split after an earlier grant](vectors/split-after-grant-max.plan.json).
+**Exceeding the accounting range.** Try the [split after an earlier grant](vectors/split-after-grant-max.plan.json).
 One unit plus the largest Uint overflows. An
 [explicit ceiling](vectors/split-after-grant-max-ceiling.plan.json)
 leaves one unit unused. A small budget alone cannot clip a split.
@@ -130,7 +138,9 @@ These examples use synthetic data. They do not test a live issuer, network
 finality, control of an account or settlement. See the
 [verification limits](../README.md#how-verification-works) before using a replay report.
 
-### WD14 independent trial
+## WD14 independent trial
+
+The third implementer used the six normative texts at revision `0c0a2e112f94f1e31b348b79cf03067fadd04538`. The comparison predates the editorial revisions to those texts. The commands above reproduce comparisons between the two maintained readers.
 
 A separate implementer wrote a third Python reader from the six normative texts and the command interface. Its source file had SHA-256 digest `2918a69958bc436c1b4fbbaa873d1575d3fc4356584a24ada5ef65400a8c46b7` before comparison. The repository contains the two maintained readers. The trial reader and its 20 original tests belong to a separate review archive.
 

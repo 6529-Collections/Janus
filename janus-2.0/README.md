@@ -1,10 +1,16 @@
-# Janus 2.0
+# Janus 2.0 draft guide
 
-**Working Draft 14** proposes the wire version `2.0-wd14` as of 28 December 2026.
+A plan records the inputs and rules of a distribution. Its result identifies the plan by digest and states who earned what in each phase. A verification report tells you which parts of that decision a reader reproduced and which still need evidence.
 
-Janus lets a publisher describe an allocation in JSON and lets recipients check it offline. A plan specifies the inputs, the operations to run and the unit to award. A result names the plan by digest and lists the quantity each recipient earned in each phase.
+Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup.
 
-[Read the standard](STANDARD.md) · [Run the full test suite](STRESS.md)
+**Working Draft 14** · `2.0-wd14` · 28 December 2026 · Experimental
+
+[Read the standard](STANDARD.md) · [Find a profile](#specification)
+
+[Check a publication](#check-a-publication) · [Run the full test suite](STRESS.md)
+
+[Migrate from WD13](#migrating-from-working-draft-13)
 
 ## Check a sale and its follow-up
 
@@ -43,8 +49,7 @@ A record can state `expectedUnit`. The [correct expectation](vectors/expected-un
 
 ## Specification
 
-The six normative texts define WD14. The [review proposal](PROCESS.md)
-describes the evidence needed for a release.
+Six normative texts define WD14. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
 
 | For this task | Read |
 | --- | --- |
@@ -71,13 +76,15 @@ Check the [parent link](INVENTORY.md#3-replay-and-debit) before comparing facts 
 
 ## Which account gets credit?
 
-A wallet won a place. A month later, two wallets join one account.
-Who gets credit for last month’s win? Janus keeps the original
-[award](vectors/wd11-current-only.plan.json) separate from a later merger.
-Use `groups` for current balances, `historicalGroups` for ordinary
-records at the original event and `successor` to move credit afterward.
-Adding an [empty successor table](vectors/wd11-empty-successor.plan.json)
-leaves past credit intact.
+A wallet wins a place. A month later its owner consolidates two wallets under one account. Who gets credit for last month’s win? Janus keeps the original [award](vectors/wd11-current-only.plan.json) separate from the later merger.
+
+| Question | Field |
+| --- | --- |
+| Which balances count together today? | `groups` |
+| Who received credit at the original event? | `historicalGroups` on an ordinary record or `bindings` on a calendar record |
+| Who inherits that credit for this plan? | `successor` |
+
+An [empty successor table](vectors/wd11-empty-successor.plan.json) leaves past credit intact. See [identity over time](IDENTITY.md) for the order of these lookups.
 
 An ERC-721 can [change hands](vectors/wd11-transfer.plan.json) at one
 event. The new owner cannot [receive it first](vectors/wd11-early-credit.plan.json)
@@ -113,8 +120,7 @@ python external.py extend-claims vectors/festival.plan.json external/festival-1.
 python external.py verify-claims vectors/festival.plan.json external/festival-2.journal.json external/festival-2.receipt.json
 ```
 
-The two members choose the same destination wallet. The final receipt routes
-four tickets. No extra ticket leaves inventory and no transfer takes place.
+The first claim routes two tickets. The extension adds a second member who chooses the same destination wallet. The final receipt routes four tickets. The [claim rules](EXTERNAL.md#4-deferred-claims) leave the original inventory debit unchanged. No transfer takes place.
 Do not use real account data in examples.
 All aliases and proof digests here are fictional. The short, predictable
 aliases make examples readable and are unsuitable for production.
@@ -137,6 +143,8 @@ python inventory.py books/auditorium.book.json
 
 ## Shared supply
 
+Two plans draw on a supply of 100 units. Earlier commitments reserve 10. Inspect the [receipt](books/full.receipt.json) to see each plan’s debit and the remaining supply after both awards.
+
 ```sh
 python inventory.py books/full.book.json
 python inventory.py --verify books/full.book.json books/full.receipt.json
@@ -146,6 +154,8 @@ python inventory.py --extend books/opening.book.json books/full.book.json
 The first command computes the entire receipt. The second compares a claimed receipt with the full replay. The third checks whether the proposed book extends the previous one. Supply an independently trusted predecessor. The tool has no mutable authoritative state. A live issuer must separately serialize acceptance against the current digest.
 
 ## Time and ancestry
+
+The [first plan](vectors/new-day-45.plan.json) counts qualifying time for a principal whose wallet binding begins halfway through a 90-day window. The [second](vectors/new-average.plan.json) averages balances over the entire window. The [third](vectors/new-entry-after.plan.json) attributes an earlier win at the exact event when the binding changed.
 
 ```sh
 python replay.py vectors/new-day-45.plan.json
@@ -162,9 +172,9 @@ python replay.py --verify vectors/prior-1.plan.json vectors/prior-1.result.json
 python replay.py --verify vectors/one-winner.plan.json vectors/one-winner.result.json --links vectors/prior-1.plan.json
 ```
 
-Use `--plan-hash` and `--result-hash` with independently obtained digests. Without those arguments the tool checks agreement with the supplied files. Add `--links` for ancestry. The stage field distinguishes the plan, result and ancestry checks. The report names checked parents and lists unchecked input sources. A matched rejection still exits unsuccessfully. Use `--core-only` to rehearse refusal of optional plan profiles before execution. The normal reader supports all profiles.
+Use `--plan-hash` and `--result-hash` with independently obtained digests. Without those arguments the tool checks agreement with the supplied files. Add `--links` for ancestry.
 
-The [CSV importer](external.py) takes a kind string, a chain string and raw bytes. A numeric chain argument returns `E_CSV`. The header follows the same quoting rules as other fields.
+On failure, the reference reader’s `stage` field identifies where processing stopped. A successful comparison ends at `complete`. The report names checked parents and lists unchecked input sources. A matched rejection still exits unsuccessfully. Use `--core-only` to rehearse refusal of optional plan profiles before execution. The normal reader supports all profiles.
 
 ## Files
 
@@ -179,6 +189,8 @@ The [CSV importer](external.py) takes a kind string, a chain string and raw byte
 | [Inventory checker](inventory.py) | [Book cases](books/index.json) |
 | [Claim and import tools](external.py) | [Issuer walkthrough](ISSUER.md) |
 
+The [CSV importer](external.py) takes a kind string, a chain string and raw bytes. A numeric chain argument returns `E_CSV`. The header follows the same quoting rules as other fields.
+
 Run the tools on the original bytes. Parsing JSON first can hide duplicate
 keys. The schemas alone cannot check every numeric bound, relationship or
 accounting rule. Use the [test suite](STRESS.md) with bounded offline data.
@@ -191,6 +203,10 @@ For claims, `external.py verify-claims` accepts `--plan-hash`, `--result-hash`,
 digest. The result digest identifies the allocation, even when a later
 claim fails. See the [report schema](schema/verification.schema.json)
 and [comparison order](STANDARD.md#verification-reports).
+
+## Using the migration notes
+
+The notes below describe successive changes. Start with the draft that produced your documents, then review each later change in order. The [version policy](STANDARD.md#profile-selection-and-version-policy) explains how to preserve evidence when an earlier decision matters to a WD14 plan.
 
 ## Migrating from Working Draft 13
 
@@ -264,23 +280,11 @@ inventory in `unlistedEvidence`.
 
 ## Preserving earlier decisions
 
-Keep each original document with its versioned reader. Check decision dates
-and raw balances across the whole graph. Separate awards that depend on an
-active plan from the opening commitments. Rebuild hashes from parents to
-children and obtain fresh approval before relying on the new documents.
+Keep each original document with its versioned reader, approvals and signatures. Before seeking fresh approval for a translation, check the facts that determine who wins.
 
-Identify the population for each earlier round that contributes entries
-or losses and recover the evidence. Obtain fresh approval. Give the decision
-its actual second and index. A record without an index asserts zero.
-Recompute all parent results before preparing dependent plans. If the
-population is unknown, report wins alone. Keep earlier versions and
-signatures intact.
-
-The sale plan above commits to the roster after the threshold and before
-the rank cutoff. Check the original balances and entry policy separately.
-For a merger, use `successor` and update the current candidates. Preserve
-historical attribution. Compare claim times with snapshot seconds, history
-ends, record seconds and the plan decision time. The festival claim window
-opens at second 50 and closes at second 100.
+1. **Recover the entrant population.** The sale above commits to the roster after the balance threshold and before the rank cutoff. Check the balances and entry policy separately. If the population is unknown, report wins alone.
+2. **Reconstruct the chronology.** Give each decision its actual second and index. A record without an index asserts zero. Compare claim times with snapshot seconds, history ends, record seconds and the plan decision time. The festival window opens at second 50 and closes at second 100.
+3. **Preserve historical attribution.** For a later merger, use `successor` and update the current candidates. Check decision dates and raw balances across the whole graph.
+4. **Rebuild the dependencies.** Recompute parent results before preparing dependent plans. Separate awards that depend on an active plan from opening commitments. Rebuild hashes from parents to children and obtain fresh approval before relying on the new documents.
 
 [Documentation history](../CHANGELOG.md) · [Apache License 2.0](../LICENSE)

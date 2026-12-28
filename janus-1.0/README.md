@@ -1,16 +1,30 @@
-# Janus 1.0
+# Janus 1.0 operation reference
 
-Janus 1.0 is a domain-specific language embedded in JavaScript for building
-NFT distribution plans. A plan draws on pools of tokens and wallets. Each
-phase contains components, and each component groups items. An item brings a
-pool into the plan. Operations change which tokens and wallets remain before
-a component assigns spots.
+Janus 1.0 is a language embedded in JavaScript for assigning NFT mint
+spots. Use this reference to read a historical plan. The order of its
+operations, the state of each pool and the engine revision can all affect
+which wallets receive spots.
+
+A plan builds an allowlist in three stages.
+
+1. **Populate the pools.** Gather transfers, token holdings or a list of
+   wallets. A token pool preserves the association between tokens and owners.
+2. **Organize the distribution.** Each phase contains components. A
+   component draws from one or more items, each of which names a pool.
+3. **Select and award.** Filter or sort an item, take a subset and apply
+   any exclusions. A component can draw wallets across its items and
+   assign spots to the remaining wallets.
 
 The [original reference](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md)
 describes the 26 operations below. For a historical distribution, check the
 engine revision, inputs and intermediate results. In particular, the engine
 can accept a consolidation operation without changing ownership. See the
 [implementation and migration notes](../janus-2.0/STANDARD.md#11-ens-and-legacy-plans).
+
+For example, selecting the first ten tokens can leave several tokens
+with one owner. Selecting the first ten wallets counts wallets instead.
+Keep that distinction when comparing a plan with a [Janus 2.0
+translation](../janus-2.0/README.md).
 
 ## Create the allowlist and pools
 
@@ -49,7 +63,7 @@ reference recommends listing each address once.
 
 ### Consolidate wallets
 
-Both operations request the delegation tool's wallet consolidation at
+Both operations ask the delegation tool to consolidate wallets at
 `consolidationBlockNumber`, a positive integer identifying a block.
 
 | Operation | Pool to consolidate |

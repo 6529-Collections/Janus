@@ -1,13 +1,19 @@
-# WD14 property register
+# Janus 2.0 property register
 
-The [standard](../STANDARD.md) defines conformance. This register records what
-each check establishes and where its assumptions enter.
+The [standard](../STANDARD.md) defines conformance. This register distinguishes three kinds of evidence.
+
+- **Allocation proofs `A1`–`A17`** apply to the Lean functions under the hypotheses of each theorem. The proofs begin with [prepared inputs](README.md#where-the-proof-begins).
+- **Acceptance invariants `P1`–`P7` and `Shape`** hold over the reachable states of the [four checked configurations](README.md#state-space). Each deliberate change in the table below gives the model checker a way to detect a violation.
+- **Checks `C1` and `C2`** identify what still depends on implementation comparisons and the issuer’s evidence.
+
+Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
+
+**Working Draft 14** · `2.0-wd14`
 
 ## Allocation proofs
 
 Lean checks these statements over the model functions for all inputs satisfying
-their hypotheses. [Proofs.lean](lean/Proofs.lean) lists the declarations whose
-axioms the test runner inspects.
+their hypotheses. The test runner inspects the axiom dependencies of each declaration in [Proofs.lean](lean/Proofs.lean).
 
 | ID | Claim | Evidence and scope |
 | --- | --- | --- |
@@ -26,11 +32,15 @@ axioms the test runner inspects.
 | A13 | Ranking preserves the input multiset and orders every pair by the specified keys, digest and address. Filtering uses inclusive bounds. | [ranked_sorted and filter_exact](lean/Order.lean) operate on supplied scores and digests. |
 | A14 | For successful history calculations over a positive interval, the mean stays between the extrema and continuous time never exceeds total qualifying time or the window. | [tick_exact, observe_exact, metric_exact and history_bounds](lean/Selection.lean) connect each update to the five metric outputs. Ordering and calendar projection remain input assumptions. |
 | A15 | Wins plus consecutive losses never exceed entries. A win resets the streak. Absence changes no counters. | [participation_bound, streak_reset and absent_unchanged](lean/Engine.lean) apply to the supplied event sequence. |
-| A16 | Fair rounds and funded splits settle under the stated bounds. | [Settlement proofs](lean/Engine.lean) require distinct recipients, a bounded budget, a bounded ceiling for rounds and positive split weights. For a nonempty split, fund the cap or the smaller total available room. |
+| A16 | For fair rounds and funded splits, `pay` succeeds under the stated bounds. | [Settlement proofs](lean/Engine.lean) require distinct recipients, a bounded budget, a bounded ceiling for rounds and positive split weights. For a nonempty split, fund the cap or the smaller total available room. |
 | A17 | For one seat the number of accepted samples electing a recipient equals the recipient’s weight times the number of full blocks of total weight. | [draw_count](lean/Selection.lean) counts actual calls to `draw`. The `draw_rejected` and `draw_accepted` lemmas describe sample consumption and winner removal. These statements leave seed selection to the issuer. |
 
 Allocation proofs end at the numeric ledger. The two [adapters](README.md#where-the-proof-begins) check input preparation by comparison. Tests compare the rendered JSON,
 the error codes and the order in which the reader applies the rules.
+
+The [settlement theorems](lean/Engine.lean#L132) apply to payment within an award step. They leave open whether the enclosing step or the complete plan succeeds.
+
+The Python readers check `expectedUnit` against a supplied parent and compute `winnersOnly` from a recorded roster. Both checks fall outside the Lean and TLA+ models. In the [worked example](../../EXAMPLES.md#6-check-the-unit-of-an-earlier-award), a unit mismatch leaves the allocation unchanged and causes the link check to fail.
 
 ## Acceptance model
 
@@ -62,4 +72,4 @@ real operator followed those rules.
   implementation. Finite agreement leaves other inputs open.
 - **C2.** Issuers must establish balances, participation, identity, approval,
   supply and settlement from original evidence. A recipient can check the
-  math even when the issuer has yet to supply that evidence.
+  calculation even when the issuer has yet to supply that evidence.

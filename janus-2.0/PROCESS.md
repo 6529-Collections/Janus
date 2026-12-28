@@ -1,6 +1,10 @@
-# How Janus would become a standard
+# Janus 2.0 review and proposed release process
 
-Janus 2.0 is a working draft. The criteria below are proposals. Maintainers have yet to approve a release or governance process.
+Independent readers can agree on every published example and still interpret an untested case differently. The proposed process pairs implementation comparisons with public review, explicit decisions on objections and a record of the evidence for each profile.
+
+Maintainers have yet to approve a release or governance process. The [draft decisions](#wd14-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
+
+**Working Draft 14** · `2.0-wd14` · Experimental
 
 ## Status and scope
 
@@ -14,7 +18,15 @@ Editors would maintain the text and examples, with maintainers publishing each d
 
 ## A change request
 
-Include a use case, proposed text, before and after plans, expected allocations or errors, compatibility impact, data exposure, operating cost and alternatives. Identify any affected profile. Label changes that can affect winners or whether a plan passes. Every accepted behavioral change requires updated normative text, schema review, positive and negative fixtures, and a proposed migration.
+Start with the smallest plan that illustrates the issue. Give reviewers enough information to reproduce the current behavior and assess the proposed change.
+
+1. **Identify the rule.** Describe the use case, affected profile, exact draft revision and proposed text.
+2. **Show the outcome.** Supply plans before and after the change and the expected allocations or errors. Flag any difference in validity or who receives an award.
+3. **Explain the tradeoffs.** Cover compatibility, data exposure, operating cost and alternatives.
+
+For example, the [two versions of the sale](../EXAMPLES.md#who-gets-a-second-chance) produce the same immediate awards. Only the follow-up reveals who lost an opportunity. Include dependent plans when the effect appears in a later decision.
+
+Every accepted behavioral change requires updated normative text, schema review, positive and negative fixtures, and a proposed migration.
 
 ## Promotion criteria
 
@@ -44,9 +56,13 @@ The registry consists of the field names, operations and profile errors in the [
 
 ## WD14 review decisions
 
+### Entrants and award units
+
 A verified roster can exclude every losing applicant. The [alternative sale](vectors/winners-roster.plan.json) illustrates this case. Report a nonempty roster equal to the winners with `winnersOnly`. A completed link traversal reports the warnings for the root and every reached plan. The condition is informational because all entrants can legitimately win.
 
 A numeric award can represent a spot or an asset quantity. The result commits to its plan by digest. WD14 lets a child require an exact unit by supplying `expectedUnit` on the relevant record. Check it on every parent edge, even for repeated citations. An omitted field leaves earlier behavior intact. A standalone execution cannot certify the unit.
+
+### Implementation evidence
 
 The [error matrix](tests/precedence.py) combines pairs of failures. The [Replay workflow](../.github/workflows/replay.yml) now runs the second reader and the comparison suite on pull requests. Lean and TLC remain manual checks. The [property register](formal/PROPERTIES.md) distinguishes the allocation proofs from the bounded model of claim acceptance.
 
@@ -86,8 +102,8 @@ started from the six WD12 texts and the command interface.
 
 ### WD12 independent implementation
 
-The second reader received the six texts and the command interface.
-Its first submission passed 22 local tests. It agreed with the reference
+The second implementer received the six texts and the command interface.
+The submitted reader passed 22 local tests. It agreed with the reference
 reader on allocation amounts and rejection codes. Three failed book
 comparisons omitted optional details. Three rejected claims listed source
 rows that the reference report omitted. The reference reader now includes

@@ -1,9 +1,14 @@
 # Janus documentation history
 
-Janus 1.0 describes the historical JavaScript operations. Janus 2.0
-Working Draft 14 proposes a wire format for offline replay. Neither a
-protocol release nor a change to an existing distribution follows from
-publishing the draft.
+This history tracks the [JavaScript operation reference](janus-1.0/README.md)
+and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md).
+Working Draft 14 remains experimental. Publishing a draft leaves existing
+distributions and their approvals unchanged.
+
+For a historical check, use the revision in force at the time. Links to
+examples and tools in this checkout lead to the current edition. The
+[review record](janus-2.0/PROCESS.md) explains the decisions behind each
+draft.
 
 ## Janus 1.0
 
@@ -16,7 +21,7 @@ Consult the original engine when checking the result of an earlier plan.
 
 [WD14](janus-2.0/PROCESS.md#wd14-review-decisions) adds an optional expected unit on records. Parent replay and inventory checks compare the complete unit. Verification reports now flag nonempty rosters equal to the winners and list warnings across completed ancestry graphs. The [migration guide](janus-2.0/README.md#migrating-from-working-draft-13) covers the new report fields.
 
-The two maintained readers now run on pull requests. New checks combine faults to test error precedence. The formal suite compares two independent input adapters and checks the actual draw, holding metrics and funded splits. The acceptance model now tests three obligations competing for two places across a change of claim windows.
+Pull requests now run the [interoperability checks](janus-2.0/STRESS.md#independent-and-formal-checks) on both maintained readers. New checks combine faults to test error precedence. The [formal suite](janus-2.0/formal/README.md) compares two independent input adapters and checks the draw algorithm, holding metrics and funded splits. The acceptance model now tests three obligations competing for two places across a change of claim windows.
 
 ## Janus 2.0 · Working Draft 13 · 28 December 2026
 

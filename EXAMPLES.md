@@ -1,4 +1,14 @@
-# Janus 2.0 examples
+# Janus 2.0 worked examples
+
+An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
+
+**Working Draft 14** · `2.0-wd14`
+
+[Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
+
+[Fill quotas](#seat-four-overlapping-communities) · [Combine wallets](#combine-two-wallets-under-one-principal)
+
+[Check claims](#route-two-ticket-claims-to-one-wallet) · [Reconcile supply](#reconcile-two-plans-against-one-supply)
 
 Run these examples offline with Python 3.12. The [standalone reader](janus-2.0/independent/README.md) uses only the standard library. All balances, accounts and events are fictional.
 
@@ -27,7 +37,7 @@ python ../independent/reader.py plan holder-roster.plan.json
 
 The [sale plan](janus-2.0/vectors/holder-roster.plan.json) lists `0x33…` before `0x22…`. The lower address wins the tie. The token has six decimal places, so `0x44…` misses the threshold by one atomic unit.
 
-In the [sale result](janus-2.0/vectors/holder-roster.result.json), compare these two fields.
+The sale records the `eligible` sequence as its `decision.population`. At that point the plan has applied the threshold and has yet to limit the award to two places. In the [sale result](janus-2.0/vectors/holder-roster.result.json), compare these two fields.
 
 | Field | Addresses | Meaning |
 | --- | --- | --- |
@@ -61,6 +71,8 @@ The next step grants one spot per loss. The [published result](janus-2.0/vectors
   "amount": "1"
 }
 ```
+
+The grant has a cap of five. The single award leaves four unused units in `grants`. Those units confer no entitlement on the other candidates.
 
 Across several events, [a win resets the loss count](janus-2.0/OPERATIONS.md#3-time-and-prior-participation). Skipping a round leaves it unchanged.
 
@@ -113,7 +125,30 @@ python ../independent/reader.py verify \
 
 The [alternative sale](janus-2.0/vectors/winners-roster.plan.json) takes the winners as its entry list. This time the original plan confirms that list. The [follow-up](janus-2.0/vectors/winners-consolation.result.json) awards no spots.
 
-Look for `winnersOnly` in `planWarnings`. The verifier reports which plan recorded only winners. The issuer still has to establish which group was entitled to a second chance.
+Look for `winnersOnly` in `planWarnings`. The verifier identifies the plan whose roster equals its winners. Every entrant can legitimately win, so this warning calls for a review of the issuer’s entry rule. Here the artist promised to include everyone who met the threshold. Recording the roster after the grant leaves `0x33…` out.
+
+### 6. Check the unit of an earlier award
+
+The [sale](janus-2.0/vectors/holder-roster.plan.json) awards spots for a paid mint. A follow-up can require that exact unit in `past.expectedUnit`. The following plans differ only in which mint they name.
+
+```sh
+python ../independent/reader.py verify \
+  expected-unit.plan.json expected-unit.result.json \
+  --links holder-roster.plan.json
+```
+
+```sh
+python ../independent/reader.py verify \
+  wrong-unit.plan.json wrong-unit.result.json \
+  --links holder-roster.plan.json
+```
+
+| Expected unit | Published result | Status with the sale supplied | Ancestry |
+| --- | --- | --- | --- |
+| [`spot`, `paid-mint`](janus-2.0/vectors/expected-unit.plan.json) | `matched` | `matched` | `verified` |
+| [`spot`, `guest-mint`](janus-2.0/vectors/wrong-unit.plan.json) | `matched` | `disagreement` | `incomplete` |
+
+The second command exits with an error. Both plans award the same consolation spot. Only the first correctly identifies the original award. To diagnose the disagreement, compare the record’s `expectedUnit` with the original plan’s `unit`. Omitting the expectation lets a link pass without checking which unit the follow-up intended.
 
 ## Split ten units among three finalists
 
@@ -121,7 +156,7 @@ Look for `winnersOnly` in `planWarnings`. The verifier reports which plan record
 python ../independent/reader.py plan equal-split.plan.json
 ```
 
-The [plan](janus-2.0/vectors/equal-split.plan.json) assigns equal weights. Each finalist gets three atomic units of an ERC-20 token. The first address gets the remaining unit. The [final amounts](janus-2.0/vectors/equal-split.result.json) are **4, 3 and 3**.
+The [plan](janus-2.0/vectors/equal-split.plan.json) assigns equal weights. Each finalist gets three atomic units of an ERC-20 token. The three remainders tie. Under the [split rule](janus-2.0/STANDARD.md#65-grant-and-split), the lowest address gets the remaining unit. The [final amounts](janus-2.0/vectors/equal-split.result.json) are **4, 3 and 3**.
 
 ## Seat four overlapping communities
 
@@ -129,7 +164,7 @@ The [plan](janus-2.0/vectors/equal-split.plan.json) assigns equal weights. Each 
 python ../independent/reader.py plan four-communities.plan.json
 ```
 
-The [seating plan](janus-2.0/vectors/four-communities.plan.json) reserves 50 places each for NFT owners, members, visitors and a newsletter draw. Inspect `matches` in the [result](janus-2.0/vectors/four-communities.result.json) to see which group supplied each seat. All **200 places** go to distinct recipients.
+The [seating plan](janus-2.0/vectors/four-communities.plan.json) reserves 50 places each for NFT owners, members, visitors and a newsletter draw. A recipient eligible through several groups can occupy only one seat. The [matching algorithm](janus-2.0/OPERATIONS.md#42-overlapping-communities) can move an earlier occupant to fill another seat. Inspect `matches` in the [result](janus-2.0/vectors/four-communities.result.json) to see which group supplied each seat. All **200 places** go to distinct recipients.
 
 ## Combine two wallets under one principal
 
@@ -137,7 +172,9 @@ The [seating plan](janus-2.0/vectors/four-communities.plan.json) reserves 50 pla
 python ../independent/reader.py plan 6529-rollup.plan.json
 ```
 
-Two wallets hold 600 and 400 coins. In the [6529chain plan](janus-2.0/vectors/6529-rollup.plan.json), the same principal controls both. Their combined balance meets the 1,000-coin threshold. The principal also meets the NIC requirement and earns [one spot](janus-2.0/vectors/6529-rollup.result.json).
+Two wallets hold 600 and 400 coins. In the [6529chain plan](janus-2.0/vectors/6529-rollup.plan.json), the same principal controls both. Their combined balance meets the 1,000-coin threshold. The principal also meets the Network Identity Check (NIC) requirement and earns [one spot](janus-2.0/vectors/6529-rollup.result.json).
+
+The other principal has one wallet with 999.99 coins. Putting the [same minimum on each wallet](janus-2.0/vectors/6529-wallet-first.plan.json) excludes all three wallets before any balances can combine.
 
 A [second native plan](janus-2.0/vectors/6529-all.plan.json) adds NFT holdings and several measures of standing. Check the [ranking result](janus-2.0/vectors/6529-all.result.json) after applying the reputation and level filters.
 
@@ -156,7 +193,9 @@ The [festival plan](janus-2.0/vectors/festival.plan.json) ranks students by [att
 python ../independent/reader.py book ../books/full.book.json
 ```
 
-The [inventory book](janus-2.0/books/full.book.json) starts with 100 units. Earlier commitments account for 10. The plans award 60 and 30. The [closing balance](janus-2.0/books/full.receipt.json) is **zero**.
+The [inventory book](janus-2.0/books/full.book.json) starts with 100 units. Earlier commitments account for 10. The plans award 60 and 30. In the [receipt](janus-2.0/books/full.receipt.json), `entries` gives each plan’s debit and `balances` reconciles the supply. The closing balance is **100 − 10 − 60 − 30 = 0**.
+
+The [book that awards one extra unit](janus-2.0/books/over-by-one.book.json) fails with `E_INVENTORY`. The issuer must check the entire proposed book before accepting another allocation.
 
 For a real distribution, use the [publication checklist](janus-2.0/STANDARD.md#9-publishing-an-allocation) and [issuer walkthrough](janus-2.0/ISSUER.md). Keep personal details out of public plans.
 

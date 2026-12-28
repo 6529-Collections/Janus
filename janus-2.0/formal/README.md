@@ -1,18 +1,16 @@
-# Janus 2.0 formal checks
+# Janus 2.0 formal verification
 
-A recipient who wins twice still has one personal limit across both phases.
-Lean checks a proof of that limit for every accepted allocation in the model.
-It also checks the plan budget and the total after combining awards.
+A recipient can win twice and still have one personal limit across both phases. Lean checks a proof of that limit for every accepted allocation in the model. It also checks the plan budget and the total after combining awards.
 
-Two issuers can each see one place left. TLA+ models their competing requests.
-The accepting authority compares the current head and commits in one action.
-The second issuer must then check the request against the updated register.
+Two issuers can each see one place left. The TLA+ model specifies how a single authority compares the current inventory and records a decision in one action. The second issuer must then check its request against the updated register. TLC explores every reachable state in the [four finite configurations](#state-space).
 
-The [property register](PROPERTIES.md) links each claim to its evidence.
-The [WD14 text](../STANDARD.md) governs conformance. These checks use
-the proposed wire version `2.0-wd14`.
+The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
+
+**Working Draft 14** · `2.0-wd14`
 
 ## Results
+
+The plan comparisons cover 351 examples, 99 distinct plans from books and 1,028 generated plans. Together they account for the 1,478 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
 | Check | Observed result |
 | --- | --- |
@@ -22,7 +20,7 @@ the proposed wire version `2.0-wd14`.
 | [Claim journals](../external/) | All 14 receipts matched. |
 | [Generated plans](cases.py) | All 1,028 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,016 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
 | Second reader | The second WD14 reader agreed on all 1,478 plan comparisons, including embedded and generated cases. |
-| [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in four bounded runs. Each of 17 deliberate faults broke its target invariant. The runner also reached all 11 witness histories. |
+| [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in four bounded runs. All 17 negative controls detected their target violations across 15 distinct faults. The runner also reached all 11 witness histories. |
 
 ## Run the allocation checks
 
@@ -51,6 +49,10 @@ The [reference adapter](bridge.py) and a [second adapter](independent_bridge.py)
 
 Across these cases, 135 plans failed during preparation. The [Lean evaluator](lean/Engine.lean) ran on the remaining 1,343 agreed inputs. Python supplies the plan digest and SHA-256 samples. The proofs begin after preparation. Two adapters help detect errors in that step, but agreement on a finite test set cannot establish its correctness for every input.
 
+The [evaluator](lean/Engine.lean#L310) uses the maximum unsigned 256-bit integer, `2²⁵⁶ − 1`, for an omitted budget or recipient ceiling. Only a specified limit gives a tighter bound. Step caps still apply.
+
+The [numeric accessor](lean/Selection.lean#L19) also returns its fallback if it cannot parse a field. The adapters must reject invalid amounts before evaluation. The proof of the ledger bounds assumes that preparation succeeded.
+
 Lean can ask for more draw samples. The runner starts at 128 per draw and
 doubles the stream up to 8,192. Exhaustion at that limit stops the test.
 It produces no WD14 verdict. The model favors readable lists and small inputs.
@@ -73,9 +75,8 @@ Set `TLA2TOOLS` to the jar’s absolute path, then run the following command.
 python -B tla/check.py
 ```
 
-The [configuration](tla/Lifecycle.cfg) has one supply pool, three distinct
-one-unit obligations and capacity two. The runner checks both two and three
-revisions. A paused request can span several completed transactions.
+The [base configuration](tla/Lifecycle.cfg) has one supply pool, three distinct
+one-unit obligations and capacity two. The runner also varies the bound on corrections and the claim windows. A paused request can span several completed transactions.
 A key identifies an obligation across revisions. A claim records an accepted
 route. It says nothing about payment.
 
@@ -100,17 +101,24 @@ The shared window tests decisions at times 0 through 3. The [issuer handover](..
 [The runner](tla/check.py) checks the jar digest, state counts and depths.
 Separate runs confirm that 11 histories are reachable.
 
+### Competing requests and corrections
+
 - A claim already exists when another claim pauses and a correction releases its key.
 - A correction puts a paused claim’s key in dispute.
 - An offer goes stale before closure.
 - Three corrections dispute a key, resolve the dispute and release the key.
 - The issuer withdraws a current proposal during closure.
 - Intake reopens without a correction.
+
+### Decisions at the claim window boundaries
+
 - A claim succeeds at the opening time.
 - A pending claim expires while its predecessor stays current.
 - Intake refuses a claim at time 100 without changing the old head.
 - A pending claim from the earlier revision fails at 101 even though a new submission would qualify.
 - One claim succeeds at 99. The authority releases a different obligation and accepts its replacement at 101.
+
+### Assumptions about the issuer
 
 The model assumes one authority can serialize writes. It abstracts each head
 as a revision and append counts along a single history. It does not check
