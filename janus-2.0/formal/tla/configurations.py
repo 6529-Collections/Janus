@@ -17,13 +17,13 @@ CONFIGS = {
     "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
 }
 EXPECTED = {
-    "reuse": (18322, 19),
-    "draw": (2424, 14),
+    "reuse": (18022, 19),
+    "draw": (5553, 15),
     "joint": (20790, 12),
     "journals": (7062, 11),
-    "generations": (505262, 20),
+    "generations": (492310, 20),
     "combined": (1049, 12),
     "release": (54, 6),
     "two": (112235, 15), "three": (433678, 19),
-    "clock": (595013, 18), "handover": (274797, 17),
+    "clock": (595013, 18), "handover": (261999, 17),
 }

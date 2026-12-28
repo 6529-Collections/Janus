@@ -2,7 +2,7 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 28** · `2.0-wd23`
+**Working Draft 29** · `2.0-wd23`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
@@ -65,6 +65,9 @@ The index counts allocation rows. A recipient in two phases contributes two rows
 | Standard 5. Observations and identity | [Bindings and histories](tests/extensions.py), [declared sources](tests/external_cases.py) |
 | Standard 6. Ordered evaluation | [Independent calculations](tests/stress.py), [model comparisons](formal/check.py) |
 | Standard 7. Results and failures | [Recorded results](vectors/index.json), [combined errors](tests/precedence.py) |
+| Standard 8. Commands and reports | [Command comparisons](tests/interop.py), [capability refusal](tests/wd27.py) |
+| Standard 9. Publishing an allocation | [Evidence and links](tests/wd24.py), [replacement reports](tests/handover.py) |
+| Standard 10. Draw evidence | [Commitment and CLI checks](tests/wd28.py), [timing and cancellation model](formal/tla/Draw.tla) |
 | Inventory 3. Replay and debit | [Opening charges and releases](tests/stock_matrix.py) |
 | Inventory 4. Receipts and failures | [Receipts](books/index.json), [nested failures](tests/wd24.py) |
 | Inventory 5. New plans | [Prefix checks](tests/extensions.py), [chronology](tests/wd23.py) |
@@ -94,7 +97,7 @@ The [WD21 tests](tests/wd21.py) add 324 requests. They compare 108 pairs of plan
 
 The [WD22 matrix](tests/wd22.py) adds 545 requests. It checks 410 combinations of pins and verification modes, 126 malformed calls and nine book admission and replacement cases. Each verification mode must retain its own review fields on a usage error. A plan digest without either a result or `--links` must fail before the reader opens the plan. The [32 published reports](vectors/verification.jsonl) include `usage`, `linked`, `inconsistent` and a successful replacement comparison.
 
-The [WD28 cases](tests/wd28.py) add ten comparisons. They check the published projection digest, mixed seeds, later changes, truncated rosters, assignment order, contradictory observations and replacement notices.
+The [WD28 cases](tests/wd28.py) add ten comparisons. They check the published projection digest, mixed seeds, later changes, truncated rosters, assignment order, contradictory observations and replacement notices. WD29 also compares standard error with the expected issuer notices for selections, grouping and binding changes. It checks events that share the decision second.
 
 The [WD27 cases](tests/wd27.py) add six comparisons covering timing evidence, zero seeds, append order, negative requests in rounds and incompatible CSV declarations. They also exercise capability refusals on a root and a linked parent.
 

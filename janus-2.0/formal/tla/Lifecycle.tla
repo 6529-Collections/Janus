@@ -13,7 +13,7 @@ Times == CASE Schedule = "fixed" -> <<0>>
            [] Schedule = "handover" -> <<49,50,99,100,101,199,200>>
 Window(r) == CASE Schedule = "fixed" -> <<0,1>>
                [] Schedule = "shared" -> <<1,3>>
-               [] Schedule = "generations" -> <<<<1,7>>,<<2,5>>,<<5,7>>>>[r+1]
+               [] Schedule = "generations" -> <<<<1,7>>,<<2,5>>,<<6,7>>>>[r+1]
                [] Schedule = "handover" -> IF r = 0 THEN <<50,100>> ELSE <<101,200>>
 Opens(r) == Window(r)[1]
 Until(r) == Window(r)[2]
@@ -54,6 +54,7 @@ Request(kind,k) == <<kind,k,CurrentHead>>
 Allowed(kind,k) ==
     /\ ~closing
     /\ CASE kind = "append" -> (k \notin Members(book) \/ Fault = "duplicate") /\ Cardinality(Reserved) < Capacity
+                                /\ (~DistinctWindows \/ now <= Opens(rev))
          [] kind = "claim" -> /\ k \in Reserved \ Claimed
                               /\ (k \notin disputed \/ Fault = "claimDisputed")
                               /\ (Eligible(k,now,rev)

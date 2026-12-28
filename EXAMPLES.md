@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 28** · `2.0-wd23`
+**Working Draft 29** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -241,7 +241,7 @@ The projection replaces the seed of `invited` with 64 zero digits. Its digest st
 python ../independent/reader.py check-seeds dated-draw.plan.json aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5 4
 ```
 
-The receipt identifies the seeded step and returns `eventAt` equal to `"4"`. An outcome at second 6 gives `E_SEED`. The issuer must cancel or commit again to a future event. This synthetic example supplies the time and seed. A real verifier checks the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment) independently.
+The receipt identifies the seeded step and returns `eventAt` equal to `"4"`. An outcome at second 6 gives `E_SEED`. The issuer must record the cancellation. The example policy forbids a replacement. This synthetic example supplies the time and seed. A real verifier checks the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment) independently.
 
 ### Draw announcement template
 
@@ -270,11 +270,11 @@ If you issue a draw with either Python reader, inspect standard error. In this e
 
 If the event never occurs or its output cannot produce a valid seed, there is no final plan to replay. Run `digest` on the published projection and compare the digest with the notice. Preserve the original event evidence, any raw output and the failed conversion. Record why the policy required cancellation. Do not invent a seed.
 
-If the final plan fails, `check-seeds` returns the execution error first. A grant that exceeds its cap gives `E_CAP` even with a wrong commitment or a late event. To audit a cancellation after the event, use the [portable commands](janus-2.0/STANDARD.md#portable-command-interface) in this order.
+If the final plan fails, `check-seeds` returns the execution error first. A grant that exceeds its cap gives `E_CAP` even with a wrong commitment or a late event. To reproduce the failure after a timely event, use the [portable commands](janus-2.0/STANDARD.md#portable-command-interface) in this order.
 
 1. Run `commit-seeds FINAL_PLAN`. Compare both the projection and its digest with the original notice.
 2. Authenticate the event record. Check publication order, finality, availability time and the conversion of every seed. A matching digest leaves all seed values open.
-3. Run `plan FINAL_PLAN` to reproduce the failure. Publish both command outputs, the event evidence and the decision under the announced policy. Never substitute a different event for the approved one.
+3. Run `plan FINAL_PLAN` to reproduce the failure. Publish both command outputs, the event evidence and the decision under the announced policy. The error ends the draw. Never substitute a different event for the approved one.
 
 ## Combine three sources
 

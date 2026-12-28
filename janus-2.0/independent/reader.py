@@ -154,8 +154,10 @@ def execute(cmd, docs, notices=None):
                 event = uint(docs[2])
             except Reject:
                 check_seed(False, "Invalid event time.")
-            check_seed(event <= int(plan.p["decision"]["at"]), "The event missed the deadline.")
+            check_seed(event <= int(plan.p["decision"]["at"]), "The event missed the deadline. Record the cancellation. A new draw requires policy permission and fresh approval.")
             if notices is not None:
+                if event == int(plan.p["decision"]["at"]):
+                    notices["eventSharesDecisionSecond"] = True
                 for row in plan.p["inputs"]:
                     snapshot = row.get("snapshot", {})
                     cutoff = max(int(row.get("state", snapshot).get("blockTime", "0")),

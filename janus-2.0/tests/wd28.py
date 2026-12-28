@@ -8,6 +8,14 @@ from wd15 import ROOT, load, encoded
 import replay
 
 
+def check_cli(path, expected, key, value):
+    for argv in (["replay.py", path], ["portable.py", "plan", path]):
+        r = subprocess.run([sys.executable, "-B", *argv], cwd=ROOT, capture_output=True,
+                           stdin=subprocess.DEVNULL, check=True, timeout=30)
+        assert json.loads(r.stdout) == expected
+        assert json.loads(r.stderr)[key] == value, (argv, key)
+
+
 def requests(directory, reference):
     def store(name, doc):
         path = directory / ("wd28-" + name)
@@ -40,6 +48,7 @@ def requests(directory, reference):
     details = {}
     result = replay.evaluate(encoded(parent), diagnostics=details)
     assert details["laterBindings"] == ["owners"]
+    check_cli(store("later-cli", parent), result, "laterBindings", ["owners"])
     yield "later-binding", ["plan", store("later", parent)], result
 
     p = load("vectors/linked-selection.plan.json")
@@ -49,12 +58,14 @@ def requests(directory, reference):
     details = {}
     result = replay.evaluate(encoded(p), diagnostics=details)
     assert details["selectedPopulation"] == ["top"] and "winnersOnly" not in details
+    check_cli(store("selected-cli", p), result, "selectedPopulation", ["top"])
     yield "selected-population", ["plan", store("selected", p)], result
     p["inputs"][0]["kind"] = "set"
     p["steps"][0] = dict(op="match", id="top", groups=[dict(input="candidates", seats="3")])
     details = {}
     result = replay.evaluate(encoded(p), diagnostics=details)
     assert "matches" in result and "matchPriority" not in details and details["matchOrder"] == ["top"]
+    check_cli(store("order-cli", p), result, "matchOrder", ["top"])
     yield "same-assignments", ["plan", store("assignments", p)], result
 
     first = load("vectors/dated-draw.plan.json")
@@ -87,3 +98,13 @@ def requests(directory, reference):
         assert reference(["replace", old, new, *tail], notices=details) == {"error": "E_CLOSING"}
         reasons.add(details["diagnostic"]["reason"])
     assert len(reasons) == 3
+
+    grouped = str(ROOT / "vectors/internal-transfer.plan.json")
+    check_cli(grouped, reference(["plan", grouped]), "staticGroups", ["ownership"])
+    path = str(ROOT / "vectors/dated-draw.plan.json")
+    for tool in ("replay.py", "independent/reader.py", "portable.py"):
+        mode = ("--" if tool == "replay.py" else "") + "check-seeds"
+        r = subprocess.run([sys.executable, "-B", tool, mode, path, original["commitment"], "5"],
+                           stdin=subprocess.DEVNULL, cwd=ROOT, capture_output=True, check=True, timeout=30)
+        assert json.loads(r.stdout)["eventAt"] == "5"
+        assert json.loads(r.stderr)["eventSharesDecisionSecond"] is True

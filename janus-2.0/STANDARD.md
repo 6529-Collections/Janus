@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD28.** This edition specifies what binds the issuer when a draw combines known and future seeds, and when a result or cancellation is due. It clarifies the limits of inventory corrections. The `2.0-wd23` document format and both interface revisions remain unchanged.
+**New in WD29.** This edition distinguishes a late event from a timely outcome that leads to execution failure. It also distinguishes the decision position from the deadline to publish the result. The `2.0-wd23` document format and both interface revisions remain unchanged.
 
-**Working Draft 28** · `2.0-wd23` · 28 December 2026
+**Working Draft 29** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -106,9 +106,9 @@ Janus 2.0 has one mandatory core, including time, records, decision rosters and 
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD28 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD29 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD28 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
+**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD29 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
 
 Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import a decision from a different format, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified `2.0-wd23` parent. An imported roster requires its own evidenced `2.0-wd23` decision before it can support loss credit.
 
@@ -655,11 +655,13 @@ Core readers `MUST` support `check-seeds PLAN DIGEST [EVENT_AT]`. The optional f
 
 **Outcome-dependent failure.** A commitment fixes the rules. It cannot establish that every possible outcome permits execution. Before claiming that every selected entrant can receive an award, account for all possible winners, grant caps, budget, personal limits, roster and delivery coverage. For example, in a single draw of K distinct accounts followed by an exact quantity grant, compare the sum of the K largest eligible requests with the cap and available budget. Check each request against the recipient’s available room. More complex plans need a separate argument covering later steps. Repeating a draw until execution succeeds can exclude certain winners. A fresh commitment alone cannot correct that bias.
 
+**No retry after execution.** Once all required outcomes are timely and valid, the result or reproducible execution error is final for that draw. The issuer `MUST NOT` substitute another selection, including a new commitment after execution failure. An issuer can propose a separate distribution with corrected rules. Disclose the failed attempt and its effect on eligibility. A verifier `MUST NOT` endorse that distribution as an independent continuation of the failed draw.
+
 **Completion.** The issuer `MUST` announce a publication deadline at or after the decision position and a procedure that determines failure from checkable evidence. Timely valid outcomes bind the issuer to the result of executing the announced plan. Publish the result or a reproducible failure by that deadline. Missing the publication deadline, declining to observe a public outcome or withholding evidence never authorizes a new selection. Preserve every attempt, including its notice, event evidence, result or failure, and any cancellation. A verifier `MUST` check the full sequence before endorsing a replacement draw. If evidence is missing, withhold endorsement.
 
-**Unavailable or malformed outcome.** If there is no valid final seed, compare the digest of the published projection with the announcement. Preserve evidence of the missing outcome or the raw event and failed conversion. Record the decision under the announced policy. A final plan with an invalid seed cannot reproduce the projection through `commit-seeds`.
+**Unavailable or malformed outcome.** If there is no valid final seed, compare the digest of the published projection with the announcement. Preserve evidence of the missing outcome or the raw event and failed conversion. Record the cancellation under the announced policy. A final plan with an invalid seed cannot reproduce the projection through `commit-seeds`.
 
-**Cancelled draws.** A plan error from `check-seeds` gives no verdict on commitment or time. For a cancellation after seed substitution, run `commit-seeds` on the final plan and compare the projection and digest with the original publication. Check availability, order and conversion of each event against independent evidence. Run `plan` separately to reproduce the error. Preserve both outputs and the event record with the decision under the announced failure policy.
+**Reproducing execution failure.** A plan error from `check-seeds` gives no verdict on commitment or time. For a failure after seed substitution, run `commit-seeds` on the final plan and compare the projection and digest with the original publication. Check availability, order and conversion of each event against independent evidence. Run `plan` separately to reproduce the error. Preserve both outputs and the event record with the decision under the announced failure policy.
 
 ### Event time and delay
 
@@ -669,7 +671,9 @@ If the order cannot be established, withhold the independence claim even when th
 
 For an independent selection claim the issuer `MUST` publish a decision position with the projected plan. Identify the event, its finality rule, how to determine when the outcome becomes available and what to do if it arrives late. If several events supply seeds, use the latest availability second. Publish evidence for every event. The decision second must be at least that late. Within a shared second, verify the actual order from external evidence. The index alone cannot establish that order.
 
-If any required outcome arrives after the committed decision second, the issuer `MUST NOT` present that draw as independently selected. Record the cancellation. A replacement permitted by the announced policy requires fresh approval and a new commitment for a future event before its outcome is knowable. Changing the decision invalidates the original commitment. Never reuse an already known outcome for the new draw.
+If any required outcome arrives after the committed decision second, the issuer `MUST NOT` present that draw as independently selected. Record the cancellation. Changing the decision invalidates the original commitment.
+
+**Replacement after unavailable randomness.** Only a late, unavailable or invalid required outcome can qualify. The issuer `MUST` show that the event was reasonably expected by the decision position and document the failure under the preannounced finality and conversion rules. A replacement requires explicit permission in the original notice, timely publication of the cancellation, fresh approval and a new commitment before any replacement outcome is knowable. Replace every future event, including any that arrived on time. Preserve the fixed seeds. The verifier `MUST` check that the reason follows from the event evidence independently of the selected recipients. A missing local observation alone is insufficient.
 
 When `EVENT_AT` is present, after plan execution and the commitment comparison require a canonical Uint argument, an explicit `decision` and `EVENT_AT` less than or equal to `decision.at`. Otherwise return `{"error":"E_SEED"}`. On success add exactly `eventAt` with the supplied decimal string to the four fields above. A token starting with two hyphens is still a usage error before file access. Without `EVENT_AT` omit `eventAt` and make no timing check. A verifier endorsing independent selection `MUST` check the time against evidence.
 

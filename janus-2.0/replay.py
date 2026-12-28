@@ -1993,6 +1993,8 @@ def author_checks(plan):
 def time_notices(plan, event=None):
     notices = {}
     seeds = [s["id"] for s in plan["steps"] if "seed" in s or "tieSeed" in s]
+    if event is not None and "decision" in plan and event == int(plan["decision"]["at"]):
+        notices["eventSharesDecisionSecond"] = True
     if len(seeds) > 1:
         notices["classifySeeds"] = seeds
     untimed = []
@@ -2036,7 +2038,7 @@ def check_seeds(raw, commitment, event_at=None, *, diagnostics=None):
                 or (len(event_at) > 1 and event_at.startswith("0")) or int(event_at) > MAX):
             return failure("The event time must be a canonical Uint.")
         if int(event_at) > int(plan["decision"]["at"]):
-            return failure("The outcome arrived after the decision. Cancel or commit to a future event.")
+            return failure("The outcome arrived after the decision. Record the cancellation. A new draw requires policy permission and fresh approval.")
         receipt["eventAt"] = event_at
     if diagnostics is not None:
         original = parse(raw)
@@ -2099,12 +2101,8 @@ def main():
         try:
             details = {}
             result = evaluate(read_document(sys.argv[1]), diagnostics=details)
-            notices = {k: details[k] for k in (
-                "addressOrder", "addressTies", "roundPriority", "splitPriority", "matchPriority",
-                "successorSources", "unmergedSubjects", "winnersOnly", "uncheckedUnits", "undated",
-                "diagnostic", "csvConflicts") if k in details}
-            if notices:
-                print(json.dumps(notices), file=sys.stderr)
+            if details:
+                print(json.dumps(details), file=sys.stderr)
         except OSError:
             print(json.dumps(dict(ok=False, status="unavailable")))
             sys.exit(1)

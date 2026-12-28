@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 28** · `2.0-wd23`
+**Working Draft 29** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -83,7 +83,7 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 
 ### Draw endorsement
 
-In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks the decision deadline. `Bound` limits observations to the approved events, `Fresh` separates successive commitments and `NoRetry` prevents a direct return from failure to the same commitment. `Determined` fixes the verdict for each event pair. `NoDiscard` forbids returning to readiness or closing a pending attempt when both events were timely. A successful `check-seeds` alone establishes none of the actual event times.
+In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks that a recorded verdict occurs at the decision position. `Bound` limits observations to the approved events, `Fresh` separates successive commitments and `NoRetry` prevents restarting after a decision, including failure. `Policy` requires prior permission for a second attempt. `Determined` fixes the verdict for each event pair. `NoDiscard` forbids returning to readiness or closing a pending attempt when both events were timely. A successful `check-seeds` alone establishes none of the actual event times.
 
 ### Opening release model
 

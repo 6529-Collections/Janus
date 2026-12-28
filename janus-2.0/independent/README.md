@@ -4,7 +4,7 @@ Use this reader to calculate an allocation from a local plan or compare a public
 
 This implementation began as a separate reader of the WD12 specification. It supports the core, asset output, 6529chain, external identities and claims, and shared inventory. It checks carried awards, replacement reports and the rules committed before a draw. See the [standard](../STANDARD.md) for conformance. See the [WD23](../STRESS.md#wd23-independent-trial) and [WD15](../trials/wd15/README.md) trials for independent JavaScript implementations.
 
-**Working Draft 28** · `2.0-wd23` · Python 3.12 · Standard library only
+**Working Draft 29** · `2.0-wd23` · Python 3.12 · Standard library only
 
 ## Try the synthetic ticket queue
 

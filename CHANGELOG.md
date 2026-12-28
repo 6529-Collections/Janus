@@ -1,6 +1,6 @@
 # Janus documentation history
 
-This history tracks the [JavaScript operation reference](janus-1.0/README.md) and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md). Working Draft 28 remains experimental. Publishing a draft leaves existing distributions and their approvals unchanged.
+This history tracks the [JavaScript operation reference](janus-1.0/README.md) and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md). Working Draft 29 remains experimental. Publishing a draft leaves existing distributions and their approvals unchanged.
 
 For a historical check, use the revision in force at the time. Links to examples and tools in this checkout lead to the current edition. The [review record](janus-2.0/PROCESS.md) explains the decisions behind each draft.
 
@@ -8,9 +8,13 @@ For a historical check, use the revision in force at the time. Links to examples
 
 The [operation reference](janus-1.0/README.md) groups the 26 operations from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md) by task. It retains the parameter names and the historical TDH reference. Consult the original engine when checking the result of an earlier plan.
 
+## Janus 2.0 · Working Draft 29 · 28 December 2026
+
+WD29 rules out a retry after a timely execution error. The draw model separates recording the verdict from publishing it. The reference command now prints the issuer notices introduced in WD28. The lifecycle model limits grants to the opening time or earlier in the distinct-window schedules.
+
 ## Janus 2.0 · Working Draft 28 · 28 December 2026
 
-WD28 clarifies mixed seed commitments, publication deadlines and the limits of inventory reconciliation. TLC checks that a timely outcome binds the issuer. The readers add notices for draw inputs and replacement evidence.
+WD28 clarifies mixed seed commitments, publication deadlines and the limits of inventory reconciliation. TLC checked restarts after a pending attempt with timely outcomes. The readers add notices for draw inputs and replacement evidence.
 
 ## Janus 2.0 · Working Draft 27 · 28 December 2026
 
