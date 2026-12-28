@@ -1,8 +1,8 @@
 # Janus
 
-**Janus 2.0 · Working Draft 15** · `2.0-wd15` · Experimental
-
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
+
+**Janus 2.0 · Working Draft 15** · `2.0-wd15` · Experimental
 
 The Janus 2.0 allocation model has [formally verified bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s share across all phases.
 

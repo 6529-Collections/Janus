@@ -71,7 +71,7 @@ python formal/tla/check.py
 
 ### Comparing rejection codes and reports
 
-The precedence generator applies 17 individual faults, then every pair of those faults. It reverses the input tables when the change produces a distinct document. It expects the first applicable error in [section 7](STANDARD.md#7-results-and-failures). The matrix covers every static pass, three exact grant errors and incomplete delivery.
+The precedence generator applies 17 individual faults, then every pair of those faults. It reverses the input tables when the change produces a distinct document. It expects the first applicable error in [section 7](STANDARD.md#7-results-and-failures). The matrix covers every static pass, three exact grant errors and incomplete delivery. The [WD15 checks](tests/wd15.py) add 25 requests for five runtime errors in both step orders and 45 requests for nine book errors alone and in pairs.
 
 The comparison suite includes these cases in its 1,758 requests for results, errors and required report
 fields. Readers can differ on local diagnostics and optional details of

@@ -1,6 +1,6 @@
 # Janus WD15 cross-language trial
 
-An independent coding agent wrote a JavaScript reader from the [six normative texts](standard.json) and a command interface. It had no access to either Python implementation, the schemas, the conformance suite or prior trials. The manifest records the SHA-256 digest of each input text with LF line endings.
+An independent coding agent wrote a JavaScript reader from the [six normative texts](standard.json) and a command interface. It had no access to either Python implementation, the schemas, the conformance suite or prior trials. The manifest records the SHA-256 digest of each input text with LF line endings. Use revision `65d0fb6b23403af19698645464d6733a97ba34a3` to reproduce those bytes. The subsequent edit to [deferred claims](../../EXTERNAL.md#4-deferred-claims) split the opening time rule into shorter sentences.
 
 The [JavaScript reader](reader.cjs) and [original tests](test.cjs) each omit one trailing blank line from the first submission. Restoring that final LF gives the original reader's SHA-256 digest `c3816de1011dc1818ca17c93dc22ab3b88331ec7d371c5de1884df42a32dae09`. The separate [capture script](capture.cjs) records requests for comparison in the other direction. This directory preserves evidence for WD15. Use the [maintained readers](../../README.md) for ongoing development.
 
