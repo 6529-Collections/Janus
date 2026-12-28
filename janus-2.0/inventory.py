@@ -529,7 +529,7 @@ def main(args):
     if "error" in r and "diagnostic" in details:
         print(json.dumps(details["diagnostic"]), file=sys.stderr)
     if "error" not in r:
-        notices = {k: details[k] for k in ("missingClosing", "missingOpening", "closingCountMismatch") if k in details}
+        notices = {k: details[k] for k in ("missingClosing", "missingOpening", "closingCountMismatch", "csvConflicts") if k in details}
         if notices:
             print(json.dumps(notices), file=sys.stderr)
     RECEIPT.validate(r)

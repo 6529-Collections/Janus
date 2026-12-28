@@ -4,7 +4,7 @@ A festival can reserve tickets for members before anyone connects a wallet. The 
 
 A creator can also combine that audience with NFT holders. An offline executor never signs in, calls an issuer or treats a downloaded contact list as verified.
 
-**Janus 2.0 · Working Draft 26** · Normative profile · `2.0-wd23`
+**Janus 2.0 · Working Draft 27** · Normative profile · `2.0-wd23`
 
 ## 1. Identity scope and rights
 
@@ -33,6 +33,8 @@ A declaration about an EVM or native population uses wallet or principal rows re
 **Mapping consistency.** For a given destination, compare mappings across all declared sources by (source domain, at, raw address), even across kinds and evidence files. Keep this key separate from native and block views. Apply it to all active plans and all evidence plans in a book, and to the root and all reachable plans in an ancestry check. A conflict gives `E_BINDING`. As elsewhere, distinct cutoffs or source domains do not share a mapping key. Different source domains require independent mappings even when two aliases look identical.
 
 **CSV consistency.** Within a plan, across all evidence and active plans in a book and across the root and all reachable parents in link mode, compare every CSV snapshot, including unused inputs. The key is (evidence digest, table kind, snapshot chain). Equal keys require identical raw `rows` in the same order. Compare decoded values before mapping, grouping or filtering. A difference gives `E_BINDING` in the snapshot binding pass, even with different cutoffs, IDs, destinations or methods. This comparison needs no source file. The [import check](#3-csv-import-and-evidence-checks) separately checks the bytes.
+
+**Evidence review.** Different table kinds or chains can avoid this comparison even when they cite the same file. Check each declaration against the original bytes. One file cannot have both the score and address headers. A `set` and a `list` derived from identical CSV bytes must describe the same ordered addresses. Treat a contradiction as a source review failure even if execution succeeds.
 
 ### Membership and sign-in
 

@@ -1,12 +1,16 @@
 # Janus documentation history
 
-This history tracks the [JavaScript operation reference](janus-1.0/README.md) and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md). Working Draft 26 remains experimental. Publishing a draft leaves existing distributions and their approvals unchanged.
+This history tracks the [JavaScript operation reference](janus-1.0/README.md) and successive proposals for the [Janus 2.0 allocation standard](janus-2.0/STANDARD.md). Working Draft 27 remains experimental. Publishing a draft leaves existing distributions and their approvals unchanged.
 
 For a historical check, use the revision in force at the time. Links to examples and tools in this checkout lead to the current edition. The [review record](janus-2.0/PROCESS.md) explains the decisions behind each draft.
 
 ## Janus 1.0
 
 The [operation reference](janus-1.0/README.md) groups the 26 operations from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md) by task. It retains the parameter names and the historical TDH reference. Consult the original engine when checking the result of an earlier plan.
+
+## Janus 2.0 · Working Draft 27 · 28 December 2026
+
+WD27 clarifies local timing and CSV notices, capability refusals and negative requests in grants. Lean links draw results to the prepared sample stream. TLC checks a second commitment after cancellation, approved release terms and contention for one place across successive claim windows.
 
 ## Janus 2.0 · Working Draft 26 · 28 December 2026
 

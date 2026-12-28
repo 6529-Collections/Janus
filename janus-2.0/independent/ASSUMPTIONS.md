@@ -1,6 +1,6 @@
 # Standalone reader assumptions
 
-The [standalone reader](README.md) implements Janus 2.0 Working Draft 26. These notes explain how to interpret its reports and reproduce its behavior at the command line. The [standard](../STANDARD.md) governs conformance.
+The [standalone reader](README.md) implements Janus 2.0 Working Draft 27. These notes explain how to interpret its reports and reproduce its behavior at the command line. The [standard](../STANDARD.md) governs conformance. For issuer review, also run the [reference reader](../README.md) to identify address priority at selection boundaries and conflicting CSV declarations. The standalone reader omits those local diagnostics.
 
 ## Files and commands
 

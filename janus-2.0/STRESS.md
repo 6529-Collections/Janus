@@ -2,7 +2,7 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 26** · `2.0-wd23`
+**Working Draft 27** · `2.0-wd23`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
@@ -50,7 +50,7 @@ Each command exits with zero on success. The [Replay workflow](../.github/workfl
 | [Second reader](independent/test_reader.py) | 25 reader tests |
 | [Schema generation](schema_source.py) | All 13 files match the generator |
 | [Inventory matrix](tests/stock_matrix.py) | 768 release cases and 25 timestamp pairs |
-| [Interoperability](tests/interop.py) | 3,935 requests with no required differences |
+| [Interoperability](tests/interop.py) | 3,941 requests with no required differences |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json) list the capabilities and applicable sections for each example. Tags on malformed inputs describe recognizable fields. The error itself follows the validation order. Run `python tests/catalogue.py --write` after changing the examples, then inspect the changed tags.
 
@@ -73,7 +73,7 @@ The index counts allocation rows. A recipient in two phases contributes two rows
 
 ## Independent and formal checks
 
-Run these checks locally or dispatch the Replay workflow. The workflow runs Lean on pull requests that change Janus 2.0 or the workflow itself. TLC runs on changes to the workflow, the model directory, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch. The [formal setup](formal/README.md) lists the Lean and Java requirements.
+Run these checks locally or dispatch the Replay workflow. The workflow runs Lean on pull requests that change Janus 2.0 or the workflow itself. TLC runs on changes to the workflow, the model directory, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch. The [formal setup](formal/README.md) lists the Lean and Java requirements.
 
 ```sh
 python formal/check.py --reader independent/reader.py
@@ -94,6 +94,8 @@ The [WD21 tests](tests/wd21.py) add 324 requests. They compare 108 pairs of plan
 
 The [WD22 matrix](tests/wd22.py) adds 545 requests. It checks 410 combinations of pins and verification modes, 126 malformed calls and nine book admission and replacement cases. Each verification mode must retain its own review fields on a usage error. A plan digest without either a result or `--links` must fail before the reader opens the plan. The [32 published reports](vectors/verification.jsonl) include `usage`, `linked`, `inconsistent` and a successful replacement comparison.
 
+The [WD27 cases](tests/wd27.py) add six comparisons covering timing evidence, zero seeds, append order, negative requests in rounds and incompatible CSV declarations. They also exercise capability refusals on a root and a linked parent.
+
 The [WD26 cases](tests/wd26.py) add seven requests for deadline checks and incomplete closing lists. Single-command tests compare exit codes and local notices. The matching oracle checks the maximum filled count for every prefix of groups.
 
 The [WD25 cases](tests/wd25.py) add 14 requests covering crossed wallets, matching report order, interrupted holdings, undated or malformed draws and incomplete handovers. Separate checks read the author warnings on standard error.
@@ -111,7 +113,7 @@ The [WD23 cases](tests/wd23.py) add nine requests covering post-step diagnostics
 
 In the published reports, `expected` contains the comparison data. The separate `local` object holds optional reference diagnostics such as `addressTies`. A reader can omit those diagnostics. The reference checks them separately.
 
-The comparison suite includes these cases in its 3,935 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` or `python portable.py batch` for all portable commands.
+The comparison suite includes these cases in its 3,941 requests for results, errors and required report fields. Readers can differ on local diagnostics and optional details of failed comparisons. Both readers accept a line containing `["plan","path"]` in batch mode. Use `python replay.py batch` or `python portable.py batch` for all portable commands.
 
 ### Cases where the difference matters
 

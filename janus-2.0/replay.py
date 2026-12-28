@@ -588,7 +588,22 @@ def record_people(x):
 
 def check_views(plans, diagnostics=None):
     try:
-        return shared_facts(plans)
+        times = shared_facts(plans)
+        if diagnostics is not None:
+            seen = {}
+            conflicts = set()
+            for plan in plans:
+                for row in plan["inputs"]:
+                    snapshot = row.get("snapshot", {})
+                    if snapshot.get("kind") == "csv":
+                        digest = snapshot["evidence"]
+                        header = "scores" if row["kind"] == "scores" else "addresses"
+                        current = header, row["rows"]
+                        if seen.setdefault(digest, current) != current:
+                            conflicts.add(digest)
+            if conflicts:
+                diagnostics["csvConflicts"] = sorted(conflicts)
+        return times
     except Reject as exc:
         if diagnostics is not None and str(exc) == "E_BINDING":
             diagnostics["diagnostic"] = binding_conflict(plans)
@@ -1243,6 +1258,13 @@ def shape_issue(plan, code):
             return dict(pointer=f"/inputs/{i}/mapping", reason="Missing mapping." if required else "Unexpected mapping.")
     if "claim" in plan and int(plan["claim"]["opens"]) >= int(plan["claim"]["until"]):
         return dict(pointer="/claim", reason="The claim window must have positive duration.")
+    if "claim" in plan:
+        opening = int(plan["claim"]["opens"])
+        if opening < int(plan.get("decision", {}).get("at", 0)):
+            return dict(pointer="/claim/opens", reason="Claim opening precedes the decision.")
+        for item in plan["inputs"]:
+            if opening < evidence_cutoff({"inputs": [item]}):
+                return dict(pointer="/claim/opens", input=item["id"], reason="Claim opening precedes an input.")
     if "decision" in plan and not ordered(plan, plan["decision"]):
         return dict(pointer="/decision", reason="Decision precedes an input cutoff or does not follow a record.")
     return dict(pointer="", reason=code)
@@ -1923,6 +1945,26 @@ def commit_seeds(raw):
         return {"error": str(exc)}
 
 
+def time_notices(plan, event=None):
+    notices = {}
+    untimed = []
+    for x in plan["inputs"]:
+        snapshot = x.get("snapshot", {})
+        stamp = x.get("state", snapshot).get("blockTime", snapshot.get("at"))
+        if x["kind"] in ("history", "record"):
+            stamp = x["end"] if x["kind"] == "history" else x["at"]
+        if stamp is None:
+            untimed.append(x["id"])
+        elif event is not None:
+            if int(stamp) > event:
+                notices["eventBeforeInputs"] = True
+            if int(stamp) == event:
+                notices["eventSharesInputSecond"] = True
+    if untimed:
+        notices["untimedInputs"] = untimed
+    return notices
+
+
 def check_seeds(raw, commitment, event_at=None, *, diagnostics=None):
     def failure(reason):
         if diagnostics is not None:
@@ -1947,16 +1989,20 @@ def check_seeds(raw, commitment, event_at=None, *, diagnostics=None):
             return failure("The event time must be a canonical Uint.")
         if int(event_at) > int(plan["decision"]["at"]):
             return failure("The outcome arrived after the decision. Cancel or commit to a future event.")
-        if diagnostics is not None and int(event_at) < evidence_cutoff(plan):
-            diagnostics["eventBeforeInputs"] = True
         receipt["eventAt"] = event_at
+    if diagnostics is not None:
+        original = parse(raw)
+        diagnostics.update(time_notices(original, int(event_at) if event_at is not None else None))
+        zero = [s["id"] for s in original["steps"] if "0" * 64 in (s.get("seed"), s.get("tieSeed"))]
+        if zero:
+            diagnostics["zeroSeed"] = zero
     return receipt
 
 
 def commitment_notices(result):
     if "projection" not in result:
         return {}
-    info = {"seedOutcomes": "unchecked"}
+    info = {"seedOutcomes": "unchecked", **time_notices(result["projection"])}
     if "decision" not in result["projection"]:
         info["undated"] = True
     return info
@@ -2008,7 +2054,7 @@ def main():
             notices = {k: details[k] for k in (
                 "addressOrder", "addressTies", "roundPriority", "splitPriority", "matchPriority",
                 "successorSources", "unmergedSubjects", "winnersOnly", "uncheckedUnits", "undated",
-                "diagnostic") if k in details}
+                "diagnostic", "csvConflicts") if k in details}
             if notices:
                 print(json.dumps(notices), file=sys.stderr)
         except OSError:

@@ -1,25 +1,51 @@
 ------------------------------- MODULE Draw -------------------------------
 EXTENDS Naturals
 CONSTANT Fault
-VARIABLES cutoff, publication, first, second, deadline, accepted
-vars == <<cutoff, publication, first, second, deadline, accepted>>
-
-\* Positions include independently established order within a second.
-Init == /\ cutoff \in 0..4 /\ publication \in 0..4
-        /\ first \in 0..4 /\ second \in 0..4 /\ deadline \in 0..4
-        /\ accepted = FALSE
-Accept == /\ ~accepted
-          /\ (cutoff <= publication \/ Fault = "unfixed")
-          /\ (publication < first \/ Fault = "earlyFirst")
-          /\ (publication < second \/ Fault = "earlySecond")
-          /\ ((first <= deadline /\ second <= deadline) \/ Fault = "late")
-          /\ accepted' = TRUE
-          /\ UNCHANGED <<cutoff, publication, first, second, deadline>>
-Spec == Init /\ [][Accept]_vars
-
-Fixed == accepted => cutoff <= publication
-Future == accepted => publication < first /\ publication < second
-Timely == accepted => first <= deadline /\ second <= deadline
-NoBoundary == ~(accepted /\ first = deadline /\ second < first)
-NoReverse == ~(accepted /\ first < second /\ publication = cutoff)
+VARIABLES stage, now, attempt, publication, terms, used, deadline, prior
+vars == <<stage, now, attempt, publication, terms, used, deadline, prior>>
+\* One event per evidence position. Events 1..6 are public at their index.
+\* The issuer fixes the inputs at 0. Positions can order events in one second.
+Events == 1..6
+Init == /\ stage = "ready" /\ now = 0 /\ attempt = 0 /\ publication = 0
+        /\ terms = {} /\ used = {} /\ deadline = 0 /\ prior = {}
+Publish(pair, due) ==
+    /\ stage = "ready" /\ attempt < 2
+    /\ (now > 0 \/ Fault = "unfixed")
+    /\ (\A e \in pair : now < e \/ Fault = "known")
+    /\ (pair \cap prior = {} \/ Fault = "known")
+    /\ due > now
+    /\ stage' = "committed" /\ publication' = now /\ terms' = pair
+    /\ deadline' = due /\ attempt' = attempt + 1
+    /\ UNCHANGED <<now, used, prior>>
+Tick == /\ now < 6 /\ stage \in {"ready","committed"}
+        /\ now' = now + 1
+        /\ UNCHANGED <<stage, attempt, publication, terms, used, deadline, prior>>
+Observe(e) ==
+    /\ stage = "committed" /\ e <= now /\ e \notin used
+    /\ (e \in terms \/ Fault = "substitute")
+    /\ used' = used \cup {e}
+    /\ UNCHANGED <<stage, now, attempt, publication, terms, deadline, prior>>
+Decide ==
+    /\ stage = "committed" /\ terms \subseteq used
+    /\ (now <= deadline \/ Fault = "late")
+    /\ stage' \in {"awarded", "failed"}
+    /\ UNCHANGED <<now, attempt, publication, terms, used, deadline, prior>>
+Cancel ==
+    /\ (stage = "failed" \/ (stage = "committed" /\ now > deadline))
+    /\ stage' = "ready" /\ attempt < 2
+    /\ prior' = terms /\ used' = {} /\ terms' = {}
+    /\ UNCHANGED <<now, attempt, publication, deadline>>
+Retry == /\ Fault = "retry" /\ stage = "failed" /\ stage' = "committed"
+         /\ UNCHANGED <<now, attempt, publication, terms, used, deadline, prior>>
+Next == Tick \/ Decide \/ Cancel \/ Retry \/ (\E e \in Events : Observe(e))
+        \/ (\E a,b,d \in Events : a < b /\ Publish({a,b},d))
+Spec == Init /\ [][Next]_vars
+Fixed == attempt > 0 => publication > 0
+Future == \A e \in terms : e > publication
+Bound == used \subseteq terms
+Timely == stage \in {"awarded","failed"} => now <= deadline
+Fresh == terms \cap prior = {}
+NoRetry == [][stage = "failed" => stage' # "committed"]_vars
+NoBoundary == ~(stage = "awarded" /\ now = deadline)
+NoRecovery == ~(attempt = 2 /\ stage = "awarded")
 =============================================================================

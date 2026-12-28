@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 26** · `2.0-wd23`
+**Working Draft 27** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -54,7 +54,7 @@ Lean checks these statements over the model functions for all inputs satisfying 
 | A36 | With canonical in-range award caps, checking recipient origin and cap spelling leaves the calculation unchanged, including errors. | [guard_passes, guard_transparent and fold_transparent](lean/Origin.lean) compare the raw and checked steps and their folds from any prepared state. |
 | A37 | A successful grant with rounds pays the ordered rows calculated from individual demand, remaining room and supply. | [grant_round_rows and ordered_rounds](lean/Origin.lean) identify the actual batch and establish fairness and a common payment band. |
 | A38 | A successful split pays the distribution under its ceiling policy. Without a ceiling, the bonus goes to a prefix in remainder order. | [split_rows and ordered_split](lean/Origin.lean) connect the batch to the sorted floors and bonus calculation. |
-| A39 | A successful draw creates a table of the requested size with distinct members from its source. A successful match creates the recipient table of a certified maximum matching. | [draw_rows and match_rows](lean/Origin.lean) apply to the actual steps, conditional on success. |
+| A39 | A successful draw creates the sampler’s ordered result for the prepared stream, with the requested size and distinct members from its source. A successful match creates the recipient table of a certified maximum matching. | [draw_rows and match_rows](lean/Origin.lean) apply to the actual steps, conditional on success. |
 | A40 | The same execution path supplies those step results and the serialized allocations and grant summaries. | [execute_effects](lean/Origin.lean) follows every step from prepared tables and an empty ledger with the budget and personal ceiling read from the plan. |
 | A41 | With a declared population, every allocation recipient appears in the returned `decision.entered` array. | [execute_covered](lean/Coverage.lean) reads the serialized recipients and entrant names. The issuer must establish that the population is complete. |
 | A42 | With a delivery list, the returned delivery subjects equal the sorted list of distinct allocation recipients. | [execute_covered](lean/Coverage.lean) proves coverage, order and membership of every returned row in the supplied delivery list, including the wallet. It cannot establish control of a destination. |
@@ -83,7 +83,7 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 
 ### Draw endorsement
 
-In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks both against the deadline. A successful `check-seeds` alone establishes none of the actual event times.
+In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks the decision deadline. `Bound` limits observations to the approved events, `Fresh` separates successive commitments and `NoRetry` prevents a direct return from failure to the same commitment. A successful `check-seeds` alone establishes none of the actual event times.
 
 ### Opening release model
 
@@ -108,7 +108,7 @@ The [two-journal model](tla/Journals.tla) checks three properties. `Complete` re
 
 ### Competing replacements
 
-The [joint model](tla/Joint.tla) checks the state immediately before acceptance. `BookCurrent` compares the predecessor with the book head. `JournalsCurrent` compares both journal heads. `Sealed` requires closed intake and `Winner` checks the identity of the accepted proposal. Two approvals can name the same predecessor, but only the first can advance it. A second acceptance requires a new approval against the changed book. `ClaimCurrent` checks that intake was open and a pending claim still named the current book and its own journal head at commit. `NoReleasedRoute` prevents an award from having both a release and a route. `KeepReleases` checks that later steps preserve the set of previous releases.
+The [joint model](tla/Joint.tla) checks the state immediately before acceptance. `BookCurrent` compares the predecessor with the book head. `JournalsCurrent` compares both journal heads. `Sealed` requires closed intake and `Winner` checks the identity of the accepted proposal. Two approvals can name the same predecessor, but only the first can advance it. A second acceptance requires a new approval against the changed book. `ClaimCurrent` checks that intake was open and a pending claim still named the current book and its own journal head at commit. `NoReleasedRoute` prevents an award from having both a release and a route. `KeepReleases` checks that later steps preserve the set of previous releases. `Terms` compares the resulting set with the prior releases and the exact terms of the accepted proposal.
 
 ## Evidence outside the proofs
 

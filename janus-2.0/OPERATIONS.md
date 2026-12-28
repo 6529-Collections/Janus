@@ -6,7 +6,7 @@ Every step has an ID in `id` and the specified `op`. Each operation below define
 
 Every step produces an immutable result. Numeric steps return a table and a sequence of its keys. An omitted value never means zero except where an operation explicitly defines that default.
 
-**Janus 2.0 · Working Draft 26** · Normative annex · `2.0-wd23`
+**Janus 2.0 · Working Draft 27** · Normative annex · `2.0-wd23`
 
 ## 1. Calculate a score
 
@@ -203,7 +203,7 @@ Optional `perRecipient` is a single plan-wide Uint ceiling across all phases. Ke
 
 #### Grants in rounds
 
-An exact grant rejects negative requests. Zero requests get no award. A `grant` with optional Boolean `rounds` set to true grants up to each candidate's request. Reduce demands to available personal room. Spend at most the smaller of the step cap and remaining budget. In the absence of an explicit budget, use remaining Uint capacity for rounds. Give one unit to each candidate with unmet demand in sequence order, repeating until capacity or demand is exhausted. An equivalent implementation finds the largest affordable number of complete rounds bounded by the highest demand, then makes one partial pass. Rounds count only this step's awards. Past steps affect available inventory and personal room.
+Every grant rejects negative requests with `E_DOMAIN`, including a grant in rounds. Zero requests get no award. A `grant` with optional Boolean `rounds` set to true grants up to each candidate's request. Reduce demands to available personal room. Spend at most the smaller of the step cap and remaining budget. In the absence of an explicit budget, use remaining Uint capacity for rounds. Give one unit to each candidate with unmet demand in sequence order, repeating until capacity or demand is exhausted. An equivalent implementation finds the largest affordable number of complete rounds bounded by the highest demand, then makes one partial pass. Rounds count only this step's awards. Past steps affect available inventory and personal room.
 
 #### Proportional splits with a ceiling
 

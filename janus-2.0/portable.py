@@ -48,7 +48,7 @@ def reference(argv, *, notices=None):
         if mode == "replace":
             return inventory.replace(*args)
         if mode == "extend":
-            return inventory.check(replay.read_document(args[1]), lambda: replay.read_document(args[0]))
+            return inventory.check(replay.read_document(args[1]), lambda: replay.read_document(args[0]), report=notices)
         if mode == "verify":
             only = args[1].startswith("--")
             return replay.verification(args[0], None if only else args[1],
@@ -89,8 +89,8 @@ if __name__ == "__main__":
     else:
         notices = {}
         result = reference(sys.argv[1:], notices=notices)
-        if sys.argv[1:2] == ["book"]:
-            notices = {k: notices[k] for k in ("missingClosing", "missingOpening", "closingCountMismatch",
+        if sys.argv[1:2] in (["book"], ["extend"]):
+            notices = {k: notices[k] for k in ("missingClosing", "missingOpening", "closingCountMismatch", "earlierDecisions", "csvConflicts",
                                                "diagnostic") if k in notices}
         if sys.argv[1:2] in (["carry"], ["replace"]):
             notices.update(inventory.handover_notices(result))

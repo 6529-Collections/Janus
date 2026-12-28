@@ -6,7 +6,7 @@ from engine import Allocation, Inputs, plan_warnings
 from external import check_csv, claims, extend_claims, import_csv
 from identity import bindings, decisions, entry_status, shared
 from inventory import Book
-from wire import uint, Reject, Stop, digest, parse, read, records, require
+from wire import position, uint, Reject, Stop, digest, parse, read, records, require
 
 COMMANDS = {"digest": 1, "commit-seeds": 1, "carry": 3, "check-seeds": 2, "verify-replacement": 3, "plan": 1, "book": 1, "extend": 2, "csv": 3, "check-csv": 3,
             "claims": 2, "extend-claims": 3, "verify": 2, "verify-book": 2, "verify-claims": 3}
@@ -92,13 +92,23 @@ def execute(cmd, docs, notices=None):
         return candidate.replace(Book(load(docs[0])), docs[2:])
     if cmd == "extend":
         candidate = Book(load(docs[1]))
-        return candidate.extend(Book(load(docs[0])))
+        old = Book(load(docs[0]))
+        receipt = candidate.extend(old)
+        if notices is not None:
+            notices.update(book_notices(candidate))
+            last = max(position(plan["decision"]) for plan in old.doc["plans"])
+            added = candidate.doc["plans"][len(old.doc["plans"]):]
+            earlier = [p["id"] for p in added if position(p["decision"]) < last]
+            if earlier:
+                notices["earlierDecisions"] = earlier
+        return receipt
     if cmd == "digest":
         value = digest(load(docs[0]))
         require(value is not None, "E_DIGEST")
         return {"digest": value}
     plan = (Inputs if cmd == "commit-seeds" else Allocation)(load(docs[0]))
     if cmd in ("commit-seeds", "check-seeds"):
+        untimed = set()
         ids = []
         projected = []
         for operation in plan.p["steps"]:
@@ -108,7 +118,20 @@ def execute(cmd, docs, notices=None):
                 ids.append(item["id"])
                 item[seed] = "0" * 64
             projected.append(item)
-        require(ids, "E_SEED")
+        def check_seed(ok, reason):
+            if not ok:
+                if notices is not None:
+                    notices["reason"] = reason
+                raise Reject("E_SEED")
+
+        check_seed(ids, "The plan has no seeded steps.")
+        if notices is not None:
+            untimed = [r["id"] for r in plan.p["inputs"] if r["kind"] not in ("record", "history")
+                       and "blockTime" not in r.get("state", r.get("snapshot", {}))
+                       and "at" not in r.get("snapshot", {})]
+            if untimed:
+                notices["untimedInputs"] = untimed
+                untimed = set(untimed)
         projection = dict(plan.p, steps=projected)
         commitment = digest(projection)
         if cmd == "commit-seeds":
@@ -117,14 +140,19 @@ def execute(cmd, docs, notices=None):
                 if "decision" not in plan.p:
                     notices["undated"] = True
             return dict(janus=plan.p["janus"], projection=projection, commitment=commitment, steps=ids)
-        require(commitment == docs[1], "E_SEED")
+        check_seed(commitment == docs[1], "The commitment does not match.")
+        if notices is not None:
+            zeros = [s["id"] for s in plan.p["steps"] if s.get("seed", s.get("tieSeed")) == "0" * 64]
+            if zeros:
+                notices["zeroSeed"] = zeros
         receipt = dict(janus=plan.p["janus"], planHash=plan.hash, commitment=docs[1], steps=ids)
         if len(docs) == 3:
+            check_seed("decision" in plan.p, "Missing decision time.")
             try:
                 event = uint(docs[2])
             except Reject:
-                raise Reject("E_SEED") from None
-            require("decision" in plan.p and event <= int(plan.p["decision"]["at"]), "E_SEED")
+                check_seed(False, "Invalid event time.")
+            check_seed(event <= int(plan.p["decision"]["at"]), "The event missed the deadline.")
             if notices is not None:
                 for row in plan.p["inputs"]:
                     snapshot = row.get("snapshot", {})
@@ -133,6 +161,8 @@ def execute(cmd, docs, notices=None):
                                  int(row.get("at", "0")) if row["kind"] == "record" else 0)
                     if event < cutoff:
                         notices["eventBeforeInputs"] = True
+                    if event == cutoff and row["id"] not in untimed:
+                        notices["eventSharesInputSecond"] = True
             receipt["eventAt"] = docs[2]
         return receipt
     if cmd == "plan":

@@ -137,17 +137,20 @@ theorem split_rows {u c} {m n : Machine u c} {s ceiling}
 def DrawResult {u c} (m n : Machine u c) (s : J) : Prop :=
   ∃ t, n.tables = t :: m.tables ∧ t.key = text s "id" ∧ t.members.Nodup ∧
     t.members ⊆ sourceNames m s ∧
-    t.members.length = quantity s (sourceNames m s).length (available m)
+    t.members.length = quantity s (sourceNames m s).length (available m) ∧
+    draw ((names s "samples").map fun x => x.toNat?.getD 0)
+      (quantity s (sourceNames m s).length (available m))
+      ((stepWeights m s).mergeSort fun a b => a.1 ≤ b.1) = some t.members
 
-theorem draw_rows_aux {u c} {m n : Machine u c} {s selected samples}
-    (h : draw samples (quantity s (sourceNames m s).length (available m))
+theorem draw_rows_aux {u c} {m n : Machine u c} {s selected}
+    (h : draw ((names s "samples").map fun x => x.toNat?.getD 0) (quantity s (sourceNames m s).length (available m))
          ((stepWeights m s).mergeSort fun a b => a.1 ≤ b.1) = some selected)
     (out : put m (text s "id") selected = .ok n) : DrawResult m n s := by
   obtain ⟨nd, sub, size⟩ := draw_valid h
   unfold put at out
   split at out
   · cases out
-    refine ⟨_, rfl, rfl, nd, ?_, size⟩
+    refine ⟨_, rfl, rfl, nd, ?_, size, h⟩
     intro a ha
     have mem := sub ha
     rw [((List.mergeSort_perm _ _).map Prod.fst).mem_iff] at mem
@@ -166,7 +169,7 @@ theorem draw_rows {u c} {m n : Machine u c} {s ceiling}
   all_goals try contradiction
   all_goals
     rename_i hs
-    apply draw_rows_aux (samples := (names s "samples").map fun x => x.toNat?.getD 0) _ h
+    apply draw_rows_aux _ h
     simpa [stepWeights, sourceNames, available, Function.comp_def] using hs
 
 theorem ordered_rounds {u c} (m : Machine u c) (s : J) :

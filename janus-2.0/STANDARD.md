@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD26.** This edition distinguishes deadline checks from evidence of an independent draw. It also clarifies which facts readers compare across plans. The `2.0-wd23` document format and both interface revisions remain unchanged.
+**New in WD27.** This edition clarifies capability refusals, local author guidance and negative requests in grants. The `2.0-wd23` document format and both interface revisions remain unchanged.
 
-**Working Draft 26** · `2.0-wd23` · 28 December 2026
+**Working Draft 27** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -106,9 +106,9 @@ Janus 2.0 has one mandatory core, including time, records, decision rosters and 
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD26 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD27 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD26 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
+**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD27 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
 
 Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import a decision from a different format, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified `2.0-wd23` parent. An imported roster requires its own evidenced `2.0-wd23` decision before it can support loss credit.
 
@@ -307,7 +307,7 @@ For `filter`, `rank`, weighted `draw`, `grant` with `quantities` and `split`, ev
 
 ### 6.3. Order and take
 
-When reporting a selection to its issuer, flag an address tie that crosses a selection boundary and a `take` that selects part of a plain unordered set. Explain that deterministic address order can decide an award. A declared `list` supplies its own priority. Preserve relative order through subsequence operations, including positive recipients of a `grant` or `split`. In a `union`, distinguish the declared order of sources from order within a source. Check the provenance of the two recipients across the cutoff. When a split remainder, a partial round or a matching choice depends on address priority, identify the affected step for the issuer. Keep these diagnostics outside the canonical result and required verification fields.
+**Issuer guidance (informative).** When reporting a selection to its issuer, flag an address tie that crosses a selection boundary and a `take` that selects part of a plain unordered set. Explain that deterministic address order can decide an award. A declared `list` supplies its own priority. Preserve relative order through subsequence operations, including positive recipients of a `grant` or `split`. In a `union`, distinguish the declared order of sources from order within a source. Check the provenance of the two recipients across the cutoff. When a split remainder, a partial round or a matching choice depends on address priority, identify the affected step for the issuer. Keep these diagnostics outside the canonical result and required verification fields.
 
 `rank` takes `from` (sequence) and `by` (array of objects with `input`, a numeric reference, and `direction`, either `asc` or `desc`). Compare numeric values using the first criterion, then the second on equality, continuing until they differ. After a complete tie, the lower recipient address wins by default. Optional `tieSeed` replaces this final comparison with the seeded order in the [operations annex](OPERATIONS.md). Input order never breaks a rank tie.
 
@@ -601,7 +601,7 @@ Each address list contains distinct addresses in ascending order. Warnings leave
 
 ### Verification outcomes
 
-**8.12.** A capability refusal or local limit gives no execution verdict. Where the input is well formed, check recognized profiles before running the affected plan. A malformed document outside the supported profiles need not receive a validation code from a partial reader.
+**8.12.** A capability refusal or local limit gives no execution verdict. Where the input is well formed, check recognized profiles before running the affected plan. A malformed document outside the supported profiles need not receive a validation code from a partial reader. For a non-verification command, report a capability refusal as `{"ok":false,"status":"unsupported"}`. For verification use the scope fields and status below. The reader can name missing profiles in local diagnostics.
 
 | Outcome | Status |
 |---|---|
@@ -659,7 +659,7 @@ Core readers `MUST` support `check-seeds PLAN DIGEST [EVENT_AT]`. The optional f
 
 ### Event time and delay
 
-**Which claim can a verifier make?** The timed command checks the deadline only. It can succeed with `EVENT_AT` equal to 3 for a block observed at 4 and a decision at 5. Such a result cannot support an independent-selection claim. Establish that the issuer fixed the input facts before publishing the commitment and that publication preceded the availability of **each** outcome. Check all supplied block times, declared snapshot times, history ends and recorded decisions against this sequence. Inspect evidence for any missing times. Checking only the last outcome can hide a premature first outcome.
+**Which claim can a verifier make?** The timed command checks the deadline only. It can succeed with `EVENT_AT` equal to 3 for a block observed at 4 and a decision at 5. Such a result cannot support an independent-selection claim. Establish that the issuer fixed the input facts before publishing the commitment and that publication preceded the availability of **each** outcome. Check all supplied block times, declared snapshot times, history ends and recorded decisions against this sequence. Inspect evidence for any missing times. Absence of a local warning never establishes the order of events. A valid all-zero seed also requires independent verification against its event. Checking only the last outcome can hide a premature first outcome.
 
 If the order cannot be established, withhold the independence claim even when the portable response contains a digest. For several draws using the same event, disclose any intended correlation. Identical seeds and step parameters can repeat the selection across plans.
 
@@ -667,7 +667,9 @@ For an independent selection claim the issuer `MUST` publish a decision position
 
 If any required outcome arrives after the committed decision second, the issuer `MUST NOT` present that draw as independently selected. Cancel it or publish a new commitment for a future event before its outcome is knowable. Changing the decision invalidates the original commitment. Never reuse an already known outcome for the new draw.
 
-When `EVENT_AT` is present, after plan execution and the commitment comparison require a canonical Uint argument, an explicit `decision` and `EVENT_AT` less than or equal to `decision.at`. Otherwise return `{"error":"E_SEED"}`. On success add exactly `eventAt` with the supplied decimal string to the four fields above. A token starting with two hyphens is still a usage error before file access. Without `EVENT_AT` omit `eventAt` and make no timing check. A verifier endorsing independent selection `MUST` check the time against evidence. For an issuer, distinguish absent seed fields, commitment mismatch, missing decision, malformed event time and late outcome in local diagnostics. Keep these explanations separate from the exact `E_SEED` error object. The command compares a supplied second. It cannot authenticate that second, the event or the derived seed.
+When `EVENT_AT` is present, after plan execution and the commitment comparison require a canonical Uint argument, an explicit `decision` and `EVENT_AT` less than or equal to `decision.at`. Otherwise return `{"error":"E_SEED"}`. On success add exactly `eventAt` with the supplied decimal string to the four fields above. A token starting with two hyphens is still a usage error before file access. Without `EVENT_AT` omit `eventAt` and make no timing check. A verifier endorsing independent selection `MUST` check the time against evidence.
+
+**Issuer guidance (informative).** For an issuer, distinguish absent seed fields, commitment mismatch, missing decision, malformed event time and late outcome in local diagnostics. Keep these explanations separate from the exact `E_SEED` error object. The command compares a supplied second. It cannot authenticate that second, the event or the derived seed.
 
 Extensions affecting execution require a new version with defined fields, semantics, errors and vectors. Keep optional receipts and presentation data outside plans. Never silently reinterpret a released version.
 

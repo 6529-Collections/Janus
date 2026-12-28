@@ -13,7 +13,7 @@ Idle == [target |-> 0, base |-> <<>>, head |-> 0]
 Init == /\ released = {} /\ pending = Idle /\ bad = {}
         /\ book = <<>> /\ heads = <<0, 0>> /\ closed = FALSE
         /\ offers = [p \in Ids |-> Empty]
-        /\ last = [used |-> View, current |-> View, sealed |-> TRUE, winner |-> 0]
+        /\ last = [used |-> View, current |-> View, sealed |-> TRUE, winner |-> 0, before |-> {}, terms |-> {}]
 
 Write(j) ==
     /\ ~closed /\ heads[j] = 0 /\ (j \notin released \/ Fault = "routeReleased")
@@ -42,8 +42,10 @@ Accept(p) ==
          \/ (j = 1 /\ Fault = "skipFirst") \/ (j = 2 /\ Fault = "skipSecond")
     /\ released' = IF Fault = "forget" THEN offers[p].release
                    ELSE IF Fault = "releaseRouted" THEN Ids
+                   ELSE IF Fault = "ignoreTerms" THEN released
                    ELSE released \cup offers[p].release
-    /\ last' = [used |-> approved, current |-> View, sealed |-> closed, winner |-> p]
+    /\ last' = [used |-> approved, current |-> View, sealed |-> closed, winner |-> p,
+                 before |-> released, terms |-> offers[p].release]
     /\ book' = Append(book, IF Fault = "wrongWinner" THEN 3-p ELSE p)
     /\ closed' = FALSE
     /\ offers' = [offers EXCEPT ![p] = Empty]
@@ -77,6 +79,7 @@ NoIndependent == ~(pending.target = 1 /\ heads = <<0, 1>> /\ ENABLED Commit(1))
 NoFreshClaim == ~(Len(book) = 2 /\ ENABLED Commit(2))
 
 NoReleasedRoute == \A j \in released : heads[j] = 0
+Terms == last.winner # 0 => released = last.before \cup last.terms
 KeepReleases == [][released \subseteq released']_vars
 NoMixedRelease == ~(released = {1} /\ heads = <<0, 1>>)
 NoReleaseRace == ~(pending.target = 2 /\ 2 \in released /\ ~closed /\ ~ENABLED Commit(2))
