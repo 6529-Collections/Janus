@@ -1,4 +1,4 @@
-"""Synthetic WD13 checks. Run from the parent directory and use a private scratch directory."""
+"""Synthetic WD14 checks. Run from the parent directory and use a private scratch directory."""
 import io
 import json
 import tempfile
@@ -209,18 +209,86 @@ class Tests(unittest.TestCase):
         report = request(["verify", cp, "--links", pp, pp, self.save(b"{")])
         self.assertEqual((report["status"], report["parents"], report["unused"], report["entry"]),
                          ("linked", 1, 2, "committed"))
+        self.assertEqual(report["planWarnings"], [])
         self.assertEqual(request(["verify", cp, "--links"])["status"], "unavailable")
         self.assertEqual(request(["verify", cp, self.save(ctx.result), "--links", pp])["comparison"], "matched")
+
+    def test_winners_only(self):
+        p = fixture(A, B)
+        p["steps"].insert(0, {"op": "take", "id": "one", "from": "people", "count": "1"})
+        p["steps"][1]["from"] = "one"
+        p["decision"] = dict(at="7", index="0", population="pay")
+        child = fixture(B, label="later")
+        child["inputs"].append(rec(p, 7))
+        child["decision"] = dict(at="8", index="0", population="people")
+        expected = [dict(planHash=h, winnersOnly=True) for h in sorted([digest(p), digest(child)])]
+        cp, pp = self.save(child), self.save(p)
+        linked = request(["verify", cp, "--links", pp, pp])
+        self.assertTrue(linked["winnersOnly"])
+        self.assertEqual(linked["planWarnings"], expected)
+        missing = request(["verify", cp, "--links"])
+        self.assertTrue(missing["winnersOnly"])
+        self.assertNotIn("planWarnings", missing)
+        b = book([child], [p], 1)
+        b["opening"] = dict(at="7", index="0")
+        report = request(["verify-book", self.save(b), self.save(Book(b).receipt)])
+        self.assertEqual(report["planWarnings"], expected)
+        self.assertNotIn("winnersOnly", report)
+
+        p["decision"]["population"] = "people"
+        for people in ([A, B], []):
+            p["inputs"][0]["rows"] = people
+            report = request(["verify", self.save(p), "--links"])
+            self.assertNotIn("winnersOnly", report)
+            self.assertEqual(report["planWarnings"], [])
+
+    def test_claim_warning_scope(self):
+        p = fixture(A)
+        p["decision"] = dict(at="1", index="0", population="people")
+        p["claim"] = dict(opens="5", until="9", method="test", chain="1")
+        plan = Allocation(p)
+        journal = dict(janus=VERSION, planHash=plan.hash, resultHash=plan.result_hash, claims=[])
+        paths = [self.save(p), self.save(journal)]
+        receipt = request(["claims", *paths])
+        report = request(["verify-claims", *paths, self.save(receipt)])
+        self.assertTrue(report["ok"])
+        self.assertNotIn("winnersOnly", report)
+        self.assertNotIn("planWarnings", report)
+
+    def test_expected_unit(self):
+        parent = fixture(A)
+        child = fixture(B, label="later")
+        first = rec(parent, 1)
+        repeat = dict(first, id="repeat", expectedUnit=dict(id="pass", kind="spot"))
+        child["inputs"].extend([first, repeat])
+        pp = self.save(parent)
+        self.assertTrue(request(["verify", self.save(child), "--links", pp])["ok"])
+        self.assertEqual(Book(book([parent, child])).receipt["balances"][0]["awarded"], "2")
+        # The first edge passes. Check every later edge to the same parent too.
+        repeat["expectedUnit"]["id"] = "other"
+        doc = self.save(child)
+        outcome = self.save(Allocation(child).result)
+        self.assertEqual(request(["verify", doc, outcome])["ancestry"], "unchecked")
+        report = request(["verify", doc, outcome, "--links", pp])
+        self.assertEqual((report["status"], report["ancestry"]), ("disagreement", "incomplete"))
+        self.assertNotIn("planWarnings", report)
+        self.reject(book([parent, child]), "E_LINK", Book)
+        for invalid in (None, {}, dict(kind="spot"), dict(kind="coin6529", assetId=P, decimals="2")):
+            repeat["expectedUnit"] = invalid
+            self.reject(child, "E_SCHEMA")
+            self.reject(book([parent, child]), "E_PLAN", Book)
 
     def test_decision_bound(self):
         parent = fixture(A)
         parent["claim"] = dict(opens="5", until="9", method="test", chain="1")
         child = fixture(C)
         child["inputs"].append(rec(parent, 6))
+        child["decision"] = dict(at="7", index="0", population="people")
         report = request(["verify", self.save(child), "--links", self.save(parent)])
         self.assertEqual((report["status"], report["error"]), ("inconsistent", "E_RECORD"))
         self.assertEqual(len(report["sources"]), 3)
         self.assertEqual(report["sharedPositions"], [])
+        self.assertEqual(report["planWarnings"], [dict(planHash=digest(child), winnersOnly=True)])
 
     def test_successor(self):
         earlier = fixture(A)

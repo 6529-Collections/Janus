@@ -1,8 +1,8 @@
-"""Janus 2.0 WD13 single-command and JSON Lines interfaces."""
+"""Janus 2.0 WD14 single-command and JSON Lines interfaces."""
 import json
 import sys
 
-from engine import Allocation
+from engine import Allocation, plan_warnings
 from external import check_csv, claims, extend_claims, import_csv
 from identity import bindings, decisions, entry_status, shared
 from inventory import Book
@@ -131,7 +131,7 @@ def link_check(root, paths, report):
                 parent = Allocation(candidates[h])
             except Reject:
                 raise Stop("disagreement") from None
-        if t["result"] != parent.result:
+        if not parent.matches_record(t):
             raise Stop("disagreement")
         if h not in reached:
             reached[h] = parent
@@ -141,7 +141,8 @@ def link_check(root, paths, report):
     parents = sorted(reached.keys() - {root.hash})
     contexts = list(reached.values())
     report.update(parentHashes=parents, parents=len(parents), unused=len(paths)-len(parents),
-                  sources=sources(contexts), sharedPositions=shared(contexts))
+                  sources=sources(contexts), sharedPositions=shared(contexts),
+                  planWarnings=plan_warnings(contexts))
     try:
         bindings([ctx.p for ctx in contexts])
         decisions(contexts, linked=True)
@@ -174,7 +175,7 @@ def verify(cmd, docs, pins, pool, report):
                 expected = claims(plan, load(docs[1], pins.get("journal")))
                 report.update(journalHash=expected["journalHash"], receiptHash=digest(expected))
             else:
-                report.update(plan.identity_warnings())
+                report.update(plan.warnings())
     except Reject as e:
         report["error"] = str(e)
         expected = {"error": str(e)}

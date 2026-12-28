@@ -1,4 +1,4 @@
-"""Pure offline allocation engine for Janus 2.0 WD13."""
+"""Pure offline allocation engine for Janus 2.0 WD14."""
 from collections import Counter, defaultdict, deque
 from hashlib import sha256
 from math import isqrt, prod
@@ -151,7 +151,16 @@ def split(weights, cap, room):
     return awards
 
 
-class Allocation(Context):
+def plan_warnings(contexts):
+    rows = []
+    for ctx in sorted(contexts, key=lambda c: c.hash):
+        warnings = ctx.warnings()
+        if warnings:
+            rows.append(dict(planHash=ctx.hash, **warnings))
+    return rows
+
+
+class Inputs(Context):
     def __init__(self, p):
         validate(p)
         super().__init__(p)
@@ -160,29 +169,8 @@ class Allocation(Context):
         self.num = {}
         self.holdings = {}
         self.entrants = {}
-        self.grants = []
-        self.matches = []
-        self.total = 0
-        self.totals = Counter()
-        self.allocations = Counter()
-        self.budget = int(p.get("budget", MAX))
-        self.ceiling = int(p["perRecipient"]) if "perRecipient" in p else None
         for name, t in self.inputs.items():
             self.load(name, t)
-        for s in p["steps"]:
-            self.evaluate(s)
-        self.result = self.finish()
-        self.result_hash = digest(self.result)
-
-    def identity_warnings(self):
-        warnings = {}
-        current = self.current.intersection(self.successor)
-        if current:
-            warnings["successorSources"] = sorted(current)
-        unmerged = {a for entrants in self.entrants.values() for a in entrants if a in self.group}
-        if unmerged:
-            warnings["unmergedSubjects"] = sorted(unmerged)
-        return warnings
 
     def numbers(self, name, values, ordered=False):
         require(all(abs(v) <= MAX for v in values.values()), "E_OVERFLOW")
@@ -223,6 +211,39 @@ class Allocation(Context):
             self.holdings[name] = held
         else:
             self.numbers(name, amounts)
+
+
+class Allocation(Inputs):
+    def __init__(self, p):
+        super().__init__(p)
+        self.grants = []
+        self.matches = []
+        self.total = 0
+        self.totals = Counter()
+        self.allocations = Counter()
+        self.budget = int(p.get("budget", MAX))
+        self.ceiling = int(p["perRecipient"]) if "perRecipient" in p else None
+        for s in p["steps"]:
+            self.evaluate(s)
+        self.result = self.finish()
+        self.result_hash = digest(self.result)
+
+    def matches_record(self, record):
+        return (record["result"] == self.result
+                and ("expectedUnit" not in record or record["expectedUnit"] == self.p["unit"]))
+
+    def warnings(self):
+        warnings = {}
+        entered = self.result.get("decision", {}).get("entered")
+        if entered and set(entered) == self.totals.keys():
+            warnings["winnersOnly"] = True
+        current = self.current.intersection(self.successor)
+        if current:
+            warnings["successorSources"] = sorted(current)
+        unmerged = {a for entrants in self.entrants.values() for a in entrants if a in self.group}
+        if unmerged:
+            warnings["unmergedSubjects"] = sorted(unmerged)
+        return warnings
 
     def covered(self, candidates, refs):
         for ref in refs:

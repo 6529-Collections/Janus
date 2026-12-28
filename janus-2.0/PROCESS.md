@@ -4,7 +4,7 @@ Janus 2.0 is a working draft. The criteria below are proposals. Maintainers have
 
 ## Status and scope
 
-The wire value `2.0-wd13` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The wire value `2.0-wd14` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -42,6 +42,18 @@ The registry consists of the field names, operations and profile errors in the [
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
 
+## WD14 review decisions
+
+A verified roster can exclude every losing applicant. The [alternative sale](vectors/winners-roster.plan.json) illustrates this case. Report a nonempty roster equal to the winners with `winnersOnly`. A completed link traversal reports the warnings for the root and every reached plan. The condition is informational because all entrants can legitimately win.
+
+A numeric award can represent a spot or an asset quantity. The result commits to its plan by digest. WD14 lets a child require an exact unit by supplying `expectedUnit` on the relevant record. Check it on every parent edge, even for repeated citations. An omitted field leaves earlier behavior intact. A standalone execution cannot certify the unit.
+
+The [error matrix](tests/precedence.py) combines pairs of failures. The [Replay workflow](../.github/workflows/replay.yml) now runs the second reader and the comparison suite on pull requests. Lean and TLC remain manual checks. The [property register](formal/PROPERTIES.md) distinguishes the allocation proofs from the bounded model of claim acceptance.
+
+For the [WD14 comparison](STRESS.md), both maintained readers agreed on all 1,610 requests. The [formal checks](formal/README.md) compared separate adapters on 1,478 plans, including 135 preflight rejections.
+
+A third implementer received the six WD14 texts and the command interface before seeing any comparison cases or other implementation. The first submission agreed on all 1,610 requests. Both maintained readers also matched the 738 requests derived from the third implementer’s tests. The [trial record](STRESS.md#wd14-independent-trial) identifies the submitted reader and the limits of that evidence.
+
 ## WD13 review decisions
 
 A child can incorrectly award a spot to an [extra entrant](vectors/extra-entrant.plan.json) and still reproduce the published result. Link verification detects that the original roster excludes that entrant. The report now distinguishes the two checks. Publishers can review old subjects that still appear under current groups, including in individual plans inside a book.
@@ -52,7 +64,7 @@ We adapted both WD12 readers for WD13. The [comparison](tests/interop.py) found 
 
 The [proofs](formal/PROPERTIES.md) now cover successful settlement under stated conditions and count accepted samples by weight. The lifecycle model includes a closing time and a way to reopen intake without approving a correction. Calendar projection still uses the Python adapter.
 
-**Open question.** A record can contribute numeric weights. The result identifies its plan by digest. Reviewers need that plan to recover the unit. Before adding a unit to every result, decide how a child would declare which units it accepts and how to handle intentional conversions. WD13 keeps the existing allocation format.
+**Question raised in WD13.** A record can contribute numeric weights. The result identifies its plan by digest. Reviewers need that plan to recover the unit. Before adding a unit to every result, decide how a child would declare which units it accepts and how to handle intentional conversions. WD13 keeps the existing allocation format.
 
 ## WD12 review decisions
 

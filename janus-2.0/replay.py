@@ -21,7 +21,7 @@ def validator(kind):
 
 
 PLAN, RESULT = validator("plan"), validator("result")
-VERSION = "2.0-wd13"
+VERSION = "2.0-wd14"
 MAX = 2**256 - 1
 NATIVE = {"coin6529", "metric6529", "nft6529"}
 
@@ -99,6 +99,20 @@ def address(row):
 
 def source(x, plan):
     return x.get("state", x.get("snapshot", plan))["chain"]
+
+
+def check_expected_unit(chain, unit):
+    """Check a record's declaration locally. Only a parent can confirm its unit."""
+    kind = unit["kind"]
+    if kind in ("spot", "right"):
+        return
+    need(not external(chain) and native(chain) == (kind in NATIVE))
+    if kind in ("erc721", "erc1155"):
+        need(int(unit["tokenId"]) <= MAX)
+    if kind == "coin6529":
+        need(int(unit["decimals"]) <= 18)
+    if kind == "nft6529":
+        need(int(unit["classIndex"]) <= 255 and int(unit["serial"]) < 2**64)
 
 
 def check_shape(plan):
@@ -209,6 +223,8 @@ def check_shape(plan):
             need(valid_chain(x["network"]))
         if k == "record":
             result_shape(x["result"])
+            if "expectedUnit" in x:
+                check_expected_unit(x["result"]["chain"], x["expectedUnit"])
             need(int(x["at"]) <= MAX)
             need("bindings" not in x or "index" in x)
             need(int(x.get("index", 0)) <= MAX)
@@ -1283,17 +1299,26 @@ def evaluate(raw, *, diagnostics=None):
         return {"error": str(e)}
 
 
+def warning_row(key, diagnostics):
+    fields = ("successorSources", "unmergedSubjects", "winnersOnly")
+    warnings = {name: diagnostics[name] for name in fields if name in diagnostics}
+    return dict(planHash=key, **warnings) if warnings else None
+
+
 def verify_links(target, parents, *, report=None, verified=None, profiles=None):
     """Replay every referenced parent from explicit local files. No issuer authentication."""
 
     def checked(path):
         raw = Path(path).read_bytes()
-        r = evaluate(raw)
+        r = evaluate(raw, diagnostics=report)
         if "error" in r:
             raise ValueError(f"Rejected plan {Path(path).name}: {r['error']}")
         return parse(raw), r
 
-    leaf, _ = verified or checked(target)
+    leaf, result = verified or checked(target)
+    warnings = []
+    if report is not None and (row := warning_row(result["planHash"], report)):
+        warnings.append(row)
     available = {}
     limited = False
     for path in parents:
@@ -1332,21 +1357,24 @@ def verify_links(target, parents, *, report=None, verified=None, profiles=None):
         if key not in by_digest:
             parent, raw = available[key]
             require_profiles(parent,profiles)
-            by_digest[key]=(parent,evaluate(raw))
+            details = {} if report is not None else None
+            by_digest[key] = (parent, evaluate(raw, diagnostics=details))
+            if details and (row := warning_row(key, details)):
+                warnings.append(row)
         parent, actual=by_digest[key]
         if x["result"]!=actual:
             raise ValueError(f"Linked result mismatch {key}")
+        if "expectedUnit" in x and x["expectedUnit"] != parent["unit"]:
+            raise ValueError(f"Linked unit mismatch {key}")
         if key not in seen:
             active.add(key)
             todo.append((parent,iter(parent["inputs"])))
     seen.remove(digest(leaf))
     reached = [leaf] + [by_digest[h][0] for h in sorted(seen)]
     if report is not None:
-        report["parentHashes"] = sorted(seen)
-        report["parents"] = len(seen)
-        report["unused"] = len(parents)-len(seen)
-        report["sources"] = source_rows(reached)
-        report["sharedPositions"] = shared_positions(reached)
+        report.update(parentHashes=sorted(seen), parents=len(seen), unused=len(parents)-len(seen),
+                      sources=source_rows(reached), sharedPositions=shared_positions(reached),
+                      planWarnings=sorted(warnings, key=lambda row: row["planHash"]))
     try:
         check_views(reached)
         check_decisions(reached)

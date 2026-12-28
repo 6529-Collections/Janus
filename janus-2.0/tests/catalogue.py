@@ -8,6 +8,7 @@ if not __debug__:
 
 D = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(D))
+import inventory
 import replay
 
 
@@ -30,6 +31,33 @@ def check_rosters():
     entered = record["result"]["decision"]["entered"]
     assert entered != sorted(entered) and record["resultHash"] == replay.digest(record["result"])
     assert replay.evaluate(json.dumps(reversed_plan).encode()) == {"error": "E_RECORD"}
+
+    sale = folder / "winners-roster.plan.json"
+    child = folder / "winners-consolation.plan.json"
+    result = folder / "winners-consolation.result.json"
+    assert json.loads(result.read_bytes())["allocations"] == []
+    linked = replay.report_plan(child, result, parents=[sale])
+    assert linked["ok"] and linked["ancestry"] == "verified" and linked["entry"] == "committed"
+    parent_hash = replay.digest(json.loads(sale.read_bytes()))
+    assert linked["planWarnings"] == [dict(planHash=parent_hash, winnersOnly=True)]
+
+
+def check_record_units():
+    folder = D / "vectors"
+    parent = folder / "holder-roster.plan.json"
+    for name, status in (("expected-unit", "matched"), ("wrong-unit", "disagreement")):
+        plan = folder / f"{name}.plan.json"
+        publication = folder / f"{name}.result.json"
+        standalone = replay.report_plan(plan, publication)
+        assert standalone["ok"] and standalone["ancestry"] == "unchecked", name
+        linked = replay.report_plan(plan, publication, parents=[parent])
+        assert linked["comparison"] == "matched" and linked["status"] == status, name
+    raw = (D / "books" / "wrong-unit.book.json").read_bytes()
+    assert inventory.check(raw) == {"error": "E_LINK"}
+    book = json.loads(raw)
+    book["plans"][0]["inputs"][0]["expectedUnit"] = book["evidence"][0]["unit"]
+    assert book["plans"][0] == json.loads((folder / "expected-unit.plan.json").read_bytes())
+    assert "error" not in inventory.check(json.dumps(book).encode())
 
 
 def tags(document, book):
@@ -107,6 +135,7 @@ def tags(document, book):
 
 def catalogue():
     check_rosters()
+    check_record_units()
     register = {"chain": "1", "inputs": [{"kind": "scores", "snapshot": {
         "kind": "register", "chain": "6529:" + "1" * 64}}]}
     assert tags(register, False)[0] == ["core", "external"]

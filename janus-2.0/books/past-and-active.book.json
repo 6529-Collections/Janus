@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd13",
+  "janus": "2.0-wd14",
   "id": "supply",
   "source": "Synthetic stock",
   "plans": [
     {
-      "janus": "2.0-wd13",
+      "janus": "2.0-wd14",
       "id": "invite",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -52,9 +52,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd13",
+            "janus": "2.0-wd14",
             "chain": "1",
-            "planHash": "1cd5405315ea3dc42c0d0c9c34a69735db57025a9ce98be195bc686c7332a83d",
+            "planHash": "91c45162dddbeb860b1a62ee08eab66a25035f57a7e557c0629baa23cbf2635e",
             "allocations": [
               {
                 "phase": "early",
@@ -70,7 +70,7 @@
               }
             ]
           },
-          "resultHash": "c14d2f36e26728452c4a854764f8510865d058943a67d9b7bf9218ee683aae3b",
+          "resultHash": "74f0cbcbe355aea316558e2c8adef40170a163a92bfa7ece234aa7adf493bbcf",
           "bindings": "owners",
           "index": "1"
         },
@@ -78,9 +78,9 @@
           "id": "history",
           "kind": "record",
           "result": {
-            "janus": "2.0-wd13",
+            "janus": "2.0-wd14",
             "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-            "planHash": "3d9e23b0093783e4777ff25bf95daa92e80cc480bb62cde3fd80411508f7255a",
+            "planHash": "c82fd44b889c2fcfd21d304fb05d1a64f15c59cc3a9adce0faeb335f36c97cd5",
             "allocations": [
               {
                 "phase": "early",
@@ -96,7 +96,7 @@
               }
             ]
           },
-          "resultHash": "7083acc75ea9540fc56b62bdfa7786ffebc857d753cabd0cf49c562013284d4a",
+          "resultHash": "413fb81066dc76735b6aa1db2b1962bb02062078398c73de1b33e88321e36bc8",
           "at": "49",
           "source": "Synthetic",
           "method": "One participant"
@@ -116,7 +116,7 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd13",
+      "janus": "2.0-wd14",
       "id": "sale-1",
       "chain": "1",
       "unit": {
@@ -153,7 +153,7 @@
       ]
     },
     {
-      "janus": "2.0-wd13",
+      "janus": "2.0-wd14",
       "id": "invite",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -201,9 +201,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd13",
+            "janus": "2.0-wd14",
             "chain": "1",
-            "planHash": "1cd5405315ea3dc42c0d0c9c34a69735db57025a9ce98be195bc686c7332a83d",
+            "planHash": "91c45162dddbeb860b1a62ee08eab66a25035f57a7e557c0629baa23cbf2635e",
             "allocations": [
               {
                 "phase": "early",
@@ -219,7 +219,7 @@
               }
             ]
           },
-          "resultHash": "c14d2f36e26728452c4a854764f8510865d058943a67d9b7bf9218ee683aae3b",
+          "resultHash": "74f0cbcbe355aea316558e2c8adef40170a163a92bfa7ece234aa7adf493bbcf",
           "bindings": "owners",
           "index": "0"
         }

@@ -1,4 +1,4 @@
-"""Compare a separate JSONL reader against WD13 documents and required report fields."""
+"""Compare a separate JSONL reader against WD14 documents and required report fields."""
 import json
 from collections import Counter
 from pathlib import Path
@@ -13,6 +13,7 @@ import inventory
 import replay
 import external_cases
 import revision
+import precedence
 
 
 def reference(argv):
@@ -64,12 +65,12 @@ def difference(mode, expected, got):
     if not replay.valid_source_reviews(expected) or not replay.valid_source_reviews(got):
         return "report schema"
     # Compare both the presence and the value of each standard field. Local
-    # diagnostics are outside the protocol, and winnersOnly is optional.
+    # diagnostics are outside the protocol.
     fields = {"ok", "status", "authority", "settlement", "supplyEvidence",
               "authorization", "fulfillment", "concurrentAcceptance", "error",
               "planHash", "resultHash", "bookHash", "receiptHash", "journalHash",
               "suppliedHash", "comparison", "entry", "parentHashes", "parents",
-              "unused", "successorSources", "unmergedSubjects", "ancestry",
+              "unused", "successorSources", "unmergedSubjects", "winnersOnly", "ancestry",
               "sharedPositions", "openingEvidence", "unlistedEvidence", "planWarnings"}
     # Before comparison or traversal readers may leave the source rows empty.
     def needs_rows(report):
@@ -99,7 +100,8 @@ def check_comparator():
         changed = dict(clean, **{key: ["0x" + "1" * 40]})
         assert difference("verify", clean, changed) == key
         assert difference("verify", changed, clean) == key
-    assert difference("verify", clean, dict(clean, winnersOnly=True)) is None
+    assert difference("verify", clean, dict(clean, winnersOnly=True)) == "winnersOnly"
+    assert difference("verify", dict(clean, winnersOnly=True), clean) == "winnersOnly"
     partial = dict(clean, status="unavailable", ok=False, ancestry="incomplete")
     del partial["comparison"]
     missing = dict(partial, sources=[])
@@ -132,6 +134,7 @@ def requests(directory):
         expected = reference(cmd)
         assert "error" not in expected and "status" not in expected
         yield "ticket-queue", cmd, expected
+    yield from precedence.requests(directory)
     saved = []
 
     def exchange(jobs, reports):

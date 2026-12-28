@@ -3,22 +3,35 @@ EXTENDS Naturals, FiniteSets, Sequences
 
 \* One authoritative supply pool. Each key is a distinct one-unit obligation.
 \* A revision changes the approval, not the identity of an obligation.
-CONSTANTS Keys, Capacity, LastRevision, Fault, Opens, Until, Horizon
-ASSUME Opens < Until
+CONSTANTS Keys, Capacity, LastRevision, Fault, Schedule
+
+\* The issuer example samples both sides of each boundary, skipping interior
+\* seconds. A correction changes the active window but preserves old claims.
+Times == CASE Schedule = "fixed" -> <<0>>
+           [] Schedule = "shared" -> <<0,1,2,3>>
+           [] Schedule = "handover" -> <<49,50,99,100,101,199,200>>
+Window(r) == CASE Schedule = "fixed" -> <<0,1>>
+               [] Schedule = "shared" -> <<1,3>>
+               [] Schedule = "handover" -> IF r = 0 THEN <<50,100>> ELSE <<101,200>>
+Opens(r) == Window(r)[1]
+Until(r) == Window(r)[2]
+ASSUME Schedule = "handover" => LastRevision = 1
+
 VARIABLES rev, book, journal, released, closing, offered, captured, pending,
-          disputed, stale, approvals, lost, approved, everHeld, now
+          disputed, stale, approvals, lost, approved, everHeld, tick
 
 registers == <<rev, book, journal, released, closing, offered, captured, pending,
                disputed, stale, approvals, lost, approved, everHeld>>
-vars == <<registers,now>>
+vars == <<registers,tick>>
+now == Times[tick]
 Members(s) == {s[i] : i \in 1..Len(s)}
 Reserved == Members(book) \ released
 Claimed == {journal[i][1] : i \in 1..Len(journal)}
-InWindow(t) == Opens <= t /\ t < Until
+InWindow(t,r) == Opens(r) <= t /\ t < Until(r)
 CurrentHead == <<rev,Len(book),Len(journal)>>
 None == <<>>
 Init ==
-    /\ now = 0
+    /\ tick = 1
     /\ rev = 0 /\ book = None /\ journal = None /\ released = {}
     /\ closing = FALSE /\ offered = None /\ approved = None /\ everHeld = {} /\ captured = None /\ pending = None
     /\ disputed = {} /\ stale = FALSE /\ approvals = 0 /\ lost = FALSE
@@ -31,7 +44,10 @@ Allowed(kind,k) ==
     /\ CASE kind = "append" -> (k \notin Members(book) \/ Fault = "duplicate") /\ Cardinality(Reserved) < Capacity
          [] kind = "claim" -> /\ k \in Reserved \ Claimed
                               /\ (k \notin disputed \/ Fault = "claimDisputed")
-                              /\ (InWindow(now) \/ (Fault = "early" /\ now < Opens))
+                              /\ (InWindow(now,rev)
+                                  \/ (Fault = "early" /\ now < Opens(rev))
+                                  \/ (Fault = "gap" /\ rev = 1 /\ now = 100)
+                                  \/ (Fault = "priorWindow" /\ rev = 1 /\ InWindow(now,0)))
 
 Prepare(kind,k) ==
     /\ pending = None /\ Allowed(kind,k)
@@ -41,7 +57,7 @@ Prepare(kind,k) ==
 
 Write(kind,k) ==
     /\ book' = IF kind = "append" THEN Append(book,k) ELSE book
-    /\ journal' = IF kind = "claim" THEN Append(journal,<<k,now>>) ELSE journal
+    /\ journal' = IF kind = "claim" THEN Append(journal,<<k,now,rev>>) ELSE journal
 
 Accept(kind,k) ==
     /\ Allowed(kind,k) /\ Write(kind,k)
@@ -53,12 +69,14 @@ Finish ==
     /\ LET kind == pending[1]
            k == pending[2]
            good == CurrentHead = pending[3] /\ Allowed(kind,k)
-           bypass == (Fault = "stock" /\ kind = "append" /\ ~closing /\ k \notin Members(book))
+           bypass == (Fault = "stock" /\ kind = "append" /\ ~closing /\ k \notin Members(book)
+                       /\ (Schedule # "handover" \/ (pending[3][1] = 1 /\ now = 101)))
                    \/ (Fault = "double" /\ kind = "claim" /\ ~closing /\ k \in Claimed)
-                   \/ (Fault = "old" /\ rev # pending[3][1] /\ Allowed(kind,k))
+                   \/ (Fault = "old" /\ rev # pending[3][1] /\ Allowed(kind,k)
+                       /\ (Schedule # "handover" \/ (kind = "claim" /\ now = 101)))
                    \/ (Fault = "close" /\ closing /\ kind = "claim")
                    \/ (Fault = "late" /\ kind = "claim" /\ ~closing
-                       /\ CurrentHead = pending[3] /\ now >= Until)
+                       /\ CurrentHead = pending[3] /\ now >= Until(rev))
        IN /\ IF good \/ bypass THEN Write(kind,k) ELSE UNCHANGED <<book,journal>>
           /\ stale' = (stale \/ (CurrentHead # pending[3] /\
                     <<book',journal'>> # <<book,journal>>))
@@ -124,16 +142,20 @@ Correct ==
 Decide == Publish \/ Freeze \/ Withdraw \/ Reopen \/ Approve \/ Correct \/ Finish
        \/ \E k \in Keys, kind \in {"append","claim"} : Prepare(kind,k) \/ Accept(kind,k)
 
-\* Expiry alone changes no obligation. One window applies across revisions.
-Tick == now < Horizon /\ now' = now + 1 /\ UNCHANGED registers
-Next == (Decide /\ UNCHANGED now) \/ Tick
+\* Expiry alone changes no obligation.
+Tick == tick < Len(Times) /\ tick' = tick + 1 /\ UNCHANGED registers
+Next == (Decide /\ UNCHANGED tick) \/ Tick
 
 Spec == Init /\ [][Next]_vars
 Supply == Cardinality(Reserved) <= Capacity
 Once == Len(journal) = Cardinality(Claimed)
 Timely == \A i \in 1..Len(journal) :
-            /\ journal[i][2] \in Opens..(Until - 1)
-            /\ IF i = 1 THEN TRUE ELSE journal[i-1][2] <= journal[i][2]
+            LET at == journal[i][2]
+                r == journal[i][3]
+            IN /\ r \in 0..rev
+               /\ at \in Opens(r)..(Until(r) - 1)
+               /\ IF i = 1 THEN TRUE
+                  ELSE journal[i-1][2] <= at /\ journal[i-1][3] <= r
 Current == ~stale
 Serialized == closing => CurrentHead = captured
 Carry == ~lost /\ Claimed \subseteq Reserved /\ disputed \subseteq (Reserved \ Claimed)
@@ -154,13 +176,25 @@ NoResolvedRelease == everHeld \cap released = {}
 NoStaleOffer == ~(IF offered = None THEN FALSE
                   ELSE closing /\ offered[1] # captured /\ approved = None)
 
+\* With two places, appending the third key requires an explicit release.
+\* The first claim stays charged when the third key claims at reopening.
+NoHandover == ~(IF Len(book) # 3 \/ Len(journal) # 2 THEN FALSE
+                 ELSE /\ journal[1] = <<book[1],99,0>> /\ released = {book[2]}
+                      /\ journal[2] = <<book[3],101,1>> /\ Claimed = Reserved)
+
 \* Action witnesses cover paths that return to an already visited state.
 NoWithdrawal == [][~(IF offered = None THEN FALSE
                       ELSE Withdraw /\ closing /\ offered[1] = captured)]_vars
 NoReopen == [][~Reopen]_vars
-NoOpeningClaim == [][~(now = Opens /\ Len(journal') > Len(journal))]_vars
-NoLateRefusal == [][~(IF pending = None THEN FALSE
-                       ELSE /\ pending[1] = "claim" /\ pending[3] = CurrentHead
-                            /\ now = Until /\ ~closing /\ pending' = None
-                            /\ UNCHANGED journal)]_vars
+NoOpeningClaim == [][~(now = Opens(rev) /\ Len(journal') > Len(journal))]_vars
+RefuseAtExpiry == IF pending = None THEN FALSE
+                  ELSE /\ pending[1] = "claim" /\ pending[3] = CurrentHead
+                       /\ now = Until(rev) /\ ~closing /\ pending' = None
+                       /\ UNCHANGED journal
+NoLateRefusal == [][~RefuseAtExpiry]_vars
+NoGapRefusal == [][~(now = 100 /\ rev = 0 /\ RefuseAtExpiry)]_vars
+NoStaleRefusal == [][~(IF pending = None THEN FALSE
+                        ELSE /\ pending[1] = "claim" /\ pending[3][1] = 0
+                             /\ rev = 1 /\ now = 101 /\ Allowed("claim",pending[2])
+                             /\ pending' = None /\ UNCHANGED journal)]_vars
 =============================================================================

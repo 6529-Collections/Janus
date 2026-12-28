@@ -1,6 +1,6 @@
 # Janus 2.0
 
-**Working Draft 13** proposes the wire version `2.0-wd13` as of 28 December 2026.
+**Working Draft 14** proposes the wire version `2.0-wd14` as of 28 December 2026.
 
 Janus lets a publisher describe an allocation in JSON and lets recipients check it offline. A plan specifies the inputs, the operations to run and the unit to award. A result names the plan by digest and lists the quantity each recipient earned in each phase.
 
@@ -33,9 +33,17 @@ The final report gives `status` as `matched`, `ancestry` as `verified` and `pare
 
 The [extra entrant](vectors/extra-entrant.plan.json) gets a spot if you accept the supplied roster. The [missing entrant](vectors/missing-loser.plan.json) loses a spot. Both plans reproduce their published results in isolation. Supply the [original sale](vectors/holder-roster.plan.json) with `--links` and both reports give `disagreement`.
 
+### A committed roster can contain only winners
+
+The [alternative sale](vectors/winners-roster.plan.json) records entrants after the grant. The [follow-up](vectors/winners-consolation.plan.json) therefore awards no consolation spots. Replaying both plans succeeds. The parent row in `planWarnings` includes `winnersOnly` because its nonempty roster equals the winners. Check the issuer’s entry rule. It is possible for every entrant to win.
+
+### A parent can use a different unit
+
+A record can state `expectedUnit`. The [correct expectation](vectors/expected-unit.plan.json) names the paid mint. The [conflicting expectation](vectors/wrong-unit.plan.json) names a guest mint. Both calculations run in isolation. Supplying the original sale distinguishes the two. The second link check returns `disagreement` and the [book](books/wrong-unit.book.json) returns `E_LINK`.
+
 ## Specification
 
-The six normative texts define WD13. The [review proposal](PROCESS.md)
+The six normative texts define WD14. The [review proposal](PROCESS.md)
 describes the evidence needed for a release.
 
 | For this task | Read |
@@ -183,6 +191,13 @@ For claims, `external.py verify-claims` accepts `--plan-hash`, `--result-hash`,
 digest. The result digest identifies the allocation, even when a later
 claim fails. See the [report schema](schema/verification.schema.json)
 and [comparison order](STANDARD.md#verification-reports).
+
+## Migrating from Working Draft 13
+
+1. Keep the WD13 files, digests and approvals. Regenerate a new set of documents in dependency order, starting with the earliest plan. Changing a version changes its digest.
+2. Decide which earlier quantities require a unit check. For each such record add `expectedUnit` using the complete unit of its original plan. The assertion performs no conversion. Verify the parent or check the inventory book.
+3. Read `winnersOnly` on plan reports and `planWarnings` on completed link checks and matched books. Review the source of each roster before assigning loss credit. Check for a required `ancestry` value even when the supplied result matched.
+4. Compare each phase, recipient and amount with the prior decision. Obtain fresh approval before relying on the new documents.
 
 ## Migrating from Working Draft 12
 

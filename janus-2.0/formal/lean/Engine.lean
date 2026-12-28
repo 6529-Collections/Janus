@@ -166,6 +166,31 @@ theorem capped_split_settles {u c} (m : Machine u c) (s : J) (xs : List Row)
     · exact room_bound (redistribution_distinct _ _ _ _ nd) (redistribute_bound _ _ _ _) a
     · exact Nat.zero_le _
 
+theorem balance_le_total (a : Addr) (xs : List Row) : balance a xs ≤ total xs := by
+  induction xs with
+  | nil => exact Nat.le_refl _
+  | cons r rs ih => simp only [balance,total]; split <;> omega
+
+-- Without a personal ceiling, a funded batch cannot overflow any recipient:
+-- each personal balance is bounded by the entire ledger.
+theorem uncapped_split_settles {u} (m : Machine u maxUint) (s : J) (xs : List Row)
+    (width : u ≤ maxUint) (nd : (xs.map Prod.fst).Nodup) (pos : ∀ r ∈ xs, 0 < r.2)
+    (funded : (if xs.isEmpty then 0 else num s "cap") ≤ u - total (flatten m.batches)) :
+    ∃ next, pay m s (splitPayment false (num s "cap")
+      (fun a => maxUint - balance a (flatten m.batches)) xs nd pos) = .ok next := by
+  let p := splitPayment false (num s "cap")
+      (fun a => maxUint - balance a (flatten m.batches)) xs nd pos
+  refine payment_settles _ _ p width ?_ funded ?_ ?_
+  · simp only [target,Bool.false_eq_true,if_false]
+    split <;> omega
+  · simpa [p,splitPayment,sums,Function.comp_def] using nd
+  · intro a
+    have cost := p.exactCost
+    simp only [target,Bool.false_eq_true,if_false] at cost
+    have prior := balance_le_total a (flatten m.batches)
+    have now := balance_le_total a p.rows
+    omega
+
 def quantity (s : J) (n remaining : Nat) :=
   if has s "remaining" then min remaining n
   else if has s "count" then min n (num s "count") else n * num s "bps" / 10000

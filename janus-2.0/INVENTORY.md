@@ -1,6 +1,6 @@
 # Shared inventory
 
-Two valid distributions can spend the same inventory. The normative inventory profile in Janus 2.0 Working Draft 13 checks all the plans against one declared supply. It calculates entitlements. It never locks funds or moves an asset.
+Two valid distributions can spend the same inventory. The normative inventory profile in Janus 2.0 Working Draft 14 checks all the plans against one declared supply. It calculates entitlements. It never locks funds or moves an asset.
 
 ## 1. One inventory book per supply
 
@@ -8,7 +8,7 @@ An issuer claiming shared coverage `MUST` identify one authoritative book and it
 
 | Book field | Meaning |
 |---|---|
-| `janus` | `"2.0-wd13"` |
+| `janus` | `"2.0-wd14"` |
 | `id` | Stable ID of this book |
 | `source` | Text describing the issuer, supply boundary, opening cutoff and evidence for commitments. A synthetic fixture can use a short label. |
 | `opening` | Optional cutoff object with exactly `at` and `index`, both Uints. Invalid shape, spelling or range gives E_SCHEMA. See [section 3](#3-replay-and-debit) for when it is required. |
@@ -49,7 +49,7 @@ Decimals are metadata. A scale change cannot create a second pool. The same cont
 ## 3. Replay and debit
 
 1. Validate the book, stock rows and plans under the error order in [section 4](#4-receipt-and-failures). Use full canonical plan digests as identities. Require unique digests across both arrays. An ID label alone cannot establish equality. Changing the label on an otherwise identical payout cannot avoid charging it a second time.
-2. Replay every evidence plan, then every active plan, in array order. A rejected plan rejects the book. Every `record` `MUST` identify a plan in the book and match its entire computed result. Reject cycles. An evidence plan can cite only earlier evidence or an active plan. An active plan at position j can depend, directly or through any number of evidence edges, only on active plans at positions strictly below j. Evidence order never changes debit order. For example an appended evidence decision can cite active plan 1 if it supports only active plans after 1. This does not authorize a new debit as evidence. Every evidence plan must be used directly or transitively by an active plan. Follow every declared record edge recursively from each active plan, even for inputs unused by any step. A prior selection used by three prizes is included once.
+2. Replay every evidence plan, then every active plan, in array order. A rejected plan rejects the book. Every `record` `MUST` identify a plan in the book and match its entire computed result. If a record supplies `expectedUnit`, compare it with the named plan’s unit on that edge under [the record rules](OPERATIONS.md#32-reusing-an-award). A mismatch gives `E_LINK`. Reject cycles. An evidence plan can cite only earlier evidence or an active plan. An active plan at position j can depend, directly or through any number of evidence edges, only on active plans at positions strictly below j. Evidence order never changes debit order. For example an appended evidence decision can cite active plan 1 if it supports only active plans after 1. This does not authorize a new debit as evidence. Every evidence plan must be used directly or transitively by an active plan. Follow every declared record edge recursively from each active plan, even for inputs unused by any step. A prior selection used by three prizes is included once.
 3. Check snapshot bindings, CSV consistency and overlapping calendars across the complete book. Then check repeated decisions across **all** evidence and active plans using [historical attribution](IDENTITY.md#3-earlier-rounds-and-linked-awards). Compare effective positions and entrant attribution even on evidence-only branches. Apply [Identity section 4](IDENTITY.md#4-consistency-and-failure-order) to all calendars.
 4. Check every evidence unit against the asset family rules. For a listed inventory key require exact unit equality. Complete these checks before testing commitments.
 5. **Charged evidence** means an evidence plan with a listed inventory key and a positive total award. Unlisted or zero awards do not count. Any charged evidence requires the book's `opening` field. Apply the following checks in the E_COMMITTED pass.

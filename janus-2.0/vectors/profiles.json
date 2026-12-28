@@ -5723,5 +5723,69 @@
       "STANDARD 7"
     ],
     "expected": "OK"
+  },
+  "expected-unit": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "wrong-unit": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "winners-roster": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "OPERATIONS 4.1",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 5.2",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
+  },
+  "winners-consolation": {
+    "profiles": [
+      "core"
+    ],
+    "clauses": [
+      "IDENTITY",
+      "OPERATIONS 3.2",
+      "OPERATIONS 4.3",
+      "STANDARD 3",
+      "STANDARD 4",
+      "STANDARD 5",
+      "STANDARD 6",
+      "STANDARD 7"
+    ],
+    "expected": "OK"
   }
 }

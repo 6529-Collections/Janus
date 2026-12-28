@@ -1,7 +1,7 @@
 # Janus documentation history
 
 Janus 1.0 describes the historical JavaScript operations. Janus 2.0
-Working Draft 13 proposes a wire format for offline replay. Neither a
+Working Draft 14 proposes a wire format for offline replay. Neither a
 protocol release nor a change to an existing distribution follows from
 publishing the draft.
 
@@ -11,6 +11,12 @@ The [operation reference](janus-1.0/README.md) groups the 26 operations
 from the [original README](https://github.com/6529-Collections/Janus/blob/67bd4082f36d18ec6ce9f6e682ec902b2224d756/README.md)
 by task. It retains the parameter names and the historical TDH reference.
 Consult the original engine when checking the result of an earlier plan.
+
+## Janus 2.0 · Working Draft 14 · 28 December 2026
+
+[WD14](janus-2.0/PROCESS.md#wd14-review-decisions) adds an optional expected unit on records. Parent replay and inventory checks compare the complete unit. Verification reports now flag nonempty rosters equal to the winners and list warnings across completed ancestry graphs. The [migration guide](janus-2.0/README.md#migrating-from-working-draft-13) covers the new report fields.
+
+The two maintained readers now run on pull requests. New checks combine faults to test error precedence. The formal suite compares two independent input adapters and checks the actual draw, holding metrics and funded splits. The acceptance model now tests three obligations competing for two places across a change of claim windows.
 
 ## Janus 2.0 · Working Draft 13 · 28 December 2026
 

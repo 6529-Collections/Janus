@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd13",
+  "janus": "2.0-wd14",
   "id": "waitlist",
   "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "unit": {
@@ -61,7 +61,7 @@
     {
       "id": "earlier",
       "kind": "set",
-      "source": "Reviewed exclusions. Prior result e9310570773db25104e31cb384eaf78a138436ad0529f0a3235544ca7f7d9051",
+      "source": "Reviewed exclusions. Prior result 108eb7d2dcac509ed4a3ba7e50f10a03e6bf91598fd448aee3d7d0cdc98f2556",
       "rows": [
         "x:0000000000000000000000000000000000000000000000000000000000000001",
         "x:0000000000000000000000000000000000000000000000000000000000000003"

@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd13",
+  "janus": "2.0-wd14",
   "id": "book",
   "source": "Test",
   "evidence": [
     {
-      "janus": "2.0-wd13",
+      "janus": "2.0-wd14",
       "id": "saturday",
       "chain": "1",
       "unit": {
@@ -26,9 +26,9 @@
           "method": "All Friday entrants",
           "at": "100",
           "result": {
-            "janus": "2.0-wd13",
+            "janus": "2.0-wd14",
             "chain": "1",
-            "planHash": "b851b73c41a2ff14b4dad1f789c1efee7b860a97bb90b4419d3becf12629d293",
+            "planHash": "ff0c013794bab707c057704bda38e531e6cdc43c0e10ceb32b1c2827654d330c",
             "allocations": [
               {
                 "phase": "doors",
@@ -58,7 +58,7 @@
               ]
             }
           },
-          "resultHash": "8cf9c0e1e6026155c8f80e70c8b9fd8d1a79ae14ba7bd852c418c4574cf17394"
+          "resultHash": "ec8863b97bd8ccef12002930ad30f75c433104fa02fe26006e3278dd310bc494"
         },
         {
           "id": "signup",
@@ -113,7 +113,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd13",
+      "janus": "2.0-wd14",
       "id": "friday",
       "decision": {
         "at": "100",
@@ -156,7 +156,7 @@
       ]
     },
     {
-      "janus": "2.0-wd13",
+      "janus": "2.0-wd14",
       "id": "sunday",
       "chain": "1",
       "unit": {
@@ -171,9 +171,9 @@
           "source": "Synthetic",
           "method": "Test",
           "result": {
-            "janus": "2.0-wd13",
+            "janus": "2.0-wd14",
             "chain": "1",
-            "planHash": "e5a440feeff2102c79dac4b91fdafad3243fd19e8b4787d9ee993e5dcf3c617e",
+            "planHash": "08fc8cd7c724bb3f700b93028ffd7768726c4e5772479065e06f187a438e3bb9",
             "allocations": [
               {
                 "phase": "doors",
@@ -194,7 +194,7 @@
               }
             ]
           },
-          "resultHash": "25dd8920e6dd00dfa41fd82c579830552d69abc246176c7df77847528d41a2b9"
+          "resultHash": "db258633d171715ce9ded82c4fc60ee8847a8bca873d3bfc175101ff9595a2c0"
         },
         {
           "kind": "set",

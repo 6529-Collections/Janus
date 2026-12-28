@@ -117,6 +117,34 @@ theorem draw_weight (xs : List Row) (a : Addr) :
         (fun i => pick xs (i % total xs) == some a) = (2^256 / total xs) * balance a xs :=
   pick_blocks _ _ _
 
+-- Rejection consumes only the sample. Acceptance removes all rows for the winner.
+theorem draw_rejected (xs : List Row) (x n : Nat) (rest : List Nat)
+    (outside : x ≥ (2^256 / total xs) * total xs) :
+    draw (x :: rest) (n+1) xs = draw rest (n+1) xs := by
+  simp only [draw,if_pos outside]
+
+theorem draw_accepted (xs : List Row) (x n : Nat) (rest : List Nat) (a : Addr)
+    (inside : x < (2^256 / total xs) * total xs)
+    (selected : pick xs (x % total xs) = some a) :
+    draw (x :: rest) (n+1) xs =
+      (draw rest n (xs.filter fun r => r.1 != a)).map (a :: ·) := by
+  simp only [draw,if_neg (Nat.not_le_of_gt inside),selected]
+
+-- Count actual one-seat draws over every accepted sample, including boundary residues.
+theorem draw_count (xs : List Row) (a : Addr) :
+    (List.range ((2^256 / total xs) * total xs)).countP
+      (fun i => draw [i] 1 xs == some [a]) = (2^256 / total xs) * balance a xs := by
+  rw [← draw_weight,List.countP_eq_length_filter,List.countP_eq_length_filter]
+  apply congrArg List.length
+  apply List.filter_congr
+  intro i hi
+  have inside := List.mem_range.mp hi
+  cases selected : pick xs (i % total xs) with
+  | none => simp [draw,Nat.not_le_of_gt inside,selected]
+  | some b =>
+    rw [draw_accepted _ _ 0 _ _ inside selected]
+    simp [draw]
+
 structure Table where
   key : String
   members : Names
@@ -237,43 +265,164 @@ theorem tick_bounds {opening t before after} {w next : Window opening}
   · cases h; exact time_bounds _
   · contradiction
 
-def history (s : J) (t : Table) : Run Values := do
-  let mut out := []
-  let minimum := num s "threshold" 1
-  for a in byAddr (unique (t.pool.map (text · "a"))) do
-    let wallets := t.pool.filter (fun r => text r "a" == a)
-    let mut bal := (wallets.map (num · "opening" 0)).sum
-    let mut events : List ((Nat × Nat) × Int) := []
-    for w in wallets do
-      let mut old := num w "opening"
-      for c in rows w "changes" do
-        let fresh := num c "value"
-        events := ((num c "at",num c "index"),Int.ofNat fresh - old) :: events
-        old := fresh
-    let mut low := bal
-    let mut high := bal
-    let mut clock : Window t.start := ⟨t.start,0,0,by omega⟩
-    let mut area := 0
-    let times := (events.map Prod.fst).eraseDups.mergeSort fun p q => p.1 < q.1 || (p.1 == q.1 && p.2 ≤ q.2)
-    for pos in times do
-      let delta := events.foldl (fun acc e => if e.1 == pos then acc + e.2 else acc) 0
-      let elapsed := pos.1-clock.atTime
-      area := area + elapsed*bal
-      let newBal := (Int.ofNat bal + delta).toNat
-      clock ← tick clock pos.1 (bal ≥ minimum) (newBal ≥ minimum)
-      bal := newBal
-      low := min low bal
-      high := max high bal
-    ensure (high ≤ maxUint) "E_OVERFLOW"
-    let tail := t.stop-clock.atTime
-    let final ← tick clock t.stop (bal ≥ minimum) (bal ≥ minimum)
-    let n ← match text s "metric" with
-      | "min" => pure low
-      | "max" => pure high
-      | "average" => pure ((area+tail*bal)/(t.stop-t.start))
-      | "duration" => pure final.duration
-      | "continuous" => pure final.continuous
-      | _ => throw "unknown metric"
-    out := (a,Int.ofNat n) :: out
-  return out.reverse
+-- Each tick charges elapsed seconds at the previous balance. A temporary
+-- dip, even with no elapsed seconds, resets the uninterrupted suffix.
+theorem tick_exact {opening t before after} {w next : Window opening}
+    (h : tick w t before after = .ok next) :
+    next.atTime = t ∧ opening ≤ w.atTime ∧ w.atTime ≤ t ∧
+    next.duration = w.duration + (if before then t - w.atTime else 0) ∧
+    next.continuous = (if before && after then w.continuous + (t - w.atTime) else 0) := by
+  unfold tick at h
+  split at h
+  next good => cases h; exact ⟨rfl,good.2,good.1,rfl,rfl⟩
+  · contradiction
+
+-- Track the extrema and a bound on the unrounded integral while consuming events.
+structure Trace (opening : Nat) where
+  clock : Window opening
+  low : Nat
+  bal : Nat
+  high : Nat
+  area : Nat
+  within : low ≤ bal ∧ bal ≤ high
+  integral : low * (clock.atTime - opening) ≤ area ∧ area ≤ high * (clock.atTime - opening)
+
+def beginTrace (opening bal : Nat) : Trace opening :=
+  ⟨⟨opening,0,0,by simp⟩,bal,bal,bal,0,by simp,by simp⟩
+
+def observe {opening} (w : Trace opening) (t fresh threshold : Nat) : Run (Trace opening) :=
+  match h : tick w.clock t (w.bal ≥ threshold) (fresh ≥ threshold) with
+  | .error e => .error e
+  | .ok next =>
+    .ok ⟨next,min w.low fresh,fresh,max w.high fresh,
+      w.area + w.bal * (t - w.clock.atTime),by omega,by
+        obtain ⟨atEnd,above,below,_⟩ := tick_exact h
+        have len : next.atTime - opening = w.clock.atTime - opening + (t - w.clock.atTime) := by omega
+        have lo := Nat.mul_le_mul_right (t - w.clock.atTime) w.within.1
+        have hi := Nat.mul_le_mul_right (t - w.clock.atTime) w.within.2
+        have bounds := w.integral
+        constructor
+        · apply Nat.le_trans (Nat.mul_le_mul_right _ (Nat.min_le_left w.low fresh))
+          rw [len,Nat.mul_add]
+          omega
+        · apply Nat.le_trans _ (Nat.mul_le_mul_right _ (Nat.le_max_left w.high fresh))
+          rw [len,Nat.mul_add]
+          omega⟩
+
+theorem observe_exact {opening t fresh threshold} {w next : Trace opening}
+    (h : observe w t fresh threshold = .ok next) :
+    next.clock.atTime = t ∧ next.low = min w.low fresh ∧ next.high = max w.high fresh ∧
+    next.bal = fresh ∧ next.area = w.area + w.bal * (t - w.clock.atTime) := by
+  unfold observe at h
+  split at h
+  · contradiction
+  next clock ok => cases h; exact ⟨(tick_exact ok).1,rfl,rfl,rfl,rfl⟩
+
+def mean {opening} (w : Trace opening) := w.area / (w.clock.atTime - opening)
+
+theorem trace_bounds {opening} (w : Trace opening) (positive : opening < w.clock.atTime) :
+    w.low ≤ mean w ∧ mean w ≤ w.high ∧
+    w.clock.continuous ≤ w.clock.duration ∧ w.clock.duration ≤ w.clock.atTime - opening :=
+  ⟨(Nat.le_div_iff_mul_le (by omega)).mpr w.integral.1,
+   Nat.div_le_of_le_mul (by rw [Nat.mul_comm]; exact w.integral.2),w.clock.valid⟩
+
+def traceEvents (t : Table) (a : Addr) (threshold : Nat) : Run (Trace t.start) := do
+  let wallets := t.pool.filter (fun r => text r "a" == a)
+  let opening := (wallets.map (num · "opening" 0)).sum
+  let mut events : List ((Nat × Nat) × Int) := []
+  for w in wallets do
+    let mut old := num w "opening"
+    for c in rows w "changes" do
+      let fresh := num c "value"
+      events := ((num c "at",num c "index"),Int.ofNat fresh - old) :: events
+      old := fresh
+  let mut w := beginTrace t.start opening
+  let times := (events.map Prod.fst).eraseDups.mergeSort fun p q => p.1 < q.1 || (p.1 == q.1 && p.2 ≤ q.2)
+  for pos in times do
+    let delta := events.foldl (fun acc e => if e.1 == pos then acc + e.2 else acc) 0
+    w ← observe w pos.1 (Int.ofNat w.bal + delta).toNat threshold
+  ensure (w.high ≤ maxUint) "E_OVERFLOW"
+  return w
+
+def traceMetric {opening} (metric : String) (w : Trace opening) : Run Nat :=
+  match metric with
+  | "min" => .ok w.low
+  | "max" => .ok w.high
+  | "average" => .ok (mean w)
+  | "duration" => .ok w.clock.duration
+  | "continuous" => .ok w.clock.continuous
+  | _ => .error "unknown metric"
+
+theorem metric_exact {opening} {w : Trace opening} {metric : String} {n : Nat}
+    (ok : traceMetric metric w = .ok n) :
+    (metric = "min" ∧ n = w.low) ∨ (metric = "max" ∧ n = w.high) ∨
+    (metric = "average" ∧ n = w.area / (w.clock.atTime - opening)) ∨
+    (metric = "duration" ∧ n = w.clock.duration) ∨
+    (metric = "continuous" ∧ n = w.clock.continuous) := by
+  unfold traceMetric at ok
+  split at ok <;> cases ok <;> simp [mean]
+
+def historyRow (s : J) (t : Table) (a : Addr) : Run (Addr × Int) := do
+  let threshold := num s "threshold" 1
+  let w ← traceEvents t a threshold
+  let final ← observe w t.stop w.bal threshold
+  let n ← traceMetric (text s "metric") final
+  return (a,Int.ofNat n)
+
+def history (s : J) (t : Table) : Run Values :=
+  (byAddr (unique (t.pool.map (text · "a")))).mapM (historyRow s t)
+
+private theorem mapped_row {f : Addr → Run (Addr × Int)} {xs : List Addr} {ys : Values} (ok : xs.mapM f = .ok ys)
+    {r} (mem : r ∈ ys) : ∃ a ∈ xs, f a = .ok r := by
+  induction xs generalizing ys with
+  | nil => simp at ok; cases ok; contradiction
+  | cons x xs ih =>
+    rw [List.mapM_cons] at ok
+    cases a : f x with
+    | error e => rw [a] at ok; contradiction
+    | ok head =>
+      rw [a] at ok
+      cases b : xs.mapM f with
+      | error e => rw [b] at ok; contradiction
+      | ok tail =>
+        rw [b] at ok
+        cases ok
+        rcases List.mem_cons.mp mem with rfl|rest
+        · exact ⟨x,List.mem_cons_self,a⟩
+        · obtain ⟨v,hv,eq⟩ := ih b rest
+          exact ⟨v,List.mem_cons_of_mem _ hv,eq⟩
+
+-- Connect these bounds to every output of the evaluator's time operation.
+theorem history_bounds {s : J} {t : Table} {out : Values} (window : t.start < t.stop)
+    (ok : history s t = .ok out) {a v} (mem : (a,v) ∈ out) :
+    ∃ (w final : Trace t.start) (n : Nat),
+      traceEvents t a (num s "threshold" 1) = .ok w ∧
+      observe w t.stop w.bal (num s "threshold" 1) = .ok final ∧
+      traceMetric (text s "metric") final = .ok n ∧ v = Int.ofNat n ∧
+      final.low ≤ mean final ∧ mean final ≤ final.high ∧
+      final.clock.continuous ≤ final.clock.duration ∧ final.clock.duration ≤ t.stop - t.start := by
+  unfold history at ok
+  obtain ⟨addr,_,row⟩ := mapped_row ok mem
+  unfold historyRow at row
+  simp only at row
+  cases events : traceEvents t addr (num s "threshold" 1) with
+  | error e => rw [events] at row; contradiction
+  | ok w =>
+    rw [events] at row
+    simp only [bind,Except.bind] at row
+    cases last : observe w t.stop w.bal (num s "threshold" 1) with
+    | error e => rw [last] at row; contradiction
+    | ok final =>
+      rw [last] at row
+      simp only at row
+      cases metric : traceMetric (text s "metric") final with
+      | error e => rw [metric] at row; contradiction
+      | ok n =>
+        rw [metric] at row
+        cases row
+        have stop := (observe_exact last).1
+        have bounds := trace_bounds final (by omega)
+        rw [stop] at bounds
+        exact ⟨w,final,n,events,last,metric,rfl,bounds⟩
+
 end Janus

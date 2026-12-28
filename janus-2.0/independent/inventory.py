@@ -1,7 +1,7 @@
 """Shared inventory receipts, authority-independent extension checks and reports."""
 from collections import Counter
 
-from engine import Allocation
+from engine import Allocation, plan_warnings
 from identity import bindings, decisions, entry_status, shared
 from wire import (VERSION, Reject, array, asset_key, digest, fields, ident,
                   position, records, require, text, uint, unique, unit,
@@ -55,7 +55,7 @@ def dependencies(evidence, active):
         bound = -1
         for t in records(ctx.p):
             h = t["result"]["planHash"]
-            require(h in plans and plans[h].result == t["result"], "E_LINK")
+            require(h in plans and plans[h].matches_record(t), "E_LINK")
             if h in e:
                 require(ctx.hash not in e or e[h] < e[ctx.hash], "E_LINK")
                 used.add(h)
@@ -146,12 +146,8 @@ class Book:
             amount = self.attributed[key(row)]
             opening.append({"chain": row["chain"], "unit": row["unit"], "committed": row["committed"],
                             "attributed": str(amount), "unattributed": str(int(row["committed"]) - amount)})
-        warnings = []
-        for ctx in sorted(self.contexts, key=lambda c: c.hash):
-            row = ctx.identity_warnings()
-            if row:
-                warnings.append(dict(planHash=ctx.hash, **row))
-        return {"entry": entry_status(self.contexts), "openingEvidence": opening, "planWarnings": warnings,
+        return {"entry": entry_status(self.contexts), "openingEvidence": opening,
+                "planWarnings": plan_warnings(self.contexts),
                 "unlistedEvidence": self.unlisted, "sharedPositions": shared(self.contexts)}
 
     def extend(self, old):

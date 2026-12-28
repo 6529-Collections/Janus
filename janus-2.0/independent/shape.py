@@ -103,11 +103,13 @@ def table(t, dest):
     text(t.get("source"))
     req = "id kind source "
     if k == "record":
-        fields(t, req + "method at result resultHash", "index bindings historicalGroups")
+        fields(t, req + "method at result resultHash", "index bindings historicalGroups expectedUnit")
         text(t["method"])
         uint(t["at"])
         b32(t["resultHash"])
         result(t["result"])
+        if "expectedUnit" in t:
+            unit(t["expectedUnit"], t["result"]["chain"])
         if "index" in t:
             uint(t["index"])
         if "bindings" in t:

@@ -29,6 +29,9 @@ jobs:
       - run: python tests/closeout.py
       - run: python tests/revision.py
       - run: python tests/catalogue.py
+      - run: python tests/precedence.py
+      - run: python independent/test_reader.py
+      - run: python tests/interop.py independent/reader.py
 
   formal:
     if: github.event_name == 'workflow_dispatch'
@@ -55,7 +58,5 @@ jobs:
           curl -fsSL --retry 3 -o tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
           echo "TLA2TOOLS=$RUNNER_TEMP/tla2tools.jar" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
-      - run: python independent/test_reader.py
-      - run: python tests/interop.py independent/reader.py
       - run: python formal/check.py --reader independent/reader.py
       - run: python formal/tla/check.py

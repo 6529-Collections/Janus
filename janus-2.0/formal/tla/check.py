@@ -15,13 +15,13 @@ BASE = (ROOT / "Lifecycle.cfg").read_text(encoding="utf8")
 CONFIGS = {
     "two": BASE,
     "three": BASE.replace("LastRevision = 2", "LastRevision = 3"),
-    # Keep the two revisions and capacity. Vary decision time from 0 through 3.
-    "clock": (BASE.replace("{a, b, c}", "{a, b}")
-              .replace("Opens = 0", "Opens = 1")
-              .replace("Until = 1", "Until = 3")
-              .replace("Horizon = 0", "Horizon = 3")),
+    "clock": BASE.replace("{a, b, c}", "{a, b}").replace('"fixed"', '"shared"'),
+    "handover": BASE.replace("LastRevision = 2", "LastRevision = 1").replace('"fixed"', '"handover"'),
 }
-EXPECTED = {"two": (97856, 15), "three": (354598, 19), "clock": (67884, 17)}
+EXPECTED = {
+    "two": (112235, 15), "three": (433678, 19),
+    "clock": (79988, 17), "handover": (177156, 17),
+}
 CONTROLS = {
     "duplicate": "Shape", "wrongHead": "Authorized", "terms": "Carry",
     "stock": "Supply", "double": "Once", "old": "Current", "close": "Serialized",
@@ -30,11 +30,12 @@ CONTROLS = {
 }
 STATES = {
     "NoStaleOffer": "two", "NoResolvedRelease": "three",
-    "NoCorrection": "two", "NoContested": "two",
+    "NoCorrection": "two", "NoContested": "two", "NoHandover": "handover",
 }
 ACTIONS = {
     "NoWithdrawal": "two", "NoReopen": "two",
     "NoOpeningClaim": "clock", "NoLateRefusal": "clock",
+    "NoGapRefusal": "handover", "NoStaleRefusal": "handover",
 }
 
 
@@ -43,6 +44,11 @@ def cases():
         yield profile, "none", ""
     for fault, check in CONTROLS.items():
         yield "clock" if check == "Timely" else "two", fault, check
+    # Exercise paused writes at the handover as well as with a fixed clock.
+    yield "handover", "stock", "Supply"
+    yield "handover", "old", "Current"
+    yield "handover", "gap", "Timely"
+    yield "handover", "priorWindow", "Timely"
     for check, profile in {**STATES, **ACTIONS}.items():
         yield profile, "none", check
 

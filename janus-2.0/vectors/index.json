@@ -1733,5 +1733,25 @@
     "extra-entrant",
     "OK",
     2
+  ],
+  [
+    "expected-unit",
+    "OK",
+    1
+  ],
+  [
+    "wrong-unit",
+    "OK",
+    1
+  ],
+  [
+    "winners-roster",
+    "OK",
+    2
+  ],
+  [
+    "winners-consolation",
+    "OK",
+    0
   ]
 ]

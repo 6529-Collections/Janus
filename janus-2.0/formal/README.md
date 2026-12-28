@@ -9,20 +9,20 @@ The accepting authority compares the current head and commits in one action.
 The second issuer must then check the request against the updated register.
 
 The [property register](PROPERTIES.md) links each claim to its evidence.
-The [WD13 text](../STANDARD.md) governs conformance. These checks use
-the proposed wire version `2.0-wd13`.
+The [WD14 text](../STANDARD.md) governs conformance. These checks use
+the proposed wire version `2.0-wd14`.
 
 ## Results
 
 | Check | Observed result |
 | --- | --- |
-| Lean | Compiled all modules and checked the axiom dependencies of 39 declarations. |
-| [Plan examples](../vectors/index.json) | All 347 matched. Python rejected 119 during validation. Lean evaluated 228 covering all 17 operations. |
-| [Inventory books](../books/index.json) | All 90 receipts matched. Of 97 distinct embedded plan inputs, Python rejected four and Lean evaluated 93. |
+| Lean | Compiled all modules and checked the axiom dependencies of 47 declarations. |
+| [Plan examples](../vectors/index.json) | All 351 matched. Both adapters rejected 119 during validation. Lean evaluated 232 covering all 17 operations. |
+| [Inventory books](../books/index.json) | All 91 receipts matched. Of 99 distinct embedded plan inputs, both adapters rejected four and Lean evaluated 95. |
 | [Claim journals](../external/) | All 14 receipts matched. |
-| [Generated plans](cases.py) | All 1,028 matched. Python rejected 12 unknown references. Lean evaluated 1,016 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
-| Second reader | The second WD13 reader agreed on all 1,472 plan comparisons, including embedded and generated cases. |
-| [Lifecycle](tla/Lifecycle.tla) | TLC explored 97,856 distinct states to depth 15 with two revisions and 354,598 to depth 19 with three. A timed run reached 67,884 states at depth 17. All eight invariants held. Thirteen deliberate changes each broke the expected invariant. |
+| [Generated plans](cases.py) | All 1,028 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,016 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
+| Second reader | The second WD14 reader agreed on all 1,478 plan comparisons, including embedded and generated cases. |
+| [Lifecycle](tla/Lifecycle.tla) | All eight invariants held in four bounded runs. Each of 17 deliberate faults broke its target invariant. The runner also reached all 11 witness histories. |
 
 ## Run the allocation checks
 
@@ -47,15 +47,13 @@ response is one complete result or error object on its own line. The [second rea
 
 ### Where the proof begins
 
-[The adapter](bridge.py) uses the WD13 reader for wire validation, references,
-source tables, wallet calendars and the plan digest. Python supplies SHA-256
-values for ties and draws. The [Lean evaluator](lean/Engine.lean) starts from
-these observations. It calculates historical credit, executes the steps and
-builds the result. The reference evaluator supplies comparison results only.
+The [reference adapter](bridge.py) and a [second adapter](independent_bridge.py) each prepare all 1,478 plans. The first uses the reference reader’s tables. The second uses the other reader’s parser and reconstructs historical balances by recounting the wallets at each event. The runner requires both to produce the same prepared input or the same preflight rejection. It also confirms that disabling grouping or calendar projection in one adapter causes a mismatch.
+
+Across these cases, 135 plans failed during preparation. The [Lean evaluator](lean/Engine.lean) ran on the remaining 1,343 agreed inputs. Python supplies the plan digest and SHA-256 samples. The proofs begin after preparation. Two adapters help detect errors in that step, but agreement on a finite test set cannot establish its correctness for every input.
 
 Lean can ask for more draw samples. The runner starts at 128 per draw and
 doubles the stream up to 8,192. Exhaustion at that limit stops the test.
-It produces no WD13 verdict. The model favors readable lists and small inputs.
+It produces no WD14 verdict. The model favors readable lists and small inputs.
 Use the [scale checks](../STRESS.md) to assess the Python implementation.
 
 The Python book and claim readers use the model’s allocation results during
@@ -86,10 +84,21 @@ closes before approval. If the heads have changed, the issuer must replace
 the stale proposal. Approval binds the proposed terms to the captured heads.
 The correction consumes that approval and reopens intake. An issuer can withdraw an unapproved proposal and reopen intake without advancing the revision.
 
-The large runs keep the clock fixed. The timed run uses two keys, capacity two and two revisions. A single window spans revisions. An authority can accept a claim at time 1 or 2. At time 3 it must refuse even a request prepared on time.
+### State space
+
+Each configuration has capacity two. A claim records the time and the revision that accepted it. A later correction leaves that evidence intact.
+
+| Clock and claim windows | Keys | Maximum corrections | Distinct states | Depth |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed at 0 | 3 | 2 | 112,235 | 15 |
+| Fixed at 0 | 3 | 3 | 433,678 | 19 |
+| Shared window [1, 3) | 2 | 2 | 79,988 | 17 |
+| First [50, 100), then [101, 200) | 3 | 1 | 177,156 | 17 |
+
+The shared window tests decisions at times 0 through 3. The [issuer handover](../ISSUER.md) uses times 49, 50, 99, 100, 101, 199 and 200. It combines competition for a final place with a change of windows. A request prepared during the old window must pass the current checks at the time of acceptance.
 
 [The runner](tla/check.py) checks the jar digest, state counts and depths.
-Separate runs confirm that eight histories are reachable.
+Separate runs confirm that 11 histories are reachable.
 
 - A claim already exists when another claim pauses and a correction releases its key.
 - A correction puts a paused claim’s key in dispute.
@@ -99,6 +108,9 @@ Separate runs confirm that eight histories are reachable.
 - Intake reopens without a correction.
 - A claim succeeds at the opening time.
 - A pending claim expires while its predecessor stays current.
+- Intake refuses a claim at time 100 without changing the old head.
+- A pending claim from the earlier revision fails at 101 even though a new submission would qualify.
+- One claim succeeds at 99. The authority releases a different obligation and accepts its replacement at 101.
 
 The model assumes one authority can serialize writes. It abstracts each head
 as a revision and append counts along a single history. It does not check

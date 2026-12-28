@@ -39,3 +39,11 @@ import Engine
 #print axioms Janus.certified
 #print axioms Janus.draw_valid
 #print axioms Janus.draw_weight
+#print axioms Janus.tick_exact
+#print axioms Janus.observe_exact
+#print axioms Janus.metric_exact
+#print axioms Janus.history_bounds
+#print axioms Janus.uncapped_split_settles
+#print axioms Janus.draw_accepted
+#print axioms Janus.draw_rejected
+#print axioms Janus.draw_count

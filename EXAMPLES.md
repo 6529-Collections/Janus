@@ -71,7 +71,7 @@ Use `--links` to check the follow-up against the first sale. In PowerShell, join
 ```sh
 python ../independent/reader.py verify \
   consolation.plan.json consolation.result.json \
-  --plan-hash efd53d83a57eb28f436be9095815c98219d0a07de23e2ecd42489d4740049287 \
+  --plan-hash 372dcf6adfddde1f79b751f2c9b1b4d705ad6884cab8d3794e697ef71eedd293 \
   --links holder-roster.plan.json
 ```
 
@@ -102,6 +102,18 @@ python ../independent/reader.py verify \
 | Same files plus the original sale | `disagreement` | `incomplete` |
 
 **The last command exits with an error by design.** The arithmetic agrees with the altered roster. Replaying the original sale exposes the extra name.
+
+### 5. Inspect a roster that contains only winners
+
+```sh
+python ../independent/reader.py verify \
+  winners-consolation.plan.json winners-consolation.result.json \
+  --links winners-roster.plan.json
+```
+
+The [alternative sale](janus-2.0/vectors/winners-roster.plan.json) takes the winners as its entry list. This time the original plan confirms that list. The [follow-up](janus-2.0/vectors/winners-consolation.result.json) awards no spots.
+
+Look for `winnersOnly` in `planWarnings`. The verifier reports which plan recorded only winners. The issuer still has to establish which group was entitled to a second chance.
 
 ## Split ten units among three finalists
 

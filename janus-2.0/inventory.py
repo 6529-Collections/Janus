@@ -1,4 +1,4 @@
-"""Offline shared inventory check for Janus WD13. No on-chain writes or reservations."""
+"""Offline shared inventory check for Janus WD14. No on-chain writes or reservations."""
 
 import json
 import sys
@@ -19,6 +19,7 @@ from replay import (
     parse,
     unique,
     validator,
+    warning_row,
 )
 
 BOOK = validator("book")
@@ -89,12 +90,14 @@ def check_unit_family(chain, unit, seen):
     need(seen.setdefault(group, value) == value, "ASSET")
 
 
-def links(plan, known):
+def links(plan, known, units):
     sources = set()
     for x in plan["inputs"]:
         if x["kind"] == "record":
             key = x["result"]["planHash"]
             need(key in known and known[key] == x["result"], "LINK")
+            if "expectedUnit" in x:
+                need(x["expectedUnit"] == units[key], "LINK")
             sources.add(key)
     return sources
 
@@ -122,6 +125,7 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
     for x in book["inventory"]:
         check_unit_family(x["chain"], x["unit"], seen)
     known = {}
+    units = {}
     warnings = []
     for p in documents:
         raw = json.dumps(p, ensure_ascii=False).encode("utf8")
@@ -129,11 +133,11 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
         r = evaluate(raw) if report is None else evaluate(raw, diagnostics=details)
         need("error" not in r, "PLAN")
         k = r["planHash"]
-        row = {name: details[name] for name in ("successorSources", "unmergedSubjects") if name in details}
-        if row:
-            warnings.append(dict(planHash=k, **row))
+        if row := warning_row(k, details):
+            warnings.append(row)
         hashes.append(k)
         known[k] = r
+        units[k] = p["unit"]
     unique(hashes)
     # Each evidence node inherits the latest active position it depends on.
     n=len(book["evidence"])
@@ -142,7 +146,7 @@ def replay_book(book, *, charged=None, unlisted=None, report=None):
     latest={key:positions[key] for key in active}
     used=set()
     for j,(key,p) in enumerate(zip(hashes,documents)):
-        deps=links(p,known)
+        deps=links(p,known,units)
         used.update(deps)
         need(deps<=latest.keys(),"LINK")
         last=max((latest[k] for k in deps),default=-1)

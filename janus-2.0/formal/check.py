@@ -1,4 +1,4 @@
-"""Compile the model in isolation, audit dependencies and compare WD13 fixtures."""
+"""Compile the model in isolation, audit dependencies and compare WD14 fixtures."""
 import argparse
 import json
 import os
@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 import external
 import inventory
 import replay
+import independent_bridge
 from bridge import prepare
 from cases import generate, rejections
 
@@ -54,14 +55,52 @@ def build(d):
     print(len(names), "declarations audited", flush=True)
 
 
+class AdapterMismatch(ValueError):
+    pass
+
+
+def checked_input(name, raw, count=128):
+    """Require the same observations or preflight rejection before running Lean."""
+    try:
+        primary = prepare(raw, count)
+    except replay.Reject as exc:
+        primary = {"error": str(exc)}
+    try:
+        second = independent_bridge.prepare(raw, count)
+    except independent_bridge.Reject as exc:
+        second = {"error": str(exc)}
+    if primary != second:
+        key = next(k for k in sorted(primary.keys() | second.keys()) if primary.get(k) != second.get(k))
+        raise AdapterMismatch((str(name)[:120], key, str(primary.get(key))[:250], str(second.get(key))[:250]))
+    return primary
+
+
+def check_adapters():
+    # A shared dependency would hide these errors in both observations.
+    for name, helper, empty in (("group-list", "group_map", {}),
+                                ("wd11-bound-transfer", "historical_rows", [])):
+        raw = (ROOT / "vectors" / (name + ".plan.json")).read_bytes()
+        if "error" in checked_input(name, raw):
+            raise ValueError(f"Invalid adapter control: {name}")
+        with patch.object(replay, helper, return_value=empty):
+            try:
+                checked_input(name, raw)
+            except AdapterMismatch:
+                continue
+            raise ValueError(f"Undetected adapter fault: {helper}")
+    print("Grouping and calendar adapter faults detected", flush=True)
+
+
 def run(d, plans):
     actual, pending, ops = {}, {}, set()
     for name, raw in plans.items():
-        try:
-            pending[name] = prepare(raw)
-            ops.update(s["op"] for s in pending[name]["steps"])
-        except replay.Reject as e:
-            actual[name] = {"error": str(e)}
+        prepared = checked_input(name, raw)
+        if "error" in prepared:
+            actual[name] = prepared
+        else:
+            pending[name] = prepared
+            ops.update(s["op"] for s in prepared["steps"])
+    print(len(plans), "adapter comparisons passed", flush=True)
     print(len(actual), "preflight errors,", len(pending), "Lean inputs,", len(ops), "operations", flush=True)
     count = 128
     while pending:
@@ -74,7 +113,7 @@ def run(d, plans):
             if result == {"error": "more samples required"}:
                 if count > 8192:
                     raise RuntimeError(f"Sample limit reached in {name!r}")
-                retry[name] = prepare(plans[name], count)
+                retry[name] = checked_input(name, plans[name], count)
             else:
                 actual[name] = result
         pending = retry
@@ -107,7 +146,7 @@ def fixtures(d, reader):
     for f in sorted((ROOT / "vectors").glob("*.plan.json")):
         plans[f.name] = f.read_bytes()
         expected[f.name] = json.loads(f.with_name(f.name.replace(".plan.", ".result.")).read_bytes())
-    equal("plan count", len(plans), 347)
+    equal("plan count", len(plans), 351)
     actual = run(d, plans)
     for key, raw in plans.items():
         equal(key, actual[key], expected[key])
@@ -125,7 +164,7 @@ def fixtures(d, reader):
         equal(f.name, receipt, json.loads(f.with_name(f.name.replace(".journal.", ".receipt.")).read_bytes()))
     print(len(journals), "claim receipts matched")
     books = sorted((ROOT / "books").glob("*.book.json"))
-    equal("book count", len(books), 90)
+    equal("book count", len(books), 91)
     embedded = {}
     for f in books:
         try:
@@ -167,6 +206,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--reader", type=Path, help="additional Python reader with batch plan support")
     args = parser.parse_args()
+    check_adapters()
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         build(folder)

@@ -1,4 +1,4 @@
-"""Check WD13 verification order, pin roles, attribution and overlapping observations."""
+"""Check WD14 verification order, pin roles, attribution and overlapping observations."""
 
 import json
 import sys
@@ -93,6 +93,7 @@ def run(directory, exchange=None):
     simple = check("no-links", "verify", dict(entry="none", status="matched"),
                    first, result("badge-first"), "--links")
     assert "ancestry" not in simple
+    assert simple["planWarnings"] == []
     check("missing", "verify", dict(status="unavailable", ancestry="incomplete", sources=replay.source_rows([third])),
           third, win, "--links", second)
     changed = deepcopy(third)
@@ -144,8 +145,15 @@ def run(directory, exchange=None):
     empty_log = dict(janus=replay.VERSION, planHash=replay.digest(second),
                      resultHash=replay.digest(result("badge-second")), claims=[])
     empty_receipt = external.claims(json.dumps(second).encode(), json.dumps(empty_log).encode())
-    check("claim-history", "verify-claims", dict(status="matched", ancestry="unchecked"),
-          second, empty_log, empty_receipt)
+    claim_report = check("claim-history", "verify-claims", dict(status="matched", ancestry="unchecked"),
+                         second, empty_log, empty_receipt)
+    for state in ("incomplete", "verified"):
+        assert not schema.is_valid(dict(claim_report, ancestry=state))
+    assert not schema.is_valid(dict(claim_report, ancestry="verified", entry="committed", parents=1,
+                                    parentHashes=[zero], sharedPositions=[], planWarnings=[], unused=0))
+    assert not schema.is_valid(dict(claim_report, winnersOnly=True))
+    for key in ("sharedPositions", "planWarnings", "openingEvidence", "unlistedEvidence"):
+        assert not schema.is_valid(dict(claim_report, **{key: []}))
     claim_mismatch = check("claim-history-wrong", "verify-claims",
                            dict(status="disagreement", ancestry="unchecked"), second, empty_log, {})
     assert not schema.is_valid(replay.review_scope(ok=False, status="disagreement"))
@@ -288,6 +296,8 @@ def run(directory, exchange=None):
     empty["inputs"][0]["rows"] = []
     expected = dict(at="5", index="0", entered=[])
     check("known-empty", "plan", dict(decision=expected), empty)
+    empty_report = check("empty-roster", "verify", dict(status="linked", planWarnings=[]), empty, "--links")
+    assert "winnersOnly" not in empty_report
     check("profile-between-pin-and-value", "verify", dict(ok=False, status="usage"),
           sale, award, "--plan-hash", "--core-only", replay.digest(sale))
     for field in ("at", "index"):
@@ -400,7 +410,42 @@ def run(directory, exchange=None):
           p, result("wd11-current-only"))
     p = read("wd11-prior-0")
     p["decision"]["population"] = "places"
-    check("selection-roster", "verify", dict(status="linked", winnersOnly=True), p, "--links")
+    check("selection-roster", "verify", dict(status="linked", winnersOnly=True,
+          planWarnings=[dict(planHash=replay.digest(p), winnersOnly=True)]), p, "--links")
+
+    # A committed roster can contain only the two winners. The follow-up is
+    # reproducible, but nobody in the roster lost the original sale.
+    parent = read("holder-roster")
+    parent["decision"]["population"] = "places"
+    award = replay.evaluate(json.dumps(parent).encode())
+    child = read("consolation")
+    edge = child["inputs"][0]
+    edge.update(result=award, resultHash=replay.digest(award), expectedUnit=parent["unit"])
+    warning = [dict(planHash=replay.digest(parent), winnersOnly=True)]
+    publication = check("winner-child", "plan", dict(allocations=[]), child)
+    linked = check("winner-parent", "verify", dict(status="matched", entry="committed", ancestry="verified",
+                   planWarnings=warning), child, publication, "--links", parent)
+    assert "winnersOnly" not in linked
+    pair = dict(janus=replay.VERSION, id="sale", source="Synthetic", evidence=[parent], plans=[child],
+                inventory=[dict(chain=child["chain"], unit=child["unit"], capacity="5", committed="0")])
+    check("winner-evidence", "verify-book", dict(status="matched", planWarnings=warning),
+          pair, inventory.check(json.dumps(pair).encode()))
+
+    # A second, unused reference to the same parent has its own unit condition.
+    # The standalone check cannot resolve it. A cached parent still must.
+    extra = dict(edge, id="other", expectedUnit=dict(kind="spot", id="different"))
+    child["inputs"].append(extra)
+    local = check("unit-local", "plan", dict(allocations=[]), child)
+    failed = check("unit-link", "verify", dict(status="disagreement", comparison="matched", ancestry="incomplete"),
+                   child, local, "--links", parent)
+    assert "planWarnings" not in failed and "parentHashes" not in failed
+    assert not schema.is_valid(dict(failed, planWarnings=warning))
+    assert not schema.is_valid(dict(failed, sharedPositions=[]))
+    check("unit-book", "book", dict(error="E_LINK"), pair)
+    for i, invalid in enumerate((dict(kind="spot"), dict(kind="coin6529", assetId=zero, decimals="6"),
+                                 dict(kind="erc721", contract="0x" + "1" * 40, tokenId=str(2**256)))):
+        extra["expectedUnit"] = invalid
+        check(f"unit-shape-{i}", "plan", dict(error="E_SCHEMA"), child)
     for name in ("wd11-grouped-early-credit", "wd11-bound-early-credit", "wd11-bound-transfer"):
         check(name, "plan", result(name), read(name))
     check("two-destinations", "book", read("wd11-two-destinations", "books", "receipt"),
@@ -416,9 +461,10 @@ def run(directory, exchange=None):
     bad["error"] = "E_BINDING"
     assert not schema.is_valid(bad)
     bad.update(planHash=zero, resultHash=zero, parents=1, parentHashes=["f" * 64], unused=0,
-               sharedPositions=[])
+               sharedPositions=[], ancestry="incomplete", planWarnings=[])
     assert schema.is_valid(bad)
-    for key in ("error", "parents", "parentHashes", "unused", "sharedPositions"):
+    assert not schema.is_valid(replay.review_scope(ok=False, status="rejected", error="E_INVENTED"))
+    for key in ("error", "parents", "parentHashes", "unused", "sharedPositions", "ancestry", "planWarnings"):
         assert not schema.is_valid({k: v for k, v in bad.items() if k != key})
 
     repeated = read("wd11-prior-0")
@@ -429,6 +475,11 @@ def run(directory, exchange=None):
     counts = check("integer-counts", "verify", dict(status="linked", parents=1, unused=1),
                    read("wd11-inherited-roster"), "--links", read("wd11-prior-0"), read("wd11-prior-0"))
     assert type(counts["parents"]) is type(counts["unused"]) is int
+    for key in ("ancestry", "planWarnings"):
+        assert not schema.is_valid({k: v for k, v in counts.items() if k != key})
+    for state in ("unchecked", "incomplete"):
+        assert not schema.is_valid(dict(counts, ancestry=state))
+    assert not schema.is_valid(dict(counts, parents=0))
     assert not schema.is_valid(dict(counts, parents="1", unused="1"))
 
     for name, status in [("badge-third", "matched"), ("badge-after-opening", "inconsistent")]:
@@ -530,4 +581,4 @@ def check_commands():
 if __name__ == "__main__":
     print(check_commands(), "invalid commands rejected")
     with TemporaryDirectory() as temp:
-        print(run(Path(temp)), "WD13 checks passed")
+        print(run(Path(temp)), "WD14 checks passed")

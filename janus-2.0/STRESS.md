@@ -1,4 +1,4 @@
-# Check Working Draft 13 offline
+# Check Working Draft 14 offline
 
 The Python reader compares each plan with its recorded result or expected
 error. The tests also check how awards change when a wallet changes hands,
@@ -19,6 +19,9 @@ python tests/external_cases.py
 python tests/closeout.py
 python tests/revision.py
 python tests/catalogue.py
+python tests/precedence.py
+python independent/test_reader.py
+python tests/interop.py independent/reader.py
 ```
 
 Each command exits with zero on success. The
@@ -29,14 +32,17 @@ input and expected value at the reported line before editing either one.
 
 | Check | Expected result on the supplied data |
 | --- | --- |
-| [Plan replay](replay.py) | `347 cases agree with recorded results` |
+| [Plan replay](replay.py) | `351 cases agree with recorded results` |
 | [Stress cases](tests/stress.py) | `Passed 6735 checks`, including comparisons with separate calculations for splits, fair rounds, history and matching |
 | [Scale](tests/scale.py) | 10,000 direct grants, one chain of 100 plans and examples with 204, 900 and 250 winners. Timings vary. |
-| [Inventory and bindings](tests/extensions.py) | 1,661 checks including 90 books, followed by simultaneous wallet changes and a 100-plan book |
+| [Inventory and bindings](tests/extensions.py) | 1,662 checks including 91 books, followed by simultaneous wallet changes and a 100-plan book |
 | [External sources](tests/external_cases.py) | 314 checks on imports, evidence and claims |
 | [Closeout](tests/closeout.py) | 12 serialized histories and two admissible successor books |
-| [WD13 comparisons](tests/revision.py) | 139 checks on decisions, histories, review fields, digests and error order, plus six invalid commands |
-| [Profile catalogue](tests/catalogue.py) | 347 plans and 90 books |
+| [WD14 comparisons](tests/revision.py) | 149 checks on decisions, histories, review fields, digests and error order, plus six invalid commands |
+| [Profile catalogue](tests/catalogue.py) | 351 plans and 91 books |
+| [Error precedence](tests/precedence.py) | 261 generated requests with individual and combined faults |
+| [Second reader](independent/test_reader.py) | 25 reader tests |
+| [Interoperability](tests/interop.py) | 1,610 requests with no required differences |
 
 The [plan profiles](vectors/profiles.json) and [book profiles](books/profiles.json)
 list the capabilities and applicable sections for each example. Tags on
@@ -55,13 +61,13 @@ Its extended job runs only on manual requests. The [formal setup](formal/README.
 lists the Lean and Java requirements.
 
 ```sh
-python independent/test_reader.py
-python tests/interop.py independent/reader.py
 python formal/check.py --reader independent/reader.py
 python formal/tla/check.py
 ```
 
-The comparison suite checks 1,329 requests for results, errors and required report
+The precedence generator applies 17 individual faults, then every pair of those faults. It reverses the input tables when the change produces a distinct document. It expects the first applicable error in [section 7](STANDARD.md#7-results-and-failures). The matrix covers every static pass, three exact grant errors and incomplete delivery.
+
+The comparison suite includes these cases in its 1,610 requests for results, errors and required report
 fields. Readers can differ on local diagnostics and optional details of
 failed comparisons. Both readers accept a line containing `["plan","path"]`
 in batch mode. Use `python replay.py batch` for allocation requests alone.
@@ -123,3 +129,19 @@ independently before relying on an ancestry check.
 These examples use synthetic data. They do not test a live issuer, network
 finality, control of an account or settlement. See the
 [verification limits](../README.md#how-verification-works) before using a replay report.
+
+### WD14 independent trial
+
+A separate implementer wrote a third Python reader from the six normative texts and the command interface. Its source file had SHA-256 digest `2918a69958bc436c1b4fbbaa873d1575d3fc4356584a24ada5ef65400a8c46b7` before comparison. The repository contains the two maintained readers. The trial reader and its 20 original tests belong to a separate review archive.
+
+| First submission | Requests | Differences |
+| --- | ---: | ---: |
+| [Portable comparison](tests/interop.py) | 1,610 | 0 |
+| [Generated plans](formal/cases.py) | 1,028 | 0 |
+| Earlier trial inputs adapted to WD14 | 7,436 | 0 |
+| Parent unit checks across eight unit kinds | 304 | 0 |
+| Requests from the third reader’s tests replayed by both maintained readers | 738 | 0 |
+
+The last three rows describe additional review runs outside the repository suite. The historical cases use WD14 documents and updated digests. They test agreement on this draft. A reader can still reject earlier wire versions. The unit checks cover absent, matching, reordered, different and malformed declarations, with entrant and winner rosters. Counts can overlap between suites.
+
+The [formal comparison](formal/README.md#where-the-proof-begins) also matched the third reader on 1,478 plan inputs, including the 1,028 generated plans. All three readers use Python. Agreement leaves open the possibility of a shared interpretation error.
