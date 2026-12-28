@@ -1,0 +1,81 @@
+{
+  "janus": "2.0-wd42",
+  "id": "trial",
+  "round": "5",
+  "people": [
+    {
+      "id": "a",
+      "groups": []
+    },
+    {
+      "id": "b",
+      "groups": []
+    },
+    {
+      "id": "c",
+      "groups": []
+    }
+  ],
+  "resources": [
+    {
+      "id": "x",
+      "capacity": "1",
+      "limit": "1",
+      "precision": "0",
+      "kind": "seat"
+    },
+    {
+      "id": "y",
+      "capacity": "1",
+      "limit": "1",
+      "precision": "0",
+      "kind": "seat"
+    }
+  ],
+  "history": [],
+  "groups": [],
+  "steps": [
+    {
+      "id": "admit",
+      "op": "match",
+      "mode": "deferred",
+      "rows": [
+        {
+          "person": "a",
+          "choices": [
+            "x",
+            "y"
+          ]
+        },
+        {
+          "person": "b",
+          "choices": [
+            "x"
+          ]
+        },
+        {
+          "person": "c",
+          "choices": [
+            "y"
+          ]
+        }
+      ],
+      "places": [
+        {
+          "resource": "x",
+          "priority": [
+            "b",
+            "a"
+          ]
+        },
+        {
+          "resource": "y",
+          "priority": [
+            "a",
+            "c"
+          ]
+        }
+      ]
+    }
+  ]
+}

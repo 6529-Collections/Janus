@@ -1,0 +1,69 @@
+{
+  "janus": "2.0-wd42",
+  "id": "trial",
+  "round": "5",
+  "people": [
+    {
+      "id": "p0",
+      "groups": []
+    },
+    {
+      "id": "p1",
+      "groups": []
+    },
+    {
+      "id": "p2",
+      "groups": []
+    }
+  ],
+  "resources": [
+    {
+      "id": "unit",
+      "capacity": "2",
+      "limit": "2",
+      "precision": "0",
+      "kind": "duty"
+    }
+  ],
+  "history": [
+    {
+      "person": "p0",
+      "resource": "unit",
+      "round": "4",
+      "received": "1",
+      "used": "1"
+    }
+  ],
+  "groups": [],
+  "steps": [
+    {
+      "id": "awards",
+      "op": "share",
+      "cap": "2",
+      "resource": "unit",
+      "rows": [
+        {
+          "person": "p0",
+          "weight": "1",
+          "min": "0",
+          "max": "1"
+        },
+        {
+          "person": "p1",
+          "weight": "1",
+          "min": "0",
+          "max": "1"
+        },
+        {
+          "person": "p2",
+          "weight": "1",
+          "min": "0",
+          "max": "1"
+        }
+      ],
+      "method": "hamilton",
+      "order": "rotation",
+      "carry": "none"
+    }
+  ]
+}

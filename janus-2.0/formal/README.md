@@ -6,17 +6,17 @@ Two issuers can each see one place left. The TLA+ model specifies how a single a
 
 The [property register](PROPERTIES.md) links each claim to its assumptions and evidence. The [standard](../STANDARD.md) governs conformance. To reproduce the results, run the [allocation checks](#run-the-allocation-checks) and the [acceptance checks](#run-the-acceptance-checks) separately.
 
-**Working Draft 41** · `2.0-wd23`
+**Working Draft 42** · Core `2.0-wd23` · Policy `2.0-wd42`
 
 ## Results
 
-TLC completed eleven state spaces with 2,089,628 distinct states summed across configurations, 96 negative controls and 57 witness checks. The [WD23 reader](../trials/wd23/README.md) used an earlier edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow, `formal/tla/`, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch.
+TLC completed twelve state spaces with 2,115,052 distinct states summed across configurations, 101 negative controls and 59 witness checks. The [WD23 reader](../trials/wd23/README.md) used an earlier edition of the texts and the same document format. The Replay workflow runs Lean for changes under `janus-2.0/` or to the workflow itself. TLC runs on changes to the workflow, `formal/tla/`, `STANDARD.md`, `POLICY.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch.
 
 The plan comparisons cover 361 examples, 122 distinct plans from books and 1,030 generated plans. Together they account for the 1,513 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
 | Check | Observed result |
 | --- | --- |
-| Lean | Compiled all modules and checked the axiom dependencies of 118 declarations. |
+| Lean | Compiled all modules and checked the axiom dependencies of 127 declarations. |
 | [Matching](lean/MatchingChecks.lean) | Lean certified all 149,926 small graphs and group variants and compared the count in every proper seat prefix with a search on that prefix. |
 | [Plan examples](../vectors/index.json) | All 361 matched. Both adapters rejected 123 during validation. Lean evaluated 238 covering all 17 operations. |
 | [Inventory books](../books/index.json) | All 104 receipts matched. Of 122 distinct embedded plan inputs, both adapters rejected four and Lean evaluated 118. |
@@ -24,12 +24,19 @@ The plan comparisons cover 361 examples, 122 distinct plans from books and 1,030
 | [Generated plans](cases.py) | All 1,030 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,018 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
 | Second reader | Both the second Python reader and the independent JavaScript reader agreed on all 1,513 plan comparisons, including embedded and generated cases. |
 | [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases, 55 amount and limit checks and 64 stock boundary pairs matched. |
+| [Policy offers](tla/Offers.tla) | Six invariants held across 25,424 states. Five faulty variants and two witness histories reached their targets. |
 | [Draw timing](tla/Draw.tla) | Nine invariants and ten transition properties held across 147,412 states. Thirty-six controls and twenty-one witnesses reached their targets. |
 | [Opening releases](tla/Release.tla) | Six invariants and a transition property held across 58 states. Nine controls and three witnesses cover authorization, reuse and a late dispute. |
 | [Successive replacements](tla/Handover.tla) | Six invariants and route preservation held across 1,049 states. Eight controls and four witness histories reached their targets. |
 | [Competing proposals](tla/Joint.tla) | Seven invariants and two transition properties held across 20,790 states. Thirteen faulty variants failed and ten witness histories reached their targets. |
 | [Two journals](tla/Journals.tla) | Three invariants held across 7,062 states. Five controls and four witness histories reached their targets. |
 | [Lifecycle](tla/Lifecycle.tla) | Eight invariants and journal preservation held in six bounded runs. All 25 negative controls detected their target violations across 21 distinct faults. The runner also reached all 15 witness histories. |
+
+## Policy checks
+
+The [nine policy theorems](lean/Policy.lean) cover selected properties of bundles, constrained portfolios, shares, matching and offers. See the [assumptions](PROPERTIES.md#policy-decisions) before applying them to an implementation. For 1,000 generated admissions problems, [Lean](lean/PolicyChecks.lean) checked 1,077 rejection certificates and detected two invalid controls.
+
+The [offers model](tla/Offers.tla) gives four people two places in separate pools. One pool requires qualification. Both can reach the same fallback applicant from second 2. The clock ranges from 0 through 5 and offers last two seconds. TLC explored 25,424 states to depth 20. The controls admit a late acceptance, skip qualification, overbook a pool, repeat an offer or skip a higher priority applicant. Witnesses reach a promotion and a fallback offer.
 
 ## Run the allocation checks
 

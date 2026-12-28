@@ -1,0 +1,102 @@
+{
+  "janus": "2.0-wd42",
+  "id": "trial",
+  "round": "5",
+  "people": [
+    {
+      "id": "a",
+      "groups": []
+    },
+    {
+      "id": "b",
+      "groups": []
+    },
+    {
+      "id": "c",
+      "groups": []
+    },
+    {
+      "id": "d",
+      "groups": []
+    },
+    {
+      "id": "e",
+      "groups": []
+    }
+  ],
+  "resources": [
+    {
+      "id": "place",
+      "capacity": "2",
+      "limit": "1",
+      "precision": "0",
+      "kind": "seat"
+    }
+  ],
+  "history": [],
+  "groups": [],
+  "steps": [
+    {
+      "id": "offers",
+      "op": "queue",
+      "resource": "place",
+      "start": "0",
+      "until": "3",
+      "ttl": "4",
+      "pools": [
+        {
+          "id": "local",
+          "seats": "1",
+          "first": [
+            "a",
+            "b"
+          ],
+          "fallback": [
+            "d",
+            "e"
+          ],
+          "release": "4",
+          "order": "listed",
+          "conditional": "yes"
+        },
+        {
+          "id": "open",
+          "seats": "1",
+          "first": [
+            "b",
+            "c"
+          ],
+          "fallback": [
+            "d",
+            "e"
+          ],
+          "release": "4",
+          "order": "listed",
+          "conditional": "no"
+        }
+      ],
+      "events": [
+        {
+          "at": "1",
+          "person": "a",
+          "action": "qualify"
+        },
+        {
+          "at": "1",
+          "person": "a",
+          "action": "accept"
+        },
+        {
+          "at": "2",
+          "person": "b",
+          "action": "decline"
+        },
+        {
+          "at": "3",
+          "person": "a",
+          "action": "withdraw"
+        }
+      ]
+    }
+  ]
+}

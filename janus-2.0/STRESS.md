@@ -2,11 +2,28 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 41** · `2.0-wd23`
+**Working Draft 42** · Core `2.0-wd23` · Policy `2.0-wd42`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
 [Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd23-independent-trial)
+
+## Policy comparison
+
+Run these commands from `janus-2.0/` with Python 3.12 and Node.js 22.12. Both use the same frozen examples. The [independent trial](trials/wd42/README.md) records the first discrepancies and the changes to the JavaScript reader.
+
+```sh
+python tests/policy_cases.py --stress
+python tests/policy_cases.py --stress --reader trials/wd42/policy.cjs
+```
+
+Each reader matched 9,722 requests, 12 raw lines and six CLI cases. The [generator](tests/policy_cases.py) uses seed 6529. It checks 2,000 splits against exact fractions, 2,000 portfolios against exhaustive combinations and 2,000 admissions problems for blocking pairs. It enumerates 640 ordered two-event histories and tests malformed records, limits and combined decisions. These counts include overlapping checks. Only the smaller run without `--stress` runs on pull requests.
+
+Run `python tests/policy_cases.py --scale --reader trials/wd42/policy.cjs` separately. This compares 2,200 mixed plans and their reversed step orders. Five boundary cases test the 10,000 person limit, the 100,000 applicant row limit and a full 100,000 unit divisor allocation. The scale run can hold several large receipts in memory.
+
+## WD42 core comparison
+
+The same independent implementer also wrote a separate reader for the six core texts and profiles. Its first submission agreed on 12,732 forward requests across four overlapping sets. All 151 requests from that implementer agreed with the reference reader, the standalone Python reader and the earlier JavaScript reader. Further comparisons covered 112 raw input lines, 793 inventory outcomes and 3,759 changes to published results. The separate review archive holds that submission. The repository includes the corrected [policy reader](trials/wd42/README.md).
 
 ## Run the checks
 
@@ -76,7 +93,7 @@ The index counts allocation rows. A recipient in two phases contributes two rows
 
 ## Independent and formal checks
 
-Run these checks locally or dispatch the Replay workflow. The workflow runs Lean on pull requests that change Janus 2.0 or the workflow itself. TLC runs on changes to the workflow, the model directory, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch. The [formal setup](formal/README.md) lists the Lean and Java requirements.
+Run these checks locally or dispatch the Replay workflow. The workflow runs Lean on pull requests that change Janus 2.0 or the workflow itself. TLC runs on changes to the workflow, the model directory, `STANDARD.md`, `POLICY.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch. The [formal setup](formal/README.md) lists the Lean and Java requirements.
 
 ```sh
 python formal/check.py --reader independent/reader.py

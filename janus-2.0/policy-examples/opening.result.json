@@ -1,0 +1,93 @@
+{
+  "janus": "2.0-wd42",
+  "planHash": "27c788e52f3e89a24d13a13dacb960307ba654f32e3a87fc097fbf162cd62d26",
+  "decisions": [
+    {
+      "step": "offers",
+      "person": "a",
+      "rank": "1",
+      "reason": "withdrawn",
+      "awards": []
+    },
+    {
+      "step": "offers",
+      "person": "b",
+      "rank": "1",
+      "reason": "declined",
+      "awards": []
+    },
+    {
+      "step": "offers",
+      "person": "c",
+      "rank": "2",
+      "reason": "ready",
+      "awards": []
+    },
+    {
+      "step": "offers",
+      "person": "d",
+      "rank": "0",
+      "reason": "inactive",
+      "awards": []
+    },
+    {
+      "step": "offers",
+      "person": "e",
+      "rank": "0",
+      "reason": "inactive",
+      "awards": []
+    }
+  ],
+  "balances": [
+    {
+      "resource": "place",
+      "awarded": "0",
+      "held": "1",
+      "unused": "1"
+    }
+  ],
+  "log": [
+    {
+      "at": "0",
+      "pool": "local",
+      "person": "a",
+      "state": "pending"
+    },
+    {
+      "at": "0",
+      "pool": "open",
+      "person": "b",
+      "state": "ready"
+    },
+    {
+      "at": "1",
+      "pool": "local",
+      "person": "a",
+      "state": "ready"
+    },
+    {
+      "at": "1",
+      "pool": "local",
+      "person": "a",
+      "state": "accepted"
+    },
+    {
+      "at": "2",
+      "pool": "open",
+      "person": "b",
+      "state": "declined"
+    },
+    {
+      "at": "2",
+      "pool": "open",
+      "person": "c",
+      "state": "ready"
+    },
+    {
+      "at": "3",
+      "pool": "local",
+      "person": "a",
+      "state": "withdrawn"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "janus": "2.0-wd42",
+  "planHash": "0a98cba1161a0dd65ab46c49836fec009504f19aef084e1d2fef3135f862aeab",
+  "decisions": [
+    {
+      "step": "awards",
+      "person": "p0",
+      "rank": "3",
+      "reason": "unfunded",
+      "awards": []
+    },
+    {
+      "step": "awards",
+      "person": "p1",
+      "rank": "1",
+      "reason": "filled",
+      "awards": [
+        {
+          "resource": "unit",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "step": "awards",
+      "person": "p2",
+      "rank": "2",
+      "reason": "filled",
+      "awards": [
+        {
+          "resource": "unit",
+          "amount": "1"
+        }
+      ]
+    }
+  ],
+  "balances": [
+    {
+      "resource": "unit",
+      "awarded": "2",
+      "held": "0",
+      "unused": "0"
+    }
+  ],
+  "log": []
+}

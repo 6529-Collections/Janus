@@ -1,0 +1,162 @@
+{
+  "janus": "2.0-wd42",
+  "id": "trial",
+  "round": "5",
+  "people": [
+    {
+      "id": "a",
+      "groups": [
+        "campus",
+        "house"
+      ]
+    },
+    {
+      "id": "b",
+      "groups": [
+        "lab",
+        "house"
+      ]
+    },
+    {
+      "id": "c",
+      "groups": [
+        "campus",
+        "lab"
+      ]
+    },
+    {
+      "id": "d",
+      "groups": []
+    }
+  ],
+  "resources": [
+    {
+      "id": "money",
+      "capacity": "1000",
+      "limit": "1000",
+      "precision": "0",
+      "kind": "right"
+    },
+    {
+      "id": "hours",
+      "capacity": "6",
+      "limit": "6",
+      "precision": "0",
+      "kind": "right"
+    }
+  ],
+  "history": [],
+  "groups": [
+    {
+      "id": "region",
+      "parents": []
+    },
+    {
+      "id": "campus",
+      "parents": [
+        "region"
+      ]
+    },
+    {
+      "id": "lab",
+      "parents": [
+        "region"
+      ]
+    },
+    {
+      "id": "house",
+      "parents": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "grants",
+      "op": "fund",
+      "resource": "money",
+      "rows": [
+        {
+          "person": "a",
+          "score": "98",
+          "min": "700",
+          "items": [
+            {
+              "resource": "money",
+              "amount": "700"
+            },
+            {
+              "resource": "hours",
+              "amount": "4"
+            }
+          ]
+        },
+        {
+          "person": "b",
+          "score": "95",
+          "min": "500",
+          "items": [
+            {
+              "resource": "money",
+              "amount": "500"
+            },
+            {
+              "resource": "hours",
+              "amount": "3"
+            }
+          ]
+        },
+        {
+          "person": "c",
+          "score": "93",
+          "min": "400",
+          "items": [
+            {
+              "resource": "money",
+              "amount": "400"
+            },
+            {
+              "resource": "hours",
+              "amount": "2"
+            }
+          ]
+        },
+        {
+          "person": "d",
+          "score": "89",
+          "min": "100",
+          "items": [
+            {
+              "resource": "money",
+              "amount": "100"
+            },
+            {
+              "resource": "hours",
+              "amount": "1"
+            }
+          ]
+        }
+      ],
+      "mode": "score",
+      "order": "listed",
+      "quotas": [
+        {
+          "group": "region",
+          "measure": "people",
+          "min": "2",
+          "max": "2"
+        },
+        {
+          "group": "house",
+          "measure": "people",
+          "min": "0",
+          "max": "1"
+        },
+        {
+          "group": "campus",
+          "measure": "units",
+          "min": "0",
+          "max": "750"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights and resources, from university places and research grants to computing time and mint spots.**
 
-**Janus 2.0 · Working Draft 41** · Document format `2.0-wd23` · Experimental
+**Janus 2.0 · Working Draft 42** · Core `2.0-wd23` · Policy `2.0-wd42` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
@@ -29,6 +29,14 @@ Each successful result includes the SHA-256 digest of the [canonical plan](janus
 [Applications across society](APPLICATIONS.md) · [Decisions without a blockchain](APPLICATIONS.md#three-decisions-you-can-replay)
 
 [Formal proofs and model checking](#formal-verification) · [Property register](janus-2.0/formal/PROPERTIES.md)
+
+## Choosing an interface
+
+Use the [core interface](janus-2.0/STANDARD.md) for distributions with source records, identity mappings, draws, phases, linked plans or claims. Existing documents keep their version and digest.
+
+Use the [policy interface](janus-2.0/POLICY.md) when the decision depends on preferences, competing budgets, overlapping quotas, proportional shares or a sequence of offers. A research council can require a grant and laboratory time together. A school can compare two admissions rules and show each applicant how the outcome changes. The [eight policy examples](janus-2.0/policy-examples/README.md) include plans and complete receipts.
+
+The interfaces have separate inputs and results. A policy plan starts with declared applicants, priorities and history. An issuer who derives them from another system must document and verify that step independently.
 
 ## Replay a distribution
 
@@ -135,7 +143,7 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 | Method | Evidence | Boundary |
 | --- | --- | --- |
 | Proved in Lean | Decoded awards satisfy the budget and recipient ceilings. Each grant accounts for its input cap. | Successful execution of the model on prepared data |
-| Model-checked with TLC | Draw timing, competing claims, corrections, expiry and reuse of released supply | 11 finite configurations |
+| Model-checked with TLC | Conditional offers, draw timing, competing claims, corrections, expiry and reuse of released supply | 12 finite configurations |
 | Tested across implementations | Results, errors, digests and verification reports | Published examples and generated cases |
 | Awaiting external review | Independent implementations and an issuer rehearsal | [Promotion criteria](janus-2.0/PROCESS.md#promotion-criteria) |
 
@@ -164,6 +172,8 @@ The [draw model](janus-2.0/formal/tla/Draw.tla) checks two events, an evidence c
 Two requests can compete for the same last spot. The [lifecycle model](janus-2.0/formal/tla/Lifecycle.tla) checks acceptance against the current state and preserves the original claim window across corrections. The [handover model](janus-2.0/formal/tla/Handover.tla) checks cumulative releases and the cutoff for new routes. The [two-journal model](janus-2.0/formal/tla/Journals.tla) checks that a correction uses both current journal heads. The [joint model](janus-2.0/formal/tla/Joint.tla) checks two competing proposals against the current book and both journals. The model prevents routing a released award and preserves releases across successive corrections. A pending claim must still name the current book and its target journal when the issuer accepts it. TLC explores finite configurations. An issuer must enforce these checks when committing a live decision.
 
 [Reproduce the Lean proofs](janus-2.0/formal/README.md#run-the-allocation-checks) · [Run the TLA+ checks](janus-2.0/formal/README.md#run-the-acceptance-checks)
+
+The [policy proofs](janus-2.0/formal/PROPERTIES.md#policy-decisions) cover simultaneous resource debits, bounded shares, selection from a supplied set of portfolios and a sufficient condition for stable matching. The [offers model](janus-2.0/formal/tla/Offers.tla) checks what happens when a conditional place expires or an applicant withdraws.
 
 ## Creating and verifying distributions
 
@@ -234,6 +244,7 @@ The [operations](janus-2.0/OPERATIONS.md) and [identity](janus-2.0/IDENTITY.md) 
 
 - Compare the [reference reader](janus-2.0/replay.py) and [second Python implementation](janus-2.0/independent/README.md). Use the [JSON schemas](janus-2.0/schema) to check document structure. Test behavior against the [plan examples](janus-2.0/vectors/index.json) and [inventory examples](janus-2.0/books/index.json).
 - Run the [interoperability suite](janus-2.0/STRESS.md#independent-and-formal-checks). Compare successful results, rejection codes, digests and required report fields.
+- Compare the [WD42 policy readers](janus-2.0/trials/wd42/README.md). The first comparison found differences in historical priority and plan hashing. The record identifies the corrections and gives commands to repeat the comparison.
 - Review the [cross-language evidence](janus-2.0/STRESS.md#wd23-independent-trial). A coding agent built the [WD23 JavaScript reader](janus-2.0/trials/wd23/README.md) from the six WD23 normative texts alone. Its first submission matched on the tested cases. The [WD22 record](janus-2.0/trials/wd22/README.md) documents the earlier correction to coin identity. The formal workflow compares Lean with both Python readers and the JavaScript reader. WD22 corrects a [WD21 verification error](janus-2.0/trials/wd21/README.md#later-findings). See the [WD20 discrepancies](janus-2.0/trials/wd20/README.md#later-findings) on scores and asset histories and the [WD21 resource boundary](janus-2.0/trials/wd21/README.md#file-size-limit).
 
 For each comparison, record the exact revision of both readers and the profiles under test. The [review record](janus-2.0/PROCESS.md) distinguishes independent implementations from revisions of an earlier reader.

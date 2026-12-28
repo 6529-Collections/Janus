@@ -3,6 +3,7 @@ import Preparation
 import Inventory
 import Output
 import Coverage
+import Policy
 
 #print axioms Janus.execute
 #print axioms Janus.listed_split
@@ -129,3 +130,12 @@ private def singleCap := Lean.Json.mkObj [("cap", .str "1")]
 #print axioms Janus.winner_member
 #print axioms Janus.fields_covered
 #print axioms Janus.execute_covered
+#print axioms Janus.bundle_conserves
+#print axioms Janus.bundle_atomic
+#print axioms Janus.preference_dominates
+#print axioms Janus.best_portfolio
+#print axioms Janus.share_bounds
+#print axioms Janus.acceptance_preserves
+#print axioms Janus.expiry_precedes_acceptance
+#print axioms Janus.no_blocking_pair
+#print axioms Janus.choose_feasible

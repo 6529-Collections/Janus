@@ -1,0 +1,139 @@
+{
+  "janus": "2.0-wd42",
+  "planHash": "19af69dd6ae2658574596f640fd9a94854fded5128734599d901baafb72d224e",
+  "decisions": [
+    {
+      "step": "offers",
+      "person": "a",
+      "rank": "1",
+      "reason": "withdrawn",
+      "awards": []
+    },
+    {
+      "step": "offers",
+      "person": "b",
+      "rank": "1",
+      "reason": "declined",
+      "awards": []
+    },
+    {
+      "step": "offers",
+      "person": "c",
+      "rank": "2",
+      "reason": "expired",
+      "awards": []
+    },
+    {
+      "step": "offers",
+      "person": "d",
+      "rank": "3",
+      "reason": "accepted",
+      "awards": [
+        {
+          "resource": "place",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "step": "offers",
+      "person": "e",
+      "rank": "4",
+      "reason": "accepted",
+      "awards": [
+        {
+          "resource": "place",
+          "amount": "1"
+        }
+      ]
+    }
+  ],
+  "balances": [
+    {
+      "resource": "place",
+      "awarded": "2",
+      "held": "0",
+      "unused": "0"
+    }
+  ],
+  "log": [
+    {
+      "at": "0",
+      "pool": "local",
+      "person": "a",
+      "state": "pending"
+    },
+    {
+      "at": "0",
+      "pool": "open",
+      "person": "b",
+      "state": "ready"
+    },
+    {
+      "at": "1",
+      "pool": "local",
+      "person": "a",
+      "state": "ready"
+    },
+    {
+      "at": "1",
+      "pool": "local",
+      "person": "a",
+      "state": "accepted"
+    },
+    {
+      "at": "2",
+      "pool": "open",
+      "person": "b",
+      "state": "declined"
+    },
+    {
+      "at": "2",
+      "pool": "open",
+      "person": "c",
+      "state": "ready"
+    },
+    {
+      "at": "3",
+      "pool": "local",
+      "person": "a",
+      "state": "withdrawn"
+    },
+    {
+      "at": "4",
+      "pool": "local",
+      "person": "d",
+      "state": "pending"
+    },
+    {
+      "at": "5",
+      "pool": "local",
+      "person": "d",
+      "state": "ready"
+    },
+    {
+      "at": "5",
+      "pool": "local",
+      "person": "d",
+      "state": "accepted"
+    },
+    {
+      "at": "6",
+      "pool": "open",
+      "person": "c",
+      "state": "expired"
+    },
+    {
+      "at": "6",
+      "pool": "open",
+      "person": "e",
+      "state": "ready"
+    },
+    {
+      "at": "6",
+      "pool": "open",
+      "person": "e",
+      "state": "accepted"
+    }
+  ]
+}

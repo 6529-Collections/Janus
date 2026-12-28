@@ -29,7 +29,7 @@ The [admissions plan](applications/admissions.plan.json) uses the second rule. T
 python janus-2.0/independent/reader.py verify applications/admissions.plan.json applications/admissions.result.json
 ```
 
-This works because both places admit the student to the same course. If students rank several universities and each university ranks students, the choice of matching procedure matters. Janus maximizes the number of filled seats under its group rules. It gives no guarantee of a stable assignment under two sets of preferences.
+This works because both places admit the student to the same course. If students rank several universities and each university ranks students, the choice of matching procedure matters. The core rule maximizes the number of filled seats under its group rules. The [policy example](janus-2.0/policy-examples/README.md#which-applicant-loses-a-place) compares serial choice with deferred acceptance under strict preferences and independent capacities.
 
 ### Research grants
 
@@ -48,7 +48,7 @@ The [research plan](applications/research.plan.json) applies `filter`, `rank`, `
 python janus-2.0/independent/reader.py verify applications/research.plan.json applications/research.result.json
 ```
 
-The panel still judges merit. A different problem arises when each proposal requests a different amount and the foundation wants the highest scoring portfolio within a budget. Ranking and taking the first two proposals cannot solve that optimization problem in general.
+The panel still judges merit. A different problem arises when each proposal requests a different amount and the foundation wants the highest scoring portfolio within a budget. The [portfolio example](janus-2.0/policy-examples/README.md#why-does-the-highest-score-lose) compares feasible combinations under two budgets and three quotas. Exact selection allows up to 16 proposals per step.
 
 ### Government services
 
@@ -169,7 +169,7 @@ Suppose ten students receive 100 credits each. If both proportional pools spend 
 
 **How many credits remain?** Give the last [grant in rounds](janus-2.0/OPERATIONS.md#grants-in-rounds) a cap of 10,000 and request 100 credits per developer. The plan budget limits the step to the remaining 5,000. If developers receive all 5,000, their step reports `awarded: "5000"` and `unused: "5000"`. The latter measures room under that step's cap. The plan has **zero** credits left because `10,000 − 1,000 − 2,000 − 2,000 − 5,000 = 0`.
 
-The unit determines which operations the issuer can use. Janus supports [proportional splits](janus-2.0/OPERATIONS.md#43-budget-per-person-limits-and-variable-awards) for fungible assets such as a [native coin](janus-2.0/6529CHAIN.md#5-output-units-and-validation) with zero decimals. A cooperative that records ordinary hours as a named `right` can use `grant` with whole-hour requests and rounds. Applying `split` directly to that right gives `E_REF`. Changing the distribution rule can change the recipients' shares.
+The [policy interface](janus-2.0/POLICY.md#3-proportions-and-representation) can divide hours directly, with explicit precision, minima and demand limits. The core interface supports [proportional splits](janus-2.0/OPERATIONS.md#43-budget-per-person-limits-and-variable-awards) for fungible assets such as a [native coin](janus-2.0/6529CHAIN.md#5-output-units-and-validation) with zero decimals. A cooperative that records ordinary hours as a named `right` can use `grant` with whole-hour requests and rounds. Applying the core operation `split` directly to that right gives `E_REF`. Changing the distribution rule can change the recipients' shares.
 
 Universities verify enrollment and repository maintainers decide which contributions to merge. A verifier with the frozen observations can reproduce the awards offline. Establishing that every eligible student or contributor appears in the data requires separate evidence. The operator still has to redeem the credits and schedule the machines.
 
@@ -183,7 +183,7 @@ Universities verify enrollment and repository maintainers decide which contribut
 
 **Check the direction of the transfer.** A jurisdiction can also distribute burdens such as jury duty, curtailment of electricity use or a share of common costs. Janus records nonnegative quantities of a named unit. A selection list or a quantity of curtailment can be useful to an administrator. The result cannot debit an account, impose a penalty or order someone to serve.
 
-**Identify decisions that require another system.** Examples include resolving a disputed assessment, computing a stable school assignment, pricing an auction, choosing a portfolio of indivisible grants and scheduling equipment across time and location. Publishing the answer from another system as a Janus input lets a reviewer check subsequent steps. It leaves the earlier decision outside the replay.
+**Identify decisions that require another system.** Examples include resolving a disputed assessment, pricing an auction, matching couples to joint placements and scheduling equipment across time and location. Publishing the answer from another system as a Janus input lets a reviewer check subsequent steps. It leaves the earlier decision outside the replay.
 
 **Decide who can see the evidence.** A reviewer needs the underlying inputs to reproduce a decision. Publishing a digest alone cannot provide them. Even aliases can identify people in a small cohort. An institution can publish the rule and synthetic examples while restricting actual records to authorized reviewers. In that case the public can test the rule and only reviewers with access can reproduce the real result.
 
