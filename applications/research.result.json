@@ -1,0 +1,24 @@
+{
+  "janus": "2.0-wd23",
+  "chain": "external:66f62d1807d3821a3865f2573b69c74be033f1341240ac861fefc6d430bff5e0",
+  "planHash": "ad793f8613315def99359963c61b05d1f546b7ecc59fc0912eefbda43dcea18a",
+  "allocations": [
+    {
+      "phase": "first",
+      "recipient": "x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "amount": "1"
+    },
+    {
+      "phase": "first",
+      "recipient": "x:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "amount": "1"
+    }
+  ],
+  "grants": [
+    {
+      "id": "offers",
+      "awarded": "2",
+      "unused": "0"
+    }
+  ]
+}

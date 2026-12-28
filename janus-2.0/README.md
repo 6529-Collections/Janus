@@ -2,7 +2,7 @@
 
 A plan records the inputs and rules of a distribution. Its result identifies the plan by digest and states who earned what in each phase. A verification report tells you which parts of that decision a reader reproduced and which still need evidence.
 
-Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [WD23 trial](STRESS.md#wd23-independent-trial) compares their answers with a separate JavaScript reader. The [WD22 record](trials/wd22/README.md) distinguishes the original submission from the corrected reader.
+Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [applications guide](../APPLICATIONS.md) includes decisions that require no wallet. The [WD23 trial](STRESS.md#wd23-independent-trial) compares their answers with a separate JavaScript reader. The [WD22 record](trials/wd22/README.md) distinguishes the original submission from the corrected reader.
 
 **Working Draft 41** · `2.0-wd23` · 28 December 2026 · Experimental
 

@@ -1,0 +1,35 @@
+{
+  "janus": "2.0-wd23",
+  "id": "workshop",
+  "chain": "external:ee510d1a07ac7e6491ea191cd1918ea553ed2a358c8a0a04c1b90bd89222c314",
+  "unit": {
+    "kind": "right",
+    "id": "workshop-hour"
+  },
+  "budget": "7",
+  "perRecipient": "3",
+  "inputs": [
+    {
+      "id": "queue",
+      "kind": "list",
+      "source": "Synthetic city workshop queue",
+      "method": "Published priority order",
+      "rows": [
+        "x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "x:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "x:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "hours",
+      "op": "grant",
+      "from": "queue",
+      "phase": "june",
+      "rounds": true,
+      "cap": "7",
+      "amount": "3"
+    }
+  ]
+}

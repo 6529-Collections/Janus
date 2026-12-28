@@ -1,0 +1,99 @@
+{
+  "janus": "2.0-wd23",
+  "id": "research",
+  "chain": "external:66f62d1807d3821a3865f2573b69c74be033f1341240ac861fefc6d430bff5e0",
+  "unit": {
+    "kind": "right",
+    "id": "fellowship-offer"
+  },
+  "budget": "2",
+  "perRecipient": "1",
+  "inputs": [
+    {
+      "id": "merit",
+      "kind": "scores",
+      "source": "Synthetic merit scores",
+      "method": "Panel points out of 100",
+      "rows": [
+        {
+          "address": "x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "value": "96"
+        },
+        {
+          "address": "x:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "value": "91"
+        },
+        {
+          "address": "x:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "value": "91"
+        },
+        {
+          "address": "x:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "value": "79"
+        }
+      ]
+    },
+    {
+      "id": "feasibility",
+      "kind": "scores",
+      "source": "Synthetic feasibility scores",
+      "method": "Panel points out of 100",
+      "rows": [
+        {
+          "address": "x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "value": "83"
+        },
+        {
+          "address": "x:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "value": "85"
+        },
+        {
+          "address": "x:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "value": "94"
+        },
+        {
+          "address": "x:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "value": "99"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "qualified",
+      "op": "filter",
+      "from": "merit",
+      "input": "merit",
+      "min": "80"
+    },
+    {
+      "id": "order",
+      "op": "rank",
+      "from": "qualified",
+      "by": [
+        {
+          "input": "merit",
+          "direction": "desc"
+        },
+        {
+          "input": "feasibility",
+          "direction": "desc"
+        }
+      ]
+    },
+    {
+      "id": "selected",
+      "op": "take",
+      "from": "order",
+      "count": "2"
+    },
+    {
+      "id": "offers",
+      "op": "grant",
+      "from": "selected",
+      "phase": "first",
+      "cap": "2",
+      "amount": "1"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "janus": "2.0-wd23",
+  "chain": "external:ee510d1a07ac7e6491ea191cd1918ea553ed2a358c8a0a04c1b90bd89222c314",
+  "planHash": "9f68f404433255bb1903b910833a1315ffeda52340bd38d1deabb739ebfec845",
+  "allocations": [
+    {
+      "phase": "june",
+      "recipient": "x:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "amount": "3"
+    },
+    {
+      "phase": "june",
+      "recipient": "x:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "amount": "2"
+    },
+    {
+      "phase": "june",
+      "recipient": "x:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "amount": "2"
+    }
+  ],
+  "grants": [
+    {
+      "id": "hours",
+      "awarded": "7",
+      "unused": "0"
+    }
+  ]
+}

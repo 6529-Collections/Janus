@@ -1,12 +1,18 @@
 # Janus
 
-**Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
+**Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights and resources, from university places and research grants to computing time and mint spots.**
 
 **Janus 2.0 · Working Draft 41** · Document format `2.0-wd23` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
 Lean [proves bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s total across all phases in a model of Janus 2.0. The verification suite compares the Python and JavaScript readers with that model.
+
+A city can publish its housing policy and still leave an applicant unable to tell why another household received the last available apartment. The same question arises when a research council awards its final grant or a university fills its last place. Across [these and other institutions](APPLICATIONS.md), the answer can turn on how the rules interact. Which quota applies first? Where do unused places go? Who wins a tie?
+
+An institution can commit to an exact rule before it receives the first application. Anyone with the approved plan and the underlying records can then reproduce the decision and compare it with the published result. An applicant can challenge the policy itself, ask for a correction to a record or point to a discrepancy in the calculation. Where records are confidential, the institution can publish the rule for public scrutiny and give independent reviewers access to the evidence.
+
+A university has one open place and one regional place on the same course. The first applicant qualifies for both. The second qualifies only for the open place. If the university fills the open place first and fixes that choice, one seat stays empty. If it allows reassignment, both applicants receive offers. The [admissions example](APPLICATIONS.md#university-admissions) lets anyone replay the second rule without a wallet or blockchain.
 
 Janus separates agreement on the inputs from agreement on the computation. Consider a distribution that depends on an Ethereum balance at a given block, a reputation score on 6529chain, the native network of the 6529 community, and an entry in a traditional banking system. Each system has its own rules for establishing a fact. Given those observations, a verifier can compute the allocation without access to any of the three systems.
 
@@ -19,6 +25,8 @@ Each successful result includes the SHA-256 digest of the [canonical plan](janus
 [Formal verification](#formal-verification) covers allocation arithmetic in Lean and concurrent claims and corrections in a bounded TLA+ model. Neither replay nor the proofs can establish whether the issuer disclosed every eligible account or chose a lottery seed fairly.
 
 [Specification](janus-2.0/STANDARD.md) · [Worked examples](EXAMPLES.md)
+
+[Applications across society](APPLICATIONS.md) · [Decisions without a blockchain](APPLICATIONS.md#three-decisions-you-can-replay)
 
 [Formal proofs and model checking](#formal-verification) · [Property register](janus-2.0/formal/PROPERTIES.md)
 
@@ -59,7 +67,7 @@ The digest pins this example to a particular plan. For a live sale, obtain it fr
 
 [Janus](https://ogcma.byu.edu/Janus1.0000_Reid.htm) was the Roman god of gates, doorways and beginnings. The Romans depicted him with two faces, one looking forward and the other back.
 
-An allowlist gives the gatekeeper a list of names. A Janus plan gives everyone the rule for putting a name on that list. Before a distribution, participants can inspect the rule. Afterwards, they can replay the decision and check who received what.
+A gatekeeper can publish a list of names. A Janus plan also records the rule for putting a name on that list. Before a distribution, participants can inspect the rule. Afterwards, they can replay the decision and check who received what.
 
 ## Language scope
 
@@ -97,7 +105,7 @@ An allowlist gives the gatekeeper a list of names. A Janus plan gives everyone t
 
 ### 4. Output units
 
-Each plan specifies one destination network and one unit of account. An input asset and the award can have different units.
+Each plan specifies one destination network or external identity domain and one unit of account. An input asset and the award can have different units.
 
 - The **core** supports mint spots on an EVM network.
 - The [asset output profile](janus-2.0/STANDARD.md#4-plan-and-accounting-unit) adds native currency, ERC-20 units, an ERC-721 token or ERC-1155 copies.
