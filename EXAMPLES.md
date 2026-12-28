@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 30** · `2.0-wd23`
+**Working Draft 31** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -241,7 +241,7 @@ The projection replaces the seed of `invited` with 64 zero digits. Its digest st
 python ../independent/reader.py check-seeds dated-draw.plan.json aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5 4
 ```
 
-The receipt identifies the seeded step and returns `eventAt` equal to `"4"`. An outcome at second 6 gives `E_SEED`. The issuer must record the cancellation. The example policy forbids a replacement. This synthetic example supplies the time and seed. A real verifier checks the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment) independently.
+The receipt identifies the seeded step and returns `eventAt` equal to `"4"`. An outcome at second 6 gives `E_SEED`. The issuer must record the cancellation. The example policy forbids a replacement. An event later in second 5 than the decision still binds the issuer. A verifier withholds endorsement in that case. This synthetic example supplies the time and seed. A real verifier checks the [event evidence](janus-2.0/STANDARD.md#checking-a-seed-commitment) independently.
 
 ### Draw announcement template
 
@@ -249,16 +249,16 @@ Publish one approved notice before the event. Replace each value below with the 
 
 | Field | Example announcement |
 | --- | --- |
-| Standard | Janus 2.0 WD30, document format `2.0-wd23`. |
+| Standard | Janus 2.0 WD31, document format `2.0-wd23`. |
 | Issuer and distribution | Example issuer, `dated-draw`. This is the sole authorized attempt. |
 | Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.projection.json). |
 | Projection digest | `aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5` |
 | Seed fields | `invited.seed` comes from the future event. There are no fixed seeds. |
-| Publication deadline | Publish the result, execution error or cancellation by second 6. The outcome must still be available by second 5. |
+| Publication deadline | Publish the result, execution error or cancellation by second 6. For endorsement the outcome must precede or coincide with the decision at second 5, index 0. |
 | Event | We use round 17 of the example beacon. Round 17 follows the block 100 snapshot and publication of this notice, all in second 4. The simulated event log orders those actions in that sequence. |
 | Conversion | Read the 32 bytes of the round’s output in published order. Encode each byte as two lowercase hexadecimal digits, preserving leading zeros. Use those 64 characters without a prefix as `invited.seed`. Change no other field. |
 | Verification | Publish the event record, its observed time, the final plan, the seed check and the allocation. Verify the round independently and compare the projection digest with this notice. |
-| Failure policy | Cancel only if round 17 lacks a unique final 32-byte value by the decision. Convert every valid value. No redraw. |
+| Failure policy | Cancel only if round 17 lacks a unique final 32-byte value by the end of second 5. Convert every valid value. No redraw. |
 | Execution | Publish the result or reproducible error with the evidence. Either ends the draw, even if publication is late. |
 
 For a mixed plan, add a row per fixed seed with its step ID, field, exact value and provenance. The [commitment receipt](janus-2.0/vectors/dated-draw.commitment.json) includes the projection as one field. Run `digest` on the projection alone. The digest cannot establish the value of a fixed seed.
@@ -271,9 +271,11 @@ If you issue a draw with either Python reader, inspect standard error. In this e
 
 ### Auditing a cancellation
 
-If the event never occurs or lacks a valid final output by the decision, there is no final plan to replay. Run `digest` on the published projection and compare the digest with the notice. Preserve the original event evidence, any raw output and the evidence of invalidity. Record why the policy required cancellation. Do not invent a seed.
+If the event never occurs or lacks a valid final output by the end of the decision second, there is no final plan to replay. Run `digest` on the published projection and compare the digest with the notice. Preserve the original event evidence, any raw output and the evidence of invalidity. Record why the policy required cancellation. Do not invent a seed.
 
-For a different notice that permits replacement, compare the two projections using the [unchanged allocation rules](janus-2.0/STANDARD.md#event-time-and-delay). Raising `eligible.min` from `100000000` to `100000001` excludes a holder. The [replacement test](janus-2.0/tests/wd30.py) detects that change even though both plans have valid commitments.
+For a different notice that permits replacement, compare the two projections using the [unchanged allocation rules](janus-2.0/STANDARD.md#event-time-and-delay). Raising `eligible.min` from `100000000` to `100000001` excludes the two addresses made of repeated `22` and `33` bytes. Only the address made of repeated `11` bytes remains eligible for the two places. The [replacement test](janus-2.0/tests/wd30.py) detects that change even though both plans have valid commitments.
+
+Run `python compare_draw.py ORIGINAL_PROJECTION NEW_PROJECTION` from `janus-2.0/` with the two published zero-seed plans. The [local tool](janus-2.0/compare_draw.py) checks that the position advances and both claim boundaries shift by exactly the change in decision seconds. It compares the rest of the plans, including any entrant references. A change of index alone within one second requires unchanged claim times. It accepts projection objects only. A match cannot establish notice identity, fixed seed values, schedule compliance, publication order or approval. Verify those separately.
 
 ### Auditing an execution error
 

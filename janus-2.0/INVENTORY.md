@@ -4,7 +4,7 @@ Two plans can each stay within budget and together award more than the issuer ha
 
 A verifier can [replay a book](README.md#shared-supply) offline. The issuer still has to establish the supply and serialize competing requests against the latest accepted book. Replay never locks funds or moves an asset.
 
-**Janus 2.0 · Working Draft 30** · Normative profile · `2.0-wd23`
+**Janus 2.0 · Working Draft 31** · Normative profile · `2.0-wd23`
 
 ## 1. One inventory book per supply
 

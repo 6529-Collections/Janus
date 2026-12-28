@@ -1,5 +1,6 @@
 """Calendar observations and limits of a draw projection."""
 from copy import deepcopy
+import compare_draw
 from wd15 import load, encoded
 from wd27 import cli
 
@@ -37,4 +38,6 @@ def requests(directory, reference):
         normalized = deepcopy(result["projection"])
         normalized["decision"]["at"] = projected["decision"]["at"]
         assert (normalized != projected) == changes
+        audit = compare_draw.compare(encoded(projected), encoded(result["projection"]))
+        assert ("difference" in audit) == changes
         yield "changed-eligibility-" + str(changes), cmd, result

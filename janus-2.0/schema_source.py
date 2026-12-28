@@ -4,6 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 
 base = Path(__file__).resolve().parent / "schema"
+if __name__ == "__main__" and sys.argv[1:] not in (["--check"], ["--write"]):
+    raise SystemExit("Usage: python schema_source.py --check | --write")
 checking = __name__ == "__main__" and sys.argv[1:] == ["--check"]
 generated = set()
 
@@ -14,8 +16,8 @@ def write(n, x):
     generated.add(path)
     if checking:
         if not path.exists() or data != path.read_bytes():
-            raise SystemExit(f"Run schema_source.py to update {path.name}")
-    else:
+            raise SystemExit(f"Run schema_source.py --write to update {path.name}")
+    elif __name__ == "__main__":
         path.write_bytes(data)
 
 

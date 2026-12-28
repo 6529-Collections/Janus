@@ -21,26 +21,27 @@ Tick == /\ now < 8 /\ stage \in {"ready","committed","awarded","failed"}
         /\ now' = now + 1
         /\ UNCHANGED <<stage, attempt, publication, terms, used, decisionAt, prior, permits>>
 Observe(e) ==
-    /\ stage = "committed" /\ e <= now /\ e \notin used
+    /\ stage \in {"committed","lapsed"} /\ e <= now /\ e \notin used
     /\ (e \in terms \/ Fault = "substitute")
     /\ used' = used \cup {e}
     /\ UNCHANGED <<stage, now, attempt, publication, terms, decisionAt, prior, permits>>
 \* The event pair fixes a replay failure in this finite example.
 \* The issuer has no choice between failure and success for a given pair.
-Outcome == IF terms = {2,4} THEN "failed" ELSE "awarded"
+Outcome == IF terms \in {{3,4},{5,6}} THEN "failed" ELSE "awarded"
 OnTime == \A e \in terms : e <= decisionAt
-\* Event 6 represents a malformed source output. All other outputs convert.
-Usable == OnTime /\ 6 \notin terms
+\* Event 2 represents a malformed source output. All other outputs convert.
+Usable == OnTime /\ 2 \notin terms
 Verdict == IF Outcome = "awarded" THEN "publishedAward" ELSE "publishedError"
 Decide ==
     /\ stage = "committed" /\ terms \subseteq used
-    /\ 6 \notin terms
+    /\ 2 \notin terms
     /\ (now = decisionAt \/ (Fault = "late" /\ now > decisionAt))
     /\ stage' \in {"awarded", "failed"}
     /\ (stage' = Outcome \/ Fault = "choice")
     /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits>>
 Report ==
     /\ stage \in {"awarded", "failed", "lapsed"}
+    /\ (terms \subseteq used \/ Fault = "unobserved")
     /\ stage' \in {"publishedAward", "publishedError"}
     /\ (stage' = Verdict \/ Fault = "misreport")
     /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits>>
@@ -67,7 +68,7 @@ Future == \A e \in terms : e > publication
 Bound == used \subseteq terms
 Fresh == terms \cap prior = {}
 Determined == stage \in {"awarded","failed"} => stage = Outcome
-Published == stage \in {"publishedAward","publishedError"} => Usable /\ stage = Verdict
+Published == stage \in {"publishedAward","publishedError"} => Usable /\ stage = Verdict /\ terms = used
 Policy == attempt = 2 => permits
 Timely == [][(stage = "committed" /\ stage' \in {"awarded","failed"}) => now = decisionAt]_vars
 Final == {"closed","publishedAward","publishedError","lapsed","awarded","failed"}
@@ -79,5 +80,7 @@ NoBoundary == ~(stage = "publishedAward" /\ now = decisionAt + 1)
 NoRecovery == ~(attempt = 2 /\ stage = "publishedAward" /\ Outcome = "awarded")
 NoFailure == stage # "publishedError"
 NoLateReport == ~(stage = "publishedAward" /\ now > decisionAt + 1)
-NoInvalid == ~(stage = "closed" /\ 6 \in prior /\ decisionAt = 6)
+NoSecondFailure == ~(stage = "publishedError" /\ attempt = 2)
+NoInvalidRecovery == ~(stage = "ready" /\ prior = {2,3} /\ decisionAt = 3)
+NoInvalid == ~(stage = "closed" /\ 2 \in prior /\ decisionAt = 6)
 =============================================================================

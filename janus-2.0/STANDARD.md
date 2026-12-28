@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD30.** This edition requires a conversion for every valid source value and preserves the allocation rules across an authorized replacement draw. The `2.0-wd23` document format and both interface revisions remain unchanged.
+**New in WD31.** This edition defines the decision second for redraws and separates reader conformance from issuer and verifier duties. The `2.0-wd23` document format and both interface revisions remain unchanged.
 
-**Working Draft 30** · `2.0-wd23` · 28 December 2026
+**Working Draft 31** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -87,6 +87,10 @@ One party can perform several roles. State the role and exact draft or released 
 | Verifier | `MUST` independently execute the plan and compare its result with the published claim. |
 | Publisher | Makes a plan and its evidence available under [section 9](#9-publishing-an-allocation). |
 
+**Reader conformance.** A reader implements the Executor role. A core reader, including a Verifier that executes plans, `MUST` support the core plan rules and the `digest`, `commit-seeds` and `check-seeds` operations. An Executor alone need not issue verification reports. A claim of portable interface support also covers the command and batch rules for the declared roles and profiles in section 8.
+
+**Responsibility for acceptance.** The issuer is the authority offering the allocation. The accepting system records approvals and enforces the issuer’s conditions at admission. A Verifier can report the scope of a replay with evidence still unchecked. A reviewer endorsing an external claim, including an independent draw, must perform the Verifier’s checks and inspect the relevant source and approval evidence. A report of matching computation alone gives no such endorsement. An issuer acting as Publisher has both sets of duties.
+
 ### Core and optional profiles
 
 The **core** includes all EVM and off-chain inputs in [sections 5.1–5.3](#51-tables) and the operations and identity annexes except the external additions below. It includes every operation except `split` and supports `spot` output on an EVM destination. A core executor can therefore use token balances as selection criteria.
@@ -106,9 +110,9 @@ Janus 2.0 has one mandatory core, including time, records, decision rosters and 
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD30 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD31 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD30 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
+**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD31 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
 
 Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import a decision from a different format, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified `2.0-wd23` parent. An imported roster requires its own evidenced `2.0-wd23` decision before it can support loss credit.
 
@@ -663,13 +667,17 @@ Core readers `MUST` support `check-seeds PLAN DIGEST [EVENT_AT]`. The optional f
 
 **No retry after execution.** Once all required outcomes are timely and valid, the result or reproducible execution error is final for that draw. The issuer `MUST NOT` substitute another selection, including a new commitment after execution failure. An issuer can propose a separate distribution with corrected rules. Disclose the failed attempt and its effect on eligibility. A verifier `MUST NOT` endorse that distribution as an independent continuation of the failed draw.
 
-**Completion.** The issuer `MUST` announce a publication deadline at or after the decision position and a procedure that determines failure from checkable evidence. Timely valid outcomes bind the issuer to the result of executing the announced plan. Publish the result, reproducible failure or documented cancellation by that deadline. If publication is late, publish the original disposition as soon as possible and identify the delay. Missing the publication deadline, declining to observe a public outcome or withholding evidence never authorizes a new selection. Preserve every attempt, including its notice, event evidence, result or failure, and any cancellation. A verifier `MUST` check the full sequence before endorsing a replacement draw. If evidence is missing, withhold endorsement.
+**Completion.** The issuer `MUST` announce a publication deadline after the end of the decision second and a procedure that determines failure from checkable evidence. Timely valid outcomes bind the issuer to the result of executing the announced plan. Publish the result, reproducible failure or documented cancellation by that deadline. If publication is late, publish the original disposition as soon as possible and identify the delay. Missing the publication deadline, declining to observe a public outcome or withholding evidence never authorizes a new selection. Preserve every attempt, including its notice, event evidence, result or failure, and any cancellation. A verifier `MUST` check the full sequence before endorsing a replacement draw. If evidence is missing, withhold endorsement.
 
-**Unavailable or malformed outcome.** If the source supplies no valid final output by the decision, compare the digest of the published projection with the announcement. Preserve evidence of the missing outcome or the raw event and evidence of the source defect. Record the cancellation under the announced policy. A final plan with an invalid seed cannot reproduce the projection through `commit-seeds`.
+**Unavailable or malformed outcome.** If the source supplies no valid final output by the end of the decision second, compare the digest of the published projection with the announcement. Preserve evidence of the missing outcome or the raw event and evidence of the source defect. Record the cancellation under the announced policy. A final plan with an invalid seed cannot reproduce the projection through `commit-seeds`.
 
 **Reproducing execution failure.** A plan error from `check-seeds` gives no verdict on commitment or time. For a failure after seed substitution, run `commit-seeds` on the final plan and compare the projection and digest with the original publication. Check availability, order and conversion of each event against independent evidence. Run `plan` separately to reproduce the error. Preserve both outputs and the event record with the decision under the announced failure policy.
 
 ### Event time and delay
+
+**Two timing tests.** For finality, cancellation and replacement, an outcome is timely if it becomes available at any point up to and including the end of `decision.at`. Even a valid outcome later in that same second than the decision position binds the issuer. The index orders decisions but cannot shorten this interval. Only consider cancellation after the complete second. Uncertain timing cannot authorize replacement.
+
+For an independent-selection claim the verifier `MUST` also establish that every future outcome became available after publication of the notice and no later than the actual decision position. If a valid outcome arrived later in the same second, or the order is unknown, withhold endorsement. Preserve the binding result or error and report the timing discrepancy. This does not authorize a retry.
 
 **Which claim can a verifier make?** The timed command compares the supplied event second with the decision second. It cannot check the publication deadline. It can succeed with `EVENT_AT` equal to 3 for a block observed at 4 and a decision at 5. Such a result cannot support an independent-selection claim. Establish that the issuer fixed the input facts before publishing the commitment and that publication preceded the availability of **each** outcome. Check all supplied block times, declared snapshot times, history ends and recorded decisions against this sequence. Inspect evidence for any missing times. Absence of a local warning never establishes the order of events. A valid all-zero seed also requires independent verification against its event. Checking only the last outcome can hide a premature first outcome.
 

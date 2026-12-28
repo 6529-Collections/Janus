@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 30** · `2.0-wd23`
+**Working Draft 31** · `2.0-wd23`
 
 ## Allocation proofs
 
@@ -83,7 +83,7 @@ The Python readers check `expectedUnit` against a supplied parent and compute `w
 
 ### Draw endorsement
 
-In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks that a recorded verdict occurs at the decision position. `Bound` limits observations to the approved events, `Fresh` separates successive commitments and `NoRetry` prevents restarting after a decision, lapse, final closure or publication. `Policy` requires prior permission for a second attempt. `Determined` fixes the verdict for each event pair. `NoDiscard` forbids returning to readiness or closing a pending attempt when both events were timely and valid. `Published` requires a report to reflect the fixed verdict. A successful `check-seeds` alone establishes none of the actual event times.
+In the [draw model](tla/Draw.tla), `Fixed` checks the inputs at publication. `Future` requires both outcomes to follow publication. `Timely` checks that a recorded verdict occurs at the decision position. `Bound` limits observations to the approved events, `Fresh` separates successive commitments and `NoRetry` prevents restarting after a decision, lapse, final closure or publication. `Policy` requires prior permission for a second attempt. `Determined` fixes the verdict for each event pair. `NoDiscard` forbids returning to readiness or closing a pending attempt when both events were timely and valid. `Published` requires observation of both events and a report that reflects the fixed verdict. A successful `check-seeds` alone establishes none of the actual event times.
 
 ### Opening release model
 

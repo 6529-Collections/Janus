@@ -14,6 +14,14 @@ def check_readme():
     from configurations import CONFIGS, EXPECTED
 
     text = (ROOT.parent / "README.md").read_text(encoding="utf8")
+    edition = re.search(r"Working Draft (\d+)\*\*", text)[1]
+    intro = (ROOT / "README.md").read_text(encoding="utf8")
+    for mark in (f"Six normative texts define WD{edition}.", f"WD24 through WD{edition} retain"):
+        if mark not in intro:
+            raise ValueError(f"Wrong guide edition, expected {mark}")
+    for name in FILES:
+        if f"Working Draft {edition}**" not in (ROOT / (name + ".md")).read_text(encoding="utf8"):
+            raise ValueError(f"Wrong edition in {name}")
     row = next(line for line in text.splitlines() if line.startswith("| Model-checked with TLC |"))
     if CONFIGS.keys() != EXPECTED.keys() or re.findall(r"\b\d+\b", row.split("|")[3]) != [str(len(CONFIGS))]:
         raise ValueError("Check the README count against the TLC configurations")
