@@ -107,7 +107,7 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 
 ## Formal verification
 
-Lean and TLC run on manual dispatch. See the [validation record](janus-2.0/formal/README.md) for the checked revision and model boundaries.
+Lean and TLC passed on revision `025636b45c72`. Both run on manual dispatch. The [validation record](janus-2.0/formal/README.md) lists the models, assumptions and checks.
 
 ### Lean proofs of allocation properties
 

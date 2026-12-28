@@ -10,6 +10,8 @@ The [property register](PROPERTIES.md) links each claim to its assumptions and e
 
 ## Results
 
+The manual checks cover revision `025636b45c7200c6b18e5cc0d6d1159f1dd08ac5`. The [WD16 comparison](../trials/wd16/README.md) uses the same normative texts. Lean and TLC run on manual dispatch. The pull request workflow checks the readers, published schemas and inventory matrix.
+
 The plan comparisons cover 358 examples, 106 distinct plans from books and 1,028 generated plans. Together they account for the 1,492 inputs described [below](#where-the-proof-begins). Book and claim comparisons also check the receipts the Python readers produce from the allocations.
 
 | Check | Observed result |
@@ -19,7 +21,7 @@ The plan comparisons cover 358 examples, 106 distinct plans from books and 1,028
 | [Inventory books](../books/index.json) | All 104 receipts matched. Of 106 distinct embedded plan inputs, both adapters rejected four and Lean evaluated 102. |
 | [Claim journals](../external/) | All 14 receipts matched. |
 | [Generated plans](cases.py) | All 1,028 matched. Both adapters rejected 12 unknown references. Lean evaluated 1,016 plans, including 36 expected rejections. The generator varies calendars, participation, signed calculations, matching, splitting, grants and draws. |
-| Second reader | The second WD16 reader agreed on all 1,492 plan comparisons, including embedded and generated cases. |
+| Second reader | Both the second Python reader and the independent JavaScript reader agreed on all 1,492 plan comparisons, including embedded and generated cases. |
 | [Stock and limits](lean/Inventory.lean) | All 46 stock rows from accepted books, 2,400 generated arithmetic cases and 14 malformed limit checks matched. |
 | [Opening releases](tla/Release.tla) | Five invariants held across 54 distinct states. Seven faulty variants failed and two examples reached reuse after a release. |
 | [Successive replacements](tla/Handover.tla) | Five invariants held across 315 states. Five controls and three witness histories reached their targets. |
