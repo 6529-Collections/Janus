@@ -1,0 +1,89 @@
+{
+  "janus": "2.0-wd23",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "past",
+      "kind": "record",
+      "source": "Round 1",
+      "method": "Eligible before ranking",
+      "at": "5",
+      "result": {
+        "janus": "2.0-wd23",
+        "chain": "1",
+        "planHash": "cc2d4a374b94d68a0b355e30f1a8e86fe94f511e30e7f7fdf5b66c3e01972018",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x1111111111111111111111111111111111111111",
+            "amount": "1"
+          },
+          {
+            "phase": "early",
+            "recipient": "0x2222222222222222222222222222222222222222",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "2",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "5",
+          "index": "0",
+          "entered": [
+            "0x1111111111111111111111111111111111111111",
+            "0x2222222222222222222222222222222222222222",
+            "0x3333333333333333333333333333333333333333"
+          ]
+        }
+      },
+      "resultHash": "168bd6cf196c6e77b49723d54de5de1fdaa19237be3fbc79d35cf5aafec009ac"
+    },
+    {
+      "id": "candidates",
+      "kind": "set",
+      "source": "Five applicants",
+      "rows": [
+        "0x1111111111111111111111111111111111111111",
+        "0x2222222222222222222222222222222222222222",
+        "0x3333333333333333333333333333333333333333",
+        "0x4444444444444444444444444444444444444444",
+        "0x5555555555555555555555555555555555555555"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "losses",
+      "op": "participation",
+      "metric": "losses",
+      "records": [
+        "past"
+      ],
+      "from": "candidates"
+    },
+    {
+      "id": "give",
+      "op": "grant",
+      "phase": "next",
+      "quantities": "losses",
+      "cap": "5",
+      "from": "candidates"
+    }
+  ],
+  "claim": {
+    "chain": "1",
+    "opens": "4",
+    "until": "104",
+    "method": "Test"
+  }
+}

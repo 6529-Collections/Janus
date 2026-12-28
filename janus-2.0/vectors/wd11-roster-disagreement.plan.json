@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "id": "invite",
   "chain": "1",
   "unit": {
@@ -13,7 +13,7 @@
       "source": "Synthetic identity record",
       "network": "1",
       "method": "Effective after each event",
-      "evidence": "af71fc827e855b23397e29a68e7ffb8b6e929fea75b154f7c11fb0b697e1ee07",
+      "evidence": "244ace642739c1005638b0fa1bd903b7dd8d3a38ad0950b218c3dcd1fc0c1431",
       "start": "0",
       "end": "100",
       "rows": [
@@ -24,7 +24,7 @@
         },
         {
           "address": "0x0000000000000000000000000000000000000002",
-          "openingSubject": "0x0000000000000000000000000000000000000003",
+          "openingSubject": "0x0000000000000000000000000000000000000002",
           "changes": []
         },
         {
@@ -41,9 +41,9 @@
       "method": "Synthetic entrants. Any positive award is a win.",
       "at": "40",
       "result": {
-        "janus": "2.0-wd7",
+        "janus": "2.0-wd23",
         "chain": "1",
-        "planHash": "e1cce5c451856f2bd2c8bf7d4c6cb5f07edc2e47e3b15f929f9e884e49f92119",
+        "planHash": "3cd90a2af33c04c31ae4e0e065d56a45d9e841d0c50e4bce576c54a25024f7e4",
         "allocations": [
           {
             "phase": "early",
@@ -57,14 +57,18 @@
             "awarded": "1",
             "unused": "0"
           }
-        ]
+        ],
+        "decision": {
+          "at": "40",
+          "index": "0",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002",
+            "0x0000000000000000000000000000000000000003"
+          ]
+        }
       },
-      "resultHash": "f70aace8ccf24bcbdb857b83184956a5fc99626a2ea54a926dcf1fd6b93f388c",
-      "entered": [
-        "0x0000000000000000000000000000000000000001",
-        "0x0000000000000000000000000000000000000002",
-        "0x0000000000000000000000000000000000000003"
-      ]
+      "resultHash": "7c0786062ecb2579711fd48fa2514b690e2344b4b4bbd211ed85f70bc3b8b9a6"
     },
     {
       "kind": "record",
@@ -73,9 +77,9 @@
       "method": "Synthetic entrants. Any positive award is a win.",
       "at": "40",
       "result": {
-        "janus": "2.0-wd7",
+        "janus": "2.0-wd23",
         "chain": "1",
-        "planHash": "e1cce5c451856f2bd2c8bf7d4c6cb5f07edc2e47e3b15f929f9e884e49f92119",
+        "planHash": "3cd90a2af33c04c31ae4e0e065d56a45d9e841d0c50e4bce576c54a25024f7e4",
         "allocations": [
           {
             "phase": "early",
@@ -89,14 +93,17 @@
             "awarded": "1",
             "unused": "0"
           }
-        ]
+        ],
+        "decision": {
+          "at": "40",
+          "index": "0",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002"
+          ]
+        }
       },
-      "resultHash": "f70aace8ccf24bcbdb857b83184956a5fc99626a2ea54a926dcf1fd6b93f388c",
-      "entered": [
-        "0x0000000000000000000000000000000000000001",
-        "0x0000000000000000000000000000000000000002",
-        "0x0000000000000000000000000000000000000003"
-      ],
+      "resultHash": "607326d6067a77666ffe9ac707e25a9ab657378dd7b487c3af9ef95a2fbbd4f9",
       "bindings": "owners",
       "index": "0"
     }

@@ -1,4 +1,4 @@
-"""Additional WD7 checks. Run python tests/stress.py from any directory (no network)."""
+"""Additional WD23 checks. Run python tests/stress.py from any directory (no network)."""
 
 import json
 import random
@@ -44,7 +44,6 @@ def amounts(result):
 
 
 def check_assignment(members, seats):
-    {v for values in members for v in values}
     groups = {str(j): row for j, row in enumerate(members)}
     step = {"groups": [{"input": k, "seats": str(seats[int(k)])} for k in groups]}
     rows = match(step, groups)
@@ -54,11 +53,14 @@ def check_assignment(members, seats):
     assert all(r["recipient"] in groups[r["group"]] for r in rows)
     # Enumerate every feasible occupied set without using augmenting paths.
     reachable = {frozenset()}
-    for row, n in zip(members, seats):
+    filled = 0
+    for j, (row, n) in enumerate(zip(members, seats)):
         for _ in range(n):
             reachable |= {
                 used | {v} for used in reachable for v in row if v not in used
             }
+        filled += got[str(j)]
+        assert filled == max(map(len, reachable)), (members, seats, j, rows)
     assert len(rows) == max(map(len, reachable)), (members, seats, rows)
     counts["quota matching"] += 1
 
@@ -232,7 +234,7 @@ def stress():
     with tempfile.TemporaryDirectory() as tmp:
         claim = vector("linked-coins")
         record = claim["inputs"][0]
-        record["result"]["allocations"][1]["recipient"] = record["entered"][2]
+        record["result"]["allocations"][1]["recipient"] = "0x" + "0" * 39 + "2"
         record["resultHash"] = sha256(
             json.dumps(record["result"], sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest()

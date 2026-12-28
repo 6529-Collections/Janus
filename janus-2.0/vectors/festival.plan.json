@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "id": "festival",
   "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "unit": {
@@ -85,5 +85,9 @@
       "cap": "4",
       "phase": "early"
     }
-  ]
+  ],
+  "decision": {
+    "at": "45",
+    "index": "0"
+  }
 }

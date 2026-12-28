@@ -1,0 +1,41 @@
+{
+  "janus": "2.0-wd23",
+  "id": "show",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "reserve"
+  },
+  "inputs": [
+    {
+      "kind": "list",
+      "id": "line",
+      "source": "Synthetic",
+      "rows": [
+        "0x0000000000000000000000000000000000000001",
+        "0x0000000000000000000000000000000000000002"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "op": "take",
+      "id": "first",
+      "count": "1",
+      "from": "line"
+    },
+    {
+      "op": "grant",
+      "id": "places",
+      "amount": "1",
+      "cap": "1",
+      "phase": "early",
+      "from": "first"
+    }
+  ],
+  "decision": {
+    "at": "10",
+    "index": "0",
+    "population": "line"
+  }
+}

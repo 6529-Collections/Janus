@@ -1,0 +1,249 @@
+{
+  "janus": "2.0-wd23",
+  "id": "example",
+  "source": "Synthetic opening",
+  "inventory": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "reserve"
+      },
+      "capacity": "100",
+      "committed": "0"
+    },
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "next"
+      },
+      "capacity": "100",
+      "committed": "0"
+    }
+  ],
+  "plans": [
+    {
+      "janus": "2.0-wd23",
+      "id": "show",
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "reserve"
+      },
+      "inputs": [
+        {
+          "kind": "list",
+          "id": "line",
+          "source": "Synthetic",
+          "rows": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "op": "take",
+          "id": "first",
+          "count": "1",
+          "from": "line"
+        },
+        {
+          "op": "grant",
+          "id": "places",
+          "amount": "1",
+          "cap": "1",
+          "phase": "early",
+          "from": "first"
+        }
+      ],
+      "decision": {
+        "at": "10",
+        "index": "0",
+        "population": "line"
+      }
+    },
+    {
+      "janus": "2.0-wd23",
+      "id": "show-2",
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "reserve"
+      },
+      "inputs": [
+        {
+          "kind": "list",
+          "id": "line",
+          "source": "Synthetic",
+          "rows": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "op": "take",
+          "id": "first",
+          "count": "1",
+          "from": "line"
+        },
+        {
+          "op": "grant",
+          "id": "places",
+          "amount": "1",
+          "cap": "1",
+          "phase": "early",
+          "from": "first"
+        }
+      ],
+      "decision": {
+        "at": "11",
+        "index": "0",
+        "population": "line"
+      }
+    },
+    {
+      "janus": "2.0-wd23",
+      "id": "follow",
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "next"
+      },
+      "inputs": [
+        {
+          "id": "show0",
+          "kind": "record",
+          "method": "All participants",
+          "source": "Synthetic",
+          "at": "10",
+          "result": {
+            "janus": "2.0-wd23",
+            "chain": "1",
+            "planHash": "19688228343f8e89d52f7aac152cbccb43df3c8a780b169e8eeb2610f5b4db75",
+            "allocations": [
+              {
+                "phase": "early",
+                "recipient": "0x0000000000000000000000000000000000000001",
+                "amount": "1"
+              }
+            ],
+            "grants": [
+              {
+                "id": "places",
+                "awarded": "1",
+                "unused": "0"
+              }
+            ],
+            "decision": {
+              "at": "10",
+              "index": "0",
+              "entered": [
+                "0x0000000000000000000000000000000000000001",
+                "0x0000000000000000000000000000000000000002"
+              ]
+            }
+          },
+          "resultHash": "7e6db98843ba3c03d91cee75a4398dd10d35abb21c61ff1e0eb80290f985f177",
+          "historicalGroups": "map0"
+        },
+        {
+          "id": "show1",
+          "kind": "record",
+          "method": "All participants",
+          "source": "Synthetic",
+          "at": "11",
+          "result": {
+            "janus": "2.0-wd23",
+            "chain": "1",
+            "planHash": "9127562f10e0cad8ad93b0330797a21c79450444c8761ccb23bfc71c793cbcc5",
+            "allocations": [
+              {
+                "phase": "early",
+                "recipient": "0x0000000000000000000000000000000000000001",
+                "amount": "1"
+              }
+            ],
+            "grants": [
+              {
+                "id": "places",
+                "awarded": "1",
+                "unused": "0"
+              }
+            ],
+            "decision": {
+              "at": "11",
+              "index": "0",
+              "entered": [
+                "0x0000000000000000000000000000000000000001",
+                "0x0000000000000000000000000000000000000002"
+              ]
+            }
+          },
+          "resultHash": "f5b93b5fde56cc5a53050ad4587e6c9e92242bf4111cd83209f19202a636b4ca",
+          "historicalGroups": "map1"
+        },
+        {
+          "kind": "groups",
+          "id": "map0",
+          "method": "At the decision",
+          "source": "Synthetic",
+          "rows": [
+            {
+              "address": "0x0000000000000000000000000000000000000001",
+              "representative": "0x0000000000000000000000000000000000000003"
+            }
+          ]
+        },
+        {
+          "kind": "groups",
+          "id": "map1",
+          "method": "At the decision",
+          "source": "Synthetic",
+          "rows": [
+            {
+              "address": "0x0000000000000000000000000000000000000001",
+              "representative": "0x0000000000000000000000000000000000000004"
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "op": "union",
+          "id": "pool",
+          "sources": [
+            "show0",
+            "show1"
+          ]
+        },
+        {
+          "op": "participation",
+          "id": "counts",
+          "metric": "wins",
+          "records": [
+            "show0",
+            "show1"
+          ],
+          "from": "pool"
+        },
+        {
+          "op": "grant",
+          "id": "places",
+          "cap": "2",
+          "phase": "next",
+          "quantities": "counts",
+          "from": "pool"
+        }
+      ],
+      "decision": {
+        "at": "12",
+        "index": "2"
+      }
+    }
+  ],
+  "evidence": []
+}

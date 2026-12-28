@@ -1,0 +1,71 @@
+{
+  "janus": "2.0-wd23",
+  "id": "sunday",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "standby"
+  },
+  "inputs": [
+    {
+      "id": "second",
+      "kind": "record",
+      "source": "Saturday allocation",
+      "method": "All Saturday entrants",
+      "at": "201",
+      "result": {
+        "janus": "2.0-wd23",
+        "chain": "1",
+        "planHash": "235881f0962a0bb0b011af0db6d55400c067ab563579b83133e39e0b80121fbd",
+        "allocations": [
+          {
+            "phase": "doors",
+            "recipient": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "amount": "1"
+          },
+          {
+            "phase": "doors",
+            "recipient": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "issue",
+            "awarded": "2",
+            "unused": "0"
+          }
+        ]
+      },
+      "resultHash": "a2213d55c67b69fb48ebd9197355c7501579972acada7729449fc42a5049cd9b"
+    },
+    {
+      "kind": "set",
+      "id": "applicants",
+      "source": "Synthetic standby applications",
+      "rows": [
+        "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "0xcccccccccccccccccccccccccccccccccccccccc",
+        "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "op": "exclude",
+      "id": "newcomers",
+      "from": "applicants",
+      "remove": [
+        "second"
+      ]
+    },
+    {
+      "op": "grant",
+      "id": "offer",
+      "from": "newcomers",
+      "cap": "1",
+      "amount": "1",
+      "phase": "final"
+    }
+  ]
+}

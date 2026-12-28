@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "id": "native-mint",
   "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "unit": {
@@ -10,7 +10,7 @@
     {
       "id": "work",
       "kind": "nft6529",
-      "source": "Illustrative pooled class",
+      "source": "Illustrative numbered class",
       "method": "Held copies at cutoff",
       "workId": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
       "classIndex": "1",

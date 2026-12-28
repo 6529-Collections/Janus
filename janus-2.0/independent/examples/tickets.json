@@ -1,0 +1,44 @@
+{
+  "janus": "2.0-wd23",
+  "id": "trial",
+  "chain": "1",
+  "unit": {
+    "kind": "right",
+    "id": "ticket"
+  },
+  "budget": "5",
+  "inputs": [
+    {
+      "id": "line",
+      "kind": "list",
+      "source": "Synthetic queue",
+      "rows": [
+        "0x3333333333333333333333333333333333333333",
+        "0x2222222222222222222222222222222222222222",
+        "0x1111111111111111111111111111111111111111"
+      ]
+    }
+  ],
+  "decision": {
+    "at": "100",
+    "index": "2",
+    "population": "line"
+  },
+  "claim": {
+    "chain": "1",
+    "opens": "101",
+    "until": "105",
+    "method": "Fictional box office"
+  },
+  "steps": [
+    {
+      "id": "admit",
+      "op": "grant",
+      "from": "line",
+      "cap": "5",
+      "phase": "first",
+      "amount": "2",
+      "rounds": true
+    }
+  ]
+}

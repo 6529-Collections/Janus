@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "id": "example",
   "source": "Synthetic opening register before these plans",
   "inventory": [
@@ -16,7 +16,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd7",
+      "janus": "2.0-wd23",
       "id": "edition",
       "chain": "1",
       "unit": {
@@ -44,10 +44,14 @@
           "amount": "1"
         }
       ],
-      "budget": "1"
+      "budget": "1",
+      "decision": {
+        "at": "1",
+        "index": "0"
+      }
     },
     {
-      "janus": "2.0-wd7",
+      "janus": "2.0-wd23",
       "id": "edition-two",
       "chain": "1",
       "unit": {
@@ -75,7 +79,11 @@
           "amount": "4"
         }
       ],
-      "budget": "4"
+      "budget": "4",
+      "decision": {
+        "at": "1",
+        "index": "1"
+      }
     }
   ],
   "evidence": []

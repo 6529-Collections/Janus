@@ -1,11 +1,29 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md 6529CHAIN.md and EXTERNAL.md.",
-  "title": "Janus WD7 inventory receipt",
+  "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md, 6529CHAIN.md and EXTERNAL.md.",
+  "title": "Janus WD23 inventory receipt",
   "$defs": {
     "id": {
       "type": "string",
       "pattern": "^(?:[a-z][a-z0-9_-]{0,63})(?![\\s\\S])"
+    },
+    "address": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/evm"
+        },
+        {
+          "$ref": "#/$defs/principal"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:x:(?!0{64})[0-9a-f]{64})(?![\\s\\S])"
+        }
+      ]
+    },
+    "principal": {
+      "type": "string",
+      "pattern": "^(?:(?!0{64})[0-9a-f]{64})(?![\\s\\S])"
     },
     "uint": {
       "type": "string",
@@ -214,7 +232,7 @@
       "type": "object",
       "properties": {
         "janus": {
-          "const": "2.0-wd7"
+          "const": "2.0-wd23"
         },
         "bookHash": {
           "$ref": "#/$defs/digest"

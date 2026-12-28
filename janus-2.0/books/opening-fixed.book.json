@@ -1,0 +1,66 @@
+{
+  "janus": "2.0-wd23",
+  "id": "weekend",
+  "source": "Synthetic badge supply with two opening reservations.",
+  "inventory": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "right",
+        "id": "badge"
+      },
+      "capacity": "6",
+      "committed": "2"
+    }
+  ],
+  "evidence": [],
+  "plans": [
+    {
+      "janus": "2.0-wd23",
+      "id": "next",
+      "decision": {
+        "at": "100",
+        "index": "3",
+        "population": "queue"
+      },
+      "chain": "1",
+      "unit": {
+        "kind": "right",
+        "id": "badge"
+      },
+      "budget": "2",
+      "inputs": [
+        {
+          "kind": "list",
+          "id": "queue",
+          "source": "Synthetic signup",
+          "rows": [
+            "0xcccccccccccccccccccccccccccccccccccccccc",
+            "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "pick",
+          "op": "take",
+          "from": "queue",
+          "count": "2"
+        },
+        {
+          "id": "badges",
+          "op": "grant",
+          "from": "pick",
+          "cap": "2",
+          "phase": "doors",
+          "amount": "1"
+        }
+      ]
+    }
+  ],
+  "opening": {
+    "at": "100",
+    "index": "1"
+  }
+}

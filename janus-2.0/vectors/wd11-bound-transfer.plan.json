@@ -1,0 +1,93 @@
+{
+  "janus": "2.0-wd23",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "ownership",
+      "kind": "history",
+      "source": "Synthetic token history",
+      "method": "Raw atomic balances before second zero and after every transfer.",
+      "start": "0",
+      "end": "100",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "opening": "1",
+          "changes": [
+            {
+              "at": "44",
+              "index": "3",
+              "value": "0"
+            }
+          ]
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "opening": "0",
+          "changes": [
+            {
+              "at": "44",
+              "index": "3",
+              "value": "1"
+            }
+          ]
+        }
+      ],
+      "network": "1",
+      "asset": {
+        "kind": "erc721",
+        "contract": "0x9999999999999999999999999999999999999999",
+        "tokenId": "7"
+      },
+      "bindings": "owners"
+    },
+    {
+      "kind": "bindings",
+      "id": "owners",
+      "source": "Synthetic identity record",
+      "network": "1",
+      "method": "Effective after each event",
+      "evidence": "0fda72c76eae935f0286ed48991a4225091e9c4172de0017582081e4f12094b8",
+      "start": "0",
+      "end": "100",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000001",
+          "openingSubject": "0x0000000000000000000000000000000000000001",
+          "changes": []
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "openingSubject": "0x0000000000000000000000000000000000000001",
+          "changes": []
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "openingSubject": "0x0000000000000000000000000000000000000001",
+          "changes": []
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "value",
+      "op": "time",
+      "history": "ownership",
+      "metric": "average"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "value",
+      "phase": "early",
+      "cap": "500",
+      "quantities": "value"
+    }
+  ]
+}

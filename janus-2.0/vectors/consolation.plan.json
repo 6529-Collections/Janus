@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "id": "invite",
   "chain": "1",
   "unit": {
@@ -11,12 +11,12 @@
       "id": "past",
       "kind": "record",
       "source": "Round 1",
-      "method": "Eligible before ranking",
+      "method": "Entrants in the paid mint before ranking",
       "at": "5",
       "result": {
-        "janus": "2.0-wd7",
+        "janus": "2.0-wd23",
         "chain": "1",
-        "planHash": "a42255e69094aee6499b35da5a5bcdd39f9d0119cb73cc25649ee647d9d21e80",
+        "planHash": "cc2d4a374b94d68a0b355e30f1a8e86fe94f511e30e7f7fdf5b66c3e01972018",
         "allocations": [
           {
             "phase": "early",
@@ -46,12 +46,11 @@
           ]
         }
       },
-      "resultHash": "fa9e2bfeeeb5969ffb5ac50a56ab21ff66d1a582ef98794fbe5f0844237d33ae",
-      "entered": [
-        "0x1111111111111111111111111111111111111111",
-        "0x2222222222222222222222222222222222222222",
-        "0x3333333333333333333333333333333333333333"
-      ]
+      "resultHash": "168bd6cf196c6e77b49723d54de5de1fdaa19237be3fbc79d35cf5aafec009ac",
+      "expectedUnit": {
+        "kind": "spot",
+        "id": "paid-mint"
+      }
     },
     {
       "id": "candidates",
@@ -84,5 +83,9 @@
       "cap": "5",
       "from": "candidates"
     }
-  ]
+  ],
+  "decision": {
+    "at": "6",
+    "index": "0"
+  }
 }

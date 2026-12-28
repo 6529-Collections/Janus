@@ -1,0 +1,75 @@
+{
+  "janus": "2.0-wd23",
+  "id": "dated-draw",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "paid-mint"
+  },
+  "inputs": [
+    {
+      "id": "coin",
+      "kind": "balances",
+      "source": "Example holder register at the close of block 100",
+      "method": "All positive balances in a four-account simulation",
+      "snapshot": {
+        "chain": "1",
+        "number": "100",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "blockTime": "4"
+      },
+      "asset": {
+        "kind": "erc20",
+        "contract": "0x9999999999999999999999999999999999999999",
+        "decimals": "6"
+      },
+      "rows": [
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "value": "100000000"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "value": "100000000"
+        },
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "value": "250000000"
+        },
+        {
+          "address": "0x4444444444444444444444444444444444444444",
+          "value": "99999999"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "eligible",
+      "op": "filter",
+      "from": "coin",
+      "input": "coin",
+      "min": "100000000"
+    },
+    {
+      "id": "invited",
+      "op": "draw",
+      "from": "eligible",
+      "count": "2",
+      "seed": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "invited",
+      "phase": "early",
+      "amount": "1",
+      "cap": "2"
+    }
+  ],
+  "decision": {
+    "at": "5",
+    "index": "0",
+    "population": "eligible"
+  }
+}

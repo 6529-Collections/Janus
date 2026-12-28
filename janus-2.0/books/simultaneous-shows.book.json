@@ -1,0 +1,197 @@
+{
+  "janus": "2.0-wd23",
+  "id": "history",
+  "source": "Synthetic invitations for two shows.",
+  "inventory": [
+    {
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "chain": "1",
+      "capacity": "8",
+      "committed": "0"
+    }
+  ],
+  "plans": [
+    {
+      "janus": "2.0-wd23",
+      "id": "invite",
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "inputs": [
+        {
+          "id": "ownership",
+          "kind": "history",
+          "source": "Synthetic token history",
+          "method": "Raw atomic balances before second zero and after every transfer.",
+          "start": "0",
+          "end": "100",
+          "rows": [
+            {
+              "address": "0x0000000000000000000000000000000000000001",
+              "opening": "1",
+              "changes": []
+            },
+            {
+              "address": "0x0000000000000000000000000000000000000002",
+              "opening": "1",
+              "changes": [
+                {
+                  "at": "40",
+                  "index": "0",
+                  "value": "0"
+                },
+                {
+                  "at": "70",
+                  "index": "0",
+                  "value": "1"
+                }
+              ]
+            },
+            {
+              "address": "0x0000000000000000000000000000000000000003",
+              "opening": "0",
+              "changes": [
+                {
+                  "at": "5",
+                  "index": "0",
+                  "value": "1"
+                },
+                {
+                  "at": "5",
+                  "index": "1",
+                  "value": "0"
+                }
+              ]
+            },
+            {
+              "address": "0x0000000000000000000000000000000000000004",
+              "opening": "0",
+              "changes": []
+            }
+          ],
+          "network": "1",
+          "asset": {
+            "kind": "erc20",
+            "contract": "0x9999999999999999999999999999999999999999",
+            "decimals": "6"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "value",
+          "op": "time",
+          "history": "ownership",
+          "metric": "average"
+        },
+        {
+          "id": "places",
+          "op": "grant",
+          "from": "value",
+          "phase": "early",
+          "cap": "500",
+          "quantities": "value"
+        }
+      ],
+      "decision": {
+        "at": "100",
+        "index": "3"
+      }
+    },
+    {
+      "janus": "2.0-wd23",
+      "id": "separate",
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "invite"
+      },
+      "inputs": [
+        {
+          "id": "ownership",
+          "kind": "history",
+          "source": "Synthetic token history",
+          "method": "Raw atomic balances before second zero and after every transfer.",
+          "start": "0",
+          "end": "100",
+          "rows": [
+            {
+              "address": "0x0000000000000000000000000000000000000001",
+              "opening": "1",
+              "changes": []
+            },
+            {
+              "address": "0x0000000000000000000000000000000000000002",
+              "opening": "1",
+              "changes": [
+                {
+                  "at": "40",
+                  "index": "0",
+                  "value": "0"
+                },
+                {
+                  "at": "70",
+                  "index": "0",
+                  "value": "1"
+                }
+              ]
+            },
+            {
+              "address": "0x0000000000000000000000000000000000000003",
+              "opening": "0",
+              "changes": [
+                {
+                  "at": "5",
+                  "index": "0",
+                  "value": "1"
+                },
+                {
+                  "at": "5",
+                  "index": "1",
+                  "value": "0"
+                }
+              ]
+            },
+            {
+              "address": "0x0000000000000000000000000000000000000004",
+              "opening": "0",
+              "changes": []
+            }
+          ],
+          "network": "1",
+          "asset": {
+            "kind": "erc20",
+            "contract": "0x9999999999999999999999999999999999999999",
+            "decimals": "6"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "id": "value",
+          "op": "time",
+          "history": "ownership",
+          "metric": "average"
+        },
+        {
+          "id": "places",
+          "op": "grant",
+          "from": "value",
+          "phase": "early",
+          "cap": "500",
+          "quantities": "value"
+        }
+      ],
+      "decision": {
+        "at": "100",
+        "index": "3"
+      }
+    }
+  ],
+  "evidence": []
+}

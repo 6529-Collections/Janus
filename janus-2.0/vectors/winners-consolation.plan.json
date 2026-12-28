@@ -1,0 +1,82 @@
+{
+  "janus": "2.0-wd23",
+  "id": "invite",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "past",
+      "kind": "record",
+      "source": "Round 1",
+      "method": "Recipients of paid mint spots",
+      "at": "5",
+      "result": {
+        "janus": "2.0-wd23",
+        "chain": "1",
+        "planHash": "cce39df62702afb04d121961f6126afd6e31c7b86fe887dbb18ea4992554c3ab",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x1111111111111111111111111111111111111111",
+            "amount": "1"
+          },
+          {
+            "phase": "early",
+            "recipient": "0x2222222222222222222222222222222222222222",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "2",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "5",
+          "index": "0",
+          "entered": [
+            "0x1111111111111111111111111111111111111111",
+            "0x2222222222222222222222222222222222222222"
+          ]
+        }
+      },
+      "resultHash": "275ddb88ba775fe17f8c888b70a5846c1520d42a7491a6ed92c42d423a0f86e7"
+    },
+    {
+      "id": "candidates",
+      "kind": "set",
+      "source": "Five applicants",
+      "rows": [
+        "0x1111111111111111111111111111111111111111",
+        "0x2222222222222222222222222222222222222222",
+        "0x3333333333333333333333333333333333333333",
+        "0x4444444444444444444444444444444444444444",
+        "0x5555555555555555555555555555555555555555"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "losses",
+      "op": "participation",
+      "metric": "losses",
+      "records": [
+        "past"
+      ],
+      "from": "candidates"
+    },
+    {
+      "id": "give",
+      "op": "grant",
+      "phase": "next",
+      "quantities": "losses",
+      "cap": "5",
+      "from": "candidates"
+    }
+  ]
+}

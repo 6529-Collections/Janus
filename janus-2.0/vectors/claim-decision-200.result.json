@@ -1,0 +1,28 @@
+{
+  "janus": "2.0-wd23",
+  "chain": "1",
+  "planHash": "da5fcc0cc1e6ad92d66d90dce61bd3a959a716cbb6654b874d7c26d3d4e2e5cf",
+  "allocations": [
+    {
+      "phase": "doors",
+      "recipient": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "amount": "1"
+    },
+    {
+      "phase": "doors",
+      "recipient": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "amount": "1"
+    }
+  ],
+  "grants": [
+    {
+      "id": "issue",
+      "awarded": "2",
+      "unused": "0"
+    }
+  ],
+  "decision": {
+    "at": "200",
+    "index": "0"
+  }
+}

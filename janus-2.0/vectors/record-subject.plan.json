@@ -4,9 +4,6 @@
   "inputs": [
     {
       "at": "0",
-      "entered": [
-        "0x0000000000000000000000000000000000000001"
-      ],
       "id": "prev",
       "kind": "record",
       "method": "fixture",
@@ -32,14 +29,14 @@
             "unused": "0"
           }
         ],
-        "janus": "2.0-wd7",
+        "janus": "2.0-wd23",
         "planHash": "d2bf473e6a25749e36af5376f3bcadd7bfb78fe8a4d806bfce7955c74bd45276"
       },
-      "resultHash": "3bf1193839c2fb79c242028f6cfc5cdc70a7caa0a1f382fec79c44395a3cce51",
+      "resultHash": "1fa36f63fbaced164ad347dae719f778b0e4e7e6a2b368d9efa2763b0a64b159",
       "source": "synthetic"
     }
   ],
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "steps": [
     {
       "amount": "1",

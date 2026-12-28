@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "id": "invite",
   "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "unit": {
@@ -47,9 +47,9 @@
       "method": "Synthetic entrants. Any positive award is a win.",
       "at": "40",
       "result": {
-        "janus": "2.0-wd7",
+        "janus": "2.0-wd23",
         "chain": "1",
-        "planHash": "11ac88c69b9252f4c7f602da506bdfd6566846e65209bb0d18235f93c464526f",
+        "planHash": "f45ca4f42ded126cd2aeab133bba5d5974236b23c3a1e5e9bb79c49416c57222",
         "allocations": [
           {
             "phase": "early",
@@ -74,12 +74,7 @@
           ]
         }
       },
-      "resultHash": "58592b3ad0f139c0fda59688a005bea60de4b3766445cacf650107cc4ccb05e2",
-      "entered": [
-        "0x0000000000000000000000000000000000000001",
-        "0x0000000000000000000000000000000000000002",
-        "0x0000000000000000000000000000000000000003"
-      ],
+      "resultHash": "d1a86de697040a75ccd679e8dc4d01d6a8db44a389c3da1e5796dc17a3e3a461",
       "bindings": "owners",
       "index": "1"
     },
@@ -90,9 +85,9 @@
       "method": "Synthetic entrants. Any positive award is a win.",
       "at": "40",
       "result": {
-        "janus": "2.0-wd7",
+        "janus": "2.0-wd23",
         "chain": "1",
-        "planHash": "e07f70169e4156b1da963ff61f6b8933fff9695caf733e45456656b1588cdc8d",
+        "planHash": "5610def5caf9c07e70d84454caeef130c37558fb5cc630ad557d2bf538077b25",
         "allocations": [
           {
             "phase": "early",
@@ -116,11 +111,7 @@
           ]
         }
       },
-      "resultHash": "bb73fec2d0b603d874ea2613a5525b08787e00116116c44e0bbea95c200190b1",
-      "entered": [
-        "0x0000000000000000000000000000000000000001",
-        "0x0000000000000000000000000000000000000002"
-      ],
+      "resultHash": "4e26bf273a866594d17b7bdc665ae85f6ee191bc55a06c8270619ccf36b25ab7",
       "bindings": "owners",
       "index": "0"
     },
@@ -137,7 +128,7 @@
   ],
   "steps": [
     {
-      "id": "wins",
+      "id": "entries",
       "op": "participation",
       "from": "everyone",
       "records": [
@@ -152,7 +143,7 @@
       "from": "everyone",
       "phase": "early",
       "cap": "50",
-      "quantities": "wins"
+      "quantities": "entries"
     }
   ]
 }

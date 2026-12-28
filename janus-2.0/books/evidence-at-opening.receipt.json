@@ -1,0 +1,24 @@
+{
+  "janus": "2.0-wd23",
+  "bookHash": "232281f3a5869789d96e07176a34de508299b96731846a971b876495036c0f8c",
+  "entries": [
+    {
+      "planHash": "7548a08de8917a6011b854bd3d2b5429f9991bbc6cd681b77225b047d7abd468",
+      "resultHash": "ef722df2f4f68dbbab38fe3f0fa82f5d0022621fa0d04017f9365b752bdea5ed",
+      "awarded": "2"
+    }
+  ],
+  "balances": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "right",
+        "id": "badge"
+      },
+      "capacity": "6",
+      "committed": "2",
+      "awarded": "2",
+      "remaining": "2"
+    }
+  ]
+}

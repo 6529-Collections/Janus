@@ -1,0 +1,84 @@
+{
+  "janus": "2.0-wd23",
+  "id": "invite",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "unit": {
+    "kind": "nft6529",
+    "workId": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "classIndex": "1",
+    "serial": "1"
+  },
+  "inputs": [
+    {
+      "kind": "record",
+      "id": "selected",
+      "source": "Previous published allocation",
+      "method": "Synthetic entrants. Any positive award is a win.",
+      "at": "5",
+      "result": {
+        "janus": "2.0-wd23",
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "planHash": "3d486d24292a1b06345ae172f280f668a17511dc8772bf7a52a9be5bd3432e90",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "1111111111111111111111111111111111111111111111111111111111111111",
+            "amount": "1"
+          },
+          {
+            "phase": "early",
+            "recipient": "2222222222222222222222222222222222222222222222222222222222222222",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "2",
+            "unused": "0"
+          }
+        ]
+      },
+      "resultHash": "9c2a44c81b0b5a5647291112f8c433e3e46349653e71ac3139c89c499c0991e8",
+      "historicalGroups": "missing"
+    },
+    {
+      "id": "merged",
+      "kind": "groups",
+      "method": "For the next selection only",
+      "source": "Synthetic successor policy",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "representative": "2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      ]
+    },
+    {
+      "id": "later",
+      "kind": "groups",
+      "source": "Synthetic",
+      "method": "No changes",
+      "rows": []
+    }
+  ],
+  "steps": [
+    {
+      "id": "top",
+      "op": "take",
+      "from": "selected",
+      "count": "1"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "top",
+      "phase": "early",
+      "cap": "1",
+      "amount": "1"
+    }
+  ],
+  "budget": "1",
+  "groups": "merged",
+  "successor": "later"
+}

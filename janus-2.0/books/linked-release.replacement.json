@@ -1,0 +1,45 @@
+{
+  "janus": "2.0-wd23",
+  "previousHash": "8c843e45dfeee9f3ba34b0b5a1269868432c096547d94ff6a3659537fbfb3466",
+  "bookHash": "58b97d6209596b6fb6870738e4def436f48edf50af59bd12b13a986447caa752",
+  "lineage": true,
+  "reserves": true,
+  "awards": [
+    {
+      "phase": "early",
+      "recipient": "x:0000000000000000000000000000000000000000000000000000000000000001",
+      "amount": "2",
+      "planHash": "812cc0e0bc88d7170e94a194f0eb4bb5dc09691ae3ada07bb75c4a6d111a9a36",
+      "before": "0",
+      "after": "0",
+      "routed": true,
+      "carried": "2",
+      "state": "carried",
+      "blockedByRelease": "0"
+    },
+    {
+      "phase": "early",
+      "recipient": "x:0000000000000000000000000000000000000000000000000000000000000003",
+      "amount": "2",
+      "planHash": "812cc0e0bc88d7170e94a194f0eb4bb5dc09691ae3ada07bb75c4a6d111a9a36",
+      "before": "0",
+      "after": "2",
+      "routed": false,
+      "carried": "0",
+      "state": "released",
+      "blockedByRelease": "0"
+    }
+  ],
+  "capacities": [
+    {
+      "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "right",
+        "id": "ticket"
+      },
+      "capacityBefore": "4",
+      "capacityAfter": "4"
+    }
+  ],
+  "status": "reconciled"
+}

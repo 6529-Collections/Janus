@@ -1,3 +1,13 @@
 {
-  "error": "E_RECORD"
+  "janus": "2.0-wd23",
+  "chain": "1",
+  "planHash": "309e29ec67cc7e820639b878d8924ced1dd5bb9dd2a3d3f1d137e83a673de8fb",
+  "allocations": [],
+  "grants": [
+    {
+      "id": "give",
+      "awarded": "0",
+      "unused": "5"
+    }
+  ]
 }

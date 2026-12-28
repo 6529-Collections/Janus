@@ -1,0 +1,13 @@
+{
+  "janus": "2.0-wd23",
+  "chain": "1",
+  "planHash": "a348ee7a2c4e8be1c061ddb8d26a609904aa4c337b4fcfa999c04f0b9bb6e245",
+  "allocations": [],
+  "grants": [
+    {
+      "id": "places",
+      "awarded": "0",
+      "unused": "500"
+    }
+  ]
+}

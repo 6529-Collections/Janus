@@ -1,14 +1,24 @@
 import json
+import sys
 from copy import deepcopy
 from pathlib import Path
 
 base = Path(__file__).resolve().parent / "schema"
+if __name__ == "__main__" and sys.argv[1:] not in (["--check"], ["--write"]):
+    raise SystemExit("Usage: python schema_source.py --check | --write")
+checking = __name__ == "__main__" and sys.argv[1:] == ["--check"]
+generated = set()
 
 
 def write(n, x):
-    (base / (n + ".schema.json")).write_text(
-        json.dumps(x, indent=2) + "\n", encoding="utf8", newline="\n"
-    )
+    path = base / (n + ".schema.json")
+    data = (json.dumps(x, indent=2) + "\n").encode()
+    generated.add(path)
+    if checking:
+        if not path.exists() or data != path.read_bytes():
+            raise SystemExit(f"Run schema_source.py --write to update {path.name}")
+    elif __name__ == "__main__":
+        path.write_bytes(data)
 
 
 def obj(opt=(), **p):
@@ -47,7 +57,7 @@ def enum(*s):
 def doc(title, defs, root):
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md 6529CHAIN.md and EXTERNAL.md.",
+        "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md, 6529CHAIN.md and EXTERNAL.md.",
         "title": title,
         "$defs": defs,
         **root,
@@ -83,8 +93,8 @@ i, u, p, s, e, a, h, t, d = [
 defs.update(
     address=anyof(e, ref("principal"), pat("x:(?!0{64})[0-9a-f]{64}")),
     chain=anyof(p, ref("network"), pat("external:(?!0{64})[0-9a-f]{64}")),
-    snapshot=obj(chain=p, number=u, hash=pat("0x[0-9a-f]{64}")),
-    state=obj(chain=ref("network"), height=u, root=h, at=const("finalized"), rules=t),
+    snapshot=obj(opt=("blockTime",), blockTime=u, chain=p, number=u, hash=pat("0x[0-9a-f]{64}")),
+    state=obj(opt=("blockTime",), blockTime=u, chain=ref("network"), height=u, root=h, at=const("finalized"), rules=t),
     mapping=arr(obj(address=a, recipient=a), True),
 )
 native = obj(kind=const("native"), decimals=d)
@@ -227,11 +237,11 @@ for mode in ["take", "draw"]:
                 **({"seed": h, "weights": i} if mode == "draw" else {}),
             )
         )
-version = const("2.0-wd7")
+version = const("2.0-wd23")
 matchlog = obj(id=i, rows=arr(obj(group=i, recipient=a), True))
 success = obj(
     ["matches", "deliveries", "decision"],
-    decision=obj(at=u,index=u,entered=arr(a,True)),
+    decision=obj(["entered"], at=u,index=u,entered=arr(a,True)),
     janus=version,
     chain=ref("chain"),
     planHash=h,
@@ -265,7 +275,7 @@ defs["input"]["oneOf"].append(
 defs["input"]["oneOf"].extend(
     [
         obj(
-            ["bindings", "index"],
+            ["bindings", "index", "historicalGroups", "expectedUnit"],
             id=i,
             kind=const("record"),
             bindings=i,
@@ -273,12 +283,14 @@ defs["input"]["oneOf"].extend(
             source=t,
             method=t,
             at=u,
-            entered=arr(a, True),
+            historicalGroups=i,
+            expectedUnit=ref("unit"),
             resultHash=h,
             result=ref("success"),
         ),
         obj(
-            ["bindings","network"],
+            ["bindings","network","asset"],
+            asset=anyof(native, erc20, obj(kind=enum("erc721", "erc1155"), contract=e,tokenId=u)),
             network=ref("chain"),
             id=i,
             kind=const("history"),
@@ -330,29 +342,28 @@ ops.extend(
         obj(id=i, op=const("match"), groups=arr(obj(input=i, seats=u))),
     ]
 )
+for variant in defs["input"]["oneOf"]:
+    if variant.get("properties", {}).get("kind") == const("record"):
+        variant["not"] = {"required": ["bindings", "historicalGroups"]}
+
 defs["step"] = anyof(*ops)
-write(
-    "plan",
-    doc(
-        "Janus WD7 plan",
-        defs,
-        obj(
-            ["groups", "budget", "perRecipient", "delivery", "claim","decision","successor"],
-            decision=obj(at=u,index=u,population=i), successor=i,
-            janus=version,
-            id=i,
-            chain=ref("chain"),
-            unit=ref("unit"),
-            claim=obj(chain=ref("chain"), opens=u, until=p, method=t),
-            budget=u,
-            perRecipient=u,
-            groups=i,
-            delivery=arr(obj(subject=a, wallet=e), True),
-            inputs=arr(ref("input")),
-            steps=arr(ref("step")),
-        ),
-    ),
+plan_schema = obj(
+    ["groups", "budget", "perRecipient", "delivery", "claim","decision","successor"],
+    decision=obj(["population"], at=u,index=u,population=i), successor=i,
+    janus=version,
+    id=i,
+    chain=ref("chain"),
+    unit=ref("unit"),
+    claim=obj(chain=ref("chain"), opens=u, until=p, method=t),
+    budget=u,
+    perRecipient=u,
+    groups=i,
+    delivery=arr(obj(subject=a, wallet=e), True),
+    inputs=arr(ref("input")),
+    steps=arr(ref("step")),
 )
+write("plan", doc("Janus WD23 plan", defs, plan_schema))
+
 codes = [
     "JSON",
     "VERSION",
@@ -379,7 +390,7 @@ res = anyof(ref("success"), obj(error=enum(*["E_" + x for x in codes])))
 write(
     "result",
     doc(
-        "Janus WD7 result",
+        "Janus WD23 result",
         {
             k: defs[k]
             for k in [
@@ -404,6 +415,10 @@ stock_defs["positive"] = pat("[1-9][0-9]*")
 stock_defs["uint"] = pat("0|[1-9][0-9]*")
 item = obj(chain=ref("chain"), unit=ref("unit"), capacity=u, committed=u)
 book = obj(
+    opt=("opening", "releases", "supersedes", "closing"),
+    supersedes=h, closing=arr(h, True),
+    releases=arr(obj(planHash=h, phase=i, recipient=a, amount=defs["positive"], evidence=h)),
+    opening=obj(at=defs["uint"], index=defs["uint"]),
     janus=version,
     id=i,
     source=t,
@@ -411,15 +426,18 @@ book = obj(
     plans=arr({"type": "object"}),
     evidence=arr({"type": "object"}, True),
 )
+book["dependentRequired"] = {"closing": ["supersedes"], "supersedes": ["closing"]}
 write(
     "book",
     doc(
-        "Janus WD7 book envelope",
+        "Janus WD23 book envelope",
         {
             k: stock_defs[k]
             for k in (
                 "text",
                 "id",
+                "address",
+                "principal",
                 "uint",
                 "positive",
                 "evm",
@@ -443,40 +461,24 @@ balance = obj(
     remaining=u,
 )
 entry = obj(planHash=h, resultHash=h, awarded=u)
+book_codes = [
+    "JSON", "VERSION", "SCHEMA", "STOCK", "DUPLICATE", "ASSET", "PLAN", "LINK",
+    "BINDING", "RECORD", "COMMITTED", "UNLISTED", "INVENTORY", "PREFIX",
+]
 book_result = anyof(
     obj(janus=version, bookHash=h, entries=arr(entry), balances=arr(balance)),
-    obj(
-        error=enum(
-            *[
-                "E_" + k
-                for k in [
-                    "JSON",
-                    "VERSION",
-                    "SCHEMA",
-                    "STOCK",
-                    "DUPLICATE",
-                    "ASSET",
-                    "PLAN",
-                    "LINK",
-                    "BINDING",
-                    "RECORD",
-                    "COMMITTED",
-                    "UNLISTED",
-                    "INVENTORY",
-                    "PREFIX",
-                ]
-            ]
-        )
-    ),
+    obj(error=enum(*["E_" + k for k in book_codes])),
 )
 write(
     "book-result",
     doc(
-        "Janus WD7 inventory receipt",
+        "Janus WD23 inventory receipt",
         {
             k: defs[k]
             for k in (
                 "id",
+                "address",
+                "principal",
                 "uint",
                 "positive",
                 "evm",
@@ -497,10 +499,30 @@ common = {
     k: defs[k]
     for k in ("id", "uint", "positive", "evm", "principal", "address", "digest")
 }
+disposition = obj(planHash=h, phase=i, recipient=a, amount=defs["positive"],
+                  before=u, after=u, carried=u, blockedByRelease=u, routed={"type": "boolean"},
+                  state=enum("missing", "routedConflict", "revisionConflict", "released", "carried"))
+replacement_codes = [k for k in book_codes if k != "PREFIX"] + ["REPLACE", "CLOSING"]
+replacement = anyof(
+    obj(janus=version, previousHash=h, bookHash=h, lineage={"type": "boolean"},
+        reserves={"type": "boolean"}, awards=arr(disposition, True),
+        capacities=arr(obj(chain=ref("chain"), unit=ref("unit"), capacityBefore=u, capacityAfter=u)),
+        status=enum("reconciled", "disagreement")),
+    obj(error=enum(*["E_" + k for k in replacement_codes])),
+)
+reconciled = {"properties": {
+    "lineage": const(True), "reserves": const(True),
+    "awards": {"items": {"properties": {"state": enum("carried", "released")}}},
+}}
+replacement["oneOf"][0].update({
+    "if": {"properties": {"status": const("reconciled")}},
+    "then": reconciled, "else": {"not": reconciled},
+})
+write("replacement", doc("Janus WD23 replacement report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, replacement))
 write(
     "journal",
     doc(
-        "Janus WD7 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
+        "Janus WD23 journal", common, obj(**pins, claims=arr(obj(**claim_fields), True))
     ),
 )
 
@@ -509,10 +531,11 @@ def err(*more):
     return obj(error=enum(*["E_" + k for k in [*codes, *more]]))
 
 
+claim_codes = ["LINK", "CLAIM", "PREFIX"]
 write(
     "claim-result",
     doc(
-        "Janus WD7 claim receipt",
+        "Janus WD23 claim receipt",
         common,
         anyof(
             obj(
@@ -521,21 +544,242 @@ write(
                 routes=arr(obj(**claim_fields, amount=p), True),
                 unclaimed=arr(obj(phase=i, recipient=a, amount=p), True),
             ),
-            err("LINK", "CLAIM", "PREFIX"),
+            err(*claim_codes),
         ),
     ),
 )
+write("digest", doc("Janus WD23 canonical digest", common, anyof(
+    obj(digest=h), obj(error=enum("E_JSON", "E_DIGEST")))))
+static_codes = codes[:codes.index("OVERFLOW") + 1]
+write("commit-seeds", doc("Janus WD23 seed projection", defs, anyof(
+    obj(janus=version, projection=plan_schema, commitment=h, steps=arr(i)),
+    obj(error=enum(*["E_" + k for k in static_codes + ["SEED"]])))))
+write("seeds", doc("Janus WD23 seed commitment", common, anyof(
+    obj(["eventAt"], janus=version, planHash=h, commitment=h, steps=arr(i), eventAt=u), err("SEED"))))
+write("carry", doc("Janus WD23 carried claim", common, anyof(
+    obj(janus=version, bookHash=h,
+        receipt=obj(**pins, journalHash=h, routes=arr(obj(**claim_fields, amount=p), True),
+                    unclaimed=arr(obj(phase=i, recipient=a, amount=p), True)),
+        outstanding=arr(obj(phase=i, recipient=a, amount=p, released=u, remaining=u, blockedByRelease=u), True)),
+    err(*sorted(set(claim_codes + book_codes + ["CLOSING", "RELEASED"]) - set(codes) - {"PREFIX"})))))
 write(
     "import",
     doc(
-        "Janus WD7 CSV import",
+        "Janus WD23 CSV import",
         common,
         anyof(
             obj(
                 evidence=h,
                 rows={"anyOf": [arr(a, True), arr(obj(address=a, value=u), True)]},
             ),
+            obj(planHash=h, id=i, evidence=h,
+                rows={"anyOf": [arr(a, True), arr(obj(address=a, value=u), True)]}),
             err("CSV", "EVIDENCE"),
         ),
     ),
 )
+
+
+review_status = enum("unchecked", "unavailable", "partial", "matched within scope", "contradicted")
+warning_subjects = {**arr(a), "uniqueItems": True}
+unchecked = {**arr(i), "uniqueItems": True}
+plan_warning = obj(opt=("successorSources", "unmergedSubjects", "winnersOnly", "undated", "uncheckedUnits"),
+                   planHash=h, undated=const(True), uncheckedUnits=unchecked,
+                   successorSources=warning_subjects, unmergedSubjects=warning_subjects, winnersOnly=const(True))
+plan_warning["minProperties"] = 2
+report_codes = sorted(set(codes + book_codes + claim_codes) - {"PREFIX"})
+report = {
+    "type": "object",
+    "required": ["ok", "status", "authority", "settlement", "sources"],
+    "properties": {
+        "ok": {"type": "boolean"},
+        "error": enum(*["E_" + code for code in report_codes]),
+        "sources": arr(obj(planHash=h, id=i, status=review_status), True),
+        "reviews": arr(obj(planHash=h, id=i, reviewer=t, scope=t, method=t, evidence=h)),
+        **{k: review_status for k in ("authority", "settlement", "supplyEvidence", "authorization",
+                                      "fulfillment", "concurrentAcceptance")},
+        "continuity": const("unchecked"),
+        "openingEvidence": arr(obj(chain=ref("chain"), unit=ref("unit"), committed=u, attributed=u, unattributed=u)),
+        "sharedPositions": arr(obj(at=u,index=u,planHashes={**arr(h),"minItems":2,"uniqueItems":True}),True),
+        "status": enum("matched", "linked", "integrity", "unavailable", "unsupported",
+                       "limit", "rejected", "disagreement", "inconsistent", "usage"),
+        "comparison": enum("matched", "disagreement"),
+        "entry": enum("none", "uncommitted", "partial", "committed"),
+        "parentHashes": {**arr(h, True), "uniqueItems": True},
+        "unlistedEvidence": arr(obj(planHash=h, awarded=p), True),
+        "ancestry": enum("unchecked", "incomplete", "verified"),
+        "planWarnings": arr(plan_warning, True),
+        "unmergedSubjects": warning_subjects,
+        "winnersOnly": const(True),
+        "undated": const(True),
+        "uncheckedUnits": unchecked,
+        "failedLink": obj(planHash=h, id=i, parentHash=h,
+                          reason=enum("cycle", "missing", "rejected", "result", "unit")),
+        "successorSources": warning_subjects,
+        **{key + "Hash": h for key in ("plan", "result", "book", "receipt", "journal", "supplied")},
+        **{key: {"type": "integer", "minimum": 0} for key in ("parents", "unused")},
+    },
+    "allOf": [
+        {"if": {"properties": {"status": enum("matched", "linked")}},
+         "then": {"properties": {"ok": const(True)}},
+         "else": {"properties": {"ok": const(False)}}},
+        {"if": {"properties": {"status": enum("rejected", "inconsistent")}},
+         "then": {"required": ["error"]}},
+        {"if": {"properties": {"status": const("matched")}},
+         "then": {"required": ["comparison"], "properties": {"comparison": const("matched")}}},
+    ],
+}
+report["allOf"].extend([
+    {"if": {"required": ["error"]},
+     "then": {"if": {"required": ["supplyEvidence"]},
+              "then": {"properties": {"error": enum(*["E_" + k for k in book_codes if k != "PREFIX"])},
+                       "not": {"required": ["bookHash"]}},
+              "else": {"if": {"required": ["authorization"]},
+                       "then": {"properties": {"error": enum(*["E_" + k for k in codes + ["LINK", "CLAIM"]])},
+                                "not": {"required": ["journalHash"]}},
+                       "else": {"properties": {"error": enum(*["E_" + k for k in codes])},
+                                "if": {"not": {"properties": {"status": const("inconsistent")}}},
+                                "then": {"not": {"anyOf": [{"required": [k]} for k in ("planHash", "resultHash")]}}}}}},
+    {"if": {"properties": {"status": const("disagreement")}},
+     "then": {"oneOf": [{"required": ["failedLink"]},
+                        {"required": ["comparison"], "properties": {"comparison": const("disagreement")}}]}},
+    {"if": {"properties": {"status": const("integrity")}},
+     "then": {"not": {"required": ["comparison"]}}},
+    {"if": {"required": ["comparison", "ancestry"], "properties": {"status": const("limit")},
+            "not": {"required": ["authorization"]}},
+     "then": {"properties": {"ancestry": const("incomplete")}}},
+    {"if": {"required": ["comparison"], "properties": {"status": const("unsupported")}},
+     "then": {"required": ["ancestry"], "not": {"required": ["authorization"]},
+              "properties": {"comparison": const("matched"), "ancestry": const("incomplete")}}},
+    {"if": {"properties": {"comparison": const("disagreement")}, "required": ["comparison"]},
+     "then": {"properties": {"status": enum("disagreement", "rejected")}}},
+    {"if": {"required": ["comparison"], "properties": {"status": const("unavailable")}},
+     "then": {"required": ["failedLink"]}},
+    {"if": {"properties": {"status": const("rejected")},
+            "anyOf": [{"required": ["supplyEvidence"]}, {"required": ["authorization"]}]},
+     "then": {"required": ["comparison"]}},
+    {"if": {"required": ["failedLink"]},
+     "then": {"required": ["planHash", "resultHash", "ancestry"],
+              "properties": {"ancestry": const("incomplete"), "comparison": const("matched")},
+              "not": {"anyOf": [{"required": [k]} for k in ("parentHashes", "supplyEvidence", "authorization")]},
+              "if": {"properties": {"failedLink": {"properties": {"reason": const("missing")}}}},
+              "then": {"properties": {"status": const("unavailable")}},
+              "else": {"properties": {"status": const("disagreement")}}}},
+    {"if": {"required": ["ancestry"],
+            "properties": {"ancestry": const("incomplete"), "status": enum("disagreement", "unavailable")}},
+     "then": {"required": ["failedLink"]}},
+    {"if": {"properties": {"status": const("inconsistent")}},
+     "then": {"required": ["planHash", "resultHash", "parentHashes", "parents", "unused", "sharedPositions"],
+              "properties": {"error": enum("E_BINDING", "E_RECORD")}}},
+    {"if": {"anyOf": [{"required": [k]} for k in ("parentHashes", "parents", "unused")]},
+     "then": {"required": ["planHash", "resultHash", "parentHashes", "parents", "unused",
+                           "sharedPositions", "planWarnings"],
+              "not": {"anyOf": [{"required": [k]} for k in ("supplyEvidence", "authorization")]}}},
+    {"if": {"anyOf": [{"required": [k]} for k in ("planWarnings", "sharedPositions", "entry")]},
+     "then": {"oneOf": [{"required": ["bookHash"]}, {"required": ["parentHashes"]}]}},
+    {"if": {"anyOf": [{"required": [k]} for k in ("openingEvidence", "unlistedEvidence")]},
+     "then": {"required": ["bookHash"]}},
+    {"if": {"required": ["parents"], "properties": {"parents": const(0)}},
+     "then": {"not": {"required": ["ancestry"]}, "properties": {"parentHashes": {"maxItems": 0},
+                                                               "entry": const("none")}}},
+    {"if": {"required": ["parents"], "properties": {"parents": {"minimum": 1}}},
+     "then": {"required": ["ancestry"], "properties": {"parentHashes": {"minItems": 1},
+                                                       "entry": {"not": const("none")}},
+              "if": {"properties": {"ok": const(True)}},
+              "then": {"properties": {"ancestry": const("verified")}},
+              "else": {"properties": {"ancestry": const("incomplete")}}}},
+    {"if":{"anyOf":[{"required":[k]} for k in ("bookHash","supplyEvidence")]},
+     "then":{"required":["concurrentAcceptance","supplyEvidence"]}},
+    {"if":{"anyOf":[{"required":[k]} for k in ("journalHash","authorization","fulfillment")]},
+     "then":{"required":["concurrentAcceptance","authorization","fulfillment"],
+             "not": {"required": ["supplyEvidence"]}, "properties": {"ancestry": const("unchecked")}}},
+    {"if": {"anyOf": [{"required": [k]} for k in ("winnersOnly", "undated", "successorSources", "unmergedSubjects", "uncheckedUnits")]},
+     "then": {"required": ["planHash", "resultHash"],
+              "not": {"anyOf": [{"required": [k]} for k in ("supplyEvidence", "authorization")]}}},
+    {"if": {"properties": {"status": const("linked")}},
+     "then": {"required": ["planHash", "resultHash", "parents", "parentHashes", "unused", "entry"],
+              "not": {"required": ["comparison"]}}},
+    {"if": {"required": ["ancestry"]},
+     "then": {"required": ["planHash", "resultHash"], "not": {"required": ["supplyEvidence"]}}},
+    {"if": {"required": ["ancestry"], "properties": {"ancestry": const("verified")}},
+     "then": {"required": ["parentHashes", "entry"], "properties": {"ok": const(True)}}},
+    {"if": {"required": ["ancestry"], "properties": {"ancestry": const("incomplete")}},
+     "then": {"properties": {"ok": const(False)}}},
+    {"if": {"properties": {"status": enum("matched", "disagreement")}},
+     "then": {"oneOf": [
+         {"required": ["planHash", "resultHash"],
+          "not": {"anyOf": [{"required": [key]} for key in (
+              "journalHash", "bookHash", "receiptHash", "supplyEvidence", "authorization", "fulfillment")]}},
+         {"required": ["planHash", "resultHash", "journalHash", "receiptHash"],
+          "not": {"anyOf": [{"required": [key]} for key in ("bookHash", "supplyEvidence")]}},
+         {"required": ["bookHash", "receiptHash"],
+          "not": {"anyOf": [{"required": [key]} for key in (
+              "planHash", "resultHash", "journalHash", "authorization", "fulfillment")]}}
+     ]}},
+    {"if": {"properties": {"status": const("matched")}, "required": ["bookHash"]},
+     "then": {"required": ["unlistedEvidence", "openingEvidence", "sharedPositions", "entry", "planWarnings", "continuity"]},
+     "else": {"not": {"required": ["continuity"]}}},
+    {"if": {"properties": {"status": const("matched")}, "required": ["parentHashes"]},
+     "then": {"required": ["parents", "unused", "entry"]}}
+])
+report["dependentRequired"] = {
+    "planHash": ["resultHash"], "resultHash": ["planHash"],
+    "bookHash": ["receiptHash"], "journalHash": ["planHash", "resultHash", "receiptHash"],
+}
+report["allOf"].extend([
+    {"if": {"required": ["receiptHash"]},
+     "then": {"oneOf": [{"required": ["bookHash"]}, {"required": ["journalHash"]}]}},
+    {"if": {"required": ["bookHash"]},
+     "then": {"not": {"required": ["planHash"]}}},
+    {"if": {"anyOf": [{"properties": {"status": enum("matched", "linked", "inconsistent", "disagreement")}},
+                      {"required": ["failedLink"]}, {"required": ["comparison"], "not": {"required": ["error"]}}]},
+     "then": {"properties": {"sources": {"minItems": 1}}}},
+])
+# Replacement verification reports the joint scope of books and claims.
+joint = ["authority", "settlement", "supplyEvidence", "concurrentAcceptance", "authorization", "fulfillment"]
+hashes = ["previousHash", "bookHash", "receiptHash"]
+joint_report = {
+    "type": "object", "required": ["ok", "status", "sources", *joint],
+    "properties": {
+        **{k: report["properties"][k] for k in ["ok", "sources", "comparison", "suppliedHash", "reviews", *joint]},
+        **dict.fromkeys(hashes, h),
+        "status": enum("usage", "unavailable", "integrity", "limit", "unsupported", "rejected", "matched", "disagreement"),
+        "error": enum(*["E_" + k for k in replacement_codes]),
+    },
+    "allOf": [
+        *report["allOf"][:3],
+        {"if": {"anyOf": [{"required": [k]} for k in hashes] +
+                [{"properties": {"status": enum("matched", "disagreement")}}]},
+         "then": {"required": hashes, "not": {"required": ["error"]}, "properties": {"sources": {"minItems": 1}}},
+         "else": {"properties": {"sources": {"maxItems": 0}}}},
+        {"if": {"properties": {"status": enum("matched", "disagreement", "rejected")}},
+         "then": {"required": ["comparison"]}, "else": {"not": {"required": ["comparison"]}}},
+    ],
+}
+for branch in (report, joint_report):
+    branch["allOf"].extend([
+        {"if": {"properties": {"status": enum("matched", "linked", "disagreement", "usage")}},
+         "then": {"not": {"required": ["error"]}}},
+        {"if": {"properties": {"status": const("usage")}},
+         "then": {"properties": {"sources": {"maxItems": 0}},
+                  "not": {"anyOf": [{"required": [k]} for k in (
+                      "comparison", "planHash", "bookHash", "previousHash", "receiptHash", "resultHash", "journalHash")]}}},
+        {"if": {"properties": {"sources": {"contains": {"properties": {
+            "status": enum("partial", "matched within scope", "contradicted")}}}}},
+         "then": {"required": ["reviews"]}, "else": {"not": {"required": ["reviews"]}}},
+        {"if": {"required": ["suppliedHash"]},
+         "then": {"required": ["comparison"], "properties": {"comparison": const("disagreement")}}},
+    ])
+# A reader can add local diagnostics. Keep fields defined for other
+# commands out of the replacement response, including ancestry and entry.
+joint_report["not"] = {"anyOf": [{"required": [k]} for k in sorted(
+    report["properties"].keys() - joint_report["properties"].keys())]}
+report["not"] = {"required": ["previousHash"]}
+report = anyof(report, joint_report)
+write("verification", doc("Janus WD23 verification report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, report))
+
+if checking:
+    stale = set(base.glob("*.schema.json")) - generated
+    if stale:
+        raise SystemExit("Unexpected schemas: " + ", ".join(sorted(p.name for p in stale)))
+    print(len(generated), "generated schemas match")

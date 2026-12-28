@@ -1,0 +1,2444 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Structural checks only. Apply all semantic, cross-field and integer bounds in STANDARD.md, OPERATIONS.md, INVENTORY.md, IDENTITY.md, 6529CHAIN.md and EXTERNAL.md.",
+  "title": "Janus WD23 verification report",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9_-]{0,63})(?![\\s\\S])"
+    },
+    "uint": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,77})(?![\\s\\S])"
+    },
+    "positive": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]{0,77})(?![\\s\\S])"
+    },
+    "evm": {
+      "type": "string",
+      "pattern": "^(?:0x(?!0{40})[0-9a-f]{40})(?![\\s\\S])"
+    },
+    "principal": {
+      "type": "string",
+      "pattern": "^(?:(?!0{64})[0-9a-f]{64})(?![\\s\\S])"
+    },
+    "address": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/evm"
+        },
+        {
+          "$ref": "#/$defs/principal"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:x:(?!0{64})[0-9a-f]{64})(?![\\s\\S])"
+        }
+      ]
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{64})(?![\\s\\S])"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "network": {
+      "type": "string",
+      "pattern": "^(?:6529:[0-9a-f]{64})(?![\\s\\S])"
+    },
+    "decimals": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]?|1[0-9]{2}|2[0-4][0-9]|25[0-5])(?![\\s\\S])"
+    },
+    "currency": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "native"
+            },
+            "decimals": {
+              "$ref": "#/$defs/decimals"
+            }
+          },
+          "required": [
+            "kind",
+            "decimals"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "erc20"
+            },
+            "contract": {
+              "$ref": "#/$defs/evm"
+            },
+            "decimals": {
+              "$ref": "#/$defs/decimals"
+            }
+          },
+          "required": [
+            "kind",
+            "contract",
+            "decimals"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "unit": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "spot"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "right"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/currency"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "erc1155"
+            },
+            "contract": {
+              "$ref": "#/$defs/evm"
+            },
+            "tokenId": {
+              "$ref": "#/$defs/uint"
+            }
+          },
+          "required": [
+            "kind",
+            "contract",
+            "tokenId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "erc721"
+            },
+            "contract": {
+              "$ref": "#/$defs/evm"
+            },
+            "tokenId": {
+              "$ref": "#/$defs/uint"
+            }
+          },
+          "required": [
+            "kind",
+            "contract",
+            "tokenId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "coin6529"
+            },
+            "assetId": {
+              "$ref": "#/$defs/digest"
+            },
+            "decimals": {
+              "$ref": "#/$defs/decimals"
+            }
+          },
+          "required": [
+            "kind",
+            "assetId",
+            "decimals"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "nft6529"
+            },
+            "workId": {
+              "$ref": "#/$defs/digest"
+            },
+            "classIndex": {
+              "$ref": "#/$defs/positive"
+            },
+            "serial": {
+              "$ref": "#/$defs/uint"
+            }
+          },
+          "required": [
+            "kind",
+            "workId",
+            "classIndex",
+            "serial"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "chain": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/positive"
+        },
+        {
+          "$ref": "#/$defs/network"
+        },
+        {
+          "type": "string",
+          "pattern": "^(?:external:(?!0{64})[0-9a-f]{64})(?![\\s\\S])"
+        }
+      ]
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "ok",
+        "status",
+        "authority",
+        "settlement",
+        "sources"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "error": {
+          "enum": [
+            "E_ASSET",
+            "E_BINDING",
+            "E_BUDGET",
+            "E_CAP",
+            "E_CLAIM",
+            "E_COMMITTED",
+            "E_DELIVERY",
+            "E_DOMAIN",
+            "E_DUPLICATE",
+            "E_GROUP",
+            "E_ID",
+            "E_INVENTORY",
+            "E_JSON",
+            "E_LIMIT",
+            "E_LINK",
+            "E_MAP",
+            "E_MISSING",
+            "E_OVERFLOW",
+            "E_PLAN",
+            "E_PORTFOLIO",
+            "E_RECORD",
+            "E_REF",
+            "E_SCHEMA",
+            "E_STOCK",
+            "E_TIMELINE",
+            "E_UNLISTED",
+            "E_VERSION",
+            "E_WEIGHT"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "planHash": {
+                "$ref": "#/$defs/digest"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "status": {
+                "enum": [
+                  "unchecked",
+                  "unavailable",
+                  "partial",
+                  "matched within scope",
+                  "contradicted"
+                ]
+              }
+            },
+            "required": [
+              "planHash",
+              "id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "planHash": {
+                "$ref": "#/$defs/digest"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "reviewer": {
+                "$ref": "#/$defs/text"
+              },
+              "scope": {
+                "$ref": "#/$defs/text"
+              },
+              "method": {
+                "$ref": "#/$defs/text"
+              },
+              "evidence": {
+                "$ref": "#/$defs/digest"
+              }
+            },
+            "required": [
+              "planHash",
+              "id",
+              "reviewer",
+              "scope",
+              "method",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "authority": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "settlement": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "supplyEvidence": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "authorization": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "fulfillment": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "concurrentAcceptance": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "continuity": {
+          "const": "unchecked"
+        },
+        "openingEvidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "chain": {
+                "$ref": "#/$defs/chain"
+              },
+              "unit": {
+                "$ref": "#/$defs/unit"
+              },
+              "committed": {
+                "$ref": "#/$defs/uint"
+              },
+              "attributed": {
+                "$ref": "#/$defs/uint"
+              },
+              "unattributed": {
+                "$ref": "#/$defs/uint"
+              }
+            },
+            "required": [
+              "chain",
+              "unit",
+              "committed",
+              "attributed",
+              "unattributed"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "sharedPositions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/uint"
+              },
+              "index": {
+                "$ref": "#/$defs/uint"
+              },
+              "planHashes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/digest"
+                },
+                "minItems": 2,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "at",
+              "index",
+              "planHashes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "status": {
+          "enum": [
+            "matched",
+            "linked",
+            "integrity",
+            "unavailable",
+            "unsupported",
+            "limit",
+            "rejected",
+            "disagreement",
+            "inconsistent",
+            "usage"
+          ]
+        },
+        "comparison": {
+          "enum": [
+            "matched",
+            "disagreement"
+          ]
+        },
+        "entry": {
+          "enum": [
+            "none",
+            "uncommitted",
+            "partial",
+            "committed"
+          ]
+        },
+        "parentHashes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/digest"
+          },
+          "uniqueItems": true
+        },
+        "unlistedEvidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "planHash": {
+                "$ref": "#/$defs/digest"
+              },
+              "awarded": {
+                "$ref": "#/$defs/positive"
+              }
+            },
+            "required": [
+              "planHash",
+              "awarded"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ancestry": {
+          "enum": [
+            "unchecked",
+            "incomplete",
+            "verified"
+          ]
+        },
+        "planWarnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "planHash": {
+                "$ref": "#/$defs/digest"
+              },
+              "undated": {
+                "const": true
+              },
+              "uncheckedUnits": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "successorSources": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/address"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "unmergedSubjects": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/address"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "winnersOnly": {
+                "const": true
+              }
+            },
+            "required": [
+              "planHash"
+            ],
+            "additionalProperties": false,
+            "minProperties": 2
+          }
+        },
+        "unmergedSubjects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/address"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "winnersOnly": {
+          "const": true
+        },
+        "undated": {
+          "const": true
+        },
+        "uncheckedUnits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "failedLink": {
+          "type": "object",
+          "properties": {
+            "planHash": {
+              "$ref": "#/$defs/digest"
+            },
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "parentHash": {
+              "$ref": "#/$defs/digest"
+            },
+            "reason": {
+              "enum": [
+                "cycle",
+                "missing",
+                "rejected",
+                "result",
+                "unit"
+              ]
+            }
+          },
+          "required": [
+            "planHash",
+            "id",
+            "parentHash",
+            "reason"
+          ],
+          "additionalProperties": false
+        },
+        "successorSources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/address"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "planHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "resultHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "bookHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "receiptHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "journalHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "suppliedHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "parents": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unused": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "matched",
+                  "linked"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "ok": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "rejected",
+                  "inconsistent"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "error"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "matched"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "comparison"
+            ],
+            "properties": {
+              "comparison": {
+                "const": "matched"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "error"
+            ]
+          },
+          "then": {
+            "if": {
+              "required": [
+                "supplyEvidence"
+              ]
+            },
+            "then": {
+              "properties": {
+                "error": {
+                  "enum": [
+                    "E_JSON",
+                    "E_VERSION",
+                    "E_SCHEMA",
+                    "E_STOCK",
+                    "E_DUPLICATE",
+                    "E_ASSET",
+                    "E_PLAN",
+                    "E_LINK",
+                    "E_BINDING",
+                    "E_RECORD",
+                    "E_COMMITTED",
+                    "E_UNLISTED",
+                    "E_INVENTORY"
+                  ]
+                }
+              },
+              "not": {
+                "required": [
+                  "bookHash"
+                ]
+              }
+            },
+            "else": {
+              "if": {
+                "required": [
+                  "authorization"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "error": {
+                    "enum": [
+                      "E_JSON",
+                      "E_VERSION",
+                      "E_SCHEMA",
+                      "E_ID",
+                      "E_REF",
+                      "E_DUPLICATE",
+                      "E_MAP",
+                      "E_BINDING",
+                      "E_TIMELINE",
+                      "E_GROUP",
+                      "E_RECORD",
+                      "E_PORTFOLIO",
+                      "E_OVERFLOW",
+                      "E_MISSING",
+                      "E_WEIGHT",
+                      "E_DOMAIN",
+                      "E_CAP",
+                      "E_BUDGET",
+                      "E_LIMIT",
+                      "E_DELIVERY",
+                      "E_LINK",
+                      "E_CLAIM"
+                    ]
+                  }
+                },
+                "not": {
+                  "required": [
+                    "journalHash"
+                  ]
+                }
+              },
+              "else": {
+                "properties": {
+                  "error": {
+                    "enum": [
+                      "E_JSON",
+                      "E_VERSION",
+                      "E_SCHEMA",
+                      "E_ID",
+                      "E_REF",
+                      "E_DUPLICATE",
+                      "E_MAP",
+                      "E_BINDING",
+                      "E_TIMELINE",
+                      "E_GROUP",
+                      "E_RECORD",
+                      "E_PORTFOLIO",
+                      "E_OVERFLOW",
+                      "E_MISSING",
+                      "E_WEIGHT",
+                      "E_DOMAIN",
+                      "E_CAP",
+                      "E_BUDGET",
+                      "E_LIMIT",
+                      "E_DELIVERY"
+                    ]
+                  }
+                },
+                "if": {
+                  "not": {
+                    "properties": {
+                      "status": {
+                        "const": "inconsistent"
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "planHash"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "resultHash"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "disagreement"
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "failedLink"
+                ]
+              },
+              {
+                "required": [
+                  "comparison"
+                ],
+                "properties": {
+                  "comparison": {
+                    "const": "disagreement"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "integrity"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "comparison"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "comparison",
+              "ancestry"
+            ],
+            "properties": {
+              "status": {
+                "const": "limit"
+              }
+            },
+            "not": {
+              "required": [
+                "authorization"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "ancestry": {
+                "const": "incomplete"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "comparison"
+            ],
+            "properties": {
+              "status": {
+                "const": "unsupported"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ancestry"
+            ],
+            "not": {
+              "required": [
+                "authorization"
+              ]
+            },
+            "properties": {
+              "comparison": {
+                "const": "matched"
+              },
+              "ancestry": {
+                "const": "incomplete"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "comparison": {
+                "const": "disagreement"
+              }
+            },
+            "required": [
+              "comparison"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "disagreement",
+                  "rejected"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "comparison"
+            ],
+            "properties": {
+              "status": {
+                "const": "unavailable"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "failedLink"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "rejected"
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "supplyEvidence"
+                ]
+              },
+              {
+                "required": [
+                  "authorization"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "comparison"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "failedLink"
+            ]
+          },
+          "then": {
+            "required": [
+              "planHash",
+              "resultHash",
+              "ancestry"
+            ],
+            "properties": {
+              "ancestry": {
+                "const": "incomplete"
+              },
+              "comparison": {
+                "const": "matched"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "parentHashes"
+                  ]
+                },
+                {
+                  "required": [
+                    "supplyEvidence"
+                  ]
+                },
+                {
+                  "required": [
+                    "authorization"
+                  ]
+                }
+              ]
+            },
+            "if": {
+              "properties": {
+                "failedLink": {
+                  "properties": {
+                    "reason": {
+                      "const": "missing"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "unavailable"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "status": {
+                  "const": "disagreement"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ancestry"
+            ],
+            "properties": {
+              "ancestry": {
+                "const": "incomplete"
+              },
+              "status": {
+                "enum": [
+                  "disagreement",
+                  "unavailable"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "failedLink"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "inconsistent"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "planHash",
+              "resultHash",
+              "parentHashes",
+              "parents",
+              "unused",
+              "sharedPositions"
+            ],
+            "properties": {
+              "error": {
+                "enum": [
+                  "E_BINDING",
+                  "E_RECORD"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "parentHashes"
+                ]
+              },
+              {
+                "required": [
+                  "parents"
+                ]
+              },
+              {
+                "required": [
+                  "unused"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "planHash",
+              "resultHash",
+              "parentHashes",
+              "parents",
+              "unused",
+              "sharedPositions",
+              "planWarnings"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "supplyEvidence"
+                  ]
+                },
+                {
+                  "required": [
+                    "authorization"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "planWarnings"
+                ]
+              },
+              {
+                "required": [
+                  "sharedPositions"
+                ]
+              },
+              {
+                "required": [
+                  "entry"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "bookHash"
+                ]
+              },
+              {
+                "required": [
+                  "parentHashes"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "openingEvidence"
+                ]
+              },
+              {
+                "required": [
+                  "unlistedEvidence"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "bookHash"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "parents"
+            ],
+            "properties": {
+              "parents": {
+                "const": 0
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "ancestry"
+              ]
+            },
+            "properties": {
+              "parentHashes": {
+                "maxItems": 0
+              },
+              "entry": {
+                "const": "none"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "parents"
+            ],
+            "properties": {
+              "parents": {
+                "minimum": 1
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "ancestry"
+            ],
+            "properties": {
+              "parentHashes": {
+                "minItems": 1
+              },
+              "entry": {
+                "not": {
+                  "const": "none"
+                }
+              }
+            },
+            "if": {
+              "properties": {
+                "ok": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ancestry": {
+                  "const": "verified"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "ancestry": {
+                  "const": "incomplete"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "bookHash"
+                ]
+              },
+              {
+                "required": [
+                  "supplyEvidence"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "concurrentAcceptance",
+              "supplyEvidence"
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "journalHash"
+                ]
+              },
+              {
+                "required": [
+                  "authorization"
+                ]
+              },
+              {
+                "required": [
+                  "fulfillment"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "concurrentAcceptance",
+              "authorization",
+              "fulfillment"
+            ],
+            "not": {
+              "required": [
+                "supplyEvidence"
+              ]
+            },
+            "properties": {
+              "ancestry": {
+                "const": "unchecked"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "winnersOnly"
+                ]
+              },
+              {
+                "required": [
+                  "undated"
+                ]
+              },
+              {
+                "required": [
+                  "successorSources"
+                ]
+              },
+              {
+                "required": [
+                  "unmergedSubjects"
+                ]
+              },
+              {
+                "required": [
+                  "uncheckedUnits"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "planHash",
+              "resultHash"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "supplyEvidence"
+                  ]
+                },
+                {
+                  "required": [
+                    "authorization"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "linked"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "planHash",
+              "resultHash",
+              "parents",
+              "parentHashes",
+              "unused",
+              "entry"
+            ],
+            "not": {
+              "required": [
+                "comparison"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ancestry"
+            ]
+          },
+          "then": {
+            "required": [
+              "planHash",
+              "resultHash"
+            ],
+            "not": {
+              "required": [
+                "supplyEvidence"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ancestry"
+            ],
+            "properties": {
+              "ancestry": {
+                "const": "verified"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "parentHashes",
+              "entry"
+            ],
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ancestry"
+            ],
+            "properties": {
+              "ancestry": {
+                "const": "incomplete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ok": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "matched",
+                  "disagreement"
+                ]
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "planHash",
+                  "resultHash"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "journalHash"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "bookHash"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "receiptHash"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "supplyEvidence"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "authorization"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "fulfillment"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "planHash",
+                  "resultHash",
+                  "journalHash",
+                  "receiptHash"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "bookHash"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "supplyEvidence"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "bookHash",
+                  "receiptHash"
+                ],
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "planHash"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "resultHash"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "journalHash"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "authorization"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "fulfillment"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "matched"
+              }
+            },
+            "required": [
+              "bookHash"
+            ]
+          },
+          "then": {
+            "required": [
+              "unlistedEvidence",
+              "openingEvidence",
+              "sharedPositions",
+              "entry",
+              "planWarnings",
+              "continuity"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "continuity"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "matched"
+              }
+            },
+            "required": [
+              "parentHashes"
+            ]
+          },
+          "then": {
+            "required": [
+              "parents",
+              "unused",
+              "entry"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "receiptHash"
+            ]
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "bookHash"
+                ]
+              },
+              {
+                "required": [
+                  "journalHash"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "bookHash"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "planHash"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "matched",
+                      "linked",
+                      "inconsistent",
+                      "disagreement"
+                    ]
+                  }
+                }
+              },
+              {
+                "required": [
+                  "failedLink"
+                ]
+              },
+              {
+                "required": [
+                  "comparison"
+                ],
+                "not": {
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "sources": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "matched",
+                  "linked",
+                  "disagreement",
+                  "usage"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "usage"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sources": {
+                "maxItems": 0
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "comparison"
+                  ]
+                },
+                {
+                  "required": [
+                    "planHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "bookHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "previousHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "receiptHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "resultHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "journalHash"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sources": {
+                "contains": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "partial",
+                        "matched within scope",
+                        "contradicted"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reviews"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "reviews"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "suppliedHash"
+            ]
+          },
+          "then": {
+            "required": [
+              "comparison"
+            ],
+            "properties": {
+              "comparison": {
+                "const": "disagreement"
+              }
+            }
+          }
+        }
+      ],
+      "dependentRequired": {
+        "planHash": [
+          "resultHash"
+        ],
+        "resultHash": [
+          "planHash"
+        ],
+        "bookHash": [
+          "receiptHash"
+        ],
+        "journalHash": [
+          "planHash",
+          "resultHash",
+          "receiptHash"
+        ]
+      },
+      "not": {
+        "required": [
+          "previousHash"
+        ]
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "ok",
+        "status",
+        "sources",
+        "authority",
+        "settlement",
+        "supplyEvidence",
+        "concurrentAcceptance",
+        "authorization",
+        "fulfillment"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "planHash": {
+                "$ref": "#/$defs/digest"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "status": {
+                "enum": [
+                  "unchecked",
+                  "unavailable",
+                  "partial",
+                  "matched within scope",
+                  "contradicted"
+                ]
+              }
+            },
+            "required": [
+              "planHash",
+              "id",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "comparison": {
+          "enum": [
+            "matched",
+            "disagreement"
+          ]
+        },
+        "suppliedHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "planHash": {
+                "$ref": "#/$defs/digest"
+              },
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "reviewer": {
+                "$ref": "#/$defs/text"
+              },
+              "scope": {
+                "$ref": "#/$defs/text"
+              },
+              "method": {
+                "$ref": "#/$defs/text"
+              },
+              "evidence": {
+                "$ref": "#/$defs/digest"
+              }
+            },
+            "required": [
+              "planHash",
+              "id",
+              "reviewer",
+              "scope",
+              "method",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "authority": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "settlement": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "supplyEvidence": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "concurrentAcceptance": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "authorization": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "fulfillment": {
+          "enum": [
+            "unchecked",
+            "unavailable",
+            "partial",
+            "matched within scope",
+            "contradicted"
+          ]
+        },
+        "previousHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "bookHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "receiptHash": {
+          "$ref": "#/$defs/digest"
+        },
+        "status": {
+          "enum": [
+            "usage",
+            "unavailable",
+            "integrity",
+            "limit",
+            "unsupported",
+            "rejected",
+            "matched",
+            "disagreement"
+          ]
+        },
+        "error": {
+          "enum": [
+            "E_JSON",
+            "E_VERSION",
+            "E_SCHEMA",
+            "E_STOCK",
+            "E_DUPLICATE",
+            "E_ASSET",
+            "E_PLAN",
+            "E_LINK",
+            "E_BINDING",
+            "E_RECORD",
+            "E_COMMITTED",
+            "E_UNLISTED",
+            "E_INVENTORY",
+            "E_REPLACE",
+            "E_CLOSING"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "matched",
+                  "linked"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "ok": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "rejected",
+                  "inconsistent"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "error"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "matched"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "comparison"
+            ],
+            "properties": {
+              "comparison": {
+                "const": "matched"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "previousHash"
+                ]
+              },
+              {
+                "required": [
+                  "bookHash"
+                ]
+              },
+              {
+                "required": [
+                  "receiptHash"
+                ]
+              },
+              {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "matched",
+                      "disagreement"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "previousHash",
+              "bookHash",
+              "receiptHash"
+            ],
+            "not": {
+              "required": [
+                "error"
+              ]
+            },
+            "properties": {
+              "sources": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "sources": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "matched",
+                  "disagreement",
+                  "rejected"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "comparison"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "comparison"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "matched",
+                  "linked",
+                  "disagreement",
+                  "usage"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "usage"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sources": {
+                "maxItems": 0
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "comparison"
+                  ]
+                },
+                {
+                  "required": [
+                    "planHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "bookHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "previousHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "receiptHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "resultHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "journalHash"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sources": {
+                "contains": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "partial",
+                        "matched within scope",
+                        "contradicted"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reviews"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "reviews"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "suppliedHash"
+            ]
+          },
+          "then": {
+            "required": [
+              "comparison"
+            ],
+            "properties": {
+              "comparison": {
+                "const": "disagreement"
+              }
+            }
+          }
+        }
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "ancestry"
+            ]
+          },
+          {
+            "required": [
+              "continuity"
+            ]
+          },
+          {
+            "required": [
+              "entry"
+            ]
+          },
+          {
+            "required": [
+              "failedLink"
+            ]
+          },
+          {
+            "required": [
+              "journalHash"
+            ]
+          },
+          {
+            "required": [
+              "openingEvidence"
+            ]
+          },
+          {
+            "required": [
+              "parentHashes"
+            ]
+          },
+          {
+            "required": [
+              "parents"
+            ]
+          },
+          {
+            "required": [
+              "planHash"
+            ]
+          },
+          {
+            "required": [
+              "planWarnings"
+            ]
+          },
+          {
+            "required": [
+              "resultHash"
+            ]
+          },
+          {
+            "required": [
+              "sharedPositions"
+            ]
+          },
+          {
+            "required": [
+              "successorSources"
+            ]
+          },
+          {
+            "required": [
+              "uncheckedUnits"
+            ]
+          },
+          {
+            "required": [
+              "undated"
+            ]
+          },
+          {
+            "required": [
+              "unlistedEvidence"
+            ]
+          },
+          {
+            "required": [
+              "unmergedSubjects"
+            ]
+          },
+          {
+            "required": [
+              "unused"
+            ]
+          },
+          {
+            "required": [
+              "winnersOnly"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

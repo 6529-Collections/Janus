@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "id": "identity",
   "source": "Synthetic prior decision",
   "inventory": [
@@ -15,7 +15,7 @@
   ],
   "evidence": [
     {
-      "janus": "2.0-wd7",
+      "janus": "2.0-wd23",
       "id": "sale-1",
       "chain": "1",
       "unit": {
@@ -29,8 +29,8 @@
           "source": "Synthetic participants",
           "rows": [
             "0x0000000000000000000000000000000000000001",
-            "0x0000000000000000000000000000000000000002",
-            "0x0000000000000000000000000000000000000003"
+            "0x0000000000000000000000000000000000000003",
+            "0x0000000000000000000000000000000000000002"
           ]
         }
       ],
@@ -49,12 +49,17 @@
           "cap": "1",
           "amount": "1"
         }
-      ]
+      ],
+      "decision": {
+        "at": "40",
+        "index": "1",
+        "population": "list"
+      }
     }
   ],
   "plans": [
     {
-      "janus": "2.0-wd7",
+      "janus": "2.0-wd23",
       "id": "invite",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -102,9 +107,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd7",
+            "janus": "2.0-wd23",
             "chain": "1",
-            "planHash": "e1cce5c451856f2bd2c8bf7d4c6cb5f07edc2e47e3b15f929f9e884e49f92119",
+            "planHash": "f45ca4f42ded126cd2aeab133bba5d5974236b23c3a1e5e9bb79c49416c57222",
             "allocations": [
               {
                 "phase": "early",
@@ -118,16 +123,20 @@
                 "awarded": "1",
                 "unused": "0"
               }
-            ]
+            ],
+            "decision": {
+              "at": "40",
+              "index": "1",
+              "entered": [
+                "0x0000000000000000000000000000000000000001",
+                "0x0000000000000000000000000000000000000002",
+                "0x0000000000000000000000000000000000000003"
+              ]
+            }
           },
-          "resultHash": "f70aace8ccf24bcbdb857b83184956a5fc99626a2ea54a926dcf1fd6b93f388c",
-          "entered": [
-            "0x0000000000000000000000000000000000000001",
-            "0x0000000000000000000000000000000000000002",
-            "0x0000000000000000000000000000000000000003"
-          ],
+          "resultHash": "d1a86de697040a75ccd679e8dc4d01d6a8db44a389c3da1e5796dc17a3e3a461",
           "bindings": "owners",
-          "index": "0"
+          "index": "1"
         }
       ],
       "steps": [
@@ -142,7 +151,7 @@
       ]
     },
     {
-      "janus": "2.0-wd7",
+      "janus": "2.0-wd23",
       "id": "second-prize",
       "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -190,9 +199,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "40",
           "result": {
-            "janus": "2.0-wd7",
+            "janus": "2.0-wd23",
             "chain": "1",
-            "planHash": "e1cce5c451856f2bd2c8bf7d4c6cb5f07edc2e47e3b15f929f9e884e49f92119",
+            "planHash": "f45ca4f42ded126cd2aeab133bba5d5974236b23c3a1e5e9bb79c49416c57222",
             "allocations": [
               {
                 "phase": "early",
@@ -206,15 +215,19 @@
                 "awarded": "1",
                 "unused": "0"
               }
-            ]
+            ],
+            "decision": {
+              "at": "40",
+              "index": "1",
+              "entered": [
+                "0x0000000000000000000000000000000000000001",
+                "0x0000000000000000000000000000000000000002"
+              ]
+            }
           },
-          "resultHash": "f70aace8ccf24bcbdb857b83184956a5fc99626a2ea54a926dcf1fd6b93f388c",
-          "entered": [
-            "0x0000000000000000000000000000000000000002",
-            "0x0000000000000000000000000000000000000001"
-          ],
+          "resultHash": "178a1c9983c8d3843c329b79e363f822989500aa49f46c3131a2835ab994f2b1",
           "bindings": "owners",
-          "index": "0"
+          "index": "1"
         }
       ],
       "steps": [

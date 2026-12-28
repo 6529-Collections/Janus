@@ -1,0 +1,223 @@
+{
+  "janus": "2.0-wd23",
+  "id": "weekend",
+  "source": "Synthetic badge supply with two opening reservations.",
+  "inventory": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "right",
+        "id": "badge"
+      },
+      "capacity": "6",
+      "committed": "2"
+    }
+  ],
+  "evidence": [
+    {
+      "janus": "2.0-wd23",
+      "id": "friday",
+      "decision": {
+        "at": "100",
+        "index": "1",
+        "population": "queue"
+      },
+      "chain": "1",
+      "unit": {
+        "kind": "right",
+        "id": "badge"
+      },
+      "budget": "2",
+      "inputs": [
+        {
+          "kind": "list",
+          "id": "queue",
+          "source": "Synthetic signup",
+          "rows": [
+            "0xcccccccccccccccccccccccccccccccccccccccc",
+            "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "pick",
+          "op": "take",
+          "from": "queue",
+          "count": "2"
+        },
+        {
+          "id": "badges",
+          "op": "grant",
+          "from": "pick",
+          "cap": "2",
+          "phase": "doors",
+          "amount": "1"
+        }
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "janus": "2.0-wd23",
+      "id": "friday-first",
+      "decision": {
+        "at": "100",
+        "index": "0",
+        "population": "queue"
+      },
+      "chain": "1",
+      "unit": {
+        "kind": "right",
+        "id": "badge"
+      },
+      "budget": "2",
+      "inputs": [
+        {
+          "kind": "list",
+          "id": "queue",
+          "source": "Synthetic signup",
+          "rows": [
+            "0xcccccccccccccccccccccccccccccccccccccccc",
+            "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "id": "pick",
+          "op": "take",
+          "from": "queue",
+          "count": "2"
+        },
+        {
+          "id": "badges",
+          "op": "grant",
+          "from": "pick",
+          "cap": "2",
+          "phase": "doors",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "janus": "2.0-wd23",
+      "id": "saturday",
+      "chain": "1",
+      "unit": {
+        "kind": "right",
+        "id": "badge"
+      },
+      "budget": "2",
+      "claim": {
+        "chain": "1",
+        "opens": "200",
+        "until": "300",
+        "method": "Synthetic in-person claim at the desk"
+      },
+      "inputs": [
+        {
+          "id": "early",
+          "kind": "record",
+          "at": "100",
+          "source": "Synthetic",
+          "method": "Test",
+          "result": {
+            "janus": "2.0-wd23",
+            "chain": "1",
+            "planHash": "af453f8c34b71671cedfc39e73edc7c5c5709c7234b09c5921d06a4982b5826c",
+            "allocations": [
+              {
+                "phase": "doors",
+                "recipient": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "amount": "1"
+              },
+              {
+                "phase": "doors",
+                "recipient": "0xcccccccccccccccccccccccccccccccccccccccc",
+                "amount": "1"
+              }
+            ],
+            "grants": [
+              {
+                "id": "badges",
+                "awarded": "2",
+                "unused": "0"
+              }
+            ],
+            "decision": {
+              "at": "100",
+              "index": "1",
+              "entered": [
+                "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "0xcccccccccccccccccccccccccccccccccccccccc"
+              ]
+            }
+          },
+          "resultHash": "ede21d69d4d3883e6bbe954ceac17b26e7fd84ece4e4c46f00b49b7c552a710a",
+          "index": "1"
+        },
+        {
+          "id": "signup",
+          "kind": "list",
+          "source": "queue.csv",
+          "method": "Synthetic list in arrival order",
+          "rows": [
+            "0xcccccccccccccccccccccccccccccccccccccccc",
+            "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          ],
+          "snapshot": {
+            "kind": "csv",
+            "at": "100",
+            "chain": "1",
+            "evidence": "01d776ede5ef3f678e533537f8022a9939529531c7706384415a0d4db4258f50"
+          }
+        }
+      ],
+      "steps": [
+        {
+          "op": "participation",
+          "id": "waiting",
+          "from": "signup",
+          "records": [
+            "early"
+          ],
+          "metric": "losses"
+        },
+        {
+          "op": "rank",
+          "id": "priority",
+          "from": "signup",
+          "by": [
+            {
+              "input": "waiting",
+              "direction": "desc"
+            }
+          ]
+        },
+        {
+          "op": "grant",
+          "id": "issue",
+          "from": "priority",
+          "rounds": true,
+          "cap": "2",
+          "amount": "1",
+          "phase": "doors"
+        }
+      ],
+      "decision": {
+        "at": "100",
+        "index": "2",
+        "population": "signup"
+      }
+    }
+  ],
+  "opening": {
+    "at": "100",
+    "index": "1"
+  }
+}

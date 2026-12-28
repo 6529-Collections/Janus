@@ -1,4 +1,4 @@
-"""Janus WD7 declared source, CSV and deferred routing tools. Offline only."""
+"""Janus WD23 declared source, CSV and deferred routing tools. Offline only."""
 
 import csv
 import io
@@ -9,7 +9,9 @@ from hashlib import sha256
 from pathlib import Path
 
 from replay import (
-    MAX,
+    read_document,
+    MAX, source_rows, review_scope,
+    Usage, Integrity, compare_receipt, content, pin_options, pinned,
     VERSION,
     Reject,
     digest,
@@ -81,11 +83,11 @@ def verify_csv(raw, name, data):
         table = next((x for x in parse(raw)["inputs"] if x["id"] == name), None)
         need(table and table.get("snapshot", {}).get("kind") == "csv", "REF")
         snap = table["snapshot"]
-        record = decode(table["kind"], snap["chain"], data)
+        record = decode(table["kind"], snap["chain"], content(data))
         need(
             record == {"evidence": snap["evidence"], "rows": table["rows"]}, "EVIDENCE"
         )
-        return record
+        return dict(record, planHash=result["planHash"], id=name)
     except Reject as exc:
         return {"error": str(exc)}
 
@@ -128,17 +130,19 @@ def route(plan, result, journal):
     }
 
 
-def claims(raw, data, prior=None):
+def claims(raw, data, prior=None, *, note=None):
     result = evaluate(raw)
     if "error" in result:
         return result
     try:
+        if note is not None:
+            note(result)
         plan = parse(raw)
         need("claim" in plan, "REF")
-        doc = parse(data)
+        doc = parse(content(data))
         receipt = route(plan, result, doc)
         if prior is not None:
-            old = parse(prior)
+            old = parse(content(prior))
             route(plan, result, old)
             n = len(old["claims"])
             need(
@@ -149,41 +153,76 @@ def claims(raw, data, prior=None):
         return {"error": str(exc)}
 
 
-def verify_claims(raw, data, supplied):
-    r = claims(raw, data)
+def verify_claims(raw, data, supplied, *, plan_hash=None, result_hash=None,
+                  journal_hash=None, receipt_hash=None):
+    result = _verified(raw, data, supplied, plan_hash, result_hash, journal_hash, receipt_hash)
+    return review_scope("claims", **result)
+
+
+def _verified(raw, data, supplied, plan_hash, result_hash, journal_hash, receipt_hash):
+    fields = {}
+
+    def note(result):
+        actual = digest(result)
+        fields.update(planHash=result["planHash"], resultHash=actual)
+        plan = parse(body)
+        if any(x["kind"] == "record" for x in plan["inputs"]):
+            fields["ancestry"] = "unchecked"
+        fields["sources"] = source_rows([plan])
+        if result_hash is not None and actual != result_hash:
+            raise Integrity
+
     try:
-        expected=parse(supplied)
-    except Reject:
-        return dict(ok=False,status="integrity")
-    cmp="matched" if expected==r else "disagreement"
-    if "error" in r:
-        return dict(ok=False,status="rejected",comparison=cmp,**r)
-    return {
-        "ok": cmp=="matched", "status":cmp,"comparison":cmp,
-        "planHash": r["planHash"],
-        "resultHash": r["resultHash"],
-        "journalHash": r["journalHash"],
-        "receiptHash": digest(r),
-        "authority": "unchecked",
-        "settlement": "unchecked",
-    }
+        body = pinned(raw, plan_hash)
+        result = claims(body, lambda: pinned(data, journal_hash), note=note)
+        prepared = fields.copy()
+        if "error" not in result:
+            prepared["journalHash"] = result["journalHash"]
+        return compare_receipt(result, supplied, receipt_hash, **prepared)
+    except (RecursionError, MemoryError):
+        return dict(ok=False, status="limit", **fields)
+    except (Integrity, Reject):
+        return dict(ok=False, status="integrity", **fields)
+    except OSError:
+        return dict(ok=False, status="unavailable", **fields)
 
 
 def main(args):
+    if args[:1] == ["verify-claims"]:
+        try:
+            return review_scope("claims", **_main(args))
+        except Usage:
+            return review_scope("claims", ok=False, status="usage")
+    counts = {"claims": 3, "extend-claims": 4, "csv": 4, "check-csv": 4}
+    if not args or len(args) != counts.get(args[0]) or any(a.startswith("--") for a in args):
+        return dict(ok=False, status="usage")
+    return _main(args)
+
+
+def _main(args):
+    if args[:1] == ["verify-claims"] and (len(args) < 4 or any(v.startswith("--") for v in args[1:4])):
+        return dict(ok=False, status="usage")
+
     def read(k):
-        return Path(args[k]).read_bytes()
+        return read_document(args[k])
 
     match args:
         case ["csv", kind, chain, _]:
-            result = import_csv(kind, chain, read(3))
+            try:
+                need(kind in ("set", "list", "scores"), "CSV")
+                format_for(chain)
+                result = import_csv(kind, chain, read(3))
+            except Reject as exc:
+                result = {"error": str(exc)}
         case ["check-csv", _, name, _]:
-            result = verify_csv(read(1), name, read(3))
+            result = verify_csv(read(1), name, lambda: read(3))
         case ["claims", _, _]:
-            result = claims(read(1), read(2))
+            result = claims(read(1), lambda: read(2))
         case ["extend-claims", _, _, _]:
-            result = claims(read(1), read(3), read(2))
-        case ["verify-claims", _, _, _]:
-            return verify_claims(read(1), read(2), read(3))
+            result = claims(read(1), lambda: read(3), lambda: read(2))
+        case ["verify-claims", _, _, _, *options]:
+            pins = pin_options(options, ("plan", "result", "journal", "receipt"))
+            return verify_claims(lambda: read(1), lambda: read(2), lambda: read(3), **pins)
         case _:
             raise SystemExit(
                 "Use csv KIND CHAIN FILE | check-csv PLAN ID FILE | claims PLAN JOURNAL | extend-claims PLAN OLD NEW | verify-claims PLAN JOURNAL RECEIPT"
@@ -195,6 +234,10 @@ def main(args):
 if __name__ == "__main__":
     try:
         response = main(sys.argv[1:])
+    except (RecursionError, MemoryError):
+        response = dict(ok=False, status="limit")
+    except Usage:
+        response = dict(ok=False, status="usage")
     except OSError:
         response = {"ok": False, "status": "unavailable"}
     print(json.dumps(response, indent=2))

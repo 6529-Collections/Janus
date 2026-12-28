@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "id": "native-mint",
   "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "unit": {
@@ -89,8 +89,7 @@
       "op": "filter",
       "from": "enough",
       "input": "nic",
-      "min": "5",
-      "max": "5"
+      "min": "5"
     },
     {
       "id": "places",

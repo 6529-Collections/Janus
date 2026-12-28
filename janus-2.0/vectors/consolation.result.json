@@ -1,7 +1,7 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "chain": "1",
-  "planHash": "d1ce73df438e34dcba6b3227685705e6c351aa371f41310114483f7632ffac28",
+  "planHash": "dc74cc3839fee066b5f6e878fb98a2f3f1de4653682f3630286771397600b4da",
   "allocations": [
     {
       "phase": "next",
@@ -15,5 +15,9 @@
       "awarded": "1",
       "unused": "4"
     }
-  ]
+  ],
+  "decision": {
+    "at": "6",
+    "index": "0"
+  }
 }

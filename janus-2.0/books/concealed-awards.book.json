@@ -1,5 +1,5 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "id": "example",
   "source": "Synthetic opening register before these plans",
   "inventory": [
@@ -25,7 +25,7 @@
   ],
   "plans": [
     {
-      "janus": "2.0-wd7",
+      "janus": "2.0-wd23",
       "id": "invite",
       "chain": "1",
       "unit": {
@@ -41,9 +41,9 @@
           "method": "Synthetic entrants. Any positive award is a win.",
           "at": "10",
           "result": {
-            "janus": "2.0-wd7",
+            "janus": "2.0-wd23",
             "chain": "1",
-            "planHash": "95787af3994762a4593187048fcb2b37cbe3e609e80a6e21ecfd6630a5d57f4a",
+            "planHash": "637019ecdabf6f1dd24eadb99e400da88601fdf0a06d6d0624b79e3b1140dca8",
             "allocations": [
               {
                 "phase": "early",
@@ -62,14 +62,13 @@
                 "awarded": "2",
                 "unused": "0"
               }
-            ]
+            ],
+            "decision": {
+              "at": "10",
+              "index": "0"
+            }
           },
-          "resultHash": "bb8032135380c22b468c925de42a914476fcb7c66342a8ae4978b0e234d78768",
-          "entered": [
-            "0x0000000000000000000000000000000000000003",
-            "0x0000000000000000000000000000000000000001",
-            "0x0000000000000000000000000000000000000002"
-          ]
+          "resultHash": "4685ee8fe8b915f83d4389360c944dac905fcc0afd12c31aecb1d7ec152ab869"
         }
       ],
       "steps": [
@@ -82,12 +81,16 @@
           "amount": "1000"
         }
       ],
-      "budget": "2000"
+      "budget": "2000",
+      "decision": {
+        "at": "11",
+        "index": "0"
+      }
     }
   ],
   "evidence": [
     {
-      "janus": "2.0-wd7",
+      "janus": "2.0-wd23",
       "id": "invite",
       "chain": "1",
       "unit": {
@@ -121,7 +124,15 @@
           "cap": "2",
           "amount": "1"
         }
-      ]
+      ],
+      "decision": {
+        "at": "10",
+        "index": "0"
+      }
     }
-  ]
+  ],
+  "opening": {
+    "at": "10",
+    "index": "0"
+  }
 }

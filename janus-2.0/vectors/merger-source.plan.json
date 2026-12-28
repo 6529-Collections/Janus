@@ -1,0 +1,112 @@
+{
+  "janus": "2.0-wd23",
+  "id": "y",
+  "chain": "1",
+  "unit": {
+    "kind": "spot",
+    "id": "admit"
+  },
+  "inputs": [
+    {
+      "id": "past",
+      "kind": "record",
+      "at": "1",
+      "source": "Synthetic",
+      "method": "Test",
+      "result": {
+        "janus": "2.0-wd23",
+        "chain": "1",
+        "planHash": "bb334b066a74e83875a0885a1db0ce826fd6d9f211e0c2516d445d3e5d82fd89",
+        "allocations": [
+          {
+            "phase": "early",
+            "recipient": "0x0000000000000000000000000000000000000001",
+            "amount": "1"
+          }
+        ],
+        "grants": [
+          {
+            "id": "places",
+            "awarded": "1",
+            "unused": "0"
+          }
+        ],
+        "decision": {
+          "at": "1",
+          "index": "0",
+          "entered": [
+            "0x0000000000000000000000000000000000000001",
+            "0x0000000000000000000000000000000000000002",
+            "0x0000000000000000000000000000000000000003"
+          ]
+        }
+      },
+      "resultHash": "a74b57088c85b6cc2e4df7a76f7866d7bfa9724d9d50553314a3c31daa192b10"
+    },
+    {
+      "id": "coin",
+      "kind": "balances",
+      "source": "Example holder register at the close of block 100",
+      "method": "All positive balances in a four-account simulation",
+      "snapshot": {
+        "chain": "1",
+        "number": "100",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "asset": {
+        "kind": "erc20",
+        "contract": "0x9999999999999999999999999999999999999999",
+        "decimals": "6"
+      },
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000002",
+          "value": "60"
+        },
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "value": "40"
+        }
+      ]
+    },
+    {
+      "kind": "groups",
+      "id": "g",
+      "method": "Lookup",
+      "source": "Test",
+      "rows": [
+        {
+          "address": "0x0000000000000000000000000000000000000003",
+          "representative": "0x0000000000000000000000000000000000000002"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "now",
+      "op": "filter",
+      "from": "coin",
+      "input": "coin",
+      "min": "100"
+    },
+    {
+      "id": "lost",
+      "op": "participation",
+      "from": "now",
+      "records": [
+        "past"
+      ],
+      "metric": "losses"
+    },
+    {
+      "id": "pay",
+      "op": "grant",
+      "from": "lost",
+      "phase": "main",
+      "cap": "1",
+      "quantities": "lost"
+    }
+  ],
+  "successor": "g"
+}

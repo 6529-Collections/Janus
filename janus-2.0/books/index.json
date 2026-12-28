@@ -33,7 +33,7 @@
   ],
   [
     "changed-decimals",
-    "E_ASSET"
+    "E_BINDING"
   ],
   [
     "decimal-alias-row",
@@ -177,7 +177,7 @@
   ],
   [
     "two-entrant-lists",
-    "E_RECORD"
+    "E_LINK"
   ],
   [
     "binding-before-decision",
@@ -229,10 +229,190 @@
   ],
   [
     "calendars-branches",
-    "E_RECORD"
+    "E_BINDING"
   ],
   [
     "consistent-branches",
     "OK"
+  ],
+  [
+    "asserted-position-189",
+    "E_RECORD"
+  ],
+  [
+    "asserted-position-190",
+    "OK"
+  ],
+  [
+    "later-debit",
+    "E_COMMITTED"
+  ],
+  [
+    "all-debits",
+    "E_INVENTORY"
+  ],
+  [
+    "unlisted-bridge",
+    "OK"
+  ],
+  [
+    "transitive-debit",
+    "E_COMMITTED"
+  ],
+  [
+    "rewrite-history",
+    "E_RECORD"
+  ],
+  [
+    "merge-awards",
+    "OK"
+  ],
+  [
+    "late-independent",
+    "E_COMMITTED"
+  ],
+  [
+    "later-than-opening",
+    "E_COMMITTED"
+  ],
+  [
+    "active-before-opening",
+    "E_COMMITTED"
+  ],
+  [
+    "active-at-opening",
+    "E_COMMITTED"
+  ],
+  [
+    "evidence-at-opening",
+    "OK"
+  ],
+  [
+    "all-active-six",
+    "E_INVENTORY"
+  ],
+  [
+    "all-active-eight",
+    "OK"
+  ],
+  [
+    "opening-missing-index",
+    "E_SCHEMA"
+  ],
+  [
+    "no-active-position",
+    "E_COMMITTED"
+  ],
+  [
+    "opening-fixed",
+    "OK"
+  ],
+  [
+    "opening-backfill",
+    "OK"
+  ],
+  [
+    "opening-extra",
+    "OK"
+  ],
+  [
+    "cutoff-overflow",
+    "E_SCHEMA"
+  ],
+  [
+    "history-across-plans",
+    "E_BINDING"
+  ],
+  [
+    "simultaneous-shows",
+    "OK"
+  ],
+  [
+    "wd11-book-two-owners",
+    "E_BINDING"
+  ],
+  [
+    "wd11-book-two-tokens",
+    "OK"
+  ],
+  [
+    "wd11-two-destinations",
+    "OK"
+  ],
+  [
+    "csv-rows-order",
+    "E_BINDING"
+  ],
+  [
+    "csv-rows-same",
+    "OK"
+  ],
+  [
+    "claim-assertion-200",
+    "OK"
+  ],
+  [
+    "claim-assertion-201",
+    "E_RECORD"
+  ],
+  [
+    "two-historical-groups",
+    "OK"
+  ],
+  [
+    "wrong-unit",
+    "E_LINK"
+  ],
+  [
+    "linked-release",
+    "OK"
+  ],
+  [
+    "release-amount-3",
+    "E_COMMITTED"
+  ],
+  [
+    "release-phase-un",
+    "E_COMMITTED"
+  ],
+  [
+    "release-recipient-0x",
+    "E_COMMITTED"
+  ],
+  [
+    "release-planhash-00",
+    "E_COMMITTED"
+  ],
+  [
+    "release-amount-1",
+    "E_COMMITTED"
+  ],
+  [
+    "release-amount-0",
+    "E_SCHEMA"
+  ],
+  [
+    "release-evidence-sh",
+    "E_SCHEMA"
+  ],
+  [
+    "release-repeated",
+    "E_COMMITTED"
+  ],
+  [
+    "release-empty",
+    "E_SCHEMA"
+  ],
+  [
+    "partial-release",
+    "OK"
+  ],
+  [
+    "undated-release",
+    "E_COMMITTED"
+  ],
+  [
+    "undated-opening",
+    "E_COMMITTED"
   ]
 ]

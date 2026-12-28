@@ -1,0 +1,45 @@
+{
+  "janus": "2.0-wd23",
+  "bookHash": "68346c072c58ccc066fb20be64de2273bfbb7c1e32197781c8694a3ebad5849b",
+  "entries": [
+    {
+      "planHash": "8c562808006ae7ab7e66adc4e310d958bf143629a8fd2d03c0cecf762398f83f",
+      "resultHash": "dab728740f38e13e896b0f98dce957586a2f049f4220ad658ad70b13f8e24737",
+      "awarded": "2"
+    },
+    {
+      "planHash": "da5fcc0cc1e6ad92d66d90dce61bd3a959a716cbb6654b874d7c26d3d4e2e5cf",
+      "resultHash": "d4ed68803ba3af076cca6a2ce38d3f5dedc744d8adbaff77239cad7506ce8d85",
+      "awarded": "2"
+    },
+    {
+      "planHash": "4d62d58171c878be8e8048381e80575e7622092990c2e61fbd3f8c283a6316e1",
+      "resultHash": "9cbe372b80572a2b98d2c539f83c6dbc2e419eba5ff5b4e2a4fdbc7d28315e59",
+      "awarded": "1"
+    }
+  ],
+  "balances": [
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "right",
+        "id": "badge"
+      },
+      "capacity": "100",
+      "committed": "0",
+      "awarded": "4",
+      "remaining": "96"
+    },
+    {
+      "chain": "1",
+      "unit": {
+        "kind": "spot",
+        "id": "standby"
+      },
+      "capacity": "100",
+      "committed": "0",
+      "awarded": "1",
+      "remaining": "99"
+    }
+  ]
+}

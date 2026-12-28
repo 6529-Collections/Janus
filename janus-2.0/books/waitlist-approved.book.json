@@ -1,10 +1,10 @@
 {
-  "janus": "2.0-wd7",
+  "janus": "2.0-wd23",
   "id": "supply",
-  "source": "Synthetic closeout of a9db01bf70675f26a23221419f8f6883f2de0331ddf00077f349b904d5efcbf4 after explicit release of two units. Retain two.",
+  "source": "Synthetic closeout of 8c843e45dfeee9f3ba34b0b5a1269868432c096547d94ff6a3659537fbfb3466 after explicit release of two units. Retain two.",
   "plans": [
     {
-      "janus": "2.0-wd7",
+      "janus": "2.0-wd23",
       "id": "waitlist",
       "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "unit": {
@@ -66,7 +66,7 @@
         {
           "id": "earlier",
           "kind": "set",
-          "source": "Reviewed exclusions. Prior result 38caf35f216976f37edf56b619c0c6fcdafb3cf1fcd10b0f7bed5da9ca0be4e8",
+          "source": "Reviewed exclusions. Prior result 6044afdc2f586f276a4b27792276ac9044ced0a1153fc6a96104c9b1aa71a39f",
           "rows": [
             "x:0000000000000000000000000000000000000000000000000000000000000001",
             "x:0000000000000000000000000000000000000000000000000000000000000003"
@@ -101,7 +101,11 @@
           "cap": "2",
           "phase": "early"
         }
-      ]
+      ],
+      "decision": {
+        "at": "61",
+        "index": "0"
+      }
     }
   ],
   "evidence": [],
@@ -115,5 +119,9 @@
       "capacity": "4",
       "committed": "2"
     }
-  ]
+  ],
+  "opening": {
+    "at": "60",
+    "index": "0"
+  }
 }

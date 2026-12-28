@@ -1,0 +1,164 @@
+{
+  "janus": "2.0-wd23",
+  "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "id": "three-sources",
+  "unit": {
+    "kind": "spot",
+    "id": "invite"
+  },
+  "inputs": [
+    {
+      "id": "coin",
+      "kind": "balances",
+      "source": "Example holder register at the close of block 100",
+      "method": "Each of the four synthetic wallets maps to the principal with the same repeated digit",
+      "snapshot": {
+        "chain": "1",
+        "number": "100",
+        "hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "blockTime": "4"
+      },
+      "asset": {
+        "kind": "erc20",
+        "contract": "0x9999999999999999999999999999999999999999",
+        "decimals": "6"
+      },
+      "rows": [
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "value": "100000000"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "value": "100000000"
+        },
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "value": "250000000"
+        },
+        {
+          "address": "0x4444444444444444444444444444444444444444",
+          "value": "99999999"
+        }
+      ],
+      "mapping": [
+        {
+          "address": "0x3333333333333333333333333333333333333333",
+          "recipient": "3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "address": "0x2222222222222222222222222222222222222222",
+          "recipient": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        {
+          "address": "0x1111111111111111111111111111111111111111",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "0x4444444444444444444444444444444444444444",
+          "recipient": "4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ]
+    },
+    {
+      "id": "rep",
+      "kind": "metric6529",
+      "source": "Synthetic finalized state",
+      "method": "One synthetic reputation score per principal",
+      "state": {
+        "chain": "6529:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "height": "901",
+        "root": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "at": "finalized",
+        "rules": "example-1",
+        "blockTime": "7"
+      },
+      "metric": "rep",
+      "rows": [
+        {
+          "address": "1111111111111111111111111111111111111111111111111111111111111111",
+          "value": "5"
+        },
+        {
+          "address": "2222222222222222222222222222222222222222222222222222222222222222",
+          "value": "7"
+        },
+        {
+          "address": "3333333333333333333333333333333333333333333333333333333333333333",
+          "value": "4"
+        },
+        {
+          "address": "4444444444444444444444444444444444444444444444444444444444444444",
+          "value": "9"
+        }
+      ]
+    },
+    {
+      "id": "register",
+      "kind": "set",
+      "source": "Synthetic bank register",
+      "method": "One alias per eligible account. Match each alias to its principal by the repeated digit.",
+      "snapshot": {
+        "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "at": "6",
+        "kind": "register",
+        "evidence": "966ef073eeafd408cca4ac733bbe26a9cfd6859707ee9e304475fd3ae3496cf0"
+      },
+      "rows": [
+        "x:1111111111111111111111111111111111111111111111111111111111111111",
+        "x:3333333333333333333333333333333333333333333333333333333333333333",
+        "x:4444444444444444444444444444444444444444444444444444444444444444"
+      ],
+      "mapping": [
+        {
+          "address": "x:1111111111111111111111111111111111111111111111111111111111111111",
+          "recipient": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "address": "x:3333333333333333333333333333333333333333333333333333333333333333",
+          "recipient": "3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "address": "x:4444444444444444444444444444444444444444444444444444444444444444",
+          "recipient": "4444444444444444444444444444444444444444444444444444444444444444"
+        }
+      ]
+    }
+  ],
+  "decision": {
+    "at": "8",
+    "index": "0"
+  },
+  "steps": [
+    {
+      "id": "holders",
+      "op": "intersect",
+      "sources": [
+        "register",
+        "coin"
+      ]
+    },
+    {
+      "id": "funded",
+      "op": "filter",
+      "from": "holders",
+      "input": "coin",
+      "min": "100000000"
+    },
+    {
+      "id": "qualified",
+      "op": "filter",
+      "from": "funded",
+      "input": "rep",
+      "min": "5"
+    },
+    {
+      "id": "places",
+      "op": "grant",
+      "from": "qualified",
+      "phase": "early",
+      "amount": "1",
+      "cap": "4"
+    }
+  ]
+}

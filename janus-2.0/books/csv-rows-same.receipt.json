@@ -1,0 +1,29 @@
+{
+  "janus": "2.0-wd23",
+  "bookHash": "0acba5cb81dca9937df5635698880ad040a7d5be461f2d8e3142beb124a919ee",
+  "entries": [
+    {
+      "planHash": "812cc0e0bc88d7170e94a194f0eb4bb5dc09691ae3ada07bb75c4a6d111a9a36",
+      "resultHash": "6044afdc2f586f276a4b27792276ac9044ced0a1153fc6a96104c9b1aa71a39f",
+      "awarded": "4"
+    },
+    {
+      "planHash": "deb4edbf2c20e137a3b6548052e4df403183f95abdd19299e74b1275e483e5ab",
+      "resultHash": "81f10730d2230f5b695980faea5ae02506b5ae0641b8511bcc75158ec3674506",
+      "awarded": "4"
+    }
+  ],
+  "balances": [
+    {
+      "chain": "external:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "unit": {
+        "kind": "right",
+        "id": "ticket"
+      },
+      "capacity": "100",
+      "committed": "0",
+      "awarded": "8",
+      "remaining": "92"
+    }
+  ]
+}
