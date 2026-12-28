@@ -426,7 +426,6 @@
             "E_COMMITTED",
             "E_UNLISTED",
             "E_INVENTORY",
-            "E_PREFIX",
             "E_REPLACE",
             "E_CLOSING"
           ]

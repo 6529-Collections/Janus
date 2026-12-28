@@ -29,13 +29,16 @@ theorem last_effective (cut opening xs e ys)
   simp [subjectAt, List.foldl_append, now]
 
 def calendarAgrees (t : J) : Bool :=
-  !has t "calendar" ||
-    (rows t "awards").all (fun r => (names t "entrants").contains (text r "recipient")) &&
+  if has t "calendar" then
+    (has t "bindings" && has t "position" && has t "changesByWallet" &&
+      (rows t "awards").all (fun r => (names t "entrants").contains (text r "recipient"))) &&
     (names t "entrants").all fun a =>
     let row := field (field t "changesByWallet") a
     has (field t "changesByWallet") a && has (field t "calendar") a &&
       mapping (field t "calendar") a ==
         subjectAt (field t "position") (text row "openingSubject") (rows row "changes")
+  else
+    !(has t "bindings" || has t "position" || has t "changesByWallet")
 
 def checkedExecute (j : J) : Run J :=
   if (rows j "tables").all calendarAgrees then execute j
@@ -53,7 +56,7 @@ theorem calendar_owner {t a} (valid : calendarAgrees t = true)
     let row := field (field t "changesByWallet") a
     mapping (field t "calendar") a =
       subjectAt (field t "position") (text row "openingSubject") (rows row "changes") := by
-  simp only [calendarAgrees, dated, Bool.not_true, Bool.false_or] at valid
+  simp only [calendarAgrees, dated, if_true] at valid
   have h := List.all_eq_true.mp (Bool.and_eq_true_iff.mp valid).2 a member
   exact eq_of_beq (Bool.and_eq_true_iff.mp h).2
 

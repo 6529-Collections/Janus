@@ -18,7 +18,7 @@ CONFIGS = {
 }
 EXPECTED = {
     "reuse": (18022, 19),
-    "draw": (97338, 24),
+    "draw": (147412, 25),
     "joint": (20790, 12),
     "journals": (7062, 11),
     "generations": (492310, 20),

@@ -267,7 +267,6 @@
             "E_OVERFLOW",
             "E_PLAN",
             "E_PORTFOLIO",
-            "E_PREFIX",
             "E_RECORD",
             "E_REF",
             "E_SCHEMA",
@@ -713,6 +712,139 @@
             "properties": {
               "comparison": {
                 "const": "matched"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "error"
+            ]
+          },
+          "then": {
+            "if": {
+              "required": [
+                "supplyEvidence"
+              ]
+            },
+            "then": {
+              "properties": {
+                "error": {
+                  "enum": [
+                    "E_JSON",
+                    "E_VERSION",
+                    "E_SCHEMA",
+                    "E_STOCK",
+                    "E_DUPLICATE",
+                    "E_ASSET",
+                    "E_PLAN",
+                    "E_LINK",
+                    "E_BINDING",
+                    "E_RECORD",
+                    "E_COMMITTED",
+                    "E_UNLISTED",
+                    "E_INVENTORY"
+                  ]
+                }
+              },
+              "not": {
+                "required": [
+                  "bookHash"
+                ]
+              }
+            },
+            "else": {
+              "if": {
+                "required": [
+                  "authorization"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "error": {
+                    "enum": [
+                      "E_JSON",
+                      "E_VERSION",
+                      "E_SCHEMA",
+                      "E_ID",
+                      "E_REF",
+                      "E_DUPLICATE",
+                      "E_MAP",
+                      "E_BINDING",
+                      "E_TIMELINE",
+                      "E_GROUP",
+                      "E_RECORD",
+                      "E_PORTFOLIO",
+                      "E_OVERFLOW",
+                      "E_MISSING",
+                      "E_WEIGHT",
+                      "E_DOMAIN",
+                      "E_CAP",
+                      "E_BUDGET",
+                      "E_LIMIT",
+                      "E_DELIVERY",
+                      "E_LINK",
+                      "E_CLAIM"
+                    ]
+                  }
+                },
+                "not": {
+                  "required": [
+                    "journalHash"
+                  ]
+                }
+              },
+              "else": {
+                "properties": {
+                  "error": {
+                    "enum": [
+                      "E_JSON",
+                      "E_VERSION",
+                      "E_SCHEMA",
+                      "E_ID",
+                      "E_REF",
+                      "E_DUPLICATE",
+                      "E_MAP",
+                      "E_BINDING",
+                      "E_TIMELINE",
+                      "E_GROUP",
+                      "E_RECORD",
+                      "E_PORTFOLIO",
+                      "E_OVERFLOW",
+                      "E_MISSING",
+                      "E_WEIGHT",
+                      "E_DOMAIN",
+                      "E_CAP",
+                      "E_BUDGET",
+                      "E_LIMIT",
+                      "E_DELIVERY"
+                    ]
+                  }
+                },
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "rejected"
+                    }
+                  }
+                },
+                "then": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "planHash"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "resultHash"
+                        ]
+                      }
+                    ]
+                  }
+                }
               }
             }
           }
@@ -1842,7 +1974,6 @@
             "E_COMMITTED",
             "E_UNLISTED",
             "E_INVENTORY",
-            "E_PREFIX",
             "E_REPLACE",
             "E_CLOSING"
           ]

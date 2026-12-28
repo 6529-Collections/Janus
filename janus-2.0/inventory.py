@@ -315,8 +315,8 @@ def _report_book(raw, receipt, book_hash, receipt_hash):
         unlisted = []
         details = {}
         result = check(pinned(raw, book_hash), unlisted=unlisted, report=details)
-        fields = {k: details[k] for k in ("diagnostic",) if k in details} if "error" in result else {"bookHash": result["bookHash"], "unlistedEvidence": unlisted, **details}
-        report = compare_receipt(result, receipt, receipt_hash, **fields)
+        prepared = {k: details[k] for k in ("diagnostic",) if k in details} if "error" in result else {"bookHash": result["bookHash"], "unlistedEvidence": unlisted, **details}
+        report = compare_receipt(result, receipt, receipt_hash, **prepared)
         if report["ok"]:
             report["continuity"] = "unchecked"
         return report
@@ -484,14 +484,16 @@ def verify_replacement(args, *, notices=None):
             raise Usage("Missing document")
         pins = pin_options(args[split:], ("previous", "book", "receipt"))
         old, new, published, *journals = map(document, args[:split])
+        sources = []
         result = reconcile(lambda: pinned(old, pins.get("previous_hash")),
                            lambda: pinned(new, pins.get("book_hash")), journals,
-                           sources=fields["sources"], notices=notices)
+                           sources=sources, notices=notices)
         if notices is not None:
             notices.update(handover_notices(result))
+        prepared = fields.copy()
         if "error" not in result:
-            fields.update(previousHash=result["previousHash"], bookHash=result["bookHash"])
-        report = compare_receipt(result, published, pins.get("receipt_hash"), **fields)
+            prepared.update(previousHash=result["previousHash"], bookHash=result["bookHash"], sources=sources)
+        report = compare_receipt(result, published, pins.get("receipt_hash"), **prepared)
         if report["ok"] and result["status"] == "disagreement":
             report.update(ok=False, status="disagreement")
         return report

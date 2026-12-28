@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 39** · `2.0-wd23`
+**Working Draft 40** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -249,7 +249,7 @@ Publish one approved notice before the event. Replace each value below with the 
 
 | Field | Example announcement |
 | --- | --- |
-| Standard | Janus 2.0 WD39, document format `2.0-wd23`. |
+| Standard | Janus 2.0 WD40, document format `2.0-wd23`. |
 | Issuer and distribution | Example issuer, `dated-draw`. This is the sole authorized attempt. |
 | Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.projection.json). |
 | Projection digest | `aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5` |
@@ -287,9 +287,11 @@ From `janus-2.0/vectors/` run `python ../compare_draw.py ORIGINAL_PROJECTION NEW
 
 These are minimum intervals. Verify the actual cutoff and schedule against the notices. Wait until the previous cutoff second ends, verify the published cancellation and obtain fresh approval before issuing a new notice. Check the fallback notice deadline, publication order, distribution identity and fixed seeds separately. A successful first attempt needs no fallback notice.
 
-**Example schedule.** Suppose the decision is at second 5, the evidence cutoff at 6 and publication due by the end of 7. The original terms permit one fallback for any combination of late and malformed outputs. A missing output alone does not qualify. Its notice deadline is 8, decision 10, evidence cutoff 11 and publication deadline 12. The replacement event cannot occur before second 9.
+**Example schedule.** Suppose the decision is at second 5, the evidence cutoff at 6 and publication due by the end of 7. The original terms permit one fallback for late or malformed outputs, including both causes together. Any missing output prevents a fallback. The fallback notice deadline is 8, decision 10, evidence cutoff 11 and publication deadline 12. The replacement event cannot occur before second 9.
 
-For this separate example, the original notice names the issuer, an independent reviewer and an approver. All three use the same ordered public log. The issuer publishes the cancellation. The reviewer records verification against the first frozen record. The approver signs the scheduled replacement projection. The issuer then posts that approval with the notice. Each entry identifies the distribution, attempt and preceding entry. The replacement uses round 18 with the same conversion, terms and finality rule. The shifted decision keeps index 0. No further attempt is available.
+This alternative notice makes the first authenticated seal final regardless of length. For round 17, a 31-byte first seal at second 6 is both malformed and late. A later 32-byte seal cannot replace it. With a complete log and no seal through second 6, the output is missing even if a seal appears at second 7. An incomplete log that prevents identifying the first seal gives unresolved closure.
+
+The original notice names the issuer, an independent reviewer and an approver. All three use the same ordered public log. The issuer publishes the cancellation. The reviewer records verification against the first frozen record. The approver signs the scheduled replacement projection. The issuer then posts that approval with the notice. Each entry identifies the distribution, attempt and preceding entry. The replacement uses round 18 with the same conversion, terms and finality rule. The shifted decision keeps index 0. No further attempt is available.
 
 - If the original draw succeeds, ignore the fallback schedule.
 - If the original plan fails in execution or any event remains unresolved, stop. If it cancels for eligible causes, hold the reserve through second 11. Inspect the [frozen record](janus-2.0/STANDARD.md#fallback-after-cancellation) after that second.

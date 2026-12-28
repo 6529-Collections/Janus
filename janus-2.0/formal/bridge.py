@@ -27,6 +27,7 @@ def prepare(raw, sample_count=128):
                      past=groups("historicalGroups", x), successor=groups("successor"))
             if "bindings" in x:
                 schedules = replay.timeline_index(plan["inputs"], idx)
+                t["bindings"] = x["bindings"]
                 t["calendar"] = replay.record_subjects(x, schedules, {})
                 t["changesByWallet"] = schedules[x["bindings"]]
                 t["position"] = {k: x[k] for k in ("at", "index")}

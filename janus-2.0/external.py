@@ -175,9 +175,10 @@ def _verified(raw, data, supplied, plan_hash, result_hash, journal_hash, receipt
     try:
         body = pinned(raw, plan_hash)
         result = claims(body, lambda: pinned(data, journal_hash), note=note)
+        prepared = fields.copy()
         if "error" not in result:
-            fields["journalHash"] = result["journalHash"]
-        return compare_receipt(result, supplied, receipt_hash, **fields)
+            prepared["journalHash"] = result["journalHash"]
+        return compare_receipt(result, supplied, receipt_hash, **prepared)
     except (RecursionError, MemoryError):
         return dict(ok=False, status="limit", **fields)
     except (Integrity, Reject):

@@ -3,12 +3,48 @@ from copy import deepcopy
 import io
 from unittest.mock import patch
 
+import external
+import inventory
 import portable
 import replay
 from wd15 import ROOT
 
 
 def checks(reference):
+    def raw(name):
+        return (ROOT / name).read_bytes()
+
+    original = replay.digest
+    def interrupted_receipt(obj):
+        if isinstance(obj, dict) and ("awards" in obj or "balances" in obj or "routes" in obj):
+            raise MemoryError
+        return original(obj)
+
+    schema = replay.validator("verification")
+    with patch.object(replay, "digest", side_effect=interrupted_receipt):
+        reports = [
+            inventory.verify_replacement([str(ROOT / name) for name in (
+                "books/festival.book.json", "books/linked-release.book.json",
+                "books/linked-release.replacement.json", "external/festival-1.journal.json")]),
+            inventory.report_book(raw("books/festival.book.json"), raw("books/festival.receipt.json")),
+            external.verify_claims(raw("vectors/festival.plan.json"), raw("external/festival-1.journal.json"),
+                                   raw("external/festival-1.receipt.json")),
+        ]
+    for i, value in enumerate(reports):
+        schema.validate(value)
+        assert value["status"] == "limit" and "comparison" not in value
+        assert {k for k in value if k.endswith("Hash")} == ({"planHash", "resultHash"} if i == 2 else set())
+        if i < 2:
+            assert value["sources"] == []
+
+    rejected = replay.report_plan(ROOT / "vectors/holder-roster.plan.json")
+    rejected.update(ok=False, status="rejected", error="E_INVENTORY")
+    assert not schema.is_valid(rejected)
+    assert not schema.is_valid(dict(rejected, error="E_CAP"))
+    for kind in ("claims", "book", "replacement"):
+        report = replay.review_scope(kind, status="rejected", ok=False, comparison="matched", error="E_PREFIX")
+        assert not schema.is_valid(report)
+
     projection = replay.validator("commit-seeds")
     for code in ("E_OVERFLOW", "E_REF", "E_SEED"):
         projection.validate({"error": code})
@@ -28,7 +64,6 @@ def checks(reference):
         assert not replacement.is_valid(broken)
         replacement.validate(dict(broken, status="disagreement"))
 
-    schema = replay.validator("verification")
     for mode, files in (
         ("verify", ("vectors/dated-draw.plan.json", "vectors/dated-draw.result.json")),
         ("verify-replacement", ("books/festival.book.json", "books/linked-release.book.json",

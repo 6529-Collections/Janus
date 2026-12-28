@@ -120,6 +120,14 @@ def calendar_checks(d):
     raw = (ROOT / "vectors" / "new-entries-at-event.plan.json").read_bytes()
     original = checked_input("calendar", raw)
     cases = []
+    fields = ("calendar", "changesByWallet", "position", "bindings")
+    for mask in range(1, (1 << len(fields)) - 1):
+        plan = json.loads(json.dumps(original))
+        table = next(t for t in plan["tables"] if "calendar" in t)
+        for bit, field in enumerate(fields):
+            if mask & (1 << bit):
+                del table[field]
+        cases.append(plan)
     for field in ("calendar", "changesByWallet"):
         plan = json.loads(json.dumps(original))
         table = next(t for t in plan["tables"] if "calendar" in t)

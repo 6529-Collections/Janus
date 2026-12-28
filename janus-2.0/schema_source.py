@@ -502,12 +502,13 @@ common = {
 disposition = obj(planHash=h, phase=i, recipient=a, amount=defs["positive"],
                   before=u, after=u, carried=u, blockedByRelease=u, routed={"type": "boolean"},
                   state=enum("missing", "routedConflict", "revisionConflict", "released", "carried"))
+replacement_codes = [k for k in book_codes if k != "PREFIX"] + ["REPLACE", "CLOSING"]
 replacement = anyof(
     obj(janus=version, previousHash=h, bookHash=h, lineage={"type": "boolean"},
         reserves={"type": "boolean"}, awards=arr(disposition, True),
         capacities=arr(obj(chain=ref("chain"), unit=ref("unit"), capacityBefore=u, capacityAfter=u)),
         status=enum("reconciled", "disagreement")),
-    obj(error=enum(*["E_" + k for k in book_codes + ["REPLACE", "CLOSING"]])),
+    obj(error=enum(*["E_" + k for k in replacement_codes])),
 )
 reconciled = {"properties": {
     "lineage": const(True), "reserves": const(True),
@@ -560,7 +561,7 @@ write("carry", doc("Janus WD23 carried claim", common, anyof(
         receipt=obj(**pins, journalHash=h, routes=arr(obj(**claim_fields, amount=p), True),
                     unclaimed=arr(obj(phase=i, recipient=a, amount=p), True)),
         outstanding=arr(obj(phase=i, recipient=a, amount=p, released=u, remaining=u, blockedByRelease=u), True)),
-    err(*sorted(set(claim_codes + book_codes + ["CLOSING", "RELEASED"]) - set(codes))))))
+    err(*sorted(set(claim_codes + book_codes + ["CLOSING", "RELEASED"]) - set(codes) - {"PREFIX"})))))
 write(
     "import",
     doc(
@@ -586,7 +587,7 @@ plan_warning = obj(opt=("successorSources", "unmergedSubjects", "winnersOnly", "
                    planHash=h, undated=const(True), uncheckedUnits=unchecked,
                    successorSources=warning_subjects, unmergedSubjects=warning_subjects, winnersOnly=const(True))
 plan_warning["minProperties"] = 2
-report_codes = sorted(set(codes + book_codes + claim_codes))
+report_codes = sorted(set(codes + book_codes + claim_codes) - {"PREFIX"})
 report = {
     "type": "object",
     "required": ["ok", "status", "authority", "settlement", "sources"],
@@ -629,6 +630,16 @@ report = {
     ],
 }
 report["allOf"].extend([
+    {"if": {"required": ["error"]},
+     "then": {"if": {"required": ["supplyEvidence"]},
+              "then": {"properties": {"error": enum(*["E_" + k for k in book_codes if k != "PREFIX"])},
+                       "not": {"required": ["bookHash"]}},
+              "else": {"if": {"required": ["authorization"]},
+                       "then": {"properties": {"error": enum(*["E_" + k for k in codes + ["LINK", "CLAIM"]])},
+                                "not": {"required": ["journalHash"]}},
+                       "else": {"properties": {"error": enum(*["E_" + k for k in codes])},
+                                "if": {"properties": {"status": const("rejected")}},
+                                "then": {"not": {"anyOf": [{"required": [k]} for k in ("planHash", "resultHash")]}}}}}},
     {"if": {"properties": {"status": const("disagreement")}},
      "then": {"oneOf": [{"required": ["failedLink"]},
                         {"required": ["comparison"], "properties": {"comparison": const("disagreement")}}]}},
@@ -720,7 +731,7 @@ joint_report = {
         **{k: report["properties"][k] for k in ["ok", "sources", "comparison", "suppliedHash", "reviews", *joint]},
         **dict.fromkeys(hashes, h),
         "status": enum("usage", "unavailable", "integrity", "limit", "unsupported", "rejected", "matched", "disagreement"),
-        "error": enum(*["E_" + k for k in book_codes + ["REPLACE", "CLOSING"]]),
+        "error": enum(*["E_" + k for k in replacement_codes]),
     },
     "allOf": [
         *report["allOf"][:3],

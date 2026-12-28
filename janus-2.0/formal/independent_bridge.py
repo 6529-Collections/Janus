@@ -64,6 +64,7 @@ def observation(ctx, name, t):
         row = dict(id=name, awards=result["allocations"], entrants=sorted(roster(result)),
                    past=ctx.group_table(t.get("historicalGroups")), successor=ctx.successor)
         if "bindings" in t:
+            row["bindings"] = t["bindings"]
             row["calendar"] = ctx.attribution[name]
             row["changesByWallet"] = ctx.calendars[t["bindings"]]
             row["position"] = dict(at=t["at"], index=t["index"])

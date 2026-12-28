@@ -8,9 +8,9 @@ The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Hel
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD39.** The draw model checks every applicable failure category and keeps an eligible reserve through the next evidence cutoff even when cancellation arrives late. The `2.0-wd23` document format and both interface revisions remain unchanged.
+**New in WD40.** The frozen record distinguishes missing, late and malformed source outputs. Receipt verification preserves completed digest groups when a resource limit interrupts the next calculation. The `2.0-wd23` document format and both interface revisions remain unchanged.
 
-**Working Draft 39** · `2.0-wd23` · 28 December 2026
+**Working Draft 40** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -113,9 +113,9 @@ Janus 2.0 has one mandatory core, including time, records, decision rosters and 
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD39 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD40 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD39 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
+**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD40 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
 
 Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import a decision from a different format, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified `2.0-wd23` parent. An imported roster requires its own evidenced `2.0-wd23` decision before it can support loss credit.
 
@@ -531,7 +531,7 @@ The 128-container document limit, digest rules and schema checks do not apply to
 | Book | `bookHash`, `receiptHash` |
 | Claim | `planHash`, `resultHash`, `journalHash`, `receiptHash` |
 
-For claims, `resultHash` identifies the underlying allocation. Keep these computed hashes even when publication access, parsing or pinning fails. A local limit at any later stage, including journal processing or comparison, preserves every required hash already computed. As soon as the underlying claim plan succeeds include its `planHash` and `resultHash`, even if the result pin fails or the journal is unavailable or rejected. Never label an invalid wire document as a successful output. Links-only success gives `linked` with `planHash` and `resultHash`.
+For claims, `resultHash` identifies the underlying allocation. Keep these computed hashes even when publication access, parsing or pinning fails. Prepare each digest group together. The plan and result form one group. The book and its receipt, or the journal and its receipt, form the next applicable group. A limit before a group is complete omits that group. Preserve all completed groups on any later failure, including a limit during journal processing or publication comparison. As soon as the underlying claim plan succeeds include its `planHash` and `resultHash`, even if the result pin fails or the journal is unavailable or rejected. Never label an invalid wire document as a successful output. Links-only success gives `linked` with `planHash` and `resultHash`.
 
 For comparisons a result pin names the published plan result. A receipt pin names the published book or claim receipt.
 
@@ -711,6 +711,14 @@ For an independent-selection claim the reviewer `MUST` also establish that every
 | Evidence establishes late, missing or invalid final output | Source failure. Apply the rule below. | Check replacement policy separately |
 | No verifiable value and insufficient evidence of source failure | Unresolved. Apply the rule below. | Withhold |
 
+**Failure categories.** The issuer `MUST` define what constitutes a final output, including how to treat invalid messages and conflicting or repeated events. Apply the following definitions only to the record frozen through the end of the cutoff second.
+
+- **Missing** means complete evidence establishes no final output by the cutoff. A later report of an event outside that record cannot turn absence into lateness.
+- **Late** means the record establishes that the final output first became available after the decision second and by the cutoff.
+- **Malformed** means a final output in the record falls outside the declared domain. A late malformed output has both causes. Missing excludes both.
+
+If the record cannot establish an output or prove absence, classify the source as unresolved. A valid output of uncertain timing remains binding. A proven malformed output of uncertain timing fails. Record the timing uncertainty and treat that cancellation as ineligible for replacement. An issuer cannot rely on incomplete timing to omit a possible failure cause.
+
 **Several sources.** For an authorized attempt, the issuer `MUST` apply these rules in sequence to all required sources.
 
 1. If any source remains unresolved, publish the evidence gap and close without an award or retry, even if another source demonstrably failed.
@@ -741,7 +749,7 @@ A late outcome prevents endorsement. Apply the rule for several sources before c
 
 Choose events whose earliest possible availability under the source rules falls strictly after the fallback notice deadline second. Leave enough time for verification and approval. When actions share a second, establish their order from the record.
 
-**Eligibility.** A result, execution error, expiry or unresolved closure ends the sequence. Ignore all remaining schedule entries. Only a cancellation can lead to a fallback. It is terminal unless a next attempt exists and the schedule authorizes replacement for every failed source and every recorded cause together. Never select a subset of failures. Determine these causes from the cancelled attempt’s own frozen event record.
+**Eligibility.** A result, execution error, expiry or unresolved closure ends the sequence. Ignore all remaining schedule entries. Only a cancellation can lead to a fallback. It is terminal unless all failure causes are established, a next attempt exists and the schedule authorizes replacement for every failed source and every recorded cause together. Never select a subset of failures. Determine these causes from the cancelled attempt’s own frozen event record.
 
 **Pending fallback.** For an eligible cancellation, the issuer `MUST` publish it by the publication deadline for the cancelled attempt. The named independent reviewer verifies that cancellation against the frozen event record and publishes the verification. Fresh approval must follow that verification. The issuer then publishes the new notice by the scheduled notice deadline. Each entry `MUST` identify the attempt and bind its supporting records. A conforming notice requires this exact sequence, the authorized parties, the prescribed schedule and the unchanged allocation rules below. A proven release of a replacement outcome before notice publication disqualifies that notice. Uncertain event timing alone cannot defeat an otherwise conforming notice.
 

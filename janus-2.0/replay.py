@@ -1815,11 +1815,14 @@ def report_plan(path, supplied=None, *, parents=None, plan_hash=None, result_has
             return dict(report, status="integrity")
         require_profiles(plan, profiles)
         report["stage"] = "execution"
-        result = evaluate(raw, diagnostics=report)
+        details = {}
+        result = evaluate(raw, diagnostics=details)
         if "error" in result:
             report.update(status="rejected", error=result["error"])
+            if "diagnostic" in details:
+                report["diagnostic"] = details["diagnostic"]
         else:
-            report.update(planHash=result["planHash"], resultHash=digest(result))
+            report.update(planHash=result["planHash"], resultHash=digest(result), **details)
             if any(x["kind"] == "record" for x in plan["inputs"]):
                 report["ancestry"] = "unchecked"
             report["sources"] = source_rows([plan])

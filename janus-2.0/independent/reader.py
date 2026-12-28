@@ -306,8 +306,8 @@ def verify(cmd, docs, pins, pool, report, notices=None):
         elif book_mode:
             book = Book(load(docs[0], pins.get("book")))
             expected = book.receipt
-            report.update(book_notices(book))
             report.update(bookHash=expected["bookHash"], receiptHash=digest(expected))
+            report.update(book_notices(book))
             report["sources"] = sources(book.contexts)
         else:
             plan = Allocation(load(docs[0], pins.get("plan")))
