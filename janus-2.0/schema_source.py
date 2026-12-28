@@ -629,9 +629,6 @@ report["allOf"].extend([
     {"if": {"required": ["ancestry"],
             "properties": {"ancestry": const("incomplete"), "status": enum("disagreement", "unavailable")}},
      "then": {"required": ["failedLink"]}},
-    {"if": {"properties": {"sources": {"contains": {"properties": {
-        "status": enum("partial", "matched within scope", "contradicted")}}}}},
-     "then": {"required": ["reviews"]}, "else": {"not": {"required": ["reviews"]}}},
     {"if": {"properties": {"status": const("inconsistent")}},
      "then": {"required": ["planHash", "resultHash", "parentHashes", "parents", "unused", "sharedPositions"],
               "properties": {"error": enum("E_BINDING", "E_RECORD")}}},
@@ -705,10 +702,16 @@ joint_report = {
          "else": {"properties": {"sources": {"maxItems": 0}}}},
         {"if": {"properties": {"status": enum("matched", "disagreement", "rejected")}},
          "then": {"required": ["comparison"]}, "else": {"not": {"required": ["comparison"]}}},
-        {"if": {"required": ["suppliedHash"]},
-         "then": {"required": ["comparison"], "properties": {"comparison": const("disagreement")}}},
     ],
 }
+for branch in (report, joint_report):
+    branch["allOf"].extend([
+        {"if": {"properties": {"sources": {"contains": {"properties": {
+            "status": enum("partial", "matched within scope", "contradicted")}}}}},
+         "then": {"required": ["reviews"]}, "else": {"not": {"required": ["reviews"]}}},
+        {"if": {"required": ["suppliedHash"]},
+         "then": {"required": ["comparison"], "properties": {"comparison": const("disagreement")}}},
+    ])
 # A reader can add local diagnostics. Keep fields defined for other
 # commands out of the replacement response, including ancestry and entry.
 joint_report["not"] = {"anyOf": [{"required": [k]} for k in sorted(

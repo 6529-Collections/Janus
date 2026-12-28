@@ -78,7 +78,7 @@ def batch():
             request = None
         except (RecursionError, MemoryError):
             result = {"ok": False, "status": "limit"}
-            print(json.dumps(result), flush=True)
+            print(json.dumps(result, separators=(",", ":")), flush=True)
             continue
         print(json.dumps(reference(request), separators=(",", ":")), flush=True)
 

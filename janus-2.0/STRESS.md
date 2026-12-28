@@ -2,7 +2,7 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 31** · `2.0-wd23`
+**Working Draft 32** · `2.0-wd23`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
@@ -65,7 +65,7 @@ The index counts allocation rows. A recipient in two phases contributes two rows
 | Standard 5. Observations and identity | [Bindings and histories](tests/extensions.py), [declared sources](tests/external_cases.py) |
 | Standard 6. Ordered evaluation | [Independent calculations](tests/stress.py), [model comparisons](formal/check.py) |
 | Standard 7. Results and failures | [Recorded results](vectors/index.json), [combined errors](tests/precedence.py) |
-| Standard 8. Commands and reports | [Command comparisons](tests/interop.py), [capability refusal](tests/wd27.py) |
+| Standard 8. Commands and reports | [Shared report conditions](tests/wd32.py), [Command comparisons](tests/interop.py), [capability refusal](tests/wd27.py) |
 | Standard 9. Publishing an allocation | [Evidence and links](tests/wd24.py), [replacement reports](tests/handover.py) |
 | Standard 10. Draw evidence | [Calendar and threshold](tests/wd30.py), [projection comparison](tests/wd31.py), [Commitment and CLI checks](tests/wd28.py), [timing and cancellation model](formal/tla/Draw.tla) |
 | Inventory 3. Replay and debit | [Opening charges and releases](tests/stock_matrix.py) |

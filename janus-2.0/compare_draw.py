@@ -20,13 +20,9 @@ def compare(first, second):
 
     old, new = plans
 
-    def position(plan):
-        decision = plan["decision"]
-        return int(decision["at"]), int(decision["index"])
-
-    if position(new) <= position(old):
-        return {"difference": "Decision did not advance"}
-    delta = position(new)[0] - position(old)[0]
+    delta = int(new["decision"]["at"]) - int(old["decision"]["at"])
+    if delta <= 0:
+        return {"difference": "Replacement requires a later decision second"}
     if "claim" in old and "claim" in new:
         for field in ("opens", "until"):
             if int(new["claim"][field]) - int(old["claim"][field]) != delta:

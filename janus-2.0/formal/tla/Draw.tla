@@ -4,7 +4,7 @@ CONSTANT Fault
 VARIABLES stage, now, attempt, publication, terms, used, decisionAt, prior, permits
 vars == <<stage, now, attempt, publication, terms, used, decisionAt, prior, permits>>
 \* One event per evidence position. Events 1..6 are public at their index.
-\* The issuer fixes the inputs at 0. Positions can order events in one second.
+\* The issuer fixes the inputs at 0. Each tick is one second. Subsecond order lies outside this model.
 Events == 1..6
 Init == /\ permits \in BOOLEAN /\ stage = "ready" /\ now = 0 /\ attempt = 0 /\ publication = 0
         /\ terms = {} /\ used = {} /\ decisionAt = 0 /\ prior = {}
@@ -34,8 +34,8 @@ Usable == OnTime /\ 2 \notin terms
 Verdict == IF Outcome = "awarded" THEN "publishedAward" ELSE "publishedError"
 Decide ==
     /\ stage = "committed" /\ terms \subseteq used
-    /\ 2 \notin terms
-    /\ (now = decisionAt \/ (Fault = "late" /\ now > decisionAt))
+    /\ Usable
+    /\ (now \in decisionAt..(decisionAt+1) \/ (Fault = "late" /\ now > decisionAt+1))
     /\ stage' \in {"awarded", "failed"}
     /\ (stage' = Outcome \/ Fault = "choice")
     /\ UNCHANGED <<now, attempt, publication, terms, used, decisionAt, prior, permits>>
@@ -48,7 +48,8 @@ Report ==
 Cancel ==
     /\ stage = "committed" /\ now > decisionAt
     /\ (~Usable \/ Fault = "discard")
-    /\ stage' = IF attempt < 2 /\ now = decisionAt + 1 /\ (permits \/ Fault = "policy") THEN "ready" ELSE "closed"
+    /\ (~OnTime \/ 2 \in used \/ Fault \in {"discard","noEvidence"})
+    /\ stage' = IF attempt < 2 /\ (now = decisionAt + 1 \/ Fault = "lateCancel") /\ (permits \/ Fault = "policy") THEN "ready" ELSE "closed"
     /\ prior' = terms /\ used' = {} /\ terms' = {}
     /\ UNCHANGED <<now, attempt, publication, decisionAt, permits>>
 Lapse == /\ (stage = "committed" \/ stage \in {"awarded","failed"})
@@ -70,7 +71,10 @@ Fresh == terms \cap prior = {}
 Determined == stage \in {"awarded","failed"} => stage = Outcome
 Published == stage \in {"publishedAward","publishedError"} => Usable /\ stage = Verdict /\ terms = used
 Policy == attempt = 2 => permits
-Timely == [][(stage = "committed" /\ stage' \in {"awarded","failed"}) => now = decisionAt]_vars
+Timely == [][(stage = "committed" /\ stage' \in {"awarded","failed"}) => now \in decisionAt..(decisionAt+1)]_vars
+Cancellation == [][(stage = "committed" /\ stage' \in {"ready","closed"}) =>
+    (now > decisionAt /\ (~OnTime \/ 2 \in used) /\ (stage' = "ready" => now = decisionAt+1))]_vars
+NoDeferred == [][~(stage = "committed" /\ stage' = "awarded" /\ now = decisionAt+1)]_vars
 Final == {"closed","publishedAward","publishedError","lapsed","awarded","failed"}
 NoRetry == [][(stage \in Final) => (stage' \in Final /\ attempt' = attempt /\ terms' = terms)]_vars
 NoDiscard == [][(stage = "committed" /\ stage' \in {"ready","closed"}) => ~Usable]_vars

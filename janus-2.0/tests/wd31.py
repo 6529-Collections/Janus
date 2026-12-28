@@ -17,7 +17,7 @@ def checks(directory):
     assert compare_draw.compare(encoded(old), encoded(new)) == {"shiftSeconds": "5"}
     later = deepcopy(old)
     later["decision"]["index"] = "1"
-    assert compare_draw.compare(encoded(old), encoded(later)) == {"shiftSeconds": "0"}
+    assert "difference" in compare_draw.compare(encoded(old), encoded(later))
     for field, key, value in (("claim", "opens", "56"), ("claim", "until", "106"),
                               ("decision", "population", "students"), ("claim", "method", "Other method")):
         changed = deepcopy(new)

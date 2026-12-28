@@ -2,7 +2,7 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 31** · `2.0-wd23`
+**Working Draft 32** · `2.0-wd23`
 
 [Replay both rounds](#who-gets-a-second-chance) · [Split a budget](#split-ten-units-among-three-finalists)
 
@@ -249,7 +249,7 @@ Publish one approved notice before the event. Replace each value below with the 
 
 | Field | Example announcement |
 | --- | --- |
-| Standard | Janus 2.0 WD31, document format `2.0-wd23`. |
+| Standard | Janus 2.0 WD32, document format `2.0-wd23`. |
 | Issuer and distribution | Example issuer, `dated-draw`. This is the sole authorized attempt. |
 | Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.projection.json). |
 | Projection digest | `aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5` |
@@ -275,7 +275,7 @@ If the event never occurs or lacks a valid final output by the end of the decisi
 
 For a different notice that permits replacement, compare the two projections using the [unchanged allocation rules](janus-2.0/STANDARD.md#event-time-and-delay). Raising `eligible.min` from `100000000` to `100000001` excludes the two addresses made of repeated `22` and `33` bytes. Only the address made of repeated `11` bytes remains eligible for the two places. The [replacement test](janus-2.0/tests/wd30.py) detects that change even though both plans have valid commitments.
 
-Run `python compare_draw.py ORIGINAL_PROJECTION NEW_PROJECTION` from `janus-2.0/` with the two published zero-seed plans. The [local tool](janus-2.0/compare_draw.py) checks that the position advances and both claim boundaries shift by exactly the change in decision seconds. It compares the rest of the plans, including any entrant references. A change of index alone within one second requires unchanged claim times. It accepts projection objects only. A match cannot establish notice identity, fixed seed values, schedule compliance, publication order or approval. Verify those separately.
+Run `python compare_draw.py ORIGINAL_PROJECTION NEW_PROJECTION` from `janus-2.0/` with the two published zero-seed plans. The [local tool](janus-2.0/compare_draw.py) checks that the decision second advances and both claim boundaries shift by exactly the change in decision seconds. It compares the rest of the plans, including any entrant references. An index change alone fails. Cancellation must wait until the previous decision second ends. It accepts projection objects only. A match cannot establish notice identity, fixed seed values, schedule compliance, publication order or approval. Verify those separately.
 
 ### Auditing an execution error
 

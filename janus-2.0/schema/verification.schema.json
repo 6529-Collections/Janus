@@ -809,37 +809,6 @@
         {
           "if": {
             "properties": {
-              "sources": {
-                "contains": {
-                  "properties": {
-                    "status": {
-                      "enum": [
-                        "partial",
-                        "matched within scope",
-                        "contradicted"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "reviews"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "reviews"
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
               "status": {
                 "const": "inconsistent"
               }
@@ -1396,6 +1365,54 @@
               "entry"
             ]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "sources": {
+                "contains": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "partial",
+                        "matched within scope",
+                        "contradicted"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reviews"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "reviews"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "suppliedHash"
+            ]
+          },
+          "then": {
+            "required": [
+              "comparison"
+            ],
+            "properties": {
+              "comparison": {
+                "const": "disagreement"
+              }
+            }
+          }
         }
       ],
       "not": {
@@ -1725,6 +1742,37 @@
             "not": {
               "required": [
                 "comparison"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "sources": {
+                "contains": {
+                  "properties": {
+                    "status": {
+                      "enum": [
+                        "partial",
+                        "matched within scope",
+                        "contradicted"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reviews"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "reviews"
               ]
             }
           }

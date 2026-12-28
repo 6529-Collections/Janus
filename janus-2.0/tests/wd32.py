@@ -1,0 +1,36 @@
+"""Verification report conditions shared between ordinary and replacement reports."""
+from copy import deepcopy
+import io
+from unittest.mock import patch
+
+import portable
+import replay
+from wd15 import ROOT
+
+
+def checks(reference):
+    schema = replay.validator("verification")
+    for mode, files in (
+        ("verify", ("vectors/dated-draw.plan.json", "vectors/dated-draw.result.json")),
+        ("verify-replacement", ("books/festival.book.json", "books/linked-release.book.json",
+                                "books/linked-release.replacement.json", "external/festival-1.journal.json")),
+    ):
+        matched = reference([mode, *(str(ROOT / name) for name in files)])
+        assert matched["comparison"] == "matched"
+        schema.validate(matched)
+        assert not schema.is_valid(dict(matched, suppliedHash="1" * 64))
+        reviewed = deepcopy(matched)
+        first = reviewed["sources"][0]
+        first["status"] = "contradicted"
+        assert not schema.is_valid(reviewed)
+        reviewed["reviews"] = [dict(id=first["id"], planHash=first["planHash"], reviewer="Example",
+                                    evidence="1" * 64, method="Independent register", scope="Balance")]
+        schema.validate(reviewed)
+        assert replay.valid_source_reviews(reviewed)
+        assert not schema.is_valid(dict(matched, reviews=reviewed["reviews"]))
+
+    with patch.object(replay, "parse", side_effect=MemoryError), patch("sys.stdin") as stream, \
+            patch("sys.stdout", new_callable=io.StringIO) as output:
+        stream.buffer = [b"[]\n"]
+        portable.batch()
+        assert output.getvalue() == '{"ok":false,"status":"limit"}\n'

@@ -2,7 +2,7 @@
 
 **Janus is a declarative language for specifying deterministic, independently verifiable allocations of scarce rights such as mint spots, tickets and airdrops.**
 
-**Janus 2.0 · Working Draft 31** · Document format `2.0-wd23` · Experimental
+**Janus 2.0 · Working Draft 32** · Document format `2.0-wd23` · Experimental
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
@@ -168,7 +168,7 @@ Anyone can create and verify a Janus plan without a 6529 account. You need acces
 3. **Commit to the draw.** Before any new outcome is available, fix the inputs, reserve supply and run `commit-seeds PLAN`. Publish the [dated projection and digest](janus-2.0/STANDARD.md#checking-a-seed-commitment) with the [notice](EXAMPLES.md#draw-announcement-template).
 
    - Identify the edition. List every fixed seed and its source. For each future seed specify the event and conversion. State the decision position, publication deadline and failure policy.
-   - At the decision, record cancellation for late, missing or invalid source output. A replacement requires an authorized fallback, fresh approval and unchanged allocation rules.
+   - Wait until the decision second ends before recording a cancellation for a late, missing or invalid source output. Verify the reason against the event source. A replacement requires an authorized fallback, fresh approval and unchanged allocation rules.
    - Publish the result, execution error or cancellation and the evidence by the deadline. A timely valid outcome binds the issuer even when execution fails.
 
 4. **Execute and publish.** Run the [standalone reader](janus-2.0/independent/README.md) with Python 3.12 or use another conforming implementation. Use `digest PLAN` and `digest RESULT` to compute the two digests. Before publication, check whether combining tables can link people to wallets or disclose membership of a group. Omit confidential evidence. If a public plan would expose participants, publish a narrower declaration and identify what others can verify. Publish the approved plan, result and their digests with the [evidence required for review](janus-2.0/STANDARD.md#9-publishing-an-allocation).
