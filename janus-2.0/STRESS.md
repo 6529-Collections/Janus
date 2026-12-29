@@ -17,7 +17,7 @@ python tests/policy_cases.py --stress
 python tests/policy_cases.py --stress --reader trials/wd42/policy.cjs
 ```
 
-Each reader matched 9,731 requests, 12 raw lines and six CLI cases. The [generator](tests/policy_cases.py) uses seed 6529. It checks 2,000 splits against exact fractions, 2,000 portfolios against exhaustive combinations and 2,000 admissions problems for blocking pairs. It enumerates 640 ordered two-event histories and tests malformed records, limits and combined decisions. These counts include overlapping checks. Only the smaller run without `--stress` runs on pull requests.
+Each reader matched 9,742 requests, 12 raw lines and six CLI cases. The [generator](tests/policy_cases.py) uses seed 6529. It checks 2,000 splits against exact fractions, 2,000 portfolios against exhaustive combinations and 2,000 admissions problems for blocking pairs. It enumerates 640 ordered two-event histories and tests malformed records, limits and combined decisions. These counts include overlapping checks. Only the smaller run without `--stress` runs on pull requests.
 
 Run `python tests/policy_cases.py --scale --reader trials/wd42/policy.cjs` separately. This compares 2,200 mixed plans and their reversed step orders. Five boundary cases test the 10,000 person limit, the 100,000 applicant row limit and a full 100,000 unit divisor allocation. The scale run can hold several large receipts in memory.
 

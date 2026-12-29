@@ -406,6 +406,62 @@ def extra_seat():
         yield req
 
 
+def policy_boundaries():
+    # Share adjustments read the frozen history in every step. They do not
+    # retire a credit or a guarantee when another step sees the same rows.
+    p = share([1], [0], [1], 10)
+    p["history"] = [dict(person="p0", resource="unit", round="4", received="2", used="0")]
+    step = p["steps"][0]
+    step["carry"] = "unused"
+    p["steps"].append(dict(step, id="next"))
+    assert totals(policy.request(["run", p]), "unit") == [3, 3]
+    yield ["run", deepcopy(p)]
+    p["steps"][1]["carry"] = "none"
+    assert totals(policy.request(["run", p]), "unit") == [3, 1]
+    yield ["run", deepcopy(p)]
+    p["history"][0]["received"] = "0"
+    p["resources"][0]["limit"] = "1"
+    for item in p["steps"]:
+        item.update(guarantee="1", carry="none")
+    assert policy.request(["run", p]) == {"error": "E_INFEASIBLE"}
+    yield ["run", deepcopy(p)]
+    del p["steps"][1]["guarantee"]
+    assert totals(policy.request(["run", p]), "unit") == [1, 0]
+    yield ["run", p]
+
+    # The applicant is first on both lists. A vacancy at x cannot displace
+    # the assignment to y if x has no personal room for that applicant.
+    for mode in ("deferred", "serial"):
+        p = matching({"a": "xy"}, {"x": "a", "y": "a"}, {"x": 1, "y": 1}, mode)
+        p["resources"][0]["limit"] = "0"
+        result = policy.request(["run", p])
+        assert result["decisions"][0]["awards"] == [{"resource": "y", "amount": "1"}]
+        assert result["balances"][0]["unused"] == "1"
+        yield ["run", deepcopy(p)]
+        p["resources"][0].update(limit="1", capacity="2")
+        prior = dict(share([1], [1], [1], 1)["steps"][0], resource="x")
+        prior["rows"][0]["person"] = "a"
+        p["steps"].insert(0, prior)
+        result = policy.request(["run", p])
+        assert totals(result, "x") == [1, 0] and totals(result, "y") == [0, 1]
+        assert result["balances"][0]["unused"] == "1"
+        yield ["run", p]
+
+    late = queue()
+    late["steps"][0]["events"].append(event(6, "c", "accept"))
+    assert policy.request(["extend", queue(3), late]) == {"error": "E_EVENT"}
+    yield ["extend", queue(3), late]
+
+    high = 10**18 - 1
+    p = share([1], [0], [high], high)
+    p["resources"][0]["precision"] = "18"
+    assert totals(policy.request(["run", p]), "unit") == [high]
+    yield ["run", deepcopy(p)]
+    p["resources"][0]["capacity"] = str(high + 1)
+    assert policy.request(["run", p]) == {"error": "E_SCHEMA"}
+    yield ["run", p]
+
+
 def mixed():
     # First allocate time, then require time and a seat together. Admissions
     # must see the remaining seats as well as each applicant's personal ceiling.
@@ -537,6 +593,7 @@ def requests(count):
     yield from bounds()
     yield from mixed()
     yield from extra_seat()
+    yield from policy_boundaries()
     yield from json.loads((ROOT / "trials/wd42/policy-requests.json").read_bytes())
 
 

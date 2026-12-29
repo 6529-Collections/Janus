@@ -75,7 +75,7 @@ The [policy model](lean/Policy.lean) works on prepared quantities, candidate por
 | Portfolio | `preference_dominates` orders objective scores ahead of bounded tie bits. `best_portfolio` and `choose_feasible` establish maximality over the supplied alternatives. | Enumeration and the quota predicate require separate checks. |
 | Proportional share | `share_bounds` preserves personal ceilings and bounds the remaining supply along a valid trace. | The theorem does not select the next person or prove the rounding algorithm. |
 | Offer | `acceptance_preserves` preserves the reserve when a hold becomes an award. `expiry_precedes_acceptance` excludes responses at or after expiry. | The caller supplies the time and qualification status. |
-| School place | `no_blocking_pair` rules out a vacancy or a lower priority occupant for each certified challenge. | A stability claim requires a complete list of preferred acceptable places and accurate occupant ranks. |
+| School place | `no_blocking_pair` rules out a vacancy or a lower priority occupant for each certified challenge. | A stability claim requires accurate occupant ranks and all preferred, mutually acceptable places where the applicant had personal room at the start of the step. |
 
 The [offer invariants](tla/Offers.cfg) cover capacity, deadlines, qualification, a single offer per person, order within a pool and release to fallback applicants. They hold for the [finite configuration](README.md#policy-checks). The model abstracts the parser, evidence and real passage of time.
 
