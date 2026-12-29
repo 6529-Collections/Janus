@@ -4,11 +4,11 @@ Independent readers can agree on every published example and still interpret an 
 
 Maintainers have yet to approve a release or governance process. The [draft decisions](#wd42-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
 
-**Working Draft 42** · `2.0-wd23` · Experimental
+**Working Draft 42** · Core `2.0-wd23` · Policy `2.0-wd42` · Experimental
 
 ## Status and scope
 
-The wire value `2.0-wd23` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The `janus` value identifies the document format. Core plans use `2.0-wd23` and policy plans use `2.0-wd42`. During review, cite the exact draft archive digest or immutable revision along with the format. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 

@@ -4,7 +4,7 @@ A university can assign places using preferences on both sides. A foundation can
 
 **Janus 2.0 · Working Draft 42** · Normative · `2.0-wd42` · Policy interface 1
 
-The policy interface is self-contained. The key words MUST and MUST NOT have their usual RFC 2119 meanings. The separate `2.0-wd23` interface continues to handle the original plans, books and claims. Do not mix their rows, versions or report formats. A policy executor MUST support sections 1 through 8 except the two optional capabilities identified below. The full profile includes both. Identify supported capabilities before exchanging plans. All examples here assume the full profile.
+The policy interface is self-contained. The key words MUST and MUST NOT have their usual RFC 2119 meanings. The separate `2.0-wd23` interface continues to handle the original plans, books and claims. Do not mix their rows, versions or report formats. A policy executor MUST support sections 1 through 8 except for two optional capabilities. One permits duties (section 2). The other permits divisor apportionment with `dhondt` and `webster` (section 3). The full profile includes both. Identify supported capabilities before exchanging plans. All examples here assume the full profile.
 
 ## 1. Interchange
 

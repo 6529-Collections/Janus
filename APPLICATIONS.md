@@ -54,7 +54,7 @@ The panel still judges merit. A different problem arises when each proposal requ
 
 Three residents request three hours each at a city workshop with seven hours available. The city publishes the queue A, B, C. It gives each resident one hour per round in queue order.
 
-After two rounds each resident has two hours and A receives the seventh. The [workshop plan](applications/workshop.plan.json) sets `rounds` to `true`. The [result](applications/workshop.result.json) assigns **3, 2, 2**. Processing each request in full before moving to the next person would instead give **3, 3, 1**.
+After two rounds each resident has two hours and A receives the seventh. The [workshop plan](applications/workshop.plan.json) sets `rounds` to `true`. The [result](applications/workshop.result.json) assigns **3, 2, 2**. If the city processes one resident at a time and gives each up to three of the remaining hours, the result is **3, 3, 1**. The [comparison test](janus-2.0/tests/applications.py) uses three single-person grants in rounds for this alternative. Removing `rounds` from the original plan would request nine hours at once and produce `E_CAP`.
 
 ```sh
 python janus-2.0/independent/reader.py verify applications/workshop.plan.json applications/workshop.result.json

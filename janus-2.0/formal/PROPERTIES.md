@@ -8,7 +8,7 @@ The [standard](../STANDARD.md) defines conformance. This register distinguishes 
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 42** · `2.0-wd23`
+**Working Draft 42** · Core `2.0-wd23` · Policy `2.0-wd42`
 
 ## Allocation proofs
 

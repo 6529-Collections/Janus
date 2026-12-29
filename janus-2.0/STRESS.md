@@ -49,6 +49,7 @@ python schema_source.py --check
 python tests/policy_schema.py
 python tests/interop.py trials/wd23/reader.cjs
 python tests/stock_matrix.py trials/wd23/reader.cjs
+python tests/applications.py
 python tests/reciprocal.py
 ```
 
@@ -85,7 +86,7 @@ The index counts allocation rows. A recipient in two phases contributes two rows
 | Standard 3. Encoding and identifiers | [Raw JSON and batch syntax](tests/wd23.py), [canonical digests](tests/wd20.py) |
 | Standard 4. Plans and units | [Caps and limits](tests/stress.py), [rosters and delivery](tests/wd23.py) |
 | Standard 5. Observations and identity | [Bindings and histories](tests/extensions.py), [declared sources](tests/external_cases.py) |
-| Standard 6. Ordered evaluation | [Independent calculations](tests/stress.py), [model comparisons](formal/check.py) |
+| Standard 6. Ordered evaluation | [Independent calculations](tests/stress.py), [model comparisons](formal/check.py), [admissions, grants and workshop hours](tests/applications.py) |
 | Standard 7. Results and failures | [Recorded results](vectors/index.json), [combined errors](tests/precedence.py) |
 | Standard 8. Commands and reports | [Shared report conditions](tests/wd32.py), [Command comparisons](tests/interop.py), [capability refusal](tests/wd27.py) |
 | Standard 9. Publishing an allocation | [Evidence and links](tests/wd24.py), [replacement reports](tests/handover.py) |
