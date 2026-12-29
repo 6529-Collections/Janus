@@ -23,7 +23,16 @@ Run `python tests/policy_cases.py --scale --reader trials/wd42/policy.cjs` separ
 
 ## WD42 core comparison
 
-The same independent implementer also wrote a separate reader for the six core texts and profiles. Its first submission agreed on 12,732 forward requests across four overlapping sets. All 151 requests from that implementer agreed with the reference reader, the standalone Python reader and the earlier JavaScript reader. Further comparisons covered 112 raw input lines, 793 inventory outcomes and 3,759 changes to published results. The separate review archive holds that submission. The repository includes the corrected [policy reader](trials/wd42/README.md).
+The same independent implementer also wrote a separate reader for the six core texts and profiles. Its first submission agreed on 12,732 forward requests across four overlapping sets. All 151 requests from that implementer agreed with the reference reader, the standalone Python reader and the earlier JavaScript reader. Further comparisons covered 112 raw input lines, 793 inventory outcomes and 3,759 changes to published results. The repository includes the corrected [policy reader](trials/wd42/README.md).
+
+The WD42 core submission remains in a separate review archive. Reproducing those figures requires that archive. The digests below identify the original submission, including the manifest for the reader’s modules, fixtures and trial inputs. The [WD23 core comparison](#wd23-independent-trial) runs from this checkout.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Review archive `wd42-blind-js.zip` | `338613a3fdceae937e9eb9c4c5caa4e9f1aae90c3cd9ded1cf222ef8d639575c` |
+| File manifest `freeze.sha256` | `42d3991d57a287dc112fabd49f921edd9a88bfa551cac5b6a073effa35014e32` |
+| Core entry point `reader.cjs` | `bfbfc9290503ce21defcacdc571a7bd9e02c2d3735fc78240c61482071a0b3e2` |
+| 151 requests `requests.json` | `5486e11ef802479956bd3c6edabd1f3a9848a3f15cd6d3dce9a979bea48eb308` |
 
 ## Run the checks
 

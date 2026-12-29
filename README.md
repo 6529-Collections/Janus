@@ -6,7 +6,7 @@
 
 Use this draft for implementation and rehearsal. It still needs [outside review and an issuer rehearsal](janus-2.0/PROCESS.md#promotion-criteria) before live use.
 
-Lean [proves bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s total across all phases in a model of Janus 2.0. The verification suite compares the Python and JavaScript readers with that model.
+Janus 2.0 has two [interfaces](#choosing-an-interface). Lean [proves bounds](#lean-proofs-of-allocation-properties) on total awards and each recipient’s total across phases in a model of the core interface. The verification suite compares core results from the Python and JavaScript readers with that model. Separate [policy proofs](janus-2.0/formal/PROPERTIES.md#policy-decisions) show that a successful bundle debits every required resource and that retiring credit preserves gross awards.
 
 A city can publish its housing policy and still leave an applicant unable to tell why another household received the last available apartment. The same question arises when a research council awards its final grant or a university fills its last place. Across [these and other institutions](APPLICATIONS.md), the answer can turn on how the rules interact. Which quota applies first? Where do unused places go? Who wins a tie?
 
@@ -20,7 +20,7 @@ Janus 2.0 is the proposed replacement for [Janus 1.0](janus-1.0/README.md). In 1
 
 Reproducing a 1.0 draw requires the original engine and its ordered inputs. A 2.0 issuer publishes the observations and rules together in a versioned JSON document called a *plan*. The specification fixes rounding, tie resolution, sampling order and error precedence so that independent implementations can reproduce the same allocation or error offline.
 
-Each successful result includes the SHA-256 digest of the [canonical plan](janus-2.0/STANDARD.md#3-encoding-and-identifiers). A later plan can cite earlier results to give priority to entrants who lost previous draws. A verifier can follow the links back to the original plans, replay each draw and check whether the combined awards exceed a [shared supply limit](janus-2.0/INVENTORY.md).
+A core result or policy receipt identifies its plan by a SHA-256 digest. The [core](janus-2.0/STANDARD.md#3-encoding-and-identifiers) and [policy](janus-2.0/POLICY.md#1-interchange) specifications define the bytes to hash. A later core plan can cite earlier results to give priority to entrants who lost previous draws. A verifier can follow the links back to the original plans, replay each draw and check whether the combined awards exceed a [shared supply limit](janus-2.0/INVENTORY.md).
 
 [Formal verification](#formal-verification) covers allocation arithmetic in Lean and concurrent claims and corrections in a bounded TLA+ model. Neither replay nor the proofs can establish whether the issuer disclosed every eligible account or chose a lottery seed fairly.
 
@@ -77,7 +77,7 @@ The digest pins this example to a particular plan. For a live sale, obtain it fr
 
 A gatekeeper can publish a list of names. A Janus plan also records the rule for putting a name on that list. Before a distribution, participants can inspect the rule. Afterwards, they can replay the decision and check who received what.
 
-## Language scope
+## Core language scope
 
 ### 1. Inputs
 
@@ -113,7 +113,7 @@ A gatekeeper can publish a list of names. A Janus plan also records the rule for
 
 ### 4. Output units
 
-Each plan specifies one destination network or external identity domain and one unit of account. An input asset and the award can have different units.
+Each core plan specifies one destination network or external identity domain and one unit of account. An input asset and the award can have different units.
 
 - The **core** supports mint spots on an EVM network.
 - The [asset output profile](janus-2.0/STANDARD.md#4-plan-and-accounting-unit) adds native currency, ERC-20 units, an ERC-721 token or ERC-1155 copies.
@@ -124,17 +124,23 @@ The [shared inventory profile](janus-2.0/INVENTORY.md) reconciles multiple plans
 
 ## Execution and results
 
-For each phase and recipient, Janus sums the awards from every grant or split in that phase. If a recipient earns one spot through a ranking and another through a draw in the same phase, the result contains one entry worth two spots. An absent entry means zero.
+**Core.** For each phase and recipient, Janus sums the awards from every grant or split in that phase. If a recipient earns one spot through a ranking and another through a draw in the same phase, the result contains one entry worth two spots. An absent entry means zero.
 
 Formally, the allocation is a sparse map `(phase, recipient) → uint256`. The [result](janus-2.0/STANDARD.md#7-results-and-failures) lists its positive entries in order of phase and recipient. It also accounts for the capacity used and left over at each step that issues awards. If the plan fails, the executor returns the first applicable error and discards any partial allocation.
 
+**Policy.** A plan can allocate several resources in the same decision. The [research council](janus-2.0/policy-examples/research.json) awards funds and laboratory hours together. Its [receipt](janus-2.0/policy-examples/research.result.json) records a decision and reason for each proposal, including proposals outside the chosen portfolio. Each resource has its own balance. In a queue, the receipt also records each offer and transition. An open offer holds one atomic unit until the applicant accepts or declines it or the offer expires.
+
 ## How verification works
 
-Verification by replay costs the verifier a full execution of the plan. The digest identifies which plan to execute. It provides no shortcut for checking the calculation.
+For either interface, obtain the approved digest independently and replay the entire plan. A matching digest identifies the approved input. It provides no shortcut for checking the calculation.
+
+For a [policy plan](janus-2.0/README.md#compare-two-admissions-rules), check the full receipt, including decisions, ranks, balances and any offer history. Verify the source of the priorities and prior awards separately. For example, a reader can compute an adjustment from [unused hours](janus-2.0/POLICY.md#carry-between-rounds). The issuer must also show that it closed the original balance when the new decision took effect.
+
+For a core plan, check the result and any links to earlier distributions.
 
 1. **Recompute the result.** Run the plan and compare the entire canonical result with the published one. Check amounts, phases, unused capacity and any recorded entrants. The same list of winners can conceal a different allocation.
 2. **Verify earlier decisions.** Supply the parent plans. The verifier follows every reference, recomputes the embedded results and checks consistency across the graph. A report can say `matched` while leaving `ancestry` unchecked. Even `verified` ancestry only confirms what the earlier plans recorded. If a sale recorded only its winners, replay cannot recover the losing entrants.
-3. **Check the evidence.** Obtain the approved plan digest independently. Check the input rows against the named chain state or original register. A block hash identifies a block. It cannot establish that the issuer included every eligible holder.
+3. **Check the evidence.** Compare the input rows with the named chain state or original register. A block hash identifies a block. It cannot establish that the issuer included every eligible holder.
 
 Janus stops at the entitlement. A contract or issuer still has to enforce it. An offline inventory check can detect that two plans in the same book exceed supply. A live service must also prevent two concurrent requests from spending the last available unit.
 
@@ -142,14 +148,15 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 
 | Method | Evidence | Boundary |
 | --- | --- | --- |
-| Proved in Lean | Decoded awards satisfy the budget and recipient ceilings. Each grant accounts for its input cap. | Successful execution of the model on prepared data |
+| Core proofs in Lean | Decoded awards satisfy the budget and recipient ceilings. Each grant accounts for its input cap. | Successful execution of the core model on prepared data |
+| Policy proofs in Lean | Atomic debits, credit retirement, portfolio selection, share bounds and stability certificates | [Selected properties and their assumptions](janus-2.0/formal/PROPERTIES.md#policy-decisions) |
 | Model-checked with TLC | Credit retirement, conditional offers, draw timing, competing claims, corrections, expiry and reuse of released supply | 13 finite configurations |
 | Tested across implementations | Results, errors, digests and verification reports | Published examples and generated cases |
 | Awaiting external review | Independent implementations and an issuer rehearsal | [Promotion criteria](janus-2.0/PROCESS.md#promotion-criteria) |
 
 ### Lean proofs of allocation properties
 
-For a successful execution, [execute_accounting](janus-2.0/formal/lean/Output.lean#L107) relates the amounts decoded from the Lean model’s result to the limits in the prepared plan. Let `A(p, r)` denote the award in phase `p` to recipient `r`.
+For a successful core execution, [execute_accounting](janus-2.0/formal/lean/Output.lean#L107) relates the amounts decoded from the Lean model’s result to the limits in the prepared plan. Let `A(p, r)` denote the award in phase `p` to recipient `r`.
 
 - **Recipients.** [Every award row](janus-2.0/formal/lean/Trace.lean#L221) in a successful model run belongs to the source table at that step. For [exact grants](janus-2.0/formal/lean/Trace.lean#L100), the model pays the quantities requested in that order.
 - **Coverage.** When the plan declares a population, the [coverage proof](janus-2.0/formal/lean/Coverage.lean) places each winner on the returned entrant roster. With a delivery list, the result has one delivery row per distinct winner.
@@ -173,7 +180,7 @@ Two requests can compete for the same last spot. The [lifecycle model](janus-2.0
 
 [Reproduce the Lean proofs](janus-2.0/formal/README.md#run-the-allocation-checks) · [Run the TLA+ checks](janus-2.0/formal/README.md#run-the-acceptance-checks)
 
-The [policy proofs](janus-2.0/formal/PROPERTIES.md#policy-decisions) cover simultaneous resource debits, bounded shares, selection from a supplied set of portfolios and a sufficient condition for stable matching. The [offers model](janus-2.0/formal/tla/Offers.tla) checks what happens when a conditional place expires or an applicant withdraws.
+The [credit model](janus-2.0/formal/tla/Credit.tla) checks retirement of an old balance when another use can intervene before activation. The [offers model](janus-2.0/formal/tla/Offers.tla) checks what happens when a conditional place expires or an applicant withdraws.
 
 ## Creating and verifying distributions
 
@@ -181,7 +188,9 @@ The [policy proofs](janus-2.0/formal/PROPERTIES.md#policy-decisions) cover simul
 
 Anyone can create and verify a Janus plan without a 6529 account. You need access to the source data, a way to write JSON and an implementation of the profiles your plan uses.
 
-The reference tools require Python 3.12 and `jsonschema`. Run `python -m pip install jsonschema==4.25.1` in the active environment. The standalone reader uses the standard library.
+For a policy decision, declare the resources, applicants, priorities and history. Follow the [policy workflow](janus-2.0/README.md#compare-two-admissions-rules) with `python policy.py` from `janus-2.0/`. The policy reader uses the Python standard library.
+
+For a core distribution, follow the steps below. The reference tools require Python 3.12 and `jsonschema`. Run `python -m pip install jsonschema==4.25.1` in the active environment. The standalone core reader uses the standard library.
 
 **Before committing or approving a plan.** Run `python replay.py PLAN` from `janus-2.0/` for the reference reader’s selection notices. For a future draw, test possible final plans. A zero-seed projection alone cannot predict winners. Run `python independent/reader.py verify PLAN --links` and append each required parent path. Inspect the [roster and identity warnings](janus-2.0/README.md#which-entrants-count) and check the evidence for every exclusion. A draw commitment leaves [outcome-dependent failures](janus-2.0/STANDARD.md#checking-a-seed-commitment) unchecked.
 
@@ -236,7 +245,7 @@ The [portable reference interface](janus-2.0/portable.py) accepts the commands i
 
 ## Implement Janus
 
-The [standard](janus-2.0/STANDARD.md) defines the document format, execution order, errors and verification reports. The normative text governs if an example, schema or program disagrees. State which [roles and profiles](janus-2.0/STANDARD.md#2-scope-and-conformance) your implementation supports.
+The [core standard](janus-2.0/STANDARD.md) and [policy specification](janus-2.0/POLICY.md) each define a document format, execution order, errors and reports. The normative text governs if an example, schema or program disagrees. State which [core roles and profiles](janus-2.0/STANDARD.md#2-scope-and-conformance) or [policy capabilities](janus-2.0/POLICY.md#janus-policy-profile) your implementation supports.
 
 The [operations](janus-2.0/OPERATIONS.md) and [identity](janus-2.0/IDENTITY.md) annexes are part of the core. The optional profiles cover asset output, 6529chain, external identities and shared inventory. A reader that lacks a required profile stops before execution.
 
@@ -245,7 +254,7 @@ The [operations](janus-2.0/OPERATIONS.md) and [identity](janus-2.0/IDENTITY.md) 
 - Compare the [reference reader](janus-2.0/replay.py) and [second Python implementation](janus-2.0/independent/README.md). Use the [JSON schemas](janus-2.0/schema) to check document structure. Test behavior against the [plan examples](janus-2.0/vectors/index.json) and [inventory examples](janus-2.0/books/index.json).
 - Run the [interoperability suite](janus-2.0/STRESS.md#independent-and-formal-checks). Compare successful results, rejection codes, digests and required report fields.
 - Compare the [WD42 policy readers](janus-2.0/trials/wd42/README.md). The first comparison found differences in historical priority and plan hashing. The record identifies the corrections and gives commands to repeat the comparison.
-- Review the [cross-language evidence](janus-2.0/STRESS.md#wd23-independent-trial). A coding agent built the [WD23 JavaScript reader](janus-2.0/trials/wd23/README.md) from the six WD23 normative texts alone. Its first submission matched on the tested cases. The [WD22 record](janus-2.0/trials/wd22/README.md) documents the earlier correction to coin identity. The formal workflow compares Lean with both Python readers and the JavaScript reader. WD22 corrects a [WD21 verification error](janus-2.0/trials/wd21/README.md#later-findings). See the [WD20 discrepancies](janus-2.0/trials/wd20/README.md#later-findings) on scores and asset histories and the [WD21 resource boundary](janus-2.0/trials/wd21/README.md#file-size-limit).
+- Review the [cross-language evidence](janus-2.0/STRESS.md#wd23-independent-trial). A coding agent built the [WD23 JavaScript reader](janus-2.0/trials/wd23/README.md) from the six WD23 normative texts alone. Its first submission matched on the tested cases. The [WD22 record](janus-2.0/trials/wd22/README.md) documents the earlier correction to coin identity. The formal workflow compares the core model in Lean with both Python core readers and the WD23 JavaScript reader. WD22 corrects a [WD21 verification error](janus-2.0/trials/wd21/README.md#later-findings). See the [WD20 discrepancies](janus-2.0/trials/wd20/README.md#later-findings) on scores and asset histories and the [WD21 resource boundary](janus-2.0/trials/wd21/README.md#file-size-limit).
 
 For each comparison, record the exact revision of both readers and the profiles under test. The [review record](janus-2.0/PROCESS.md) distinguishes independent implementations from revisions of an earlier reader.
 
