@@ -186,13 +186,17 @@ python replay.py --verify vectors/one-winner.plan.json vectors/one-winner.result
 
 Use `--plan-hash` and `--result-hash` with independently obtained digests. Without those arguments the tool checks agreement with the supplied files. Add `--links` for ancestry.
 
-On failure, the reference reader’s `stage` field identifies where processing stopped. A successful comparison ends at `complete`. The report names checked parents and lists unchecked input sources. A matched rejection still exits unsuccessfully. Use `--core-only` to rehearse refusal of optional plan profiles before execution. The normal reader supports all profiles.
+On failure, the reference reader’s `stage` field identifies where processing stopped. A successful comparison ends at `complete`. The report names checked parents and lists unchecked input sources. A matched rejection still exits unsuccessfully. Use `--core-only` to rehearse refusal of optional plan profiles before execution. The normal reader supports every `2.0-wd23` profile. Use [`policy.py`](policy.py) for the separate `2.0-wd42` policy interface.
 
 ## Files
 
 | Input or tool | Output or companion |
 | --- | --- |
-| [Plan schema](schema/plan.schema.json) | [Result schema](schema/result.schema.json) |
+| [Policy commands](policy.py) | [Policy algorithms](policy_engine.py) |
+| [Policy plan schema](schema/policy-plan.schema.json) | [Plans and receipts](policy-examples/README.md) |
+| [Policy request schema](schema/policy-request.schema.json) | [Policy response schema](schema/policy-response.schema.json) |
+| [Policy comparisons](tests/policy_cases.py) | [Policy schema checks](tests/policy_schema.py) |
+| [Core plan schema](schema/plan.schema.json) | [Result schema](schema/result.schema.json) |
 | [Book schema](schema/book.schema.json) | [Book receipt schema](schema/book-result.schema.json) |
 | [Claim journal schema](schema/journal.schema.json) | [Claim receipt schema](schema/claim-result.schema.json) |
 | [Replacement report](schema/replacement.schema.json) | [Carry report](schema/carry.schema.json) |

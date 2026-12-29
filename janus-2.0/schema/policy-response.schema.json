@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Structural checks only. Apply the original byte, reference, accounting, execution and error precedence rules in POLICY.md.",
+  "title": "Janus WD42 policy response",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9-]{0,47})(?![\\s\\S])"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{64})(?![\\s\\S])"
+    },
+    "count": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)(?![\\s\\S])"
+    },
+    "decision": {
+      "type": "object",
+      "properties": {
+        "step": {
+          "$ref": "#/$defs/id"
+        },
+        "person": {
+          "$ref": "#/$defs/id"
+        },
+        "rank": {
+          "$ref": "#/$defs/count"
+        },
+        "reason": {
+          "enum": [
+            "ceiling",
+            "unfunded",
+            "filled",
+            "partial",
+            "capacity",
+            "full",
+            "excluded",
+            "assigned",
+            "unmatched",
+            "waiting",
+            "inactive",
+            "pending",
+            "ready",
+            "accepted",
+            "declined",
+            "withdrawn",
+            "expired"
+          ]
+        },
+        "awards": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "$ref": "#/$defs/id"
+              },
+              "amount": {
+                "type": "string",
+                "pattern": "^(?:[1-9][0-9]*)(?![\\s\\S])"
+              }
+            },
+            "required": [
+              "resource",
+              "amount"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "step",
+        "person",
+        "rank",
+        "reason",
+        "awards"
+      ],
+      "additionalProperties": false
+    },
+    "transition": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/count"
+        },
+        "pool": {
+          "$ref": "#/$defs/id"
+        },
+        "person": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "ready",
+            "accepted",
+            "declined",
+            "withdrawn",
+            "expired"
+          ]
+        }
+      },
+      "required": [
+        "at",
+        "pool",
+        "person",
+        "state"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "janus": {
+          "const": "2.0-wd42"
+        },
+        "planHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/decision"
+          }
+        },
+        "log": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/transition"
+          }
+        },
+        "balances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "$ref": "#/$defs/id"
+              },
+              "awarded": {
+                "$ref": "#/$defs/count"
+              },
+              "held": {
+                "$ref": "#/$defs/count"
+              },
+              "unused": {
+                "$ref": "#/$defs/count"
+              }
+            },
+            "required": [
+              "resource",
+              "awarded",
+              "held",
+              "unused"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "janus",
+        "planHash",
+        "decisions",
+        "log",
+        "balances"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "planHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "person": {
+          "$ref": "#/$defs/id"
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/decision"
+          }
+        },
+        "log": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/transition"
+          }
+        },
+        "context": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {
+                "$ref": "#/$defs/id"
+              },
+              "applicants": {
+                "$ref": "#/$defs/count"
+              },
+              "selected": {
+                "$ref": "#/$defs/count"
+              },
+              "ahead": {
+                "$ref": "#/$defs/count"
+              }
+            },
+            "required": [
+              "step",
+              "applicants",
+              "selected",
+              "ahead"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "planHash",
+        "person",
+        "decisions",
+        "log",
+        "context"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "beforeHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "afterHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "person": {
+                "$ref": "#/$defs/id"
+              },
+              "resource": {
+                "$ref": "#/$defs/id"
+              },
+              "before": {
+                "$ref": "#/$defs/count"
+              },
+              "after": {
+                "$ref": "#/$defs/count"
+              }
+            },
+            "required": [
+              "person",
+              "resource",
+              "before",
+              "after"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "beforeHash",
+        "afterHash",
+        "changes"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "matched",
+            "disagreement"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "error": {
+          "enum": [
+            "E_USAGE",
+            "E_IO",
+            "E_JSON",
+            "E_SCHEMA",
+            "E_VERSION",
+            "E_UNSUPPORTED",
+            "E_LIMIT",
+            "E_INFEASIBLE",
+            "E_EVENT",
+            "E_REF",
+            "E_SCOPE",
+            "E_PREFIX"
+          ]
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "exhausted"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Standalone reader assumptions
 
-The [standalone reader](README.md) implements Janus 2.0 Working Draft 42. These notes explain how to interpret its reports and reproduce its behavior at the command line. The [standard](../STANDARD.md) governs conformance. For issuer review, also run the [reference reader](../README.md) to identify address priority at selection boundaries and conflicting CSV declarations. The standalone reader also omits the local `selectedPopulation`, `matchOrder`, `laterBindings` and `staticGroups` checks. Inspect these with `python replay.py PLAN`.
+The [standalone reader](README.md) implements the `2.0-wd23` interface of Janus 2.0 Working Draft 42. For `2.0-wd42` policy plans, see the [separate JavaScript trial](../trials/wd42/README.md). These notes explain how to interpret its reports and reproduce its behavior at the command line. The [standard](../STANDARD.md) governs conformance. For issuer review, also run the [reference reader](../README.md) to identify address priority at selection boundaries and conflicting CSV declarations. The standalone reader also omits the local `selectedPopulation`, `matchOrder`, `laterBindings` and `staticGroups` checks. Inspect these with `python replay.py PLAN`.
 
 ## Files and commands
 

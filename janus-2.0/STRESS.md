@@ -46,6 +46,7 @@ python independent/test_reader.py
 python tests/interop.py independent/reader.py
 python tests/stock_matrix.py independent/reader.py
 python schema_source.py --check
+python tests/policy_schema.py
 python tests/interop.py trials/wd23/reader.cjs
 python tests/stock_matrix.py trials/wd23/reader.cjs
 python tests/reciprocal.py
@@ -65,7 +66,7 @@ Each command exits with zero on success. The [Replay workflow](../.github/workfl
 | [Profile catalogue](tests/catalogue.py) | 361 plans and 104 books |
 | [Error precedence](tests/precedence.py) | 261 generated requests with individual and combined faults |
 | [Second reader](independent/test_reader.py) | 25 reader tests |
-| [Schema generation](schema_source.py) | All 13 files match the generator |
+| [Schema generation](schema_source.py) | All 16 files match the generator |
 | [Inventory matrix](tests/stock_matrix.py) | 768 release cases and 25 timestamp pairs |
 | [Interoperability](tests/interop.py) | 3,962 requests with no required differences |
 
@@ -77,6 +78,10 @@ The index counts allocation rows. A recipient in two phases contributes two rows
 
 | Requirement | Checks to inspect |
 | --- | --- |
+| Policy 1–2. Interchange, state and priority | [Schema checks](tests/policy_schema.py), [transport and histories](tests/policy_cases.py) |
+| Policy 3–4. Shares, grants and bundles | [Exact fractions, feasible portfolios and a seat loss](tests/policy_cases.py) |
+| Policy 5–6. Matching and conditional offers | [Blocking pairs, expirations and queue extensions](tests/policy_cases.py), [offer model](formal/README.md) |
+| Policy 7–8. Reports and bounds | [Receipt comparisons and scale cases](tests/policy_cases.py), [response shapes](tests/policy_schema.py) |
 | Standard 3. Encoding and identifiers | [Raw JSON and batch syntax](tests/wd23.py), [canonical digests](tests/wd20.py) |
 | Standard 4. Plans and units | [Caps and limits](tests/stress.py), [rosters and delivery](tests/wd23.py) |
 | Standard 5. Observations and identity | [Bindings and histories](tests/extensions.py), [declared sources](tests/external_cases.py) |
@@ -108,7 +113,7 @@ The [WD18 cases](tests/wd18.py) check expected outcomes before comparing readers
 
 The [WD19 cases](tests/wd19.py) cross eight capacity values with eight opening commitments in a book with two debits. The Lean runner checks the same 64 pairs after preparation. Six malformed book commands must return `usage` before any file access. Local checks also cover selection warnings and conflicting block times.
 
-The [WD20 tests](tests/wd20.py) add 108 comparisons covering digest domains, seed projections, carry reports and book continuity. Local controls distinguish list priority from address ordering, isolate a late conflict among 40 plans and exercise an internal exception. WD20 introduced the [manifest check](tests/standard.py). Today it checks the six current texts against the [current manifest](standard.json) and lists differences from the frozen WD23 trial.
+The [WD20 tests](tests/wd20.py) add 108 comparisons covering digest domains, seed projections, carry reports and book continuity. Local controls distinguish list priority from address ordering, isolate a late conflict among 40 plans and exercise an internal exception. WD20 introduced the [manifest check](tests/standard.py). Today it checks the seven current texts against the [current manifest](standard.json) and lists differences from the frozen WD23 trial.
 
 The [WD21 tests](tests/wd21.py) add 324 requests. They compare 108 pairs of plans and books across four destination networks, 96 history cases with and without calendars and 12 checks of capacity reports. Local controls exercise address priority in partial rounds, split remainders and matching. The [workflow tests](tests/scope.py) make temporary Git commits to test selection from the repository root, including a file moved out of the model directory.
 

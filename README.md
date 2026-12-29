@@ -226,7 +226,7 @@ Run the [standalone reader](janus-2.0/independent/README.md) or the [reference r
 
 The replacement commands here show one journal. Supply all required [closing journals](janus-2.0/INVENTORY.md#predecessor-and-journal-checks) in order, possibly none. A matching book or claim receipt alone cannot establish continuity or permission to route an award after a release.
 
-The [portable reference interface](janus-2.0/portable.py) accepts the commands in the middle column. Both Python readers accept [batch requests](janus-2.0/STANDARD.md#portable-command-interface) for all profiles.
+The [portable reference interface](janus-2.0/portable.py) accepts the commands in the middle column. Both Python readers accept [batch requests](janus-2.0/STANDARD.md#portable-command-interface) for every `2.0-wd23` profile. For `2.0-wd42` policy plans, use [`policy.py batch`](janus-2.0/POLICY.md#1-interchange).
 
 ### 6529 applications
 
