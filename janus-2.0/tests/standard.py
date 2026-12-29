@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ("STANDARD", "OPERATIONS", "IDENTITY", "INVENTORY", "EXTERNAL", "6529CHAIN")
+FILES = ("STANDARD", "OPERATIONS", "IDENTITY", "INVENTORY", "EXTERNAL", "6529CHAIN", "POLICY")
 
 
 def check_readme():
@@ -16,7 +16,7 @@ def check_readme():
     text = (ROOT.parent / "README.md").read_text(encoding="utf8")
     edition = re.search(r"Working Draft (\d+)\*\*", text)[1]
     intro = (ROOT / "README.md").read_text(encoding="utf8")
-    for mark in (f"Six normative texts define WD{edition}.", f"WD24 through WD{edition} retain"):
+    for mark in (f"Seven normative texts define WD{edition}.", f"WD24 through WD{edition} retain"):
         if mark not in intro:
             raise ValueError(f"Wrong guide edition, expected {mark}")
     for filename in ("../EXAMPLES.md", "ISSUER.md", "PROCESS.md", "STRESS.md",
@@ -66,13 +66,16 @@ def check():
               for name in FILES}
     if actual != manifest:
         raise ValueError("Current normative text hashes have changed. Update standard.json after review.")
+    frozen = (ROOT / "trials/wd42/standard.json").read_bytes().replace(b"\r\n", b"\n")
+    if sha256(frozen).hexdigest() != "5a3406088647d2893eeab9fab204c407dc715acf757a5bb2dd5c8a692d856bdd":
+        raise ValueError("The WD42 trial manifest must retain the seven original text hashes")
     raw = (ROOT / "trials/wd23/standard.json").read_bytes().replace(b"\r\n", b"\n")
     if sha256(raw).hexdigest() != "10dfb677730b8757e075bed2949ea2580a49ab6bfedfcc7e4036c8652711b91e":
         raise ValueError("The WD23 trial manifest must retain the hashes the author received")
     trial = json.loads(raw)
-    if trial.keys() != actual.keys():
+    if trial.keys() != actual.keys() - {"POLICY.md"}:
         raise ValueError("Incomplete independent trial manifest")
-    changes = sorted(name for name in actual if actual[name] != trial[name])
+    changes = sorted(name for name in actual if actual[name] != trial.get(name))
     print("Changed since the WD23 trial:", changes)
 
 

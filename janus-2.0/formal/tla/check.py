@@ -35,6 +35,16 @@ ACTIONS = {
 def cases():
     for profile in CONFIGS:
         yield profile, "none", ""
+    for fault, check in (("early", "Authorized"), ("rank", "Authorized"),
+                         ("stale", "Current"), ("clip", "Closed"), ("shrink", "GrossAward"),
+                         ("forget", "NoRepeat"), ("forget", "Outstanding"),
+                         ("none", "NoClip"), ("none", "NoReissue"),
+                         ("none", "NoRace"), ("none", "NoRank")):
+        yield "credit", fault, check
+    for fault, check in (("late", "TimelyOffer"), ("unverified", "Condition"),
+                         ("overbook", "Capacity"), ("reuse", "Once"), ("skip", "Order"),
+                         ("none", "NoPromotion"), ("none", "NoFallback")):
+        yield "offers", fault, check
     for fault, check in (("missing", "Complete"), ("oneHead", "Current"), ("lateWrite", "Current"),
                          ("swapped", "Bound"), ("none", "NoInterleaving"), ("none", "NoStale"),
                          ("none", "NoBoth"), ("lengthOnly", "Current"), ("none", "NoFork")):
@@ -105,7 +115,8 @@ def cases():
 
 def run(case):
     profile, fault, check = case
-    module = {"draw": "Draw", "joint": "Joint", "journals": "Journals", "release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
+    module = {"credit": "Credit", "offers": "Offers", "draw": "Draw", "joint": "Joint",
+              "journals": "Journals", "release": "Release", "combined": "Handover"}.get(profile, "Lifecycle")
     config = CONFIGS[profile].replace('"none"', f'"{fault}"')
     if check:
         action = check in ACTIONS or check in {

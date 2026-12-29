@@ -2,7 +2,9 @@
 
 An artist promises a second chance to everyone who entered a sale and lost. Two plans can produce the same winners in the sale and different winners in the next round. The difference lies in who counted as an entrant.
 
-**Working Draft 41** · `2.0-wd23`
+**Working Draft 42** · `2.0-wd23`
+
+These examples use the core interface. For ranked school choices, grant portfolios, proportional shares and conditional offers, see the [policy examples](janus-2.0/policy-examples/README.md).
 
 [University admissions, research grants and city services](APPLICATIONS.md#three-decisions-you-can-replay) · [GPU hours](APPLICATIONS.md#who-gets-the-computing-time)
 
@@ -251,7 +253,7 @@ Publish one approved notice before the event. Replace each value below with the 
 
 | Field | Example announcement |
 | --- | --- |
-| Standard | Janus 2.0 WD41, document format `2.0-wd23`. |
+| Standard | Janus 2.0 WD42, document format `2.0-wd23`. |
 | Issuer and distribution | Example issuer, `dated-draw`. This is the sole authorized attempt. |
 | Decision | We award two paid mint spots at second 5, index 0, under the [published plan with a zero seed](janus-2.0/vectors/dated-draw.projection.json). |
 | Projection digest | `aa5f505a7f50ab5fb87cef5a90c1e6170bf46aaadbadd3cf61afec952acb1cb5` |

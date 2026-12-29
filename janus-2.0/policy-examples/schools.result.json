@@ -1,0 +1,52 @@
+{
+  "janus": "2.0-wd42",
+  "planHash": "3cd91643d4b67ac50567e87bebc81b4b0ab381dd2bb2e388598e3e7b4d4f0b37",
+  "decisions": [
+    {
+      "step": "admit",
+      "person": "a",
+      "rank": "1",
+      "reason": "assigned",
+      "awards": [
+        {
+          "resource": "y",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "step": "admit",
+      "person": "b",
+      "rank": "2",
+      "reason": "assigned",
+      "awards": [
+        {
+          "resource": "x",
+          "amount": "1"
+        }
+      ]
+    },
+    {
+      "step": "admit",
+      "person": "c",
+      "rank": "3",
+      "reason": "unmatched",
+      "awards": []
+    }
+  ],
+  "balances": [
+    {
+      "resource": "x",
+      "awarded": "1",
+      "held": "0",
+      "unused": "0"
+    },
+    {
+      "resource": "y",
+      "awarded": "1",
+      "held": "0",
+      "unused": "0"
+    }
+  ],
+  "log": []
+}

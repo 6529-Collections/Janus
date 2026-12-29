@@ -2,13 +2,13 @@
 
 The [standard](../STANDARD.md) defines conformance. This register distinguishes three kinds of evidence.
 
-- **Allocation and inventory proofs `A1`–`A42`** apply to the Lean functions under the hypotheses of each theorem. The proofs begin with [prepared inputs](README.md#where-the-proof-begins).
+- **Allocation and inventory proofs `A1`–`A42` and [policy proofs](#policy-decisions)** apply to the Lean functions under the hypotheses of each theorem. The proofs begin with [prepared inputs](README.md#where-the-proof-begins).
 - **Acceptance invariants `P1`–`P7` and `Shape`** hold over the reachable states of the [6 checked configurations](README.md#state-space). Each deliberate change in the table below gives the model checker a way to detect a violation.
 - **Checks `C1` and `C2`** identify what still depends on implementation comparisons and the issuer’s evidence.
 
 Here *settlement* in a Lean claim means recording an amount in the allocation ledger. Actual transfers and the exercise of rights require separate evidence.
 
-**Working Draft 41** · `2.0-wd23`
+**Working Draft 42** · Core `2.0-wd23` · Policy `2.0-wd42`
 
 ## Allocation proofs
 
@@ -64,6 +64,23 @@ The proofs cover the numeric ledger, its allocation field and the additional exe
 The [settlement theorems](lean/Engine.lean#L132) apply to payment within an award step. They leave open whether the enclosing step or the complete plan succeeds.
 
 The Python readers check `expectedUnit` against a supplied parent and compute `winnersOnly` from a recorded roster. Both checks fall outside the Lean and TLA+ models. In the [worked example](../../EXAMPLES.md#6-check-the-unit-of-an-earlier-award), a unit mismatch leaves the allocation unchanged and causes the link check to fail.
+
+## Policy decisions
+
+The [policy model](lean/Policy.lean) works on prepared quantities, candidate portfolios and rejection certificates. The following claims depend on the supplied inputs.
+
+| Decision | Lean result | Assumption or limit |
+| --- | --- | --- |
+| [Carried credit](../POLICY.md#carry-between-rounds) | `close_exact` closes exactly the open balance. `close_preserves_receipts` keeps gross awards. `close_idempotent` leaves closed rows unchanged. `no_repeated_credit` leaves only the balance from fresh rows. | Supply all covered rows for one person and resource, with used at most received. Closing the rows assumes the issuer has authority to do so. |
+| Atomic bundle | `bundle_conserves` accounts for every accepted debit. `bundle_atomic` rejects the entire vector when one component exceeds capacity. | The caller supplies every resource and applicable limit. |
+| Portfolio | `preference_dominates` orders objective scores ahead of bounded tie bits. `best_portfolio` and `choose_feasible` establish maximality over the supplied alternatives. | Enumeration and the quota predicate require separate checks. |
+| Proportional share | `share_bounds` preserves personal ceilings and bounds the remaining supply along a valid trace. | The theorem does not select the next person or prove the rounding algorithm. |
+| Offer | `acceptance_preserves` preserves the reserve when a hold becomes an award. `expiry_precedes_acceptance` excludes responses at or after expiry. | The caller supplies the time and qualification status. |
+| School place | `no_blocking_pair` rules out a vacancy or a lower priority occupant for each certified challenge. | A stability claim requires accurate occupant ranks and all preferred, mutually acceptable places where the applicant had personal room at the start of the step. |
+
+The [credit invariants](tla/Credit.cfg) cover when retirement can occur, the available balance at activation, full retirement, gross amounts and the credit left in the following history. The [finite model](README.md#policy-checks) treats activation and retirement as one action. It assumes an external ledger can enforce that action. It takes the proposed award as an input and abstracts the apportionment calculation.
+
+The [offer invariants](tla/Offers.cfg) cover capacity, deadlines, qualification, a single offer per person, order within a pool and release to fallback applicants. They hold for the [finite configuration](README.md#policy-checks). The model abstracts the parser, evidence and real passage of time.
 
 ## Acceptance model
 

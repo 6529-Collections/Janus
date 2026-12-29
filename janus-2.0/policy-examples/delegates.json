@@ -1,0 +1,61 @@
+{
+  "janus": "2.0-wd42",
+  "id": "trial",
+  "round": "5",
+  "people": [
+    {
+      "id": "p0",
+      "groups": []
+    },
+    {
+      "id": "p1",
+      "groups": []
+    },
+    {
+      "id": "p2",
+      "groups": []
+    }
+  ],
+  "resources": [
+    {
+      "id": "unit",
+      "capacity": "7",
+      "limit": "7",
+      "precision": "0",
+      "kind": "seat"
+    }
+  ],
+  "history": [],
+  "groups": [],
+  "steps": [
+    {
+      "id": "awards",
+      "op": "share",
+      "cap": "7",
+      "resource": "unit",
+      "rows": [
+        {
+          "person": "p0",
+          "weight": "60",
+          "min": "0",
+          "max": "7"
+        },
+        {
+          "person": "p1",
+          "weight": "25",
+          "min": "0",
+          "max": "7"
+        },
+        {
+          "person": "p2",
+          "weight": "15",
+          "min": "0",
+          "max": "7"
+        }
+      ],
+      "method": "webster",
+      "order": "listed",
+      "carry": "none"
+    }
+  ]
+}

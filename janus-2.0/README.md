@@ -4,13 +4,31 @@ A plan records the inputs and rules of a distribution. Its result identifies the
 
 Run the commands below with the [reference reader](replay.py). The [worked examples](../EXAMPLES.md) use the [standalone reader](independent/README.md) to check the same sale. Both run offline after setup. The [applications guide](../APPLICATIONS.md) includes decisions that require no wallet. The [WD23 trial](STRESS.md#wd23-independent-trial) compares their answers with a separate JavaScript reader. The [WD22 record](trials/wd22/README.md) distinguishes the original submission from the corrected reader.
 
-**Working Draft 41** · `2.0-wd23` · 28 December 2026 · Experimental
+**Working Draft 42** · Core `2.0-wd23` · Policy `2.0-wd42` · 28 December 2026 · Experimental
 
 [Read the standard](STANDARD.md) · [Find a profile](#specification)
 
 [Check a publication](#check-a-publication) · [Run the full test suite](STRESS.md)
 
 [Use WD23 documents](#using-working-draft-23-documents) · [Migrate from WD22](#migrating-from-working-draft-22)
+
+## Compare two admissions rules
+
+The [policy interface](POLICY.md) takes an ordered set of decisions over declared people, resources and prior awards. It also defines conditional offers as a separate type of plan. Use Python 3.12 from `janus-2.0/`. These commands use only the standard library.
+
+```sh
+python policy.py run policy-examples/schools.json
+python policy.py verify policy-examples/schools.json policy-examples/schools.result.json
+python policy.py explain policy-examples/schools.json b
+python policy.py compare policy-examples/schools.json policy-examples/serial.json
+python policy.py extend policy-examples/opening.json policy-examples/promotions.json
+```
+
+First compare the `planHash` in the `run` output with the digest from the approval record. For this example the approved digest is `3cd91643d4b67ac50567e87bebc81b4b0ab381dd2bb2e388598e3e7b4d4f0b37`. Stop on a difference. Then check that `verify` returns `matched` for that same plan and the published receipt. The serial choice plan matches its own receipt but has a different digest. It cannot stand in for the approved plan.
+
+Both admissions rules fill two places. Only deferred acceptance assigns B to X. The comparison reports four changes because A moves between schools, B loses X and C gains Y. The last command checks a separate [waiting list](policy-examples/README.md#who-receives-the-next-offer) against its earlier record.
+
+Use `policy.py` for `2.0-wd42` documents and `replay.py` for the `2.0-wd23` documents below. Record the interface with each error. In a core plan `E_LIMIT` can mean that a recipient exceeded a personal ceiling. In a policy plan it means the calculation exceeds a [work bound](POLICY.md#8-conformance-bounds-and-evidence). The two interfaces have distinct schemas. Keep the evidence for any conversion between them.
 
 ## Check a sale and its follow-up
 
@@ -49,7 +67,7 @@ A record can state `expectedUnit`. The [correct expectation](vectors/expected-un
 
 ## Specification
 
-Six normative texts define WD41. The first three cover the core and the optional asset output rules. The other three define optional profiles. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
+Seven normative texts define WD42. The first three cover the core and the optional asset output rules. The next three define optional profiles. The seventh defines the separate policy interface. Declare the [roles and profiles](STANDARD.md#2-scope-and-conformance) your implementation supports. The [review proposal](PROCESS.md) describes the evidence needed for a release.
 
 | For this task | Read |
 | --- | --- |
@@ -59,6 +77,7 @@ Six normative texts define WD41. The first three cover the core and the optional
 | Reconcile several plans against the same supply | [Shared inventory](INVENTORY.md) |
 | Use native assets or standing | [6529chain](6529CHAIN.md) |
 | Import a register and handle claims | [External identities](EXTERNAL.md) |
+| Assign multiple resources or replay a waiting list | [Policy](POLICY.md) |
 
 ### Consistency across plans
 
@@ -169,13 +188,17 @@ python replay.py --verify vectors/one-winner.plan.json vectors/one-winner.result
 
 Use `--plan-hash` and `--result-hash` with independently obtained digests. Without those arguments the tool checks agreement with the supplied files. Add `--links` for ancestry.
 
-On failure, the reference reader’s `stage` field identifies where processing stopped. A successful comparison ends at `complete`. The report names checked parents and lists unchecked input sources. A matched rejection still exits unsuccessfully. Use `--core-only` to rehearse refusal of optional plan profiles before execution. The normal reader supports all profiles.
+On failure, the reference reader’s `stage` field identifies where processing stopped. A successful comparison ends at `complete`. The report names checked parents and lists unchecked input sources. A matched rejection still exits unsuccessfully. Use `--core-only` to rehearse refusal of optional plan profiles before execution. The normal reader supports every `2.0-wd23` profile. Use [`policy.py`](policy.py) for the separate `2.0-wd42` policy interface.
 
 ## Files
 
 | Input or tool | Output or companion |
 | --- | --- |
-| [Plan schema](schema/plan.schema.json) | [Result schema](schema/result.schema.json) |
+| [Policy commands](policy.py) | [Policy algorithms](policy_engine.py) |
+| [Policy plan schema](schema/policy-plan.schema.json) | [Plans and receipts](policy-examples/README.md) |
+| [Policy request schema](schema/policy-request.schema.json) | [Policy response schema](schema/policy-response.schema.json) |
+| [Policy comparisons](tests/policy_cases.py) | [Policy schema checks](tests/policy_schema.py) |
+| [Core plan schema](schema/plan.schema.json) | [Result schema](schema/result.schema.json) |
 | [Book schema](schema/book.schema.json) | [Book receipt schema](schema/book-result.schema.json) |
 | [Claim journal schema](schema/journal.schema.json) | [Claim receipt schema](schema/claim-result.schema.json) |
 | [Replacement report](schema/replacement.schema.json) | [Carry report](schema/carry.schema.json) |
@@ -201,7 +224,7 @@ The notes below describe successive changes. Start with the draft that produced 
 
 ## Using Working Draft 23 documents
 
-WD24 through WD41 retain `2.0-wd23`. Keep existing documents, approvals, parent links and commitments. Report the [edition and interface revisions](STANDARD.md#profile-selection-and-version-policy) separately. A content change, including adding a roster or renaming a step, still changes the digest.
+WD24 through WD42 retain `2.0-wd23` for the core interface. Keep existing documents, approvals, parent links and commitments. Report the [edition and interface revisions](STANDARD.md#profile-selection-and-version-policy) separately. A content change, including adding a roster or renaming a step, still changes the digest.
 
 The reference command `python inventory.py BOOK` writes local diagnostics to standard error. For `E_PLAN`, look for the plan pointer and inner code. For `E_COMMITTED`, check the decision, opening, release or commitment at the indicated location. The portable error stays the same.
 

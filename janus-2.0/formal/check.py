@@ -1,5 +1,6 @@
 """Compile the model in isolation, audit dependencies and compare WD23 fixtures."""
 import argparse
+import random
 import json
 import os
 from pathlib import Path
@@ -40,13 +41,14 @@ def build(d):
     if f"version {pin}," not in version:
         raise RuntimeError(version)
     print(version, flush=True)
-    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory", "Preparation", "Trace", "Origin", "Output", "Coverage"):
+    for name in ("Core", "Ledger", "Distribution", "Matching", "Selection", "Order", "Settlement", "Engine", "Inventory", "Preparation", "Trace", "Origin", "Output", "Coverage", "Policy"):
         lean(d, "-o", name + ".olean", name + ".lean")
     coverage = lean(d, "--run", "MatchingChecks.lean").strip()
     expected = 2 * sum(2 ** (n * m) for n in range(5) for m in range(5))
     if coverage != f"{expected} certified seat graphs":
         raise RuntimeError(coverage)
     print(coverage, flush=True)
+    check_policy(d)
     report = lean(d, "Proofs.lean")
     names = re.findall(r"\bJanus\.\w+", (d / "Proofs.lean").read_text(encoding="utf8"))
     if not names or len(names) != len(set(names)):
@@ -57,7 +59,32 @@ def build(d):
     for line in re.findall(r"\[([^\]]+)\]", report):
         if set(line.split(", ")) - {"propext", "Classical.choice", "Quot.sound"}:
             raise ValueError(report)
+    guide = (HERE / "README.md").read_text(encoding="utf8")
+    if f"of {len(names)} declarations." not in guide:
+        raise ValueError("Check the declaration count in the formal guide")
     print(len(names), "declarations audited", flush=True)
+
+
+def check_policy(folder):
+    sys.path.insert(0, str(ROOT / "tests"))
+    from policy_cases import schools
+
+    certs = []
+    for _ in schools(random.Random(6529), 1000, certs):
+        pass
+    data = "".join(" ".join(map(str, row)) + "\n" for row in certs)
+    report = lean(folder, "--run", "PolicyChecks.lean", data=data).strip()
+    if not certs or report != f"{len(certs)} rejected preference certificates":
+        raise ValueError(report)
+    for bad in ("1 2\n", "1 2 3\n"):
+        try:
+            lean(folder, "--run", "PolicyChecks.lean", data=bad)
+        except RuntimeError as exc:
+            if "blocking pair" not in str(exc):
+                raise
+        else:
+            raise ValueError("Lean accepted a blocking pair")
+    print(report, flush=True)
 
 
 class AdapterMismatch(ValueError):
@@ -317,6 +344,7 @@ def fixtures(d, reader):
             receipt = inventory.check(f.read_bytes())
             equal(f.name, receipt, json.loads(f.with_name(f.name.replace(".book.", ".receipt.")).read_bytes()))
     print(len(books), "book receipts matched")
+    return len(plans) + len(embedded)
 
 
 def stress(d, reader):
@@ -333,6 +361,7 @@ def stress(d, reader):
         equal(k, actual[k], replay.evaluate(raw))
     print(len(plans), "generated plans matched", flush=True)
     compare(d, reader, plans, actual)
+    return len(plans)
 
 
 if __name__ == "__main__":
@@ -346,5 +375,7 @@ if __name__ == "__main__":
         calendar_checks(folder)
         cap_checks(folder)
         stock_checks(folder)
-        fixtures(folder, args.reader)
-        stress(folder, args.reader)
+        count = fixtures(folder, args.reader) + stress(folder, args.reader)
+        guide = (HERE / "README.md").read_text(encoding="utf8")
+        if f"all {count:,} plan comparisons" not in guide:
+            raise ValueError("Check the comparison count in the formal guide")

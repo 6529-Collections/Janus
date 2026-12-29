@@ -20,7 +20,7 @@ def select(root, event, head="HEAD"):
     paths = changed.split(b"\0")
     return (any(p.startswith(b"janus-2.0/") or p == WORKFLOW.encode() for p in paths),
             any(p.startswith(b"janus-2.0/formal/tla/") or p in (
-                b"janus-2.0/STANDARD.md", b"janus-2.0/INVENTORY.md", b"janus-2.0/EXTERNAL.md", WORKFLOW.encode()) for p in paths))
+                b"janus-2.0/POLICY.md", b"janus-2.0/STANDARD.md", b"janus-2.0/INVENTORY.md", b"janus-2.0/EXTERNAL.md", WORKFLOW.encode()) for p in paths))
 
 
 def test():
@@ -44,6 +44,7 @@ def test():
         for path, expected in [("README.md", (False, False)), (WORKFLOW, (True, True)),
                                ("janus-2.0/replay.py", (True, False)),
                                ("janus-2.0/STANDARD.md", (True, True)),
+                               ("janus-2.0/POLICY.md", (True, True)),
                                ("janus-2.0/INVENTORY.md", (True, True)),
                                ("janus-2.0/EXTERNAL.md", (True, True)),
                                ("janus-2.0/formal/tla/Journals.tla", (True, True))]:

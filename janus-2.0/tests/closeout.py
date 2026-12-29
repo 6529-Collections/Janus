@@ -212,6 +212,18 @@ def partial_release():
             assert outcome["status"] == "reconciled"
 
 
+def cancel_without_reissue():
+    """Release the pair without assigning the freed tickets."""
+    proposal = deepcopy(new)
+    proposal["plans"][0]["steps"][1]["remove"].append("students")
+    result = reconcile(encode(old), encode(proposal), [encode(initial)])
+    assert result["status"] == "reconciled"
+    balance, = check(encode(proposal))["balances"]
+    assert (balance["committed"], balance["awarded"], balance["remaining"]) == ("2", "0", "2")
+    proposal["plans"].clear()
+    assert check(encode(proposal)) == {"error": "E_SCHEMA"}
+
+
 def pending_appeal():
     """Private issuer example. Receipt time never substitutes for decision time."""
     request = deepcopy(offer["claims"][-1])
@@ -234,6 +246,7 @@ if __name__ == "__main__":
     review_membership()
     rows = review()
     partial_release()
+    cancel_without_reissue()
     appeal = pending_appeal()
     if "--appeal" in sys.argv:
         print(json.dumps(appeal, indent=2))

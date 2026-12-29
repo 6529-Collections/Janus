@@ -2,15 +2,17 @@
 
 A Janus plan specifies an allocation as a sequence of operations over recorded observations. An executor reads the plan offline and returns either the amount each recipient earned in each phase or the first applicable error. A verifier with the same plan can reproduce the decision without querying a chain or contacting the issuer.
 
+Sections 1 through 11 govern the `2.0-wd23` interface. For the independent policy interface use [the complete policy rules](POLICY.md), including its version, errors and command syntax. A policy-only implementation makes no core conformance claim.
+
 A plan can use observations from several networks. It has one destination network and one award unit. A project can use ERC-20 balances to admit the largest holders to a mint or to weight a draw for spots. It can also divide an ERC-20 budget among collectors. The input asset and the award can differ.
 
 The [6529chain profile](6529CHAIN.md) adds native NFTs and coins, Total Days Held (TDH), Network Identity Check (NIC), total and category reputation and levels.
 
 Janus ends at the entitlement. An allocation of one mint spot means one use of a named right under the issuer’s terms. A token allocation states a quantity in atomic units. Neither outcome proves control of an account, promises a successful purchase or records a transfer.
 
-**New in WD41.** The draw example now covers a gap in the final second of the evidence log. The verification schema checks complete digest groups. The `2.0-wd23` document format and both interface revisions remain unchanged.
+**New in WD42.** The [policy profile](POLICY.md) defines a separate `2.0-wd42` interface for resource bundles, preferences, quotas and conditional offers. Existing `2.0-wd23` plans, verification reports and batch requests retain their original rules.
 
-**Working Draft 41** · `2.0-wd23` · 28 December 2026
+**Working Draft 42** · `2.0-wd23` · 28 December 2026
 
 [Conformance](#2-scope-and-conformance) · [Plan fields](#4-plan-and-accounting-unit)
 
@@ -113,9 +115,9 @@ Janus 2.0 has one mandatory core, including time, records, decision rosters and 
 
 **Implementation targets.** For this draft, a full reader `SHOULD` handle at least a 10,000-row single-table spot plan with one exact grant and a 100-plan linear ancestry with one winner per plan. Publish actual tested sizes and any local limits. These targets impose no wire limit.
 
-**Version boundaries.** Use `2.0-wd23` for every `janus` field in this edition, including embedded results. WD23 through WD41 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
+**Version boundaries.** Use `2.0-wd23` for every `janus` field on the original interface, including embedded results. WD23 through WD42 use the same document format. An earlier root version fails with E_VERSION. An earlier embedded result fails with E_SCHEMA. A different plan version inside a book gives E_PLAN.
 
-**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD41 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
+**Conformance statements.** Identify the specification edition and the supported interfaces outside the documents. For this edition the identifiers are WD42 for the text, `2.0-wd23` for documents, revision 1 for verification reports and revision 1 for batch transport. These revisions name the existing section 8 rules. They add no fields, command arguments or negotiation step. A reader and caller agree on compatible interfaces before exchanging requests.
 
 Preserve original bytes, versioned reader, approvals, evidence and receipts together. To import a decision from a different format, replay it under its original rules, then publish a new reviewed declaration with original digests, differences and fresh approval. Never relabel old bytes or present that declaration as a verified `2.0-wd23` parent. An imported roster requires its own evidenced `2.0-wd23` decision before it can support loss credit.
 

@@ -2,11 +2,37 @@
 
 An implementation can select the right winners and still return the wrong amounts, accept a changed roster or report the wrong error. These checks compare complete results, receipts, rejection codes and required verification fields. The [comparison suite](tests/interop.py) exercises both maintained Python readers.
 
-**Working Draft 41** · `2.0-wd23`
+**Working Draft 42** · Core `2.0-wd23` · Policy `2.0-wd42`
 
 [Run the checks](#run-the-checks) · [Compare implementations](#independent-and-formal-checks)
 
 [Interpret a rejection](#separate-a-failed-plan-from-a-failed-test) · [Read the independent trial](#wd23-independent-trial)
+
+## Policy comparison
+
+Run these commands from `janus-2.0/` with Python 3.12 and Node.js 22.12. Both use the same frozen examples. The [independent trial](trials/wd42/README.md) records the first discrepancies and the changes to the JavaScript reader.
+
+```sh
+python tests/policy_cases.py --stress
+python tests/policy_cases.py --stress --reader trials/wd42/policy.cjs
+```
+
+Each reader matched 9,761 requests, 12 raw lines and six CLI cases. The [generator](tests/policy_cases.py) uses seed 6529. It checks 2,000 splits against exact fractions, 2,000 portfolios against exhaustive combinations and 2,000 admissions problems for blocking pairs. It enumerates 640 ordered two-event histories and tests malformed records, limits and combined decisions. These counts include overlapping checks. Only the smaller run without `--stress` runs on pull requests.
+
+Run `python tests/policy_cases.py --scale --reader trials/wd42/policy.cjs` separately. This compares 2,200 mixed plans and their reversed step orders. Five boundary cases test the 10,000 person limit, the 100,000 applicant row limit and a full 100,000 unit divisor allocation. The scale run can hold several large receipts in memory.
+
+## WD42 core comparison
+
+The same independent implementer also wrote a separate reader for the six core texts and profiles. Its first submission agreed on 12,732 forward requests across four overlapping sets. All 151 requests from that implementer agreed with the reference reader, the standalone Python reader and the earlier JavaScript reader. Further comparisons covered 112 raw input lines, 793 inventory outcomes and 3,759 changes to published results. The repository includes the corrected [policy reader](trials/wd42/README.md).
+
+The WD42 core submission remains in a separate review archive. Reproducing those figures requires that archive. The digests below identify the original submission, including the manifest for the reader’s modules, fixtures and trial inputs. The [WD23 core comparison](#wd23-independent-trial) runs from this checkout.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Review archive `wd42-blind-js.zip` | `338613a3fdceae937e9eb9c4c5caa4e9f1aae90c3cd9ded1cf222ef8d639575c` |
+| File manifest `freeze.sha256` | `42d3991d57a287dc112fabd49f921edd9a88bfa551cac5b6a073effa35014e32` |
+| Core entry point `reader.cjs` | `bfbfc9290503ce21defcacdc571a7bd9e02c2d3735fc78240c61482071a0b3e2` |
+| 151 requests `requests.json` | `5486e11ef802479956bd3c6edabd1f3a9848a3f15cd6d3dce9a979bea48eb308` |
 
 ## Run the checks
 
@@ -29,8 +55,10 @@ python independent/test_reader.py
 python tests/interop.py independent/reader.py
 python tests/stock_matrix.py independent/reader.py
 python schema_source.py --check
+python tests/policy_schema.py
 python tests/interop.py trials/wd23/reader.cjs
 python tests/stock_matrix.py trials/wd23/reader.cjs
+python tests/applications.py
 python tests/reciprocal.py
 ```
 
@@ -48,7 +76,7 @@ Each command exits with zero on success. The [Replay workflow](../.github/workfl
 | [Profile catalogue](tests/catalogue.py) | 361 plans and 104 books |
 | [Error precedence](tests/precedence.py) | 261 generated requests with individual and combined faults |
 | [Second reader](independent/test_reader.py) | 25 reader tests |
-| [Schema generation](schema_source.py) | All 13 files match the generator |
+| [Schema generation](schema_source.py) | All 16 files match the generator |
 | [Inventory matrix](tests/stock_matrix.py) | 768 release cases and 25 timestamp pairs |
 | [Interoperability](tests/interop.py) | 3,962 requests with no required differences |
 
@@ -60,10 +88,14 @@ The index counts allocation rows. A recipient in two phases contributes two rows
 
 | Requirement | Checks to inspect |
 | --- | --- |
+| Policy 1–2. Interchange, state and priority | [Schema checks](tests/policy_schema.py), [transport and histories](tests/policy_cases.py) |
+| Policy 3–4. Shares, grants and bundles | [Exact fractions, feasible portfolios and a seat loss](tests/policy_cases.py) |
+| Policy 5–6. Matching and conditional offers | [Blocking pairs, expirations and queue extensions](tests/policy_cases.py), [offer model](formal/README.md) |
+| Policy 7–8. Reports and bounds | [Receipt comparisons and scale cases](tests/policy_cases.py), [response shapes](tests/policy_schema.py) |
 | Standard 3. Encoding and identifiers | [Raw JSON and batch syntax](tests/wd23.py), [canonical digests](tests/wd20.py) |
 | Standard 4. Plans and units | [Caps and limits](tests/stress.py), [rosters and delivery](tests/wd23.py) |
 | Standard 5. Observations and identity | [Bindings and histories](tests/extensions.py), [declared sources](tests/external_cases.py) |
-| Standard 6. Ordered evaluation | [Independent calculations](tests/stress.py), [model comparisons](formal/check.py) |
+| Standard 6. Ordered evaluation | [Independent calculations](tests/stress.py), [model comparisons](formal/check.py), [admissions, grants and workshop hours](tests/applications.py) |
 | Standard 7. Results and failures | [Recorded results](vectors/index.json), [combined errors](tests/precedence.py) |
 | Standard 8. Commands and reports | [Shared report conditions](tests/wd32.py), [Command comparisons](tests/interop.py), [capability refusal](tests/wd27.py) |
 | Standard 9. Publishing an allocation | [Evidence and links](tests/wd24.py), [replacement reports](tests/handover.py) |
@@ -76,7 +108,7 @@ The index counts allocation rows. A recipient in two phases contributes two rows
 
 ## Independent and formal checks
 
-Run these checks locally or dispatch the Replay workflow. The workflow runs Lean on pull requests that change Janus 2.0 or the workflow itself. TLC runs on changes to the workflow, the model directory, `STANDARD.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch. The [formal setup](formal/README.md) lists the Lean and Java requirements.
+Run these checks locally or dispatch the Replay workflow. The workflow runs Lean on pull requests that change Janus 2.0 or the workflow itself. TLC runs on changes to the workflow, the model directory, `STANDARD.md`, `POLICY.md`, `INVENTORY.md` or `EXTERNAL.md` and on manual dispatch. The [formal setup](formal/README.md) lists the Lean and Java requirements.
 
 ```sh
 python formal/check.py --reader independent/reader.py
@@ -91,7 +123,7 @@ The [WD18 cases](tests/wd18.py) check expected outcomes before comparing readers
 
 The [WD19 cases](tests/wd19.py) cross eight capacity values with eight opening commitments in a book with two debits. The Lean runner checks the same 64 pairs after preparation. Six malformed book commands must return `usage` before any file access. Local checks also cover selection warnings and conflicting block times.
 
-The [WD20 tests](tests/wd20.py) add 108 comparisons covering digest domains, seed projections, carry reports and book continuity. Local controls distinguish list priority from address ordering, isolate a late conflict among 40 plans and exercise an internal exception. WD20 introduced the [manifest check](tests/standard.py). Today it checks the six current texts against the [current manifest](standard.json) and lists differences from the frozen WD23 trial.
+The [WD20 tests](tests/wd20.py) add 108 comparisons covering digest domains, seed projections, carry reports and book continuity. Local controls distinguish list priority from address ordering, isolate a late conflict among 40 plans and exercise an internal exception. WD20 introduced the [manifest check](tests/standard.py). Today it checks the seven current texts against the [current manifest](standard.json) and lists differences from the frozen WD23 trial.
 
 The [WD21 tests](tests/wd21.py) add 324 requests. They compare 108 pairs of plans and books across four destination networks, 96 history cases with and without calendars and 12 checks of capacity reports. Local controls exercise address priority in partial rounds, split remainders and matching. The [workflow tests](tests/scope.py) make temporary Git commits to test selection from the repository root, including a file moved out of the model directory.
 

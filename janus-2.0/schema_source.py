@@ -778,6 +778,113 @@ report["not"] = {"required": ["previousHash"]}
 report = anyof(report, joint_report)
 write("verification", doc("Janus WD23 verification report", {**common, **{k: defs[k] for k in ("text", "network", "decimals", "currency", "unit", "chain")}}, report))
 
+
+def policy_schemas():
+    # Keep each document self-contained for validators without a network resolver.
+    def emit(name, definitions, shape):
+        data = doc("Janus WD42 policy " + name, definitions, shape)
+        data["$comment"] = (
+            "Structural checks only. Apply the original byte, reference, accounting, "
+            "execution and error precedence rules in POLICY.md."
+        )
+        write("policy-" + name, data)
+
+    def rows(item, lo=0, hi=None):
+        shape = arr(item, empty=not lo)
+        if hi is not None:
+            shape["maxItems"] = hi
+        return shape
+
+    def names(hi):
+        return {**rows(ref("id"), hi=hi), "uniqueItems": True}
+
+    version = const("2.0-wd42")
+    identifier = pat("[a-z][a-z0-9-]{0,47}")
+    common = {"id": identifier, "n": pat("0|[1-9][0-9]{0,17}"), "p": pat("[1-9][0-9]{0,17}")}
+    ident, n, p = ref("id"), ref("n"), ref("p")
+    orders = ("listed", "least", "rotation", "waiting", "losses", "credit")
+    resource = obj(id=ident, kind=enum("right", "seat", "duty"), precision=pat("[0-9]|1[0-8]"),
+                   capacity=n, limit=n)
+    resource["if"] = {"properties": {"kind": const("seat")}}
+    resource["then"] = {"properties": {"precision": const("0")}}
+    share_step = obj(
+        opt=("guarantee",), id=ident, op=const("share"), resource=ident, cap=n,
+        method=enum("hamilton", "dhondt", "webster"), order=enum(*orders),
+        carry=enum("none", "unused"), guarantee=p,
+        rows=rows(obj(person=ident, weight=p, min=n, max=n), hi=10000),
+    )
+    fund_step = obj(
+        id=ident, op=const("fund"), resource=ident, mode=enum("greedy", "count", "score", "priority"),
+        order=enum(*orders, "score", "ratio"),
+        rows=rows(obj(person=ident, score=n, min=p,
+                      items=rows(obj(resource=ident, amount=p), 1, 32)), hi=10000),
+        quotas=rows(obj(group=ident, measure=enum("people", "units"), min=n, max=n), hi=512),
+    )
+    fund_step["if"] = {"properties": {"mode": const("greedy")}}
+    fund_step["then"] = {"properties": {"quotas": {"items": {"properties": {"min": const("0")}}}}}
+    match_step = obj(
+        id=ident, op=const("match"), mode=enum("deferred", "serial"),
+        rows=rows(obj(person=ident, choices=names(32)), hi=10000),
+        places=rows(obj(resource=ident, priority=names(10000)), hi=32),
+    )
+    queue_step = obj(
+        id=ident, op=const("queue"), resource=ident, start=n, until=n, ttl=p,
+        pools=rows(obj(id=ident, seats=p, order=enum(*orders), first=names(10000),
+                       fallback=names(10000), release=n, conditional=enum("yes", "no"))),
+        events=rows(obj(at=n, person=ident, action=enum("qualify", "accept", "decline", "withdraw"))),
+    )
+    # A queue stands alone. Leave aggregate work bounds to the execution layer.
+    steps = anyof(rows(anyof(ref("share"), ref("fund"), ref("match")), 1, 64),
+                  rows(ref("queue"), 1, 1))
+    plan = obj(
+        janus=version, id=ident, round=p, resources=rows(resource, 1, 32),
+        groups=rows(obj(id=ident, parents=names(256)), hi=256),
+        people=rows(obj(id=ident, groups=names(256)), 1, 10000),
+        history=rows(obj(person=ident, resource=ident, round=p, received=n, used=n), hi=100000),
+        steps=steps,
+    )
+    shapes = {**common, "share": share_step, "fund": fund_step, "match": match_step, "queue": queue_step}
+    emit("plan", shapes, plan)
+
+    def command(name, *args):
+        return {"type": "array", "prefixItems": [const(name), *args],
+                "minItems": len(args) + 1, "items": False}
+
+    # The candidate receipt is arbitrary JSON, even when it cannot possibly match.
+    plan_ref = ref("plan")
+    emit("request", {**shapes, "plan": plan}, anyof(
+        command("run", plan_ref), command("verify", plan_ref, {}),
+        command("explain", plan_ref, ident), command("compare", plan_ref, plan_ref),
+        command("extend", plan_ref, plan_ref),
+    ))
+
+    states = ("pending", "ready", "accepted", "declined", "withdrawn", "expired")
+    reasons = ("ceiling", "unfunded", "filled", "partial", "capacity", "full", "excluded",
+               "assigned", "unmatched", "waiting", "inactive", *states)
+    digest, count = ref("hash"), ref("count")
+    output = {
+        "id": identifier, "hash": pat("[0-9a-f]{64}"), "count": pat("0|[1-9][0-9]*"),
+        "decision": obj(step=ident, person=ident, rank=count, reason=enum(*reasons),
+                        awards=rows(obj(resource=ident, amount=pat("[1-9][0-9]*")), hi=32)),
+        "transition": obj(at=count, pool=ident, person=ident, state=enum(*states)),
+    }
+    decisions, log = rows(ref("decision")), rows(ref("transition"))
+    receipt = obj(janus=version, planHash=digest, decisions=decisions, log=log,
+                  balances=rows(obj(resource=ident, awarded=count, held=count, unused=count), 1, 32))
+    explanation = obj(planHash=digest, person=ident, decisions=decisions, log=log,
+                      context=rows(obj(step=ident, applicants=count, selected=count, ahead=count)))
+    comparison = obj(beforeHash=digest, afterHash=digest,
+                     changes=rows(obj(person=ident, resource=ident, before=count, after=count)))
+    codes = ("E_USAGE", "E_IO", "E_JSON", "E_SCHEMA", "E_VERSION", "E_UNSUPPORTED", "E_LIMIT",
+             "E_INFEASIBLE", "E_EVENT", "E_REF", "E_SCOPE", "E_PREFIX")
+    emit("response", output, anyof(
+        receipt, explanation, comparison, obj(status=enum("matched", "disagreement")),
+        obj(error=enum(*codes)), obj(status=const("exhausted")),
+    ))
+
+
+policy_schemas()
+
 if checking:
     stale = set(base.glob("*.schema.json")) - generated
     if stale:

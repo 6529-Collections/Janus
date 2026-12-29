@@ -1,0 +1,76 @@
+{
+  "janus": "2.0-wd42",
+  "planHash": "9881483816bf72d68d3a35a8ab67cbe0c92e5206839516787612e8f8a731a9f8",
+  "decisions": [
+    {
+      "step": "grants",
+      "person": "a",
+      "rank": "1",
+      "reason": "excluded",
+      "awards": []
+    },
+    {
+      "step": "grants",
+      "person": "b",
+      "rank": "2",
+      "reason": "full",
+      "awards": [
+        {
+          "resource": "money",
+          "amount": "500"
+        },
+        {
+          "resource": "hours",
+          "amount": "3"
+        }
+      ]
+    },
+    {
+      "step": "grants",
+      "person": "c",
+      "rank": "3",
+      "reason": "full",
+      "awards": [
+        {
+          "resource": "money",
+          "amount": "400"
+        },
+        {
+          "resource": "hours",
+          "amount": "2"
+        }
+      ]
+    },
+    {
+      "step": "grants",
+      "person": "d",
+      "rank": "4",
+      "reason": "full",
+      "awards": [
+        {
+          "resource": "money",
+          "amount": "100"
+        },
+        {
+          "resource": "hours",
+          "amount": "1"
+        }
+      ]
+    }
+  ],
+  "balances": [
+    {
+      "resource": "money",
+      "awarded": "1000",
+      "held": "0",
+      "unused": "0"
+    },
+    {
+      "resource": "hours",
+      "awarded": "6",
+      "held": "0",
+      "unused": "0"
+    }
+  ],
+  "log": []
+}

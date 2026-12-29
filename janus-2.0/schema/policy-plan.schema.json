@@ -1,0 +1,626 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Structural checks only. Apply the original byte, reference, accounting, execution and error precedence rules in POLICY.md.",
+  "title": "Janus WD42 policy plan",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^(?:[a-z][a-z0-9-]{0,47})(?![\\s\\S])"
+    },
+    "n": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]{0,17})(?![\\s\\S])"
+    },
+    "p": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]{0,17})(?![\\s\\S])"
+    },
+    "share": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "op": {
+          "const": "share"
+        },
+        "resource": {
+          "$ref": "#/$defs/id"
+        },
+        "cap": {
+          "$ref": "#/$defs/n"
+        },
+        "method": {
+          "enum": [
+            "hamilton",
+            "dhondt",
+            "webster"
+          ]
+        },
+        "order": {
+          "enum": [
+            "listed",
+            "least",
+            "rotation",
+            "waiting",
+            "losses",
+            "credit"
+          ]
+        },
+        "carry": {
+          "enum": [
+            "none",
+            "unused"
+          ]
+        },
+        "guarantee": {
+          "$ref": "#/$defs/p"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "person": {
+                "$ref": "#/$defs/id"
+              },
+              "weight": {
+                "$ref": "#/$defs/p"
+              },
+              "min": {
+                "$ref": "#/$defs/n"
+              },
+              "max": {
+                "$ref": "#/$defs/n"
+              }
+            },
+            "required": [
+              "person",
+              "weight",
+              "min",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 10000
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "resource",
+        "cap",
+        "method",
+        "order",
+        "carry",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
+    "fund": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "op": {
+          "const": "fund"
+        },
+        "resource": {
+          "$ref": "#/$defs/id"
+        },
+        "mode": {
+          "enum": [
+            "greedy",
+            "count",
+            "score",
+            "priority"
+          ]
+        },
+        "order": {
+          "enum": [
+            "listed",
+            "least",
+            "rotation",
+            "waiting",
+            "losses",
+            "credit",
+            "score",
+            "ratio"
+          ]
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "person": {
+                "$ref": "#/$defs/id"
+              },
+              "score": {
+                "$ref": "#/$defs/n"
+              },
+              "min": {
+                "$ref": "#/$defs/p"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "resource": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "amount": {
+                      "$ref": "#/$defs/p"
+                    }
+                  },
+                  "required": [
+                    "resource",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 32
+              }
+            },
+            "required": [
+              "person",
+              "score",
+              "min",
+              "items"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 10000
+        },
+        "quotas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "group": {
+                "$ref": "#/$defs/id"
+              },
+              "measure": {
+                "enum": [
+                  "people",
+                  "units"
+                ]
+              },
+              "min": {
+                "$ref": "#/$defs/n"
+              },
+              "max": {
+                "$ref": "#/$defs/n"
+              }
+            },
+            "required": [
+              "group",
+              "measure",
+              "min",
+              "max"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 512
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "resource",
+        "mode",
+        "order",
+        "rows",
+        "quotas"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "greedy"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "quotas": {
+            "items": {
+              "properties": {
+                "min": {
+                  "const": "0"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "match": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "op": {
+          "const": "match"
+        },
+        "mode": {
+          "enum": [
+            "deferred",
+            "serial"
+          ]
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "person": {
+                "$ref": "#/$defs/id"
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "maxItems": 32,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "person",
+              "choices"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 10000
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "$ref": "#/$defs/id"
+              },
+              "priority": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "maxItems": 10000,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "resource",
+              "priority"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "mode",
+        "rows",
+        "places"
+      ],
+      "additionalProperties": false
+    },
+    "queue": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "op": {
+          "const": "queue"
+        },
+        "resource": {
+          "$ref": "#/$defs/id"
+        },
+        "start": {
+          "$ref": "#/$defs/n"
+        },
+        "until": {
+          "$ref": "#/$defs/n"
+        },
+        "ttl": {
+          "$ref": "#/$defs/p"
+        },
+        "pools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "seats": {
+                "$ref": "#/$defs/p"
+              },
+              "order": {
+                "enum": [
+                  "listed",
+                  "least",
+                  "rotation",
+                  "waiting",
+                  "losses",
+                  "credit"
+                ]
+              },
+              "first": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "maxItems": 10000,
+                "uniqueItems": true
+              },
+              "fallback": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/id"
+                },
+                "maxItems": 10000,
+                "uniqueItems": true
+              },
+              "release": {
+                "$ref": "#/$defs/n"
+              },
+              "conditional": {
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "seats",
+              "order",
+              "first",
+              "fallback",
+              "release",
+              "conditional"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "$ref": "#/$defs/n"
+              },
+              "person": {
+                "$ref": "#/$defs/id"
+              },
+              "action": {
+                "enum": [
+                  "qualify",
+                  "accept",
+                  "decline",
+                  "withdraw"
+                ]
+              }
+            },
+            "required": [
+              "at",
+              "person",
+              "action"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "resource",
+        "start",
+        "until",
+        "ttl",
+        "pools",
+        "events"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "janus": {
+      "const": "2.0-wd42"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "round": {
+      "$ref": "#/$defs/p"
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "right",
+              "seat",
+              "duty"
+            ]
+          },
+          "precision": {
+            "type": "string",
+            "pattern": "^(?:[0-9]|1[0-8])(?![\\s\\S])"
+          },
+          "capacity": {
+            "$ref": "#/$defs/n"
+          },
+          "limit": {
+            "$ref": "#/$defs/n"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "precision",
+          "capacity",
+          "limit"
+        ],
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "kind": {
+              "const": "seat"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "precision": {
+              "const": "0"
+            }
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "parents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "maxItems": 256,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "parents"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 256
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "maxItems": 256,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "groups"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "maxItems": 10000
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "person": {
+            "$ref": "#/$defs/id"
+          },
+          "resource": {
+            "$ref": "#/$defs/id"
+          },
+          "round": {
+            "$ref": "#/$defs/p"
+          },
+          "received": {
+            "$ref": "#/$defs/n"
+          },
+          "used": {
+            "$ref": "#/$defs/n"
+          }
+        },
+        "required": [
+          "person",
+          "resource",
+          "round",
+          "received",
+          "used"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 100000
+    },
+    "steps": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/share"
+              },
+              {
+                "$ref": "#/$defs/fund"
+              },
+              {
+                "$ref": "#/$defs/match"
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/queue"
+          },
+          "minItems": 1,
+          "maxItems": 1
+        }
+      ]
+    }
+  },
+  "required": [
+    "janus",
+    "id",
+    "round",
+    "resources",
+    "groups",
+    "people",
+    "history",
+    "steps"
+  ],
+  "additionalProperties": false
+}

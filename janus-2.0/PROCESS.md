@@ -2,13 +2,13 @@
 
 Independent readers can agree on every published example and still interpret an untested case differently. The proposed process pairs implementation comparisons with public review, explicit decisions on objections and a record of the evidence for each profile.
 
-Maintainers have yet to approve a release or governance process. The [draft decisions](#wd41-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
+Maintainers have yet to approve a release or governance process. The [draft decisions](#wd42-review-decisions) below explain how the texts evolved. The [promotion criteria](#promotion-criteria) describe what the proposal would require for each stage.
 
-**Working Draft 41** · `2.0-wd23` · Experimental
+**Working Draft 42** · Core `2.0-wd23` · Policy `2.0-wd42` · Experimental
 
 ## Status and scope
 
-The wire value `2.0-wd23` in an example identifies the proposed format. During review, cite the exact draft archive digest or immutable revision along with that value. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
+The `janus` value identifies the document format. Core plans use `2.0-wd23` and policy plans use `2.0-wd42`. During review, cite the exact draft archive digest or immutable revision along with the format. A release requires explicit approval. Janus is implementable offline without a 6529 account, EMMA, a hosted service or a particular programming language.
 
 ## Who decides
 
@@ -43,7 +43,7 @@ A second wrapper around one interpreter does not count as an independent impleme
 
 Reserve wire versions for specific behavior. Readers reject unknown versions and fields. After publication, change the document version for any change to document validity, execution or digests. Change the report revision for incompatible verification fields or verdicts. Change the batch revision for incompatible transport rules. A change affecting several interfaces advances each affected identifier. Keep archived plans and their interpreter versions available. Never overwrite a previous normative release. Editorial errata preserve every previous result and rejection.
 
-The registry consists of the field names, operations and profile errors in the [six normative texts](README.md#specification). Later proposals must supply a unique name, responsible editor, status, version and test corpus. Do not silently assign meaning to arbitrary extra fields. Experiments use a separate declared version.
+The registry consists of the field names, operations and profile errors in the [seven normative texts](README.md#specification). Later proposals must supply a unique name, responsible editor, status, version and test corpus. Do not silently assign meaning to arbitrary extra fields. Experiments use a separate declared version.
 
 ## Decisions to settle before a release
 
@@ -53,6 +53,10 @@ The registry consists of the field names, operations and profile errors in the [
 4. **Shared decisions.** Specify who records the current accepted book digest and how updates are serialized. Verify time-indexed wallet transitions against independently accessible source records before a live history claim.
 5. **Legacy support.** Preserve historical outputs and actual dependencies. Never silently rerun an old draw under the new sampler. Require an explicit review of changed winners in any migration.
 6. **External claims.** Publish alias management, data retention and evidence review rules. Identify who serializes claims, how a recipient disputes an incorrect link and how an issuer reconciles a cancellation.
+
+## WD42 review decisions
+
+A single award unit cannot describe a proposal that needs both funding and time. The policy profile adds a separate plan version. Earlier approvals, claims and inventory records keep their original semantics. Exact portfolio search has a fixed input bound. Neither an infeasible plan nor one beyond the bound can silently fall back to a greedy result.
 
 ## WD41 review decisions
 
