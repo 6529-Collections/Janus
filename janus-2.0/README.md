@@ -24,9 +24,11 @@ python policy.py compare policy-examples/schools.json policy-examples/serial.jso
 python policy.py extend policy-examples/opening.json policy-examples/promotions.json
 ```
 
+First compare the `planHash` in the `run` output with the digest from the approval record. For this example the approved digest is `3cd91643d4b67ac50567e87bebc81b4b0ab381dd2bb2e388598e3e7b4d4f0b37`. Stop on a difference. Then check that `verify` returns `matched` for that same plan and the published receipt. The serial choice plan matches its own receipt but has a different digest. It cannot stand in for the approved plan.
+
 Both admissions rules fill two places. Only deferred acceptance assigns B to X. The comparison reports four changes because A moves between schools, B loses X and C gains Y. The last command checks a separate [waiting list](policy-examples/README.md#who-receives-the-next-offer) against its earlier record.
 
-Use `policy.py` for `2.0-wd42` documents and `replay.py` for the `2.0-wd23` documents below. The two interfaces have distinct schemas. Keep the evidence for any conversion between them.
+Use `policy.py` for `2.0-wd42` documents and `replay.py` for the `2.0-wd23` documents below. Record the interface with each error. In a core plan `E_LIMIT` can mean that a recipient exceeded a personal ceiling. In a policy plan it means the calculation exceeds a [work bound](POLICY.md#8-conformance-bounds-and-evidence). The two interfaces have distinct schemas. Keep the evidence for any conversion between them.
 
 ## Check a sale and its follow-up
 

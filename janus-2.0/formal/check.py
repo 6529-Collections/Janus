@@ -59,6 +59,9 @@ def build(d):
     for line in re.findall(r"\[([^\]]+)\]", report):
         if set(line.split(", ")) - {"propext", "Classical.choice", "Quot.sound"}:
             raise ValueError(report)
+    guide = (HERE / "README.md").read_text(encoding="utf8")
+    if f"of {len(names)} declarations." not in guide:
+        raise ValueError("Check the declaration count in the formal guide")
     print(len(names), "declarations audited", flush=True)
 
 
@@ -341,6 +344,7 @@ def fixtures(d, reader):
             receipt = inventory.check(f.read_bytes())
             equal(f.name, receipt, json.loads(f.with_name(f.name.replace(".book.", ".receipt.")).read_bytes()))
     print(len(books), "book receipts matched")
+    return len(plans) + len(embedded)
 
 
 def stress(d, reader):
@@ -357,6 +361,7 @@ def stress(d, reader):
         equal(k, actual[k], replay.evaluate(raw))
     print(len(plans), "generated plans matched", flush=True)
     compare(d, reader, plans, actual)
+    return len(plans)
 
 
 if __name__ == "__main__":
@@ -370,5 +375,7 @@ if __name__ == "__main__":
         calendar_checks(folder)
         cap_checks(folder)
         stock_checks(folder)
-        fixtures(folder, args.reader)
-        stress(folder, args.reader)
+        count = fixtures(folder, args.reader) + stress(folder, args.reader)
+        guide = (HERE / "README.md").read_text(encoding="utf8")
+        if f"all {count:,} plan comparisons" not in guide:
+            raise ValueError("Check the comparison count in the formal guide")

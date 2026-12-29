@@ -143,7 +143,7 @@ Janus stops at the entitlement. A contract or issuer still has to enforce it. An
 | Method | Evidence | Boundary |
 | --- | --- | --- |
 | Proved in Lean | Decoded awards satisfy the budget and recipient ceilings. Each grant accounts for its input cap. | Successful execution of the model on prepared data |
-| Model-checked with TLC | Conditional offers, draw timing, competing claims, corrections, expiry and reuse of released supply | 12 finite configurations |
+| Model-checked with TLC | Credit retirement, conditional offers, draw timing, competing claims, corrections, expiry and reuse of released supply | 13 finite configurations |
 | Tested across implementations | Results, errors, digests and verification reports | Published examples and generated cases |
 | Awaiting external review | Independent implementations and an issuer rehearsal | [Promotion criteria](janus-2.0/PROCESS.md#promotion-criteria) |
 

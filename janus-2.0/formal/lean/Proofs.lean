@@ -139,3 +139,7 @@ private def singleCap := Lean.Json.mkObj [("cap", .str "1")]
 #print axioms Janus.expiry_precedes_acceptance
 #print axioms Janus.no_blocking_pair
 #print axioms Janus.choose_feasible
+#print axioms Janus.close_exact
+#print axioms Janus.close_preserves_receipts
+#print axioms Janus.close_idempotent
+#print axioms Janus.no_repeated_credit

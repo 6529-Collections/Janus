@@ -35,7 +35,7 @@ Return exactly `{"error":"CODE"}` on failure. Stop at the first failing stage an
 3. An otherwise valid plan requiring an omitted optional capability gives `E_UNSUPPORTED`. Then check all algorithm bounds in section 8 (`E_LIMIT`). Execute in step order. A valid request with unsatisfiable mandatory constraints gives `E_INFEASIBLE`. Section 6 specifies dynamic `E_EVENT` failures.
 4. Only after all plan executions check the command-specific conditions (`E_REF` for an unknown X, `E_SCOPE` for incompatible comparisons, `E_PREFIX` for invalid extensions).
 
-A host unable to process an in-bounds plan MUST separately report resource exhaustion. It cannot claim a policy error or emit a partial receipt.
+A host unable to process an in-bounds plan MUST separately report resource exhaustion. It cannot claim a policy error or emit a partial receipt. The reporting channel and encoding are implementation choices.
 
 **Implementation note.** The Python reader uses `{"status":"exhausted"}` for a host limit it can report, such as a JSON decoder running out of stack on a deeply nested value supplied to `verify`. The CLI exits 1. In batch mode the reader reports the affected line and continues when possible. A host failure gives no verdict. Retry the same bytes on a host with sufficient resources. Only section 8 sets the bounds for `E_LIMIT`.
 
@@ -61,19 +61,36 @@ Begin with all capacities and per-person limits untouched. Each award consumes t
 
 ### History and priority
 
-History contains one row per application for this resource in a prior round, including unsuccessful applications. Absence means no application. Freeze the covered interval, any opening balances and the units before approval. Use only the supplied rows. Use the following quantities for each person and resource.
+Within the covered interval, combine all applications by the same person for the same resource in a round into one history row. If none succeeded, record zero received. Absence means no application. Before approval the issuer MUST fix the interval, units, opening balances and application criteria. The reader uses only the supplied rows.
+
+For a queue the issuer MUST publish the cutoff and the rule for counting applications. Record one unit for each person in `accepted` at that cutoff. For `declined`, `expired`, `withdrawn`, `pending`, `ready`, `waiting` and `inactive`, the rule must say whether to record a zero or omit the person. Use the designated queue snapshot once. Never add together successive views of the same offer.
+
+- `received` is the gross quantity awarded in that round, summed across steps. Preserve it when a unit is later consumed, expires or passes into a new award. Count a new award in its own round, including any reissued units. Thus `least` measures gross awards across rounds.
+- `used` counts units of that award that have been consumed, expired or otherwise retired by the history cutoff. Count each closed unit once. The evidence MUST distinguish actual consumption from other closures. The remaining quantity is available credit.
+
+Compute the following quantities for each person and resource.
 
 - `total` sums received. `last` is the greatest round with positive receipt or zero. `credit` sums received minus used across all rows.
 - `losses` counts zero receipts strictly after last. `wait` is the current round minus the earliest such unsuccessful round, or zero if there is none. A skipped round contributes elapsed time but no loss.
 - Sorting by `listed` preserves the input sequence. `least` sorts by ascending total. `rotation` sorts by ascending last. `waiting` sorts by descending wait. `losses` and `credit` sort by descending value. All ties retain input order. These six strings are the order choices. Within each ordering operation use the specified resource.
 
-Use the evidence for each historical award to distinguish earned credits from actual consumption. A later plan that carries an unused credit must retire the corresponding old entitlement before activation. The issuer MUST prevent duplicate spending or repeated carry. Earlier plans and journals do not become verified ancestors by copying their totals here.
+### Carry between rounds
+
+A `share` step with `carry:"unused"` adds the full available credit to each applicant’s request ceiling. The issuer MUST obtain authority to retire that credit in full, even if the new award is smaller or zero. Activation makes the new decision binding. The issuer MUST check that the credited units remain available and retire them exactly once in the same action that activates the plan. If the issuer cannot do both, it MUST NOT activate the plan. A preview, a failed plan or priority by `credit` alone retires nothing.
+
+Keep the approved plan and its history unchanged. In each later history that includes a source row, set `used` to `received` on that row after the carry. Record the new gross award and its own closures separately. Several steps can read the same snapshot under section 3. The issuer closes the source units once for the whole plan. The issuer MUST prevent concurrent use or carry of the same units and keep evidence linking each source award to its retirement. A reader cannot verify those external actions from the plan.
+
+**Example.** A receives five hours in round 1 and consumes two. Round 2 reads `received:"5"` and `used:"2"`. Carry raises A’s maximum from five to eight. A receives and consumes eight. Round 3 records `(received, used)` as `(5, 5)` for round 1 and `(8, 8)` for round 2. A’s total is 13 and credit is zero.
+
+Round 3 has eight hours. A and B have weights 3 and 1, zero minima, maxima of five and personal limits of eight. B has no prior credit. Hamilton with carry gives A five hours and B three. Reusing `(5, 2)` would give A six and B two. Both histories can pass the reader’s checks. The issuer must substantiate which units closed.
 
 ## 3. Proportions and representation
 
 A step has `{id,op,resource,cap,method,order,carry,rows}`. Use `op:"share"`. The cap is N. Order is a section 2 choice. Carry is `none` or `unused`. Only a share step permits an extra optional field `guarantee`. Its value g is P. The window consists of rounds from current round minus g through current round minus one, inclusive. If the person applied in every one of the preceding rounds in this window and received zero in each, raise that person's minimum to at least one atom before section 3 calculations. A window extending before round 1 never qualifies. Rows are distinct by person and contain `{person,weight,min,max}` with P weight, N bounds and min at most max. Sort rows using the chosen order. Their positions are the reported ranks.
 
 Every share step reads the same historical rows for the person and resource. Prior awards change the remaining capacity and personal room but leave credit and the guarantee window unchanged. If two steps both apply `unused` to the same person and resource, each adds the full credit to its own maximum. If both apply a guarantee, the second minimum can exceed the remaining room. To apply an adjustment once, specify it in one step only.
+
+A guarantee is a mandatory minimum. Three qualifying applicants cannot share a cap of two. A qualifying applicant with an effective upper bound of zero also makes the whole plan infeasible. Both cases return `E_INFEASIBLE`.
 
 A share step can allocate any kind of resource. Method `hamilton` implements largest remainders. Methods `dhondt` and `webster` implement the optional apportionment capability. An organization or party can appear as a person when allocating seats. These methods also work for hours or duties.
 

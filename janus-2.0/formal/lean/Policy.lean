@@ -161,4 +161,44 @@ theorem choose_feasible {n : Nat} {xs : List Portfolio} {y : Portfolio}
   obtain ⟨a,b⟩ := List.mem_filter.mp h.1
   exact ⟨a,b,fun z mem good => h.2 z (List.mem_filter.mpr ⟨mem,good⟩)⟩
 
+/-! All covered source rows for a single person and resource. A retired
+unit closes the old award without changing the gross amount received. -/
+structure CreditRow where
+  received : Nat
+  used : Nat
+  bounded : used ≤ received
+
+def closeCredits (xs : List CreditRow) : List CreditRow :=
+  xs.map (fun r => ⟨r.received, r.received, Nat.le_refl _⟩)
+
+def openCredit (xs : List CreditRow) : Nat :=
+  (xs.map (fun r => r.received - r.used)).sum
+
+theorem close_exact (xs : List CreditRow) :
+    ((closeCredits xs).map CreditRow.used).sum =
+      (xs.map CreditRow.used).sum + openCredit xs := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+    have h := x.bounded
+    simp only [closeCredits, openCredit, List.map_cons, List.sum_cons] at ih ⊢
+    omega
+
+theorem close_preserves_receipts (xs : List CreditRow) :
+    (closeCredits xs).map CreditRow.received = xs.map CreditRow.received := by
+  simp [closeCredits, Function.comp_def]
+
+theorem close_idempotent (xs : List CreditRow) :
+    closeCredits (closeCredits xs) = closeCredits xs := by
+  simp [closeCredits, Function.comp_def]
+
+theorem no_repeated_credit (prior fresh : List CreditRow) :
+    openCredit (closeCredits prior ++ fresh) = openCredit fresh := by
+  induction prior with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [closeCredits, openCredit, List.map_cons, List.cons_append, List.sum_cons,
+      Nat.sub_self, Nat.zero_add] at ih ⊢
+    exact ih
+
 end Janus

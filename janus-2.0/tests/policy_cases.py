@@ -317,6 +317,12 @@ def scenarios():
     assert totals(policy.request(example), "hour") == [4,3]
     yield example
     p, q = samples["schools"], samples["serial"]
+    approved = "3cd91643d4b67ac50567e87bebc81b4b0ab381dd2bb2e388598e3e7b4d4f0b37"
+    assert approved in (ROOT / "README.md").read_text(encoding="utf8")
+    for proposal, authorized in [(p, True), (q, False)]:
+        receipt = policy.request(["run", proposal])
+        assert policy.request(["verify", proposal, receipt]) == {"status": "matched"}
+        assert (receipt["planHash"] == approved) == authorized
     diff = ["compare", p, q]
     assert len(policy.request(diff)["changes"]) == 4
     yield diff
@@ -404,6 +410,69 @@ def extra_seat():
         expected = dict(person="p2", resource="unit", before="1", after="0")
         assert losses == ([expected] if method == "hamilton" else [])
         yield req
+
+
+def credit_rounds():
+    # Record gross awards, distinguish closure from consumption, and carry
+    # only the still-open balance. The engine cannot audit the issuer's ledger.
+    def entry(who, at, gross, used):
+        return dict(person=who, resource="unit", round=str(at), received=str(gross), used=str(used))
+
+    original = entry("p0", 1, 5, 2)
+    second = share([1], [0], [5], 8)
+    second.update(round="2", history=[original])
+    second["steps"][0]["carry"] = "unused"
+    assert totals(policy.request(["run", second]), "unit") == [8]
+    yield ["run", second]
+
+    third = share([3, 1], [0, 0], [5, 5], 8)
+    third.update(round="3", history=[entry("p0", 1, 5, 5), entry("p0", 2, 8, 8)])
+    third["steps"][0]["carry"] = "unused"
+    stale = deepcopy(third)
+    stale["history"][0] = original
+    for p, expected in [(third, [5, 3]), (stale, [6, 2])]:
+        result = policy.request(["run", p])
+        assert totals(result, "unit") == expected
+        assert policy.request(["verify", p, result]) == {"status": "matched"}
+        yield ["run", p]
+        yield ["verify", p, result]
+    actual = policy.request(["run", third])
+    assert policy.request(["verify", stale, actual]) == {"status": "disagreement"}
+    yield ["verify", stale, actual]
+
+    # A full or clipped second award can leave new credit. The old balance
+    # closes on activation even when the second award is zero.
+    for grant, consumed in [(8, 6), (6, 5), (4, 4), (0, 0)]:
+        limited = deepcopy(second)
+        limited["steps"][0]["cap"] = str(grant)
+        assert totals(policy.request(["run", limited]), "unit") == [grant]
+        yield ["run", limited]
+        next_plan = share([1], [0], [0], 8)
+        next_plan.update(round="3", history=[entry("p0", 1, 5, 5), entry("p0", 2, grant, consumed)])
+        next_plan["steps"][0]["carry"] = "unused"
+        assert totals(policy.request(["run", next_plan]), "unit") == [grant-consumed]
+        yield ["run", next_plan]
+
+    # Gross ranking counts 5 + 8 even after retirement. Ranking by credit
+    # uses the outstanding amount and leaves the source rows untouched.
+    rank = share([1, 1], [0, 0], [1, 1], 1)
+    rank.update(round="3", history=third["history"] + [entry("p1", 2, 11, 10)])
+    for order in ("least", "credit"):
+        rank["steps"][0]["order"] = order
+        assert totals(policy.request(["run", rank]), "unit") == [0, 1]
+        yield ["run", deepcopy(rank)]
+    rank["history"][0] = original
+    assert totals(policy.request(["run", rank]), "unit") == [1, 0]
+    yield ["run", rank]
+
+    # A guaranteed atom still has to fit both the total and the row ceiling.
+    for high, capacity in [([1, 1, 1], 2), ([0], 1)]:
+        n = len(high)
+        p = share([1]*n, [0]*n, high, capacity)
+        p["history"] = [entry(f"p{i}", 4, 0, 0) for i in range(n)]
+        p["steps"][0]["guarantee"] = "1"
+        assert policy.request(["run", p]) == {"error": "E_INFEASIBLE"}
+        yield ["run", p]
 
 
 def policy_boundaries():
@@ -594,6 +663,7 @@ def requests(count):
     yield from mixed()
     yield from extra_seat()
     yield from policy_boundaries()
+    yield from credit_rounds()
     yield from json.loads((ROOT / "trials/wd42/policy-requests.json").read_bytes())
 
 

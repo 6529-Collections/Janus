@@ -72,6 +72,8 @@ Read `capacities` in the [handover report](books/linked-release.replacement.json
 
 If closure takes precedence and the registrar has authority to release the pair, the [successor book](books/linked-release.book.json) carries two binding obligations at opening and allocates the remaining two to alias 2. The new window opens at second 101. Its last valid second is 199.
 
+**Cancellation without a new winner.** The [replacement rules](INVENTORY.md#5-accepting-a-new-plan) still require a book with at least one dated active plan. In the successor above, change the `pair` step’s `remove` list to `["earlier","students"]`. The plan now awards zero tickets. Two remain committed and the other two become available. The issuer still needs the release and closing journal. An empty `plans` array fails with `E_SCHEMA`. The [closeout test](tests/closeout.py) checks both cases.
+
 In the issuer’s separate acceptance record, keep the prior approval, the dispute decision, the disposition of each old award, evidence of released quantities and the closing journal. At final close reconcile each of the four ticket units as exercised, still binding or explicitly released. Archive failed attempts and the consent for any authorized reassignment. Never credit a ticket solely because the payment or admission system has no record of it.
 
 ### Check the book before routing
